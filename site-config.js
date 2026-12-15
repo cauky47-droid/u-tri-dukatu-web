@@ -17,3 +17,27 @@
     }
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
+
+(function () {
+  var of = window.fetch;
+  function hasProfile(tok) {
+    return of('api/profile.php?a=get', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({token: tok})})
+      .then(function (x) { return x.json(); });
+  }
+  window.fetch = function (u) {
+    var p = of.apply(this, arguments);
+    var url = typeof u === 'string' ? u : (u && u.url) || '';
+    if (/account(\/|%2F)(login|register)/.test(url)) {
+      p.then(function (r) {
+        if (!r.ok) return;
+        r.clone().json().then(function (d) {
+          if (!d || !d.token) return;
+          sessionStorage.setItem('utd_token', d.token);
+          hasProfile(d.token).then(function (q) { if (!q.complete) location.href = 'moje-udaje.html'; });
+        });
+      }).catch(function () {});
+    }
+    if (/account(\/|%2F)logout/.test(url)) sessionStorage.removeItem('utd_token');
+    return p;
+  };
+})();
