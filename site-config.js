@@ -29,6 +29,22 @@
 
 (function () {
   var of = window.fetch;
+  var timer;
+  function toast(text) {
+    var el = document.getElementById('utd-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'utd-toast';
+      el.setAttribute('role', 'alert');
+      el.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99999;max-width:90%;padding:14px 18px;background:#8a1c1c;color:#fff;font:16px/1.4 Georgia,serif;box-shadow:0 4px 16px rgba(0,0,0,.3);border-radius:4px;cursor:pointer';
+      el.addEventListener('click', function () { el.style.display = 'none'; });
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    el.style.display = 'block';
+    clearTimeout(timer);
+    timer = setTimeout(function () { el.style.display = 'none'; }, 8000);
+  }
   function hasProfile(tok) {
     return of('api/profile.php?a=get', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({token: tok})})
       .then(function (x) { return x.json(); });
@@ -38,13 +54,17 @@
     var url = typeof u === 'string' ? u : (u && u.url) || '';
     if (/account(\/|%2F)(login|register)/.test(url)) {
       p.then(function (r) {
-        if (!r.ok) return;
+        if (!r.ok) {
+          r.clone().json().then(function (d) { toast((d && d.message) || 'Akci se nepodařilo dokončit. Zkontrolujte zadané údaje.'); })
+            .catch(function () { toast('Chyba serveru. Zkuste to prosím znovu.'); });
+          return;
+        }
         r.clone().json().then(function (d) {
           if (!d || !d.token) return;
           sessionStorage.setItem('utd_token', d.token);
           hasProfile(d.token).then(function (q) { if (!q.complete) location.href = 'moje-udaje.html'; });
         });
-      }).catch(function () {});
+      }).catch(function () { toast('Nepodařilo se spojit se serverem. Zkontrolujte připojení.'); });
     }
     if (/account(\/|%2F)logout/.test(url)) sessionStorage.removeItem('utd_token');
     return p;
