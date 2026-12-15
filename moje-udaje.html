@@ -8,11 +8,13 @@ main{max-width:480px;margin:0 auto;padding:24px}
 label{display:block;margin-top:14px}
 input{width:100%;padding:10px;border:1px solid #b9b19a;box-sizing:border-box;font-size:16px}
 button{margin-top:20px;padding:12px 20px;background:#172c24;color:#fff;border:0;font-size:16px}
+small{display:block;color:#5c6b63;margin-top:4px}
 #msg{margin-top:14px;color:#8a1c1c}
 </style></head><body><main>
 <h1>Vaše údaje</h1>
 <p>Údaje použijeme jen k vyřízení úschovy a doručení zásilky.</p>
 <form id="f">
+<label>Přezdívka v aukci (veřejná)<input name="alias" maxlength="24" autocomplete="nickname"><small>3 až 24 znaků. Ostatní ji uvidí u vašich příhozů. Nechte prázdné, zůstane přidělená přezdívka.</small></label>
 <label>Jméno a příjmení<input name="fullName" autocomplete="name" required></label>
 <label>Ulice a č. p.<input name="street" autocomplete="street-address" required></label>
 <label>Město<input name="city" autocomplete="address-level2" required></label>
@@ -33,6 +35,7 @@ function call(a, b) {
 call('get', {}).then(function (d) {
   var f = document.getElementById('f');
   if (d.complete) ['fullName','street','city','zip','phone','email'].forEach(function (k) { f[k].value = d[k]; });
+  if (d.alias && !/^Sběratel [0-9A-F]{6}$/i.test(d.alias)) f.alias.value = d.alias;
 }).catch(function () { location.href = './#/ucet'; });
 document.getElementById('f').addEventListener('submit', function (e) {
   e.preventDefault();

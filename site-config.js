@@ -3,9 +3,18 @@
     EMAIL: '[e-mail doplňte v administraci]', TELEFON: '[telefon doplňte v administraci]', LHUTA_PLATBY: '5', LHUTA_ODESLANI: '2' };
   var S = window.UTD_S || {};
   var re = /\{\{(\w+)\}\}/g;
+  var SWAP = [
+    [/Aureus Praha s\.r\.o\./g, 'Galerie Filip s.r.o., IČO 07195800'],
+    [/Vodičkova 28, 110 00 Praha 1/g, 'Jiráskovo náměstí 121/8, 702 00 Ostrava']
+  ];
   function val(k) { var v = S[k]; if (v === undefined || v === null || v === '') v = D[k]; return v === undefined ? '' : v; }
   function fix(n) {
-    if (n.nodeType === 3) { if (n.nodeValue.indexOf('{{') > -1) n.nodeValue = n.nodeValue.replace(re, function (m, k) { return val(k); }); }
+    if (n.nodeType === 3) {
+      var v = n.nodeValue, o = v;
+      if (v.indexOf('{{') > -1) v = v.replace(re, function (m, k) { return val(k); });
+      for (var i = 0; i < SWAP.length; i++) v = v.replace(SWAP[i][0], SWAP[i][1]);
+      if (v !== o) n.nodeValue = v;
+    }
     else if (n.nodeType === 1 && n.nodeName !== 'SCRIPT' && n.nodeName !== 'STYLE') { for (var c = n.firstChild; c; c = c.nextSibling) fix(c); }
   }
   fix(document.body);

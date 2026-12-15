@@ -14,7 +14,7 @@ try {
   $body = json_decode(file_get_contents('php://input'), true);
   if (!is_array($body)) $body = [];
   $tok = (string)($body['token'] ?? '');
-  $s = $pdo->prepare('SELECT u.id FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>?');
+  $s = $pdo->prepare('SELECT u.id, u.alias FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>?');
   $s->execute([$tok, time() * 1000]);
   $u = $s->fetch();
   if (!$u) fail(401, 'Přihlaste se prosím.');
@@ -23,7 +23,7 @@ try {
     $s = $pdo->prepare('SELECT full_name AS fullName, street, city, zip, phone, email FROM profiles WHERE user_id=?');
     $s->execute([$u['id']]);
     $r = $s->fetch();
-    out($r ? $r + ['complete' => true] : ['complete' => false]);
+    out(($r ? $r + ['complete' => true] : ['complete' => false]) + ['alias' => $u['alias']]);
   }
   if ($a === 'save') {
     $f = [];
@@ -34,12 +34,22 @@ try {
     }
     if (!filter_var($f['email'], FILTER_VALIDATE_EMAIL)) fail(400, 'Zadejte platný e-mail.');
     if (!preg_match('/^[0-9 +()-]{9,20}$/', $f['phone'])) fail(400, 'Zadejte platné telefonní číslo.');
+    $alias = trim((string)($body['alias'] ?? ''));
+    $alias = preg_replace('/\s+/u', ' ', $alias);
+    if ($alias !== '' && $alias !== $u['alias']) {
+      if (mb_strlen($alias) < 3 || mb_strlen($alias) > 24 || !preg_match('/^[\p{L}\p{N} ._-]+$/u', $alias)) fail(400, 'Přezdívka musí mít 3 až 24 znaků (písmena, číslice, mezera, tečka, pomlčka, podtržítko).');
+      if (preg_match('/^Sběratel [0-9A-F]{6}$/iu', $alias)) fail(400, 'Tuto přezdívku nelze použít, zvolte jinou.');
+      $s = $pdo->prepare('SELECT id FROM users WHERE LOWER(alias)=LOWER(?) AND id<>?');
+      $s->execute([$alias, $u['id']]);
+      if ($s->fetch()) fail(409, 'Tato přezdívka je už obsazená.');
+    }
     $pdo->beginTransaction();
     $pdo->prepare('DELETE FROM profiles WHERE user_id=?')->execute([$u['id']]);
     $pdo->prepare('INSERT INTO profiles(user_id,full_name,street,city,zip,phone,email,updated_at) VALUES(?,?,?,?,?,?,?,?)')
         ->execute([$u['id'], $f['fullName'], $f['street'], $f['city'], $f['zip'], $f['phone'], $f['email'], now_iso()]);
+    if ($alias !== '' && $alias !== $u['alias']) $pdo->prepare('UPDATE users SET alias=? WHERE id=?')->execute([$alias, $u['id']]);
     $pdo->commit();
-    out(['complete' => true]);
+    out(['complete' => true, 'alias' => $alias !== '' ? $alias : $u['alias']]);
   }
   fail(404, 'Neznámá akce.');
 } catch (Throwable $e) {
