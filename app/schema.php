@@ -1,4 +1,5 @@
 <?php
+// v2.1 – vynucené znovunahrání na hosting
 // Schéma databáze a migrace. Verze 2 = nový portál (obchod + aukce + objednávky).
 
 function migrate(PDO $pdo): void {

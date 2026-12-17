@@ -141,6 +141,7 @@ function send_mail(string $to, string $subject, string $text): void {
   @file_put_contents(APP_ROOT . '/data/mail.log', date('c') . " [" . ($ok ? 'sent' : 'FAILED') . "] $to | $subject\n$text\n-----\n", FILE_APPEND);
 }
 
+require_once __DIR__ . '/schema.php';
 require_once __DIR__ . '/shop.php';
 require_once __DIR__ . '/auction.php';
 require_once __DIR__ . '/ui.php';
