@@ -1,4 +1,13 @@
 <?php
+// Zachycení chyb: místo bílé stránky ukáže hlášku a zapíše ji do data/error.log
+function utd_fail(string $m): void {
+  @file_put_contents(__DIR__ . '/../data/error.log', date('c') . " $m\n", FILE_APPEND);
+  if (!headers_sent()) { http_response_code(500); header('Content-Type: text/html; charset=utf-8'); }
+  echo '<!doctype html><meta charset="utf-8"><title>Chyba</title><div style="font:15px/1.5 sans-serif;max-width:760px;margin:40px auto;padding:20px;border:1px solid #d7d0c3;background:#fbf8f2"><h1 style="font:400 22px Georgia,serif">Web se nepodařilo načíst</h1><p>Technická zpráva:</p><pre style="white-space:pre-wrap;background:#fff;padding:10px;border:1px solid #eee">' . htmlspecialchars($m, ENT_QUOTES, 'UTF-8') . '</pre><p>PHP ' . PHP_VERSION . '</p></div>';
+  exit;
+}
+set_exception_handler(function ($e) { utd_fail(get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine()); });
+register_shutdown_function(function () { $e = error_get_last(); if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) utd_fail($e['message'] . ' @ ' . basename($e['file']) . ':' . $e['line']); });
 require __DIR__ . '/../app/bootstrap.php';
 if (!installed()) { header('Location: ../install.php'); exit; }
 start_session('utd_admin');
