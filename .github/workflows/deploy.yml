@@ -36,14 +36,20 @@ jobs:
         run: |
           sudo apt-get install -y -qq lftp > /dev/null
           L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30"
-          lftp -u "$U,$P" "$H" -e "$L; mkdir -p ${D%/}/images/p; cls -l ${D%/}/images/p/; bye" | awk 'NF>=9{n=$NF; sub(".*/","",n); print n" "$5}' | sort > remote.txt || true
+          lftp -u "$U,$P" "$H" -e "$L; mkdir -f -p ${D%/}/images/p; bye" || true
           (cd images/p && for f in *; do echo "$f $(stat -c %s "$f")"; done) | sort > local.txt
-          comm -23 local.txt remote.txt | cut -d' ' -f1 > missing.txt
-          head -3 remote.txt; echo "Chybí nebo se liší: $(wc -l < missing.txt) souborů (na hostingu $(wc -l < remote.txt))"
-          split -l 5 missing.txt batch_
-          for b in batch_*; do
-            [ -f "$b" ] || continue
-            cmd="$L; cd ${D%/}/images/p"; for f in $(cat "$b"); do cmd="$cmd; rm -f $f; put images/p/$f"; done
-            n=0; until lftp -u "$U,$P" "$H" -e "$cmd; bye"; do n=$((n+1)); [ $n -ge 3 ] && { echo "Dávka $b selhala"; exit 1; }; sleep 60; done
-            echo "OK: $(tr '\n' ' ' < "$b")"; sleep 15
+          for round in 1 2 3; do
+            lftp -u "$U,$P" "$H" -e "$L; cd ${D%/}/images/p; ls; bye" > raw.txt || true
+            head -2 raw.txt
+            awk 'NF>=9 && $1 ~ /^-/ {print $9" "$5}' raw.txt | sort > remote.txt
+            comm -23 local.txt remote.txt | cut -d' ' -f1 > missing.txt
+            echo "Kolo $round – chybí nebo se liší: $(wc -l < missing.txt) (na hostingu $(wc -l < remote.txt))"
+            [ -s missing.txt ] || break
+            rm -f batch_*; split -l 5 missing.txt batch_
+            for b in batch_*; do
+              cmd="$L; cd ${D%/}/images/p"; for f in $(cat "$b"); do cmd="$cmd; rm -f $f; put images/p/$f"; done
+              n=0; until lftp -u "$U,$P" "$H" -e "$cmd; bye"; do n=$((n+1)); [ $n -ge 3 ] && { echo "Dávka $b selhala"; break; }; sleep 60; done
+              sleep 10
+            done
           done
+          [ -s missing.txt ] && { echo "Nenahráno:"; cat missing.txt; } || echo "Všechny fotky sedí."
