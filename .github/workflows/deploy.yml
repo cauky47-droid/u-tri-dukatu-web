@@ -26,3 +26,24 @@ jobs:
             api/config.php
             data/**
             _zdroje/**
+            images/p/**
+      - name: Nahrání fotek po dávkách (jen chybějící)
+        env:
+          H: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+          D: ${{ secrets.FTP_DIR }}
+        run: |
+          sudo apt-get install -y -qq lftp > /dev/null
+          L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30"
+          lftp -u "$U,$P" "$H" -e "$L; mkdir -p ${D%/}/images/p; cls -1 ${D%/}/images/p/; bye" | xargs -n1 basename 2>/dev/null | sort > remote.txt || true
+          ls images/p | grep -v '^\.' | sort > local.txt
+          comm -23 local.txt remote.txt > missing.txt
+          echo "Chybí na hostingu: $(wc -l < missing.txt) souborů"
+          split -l 5 missing.txt batch_
+          for b in batch_*; do
+            [ -f "$b" ] || continue
+            cmd="$L; cd ${D%/}/images/p"; for f in $(cat "$b"); do cmd="$cmd; put images/p/$f"; done
+            n=0; until lftp -u "$U,$P" "$H" -e "$cmd; bye"; do n=$((n+1)); [ $n -ge 3 ] && { echo "Dávka $b selhala"; exit 1; }; sleep 60; done
+            echo "OK: $(tr '\n' ' ' < "$b")"; sleep 15
+          done
