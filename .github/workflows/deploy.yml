@@ -36,10 +36,10 @@ jobs:
         run: |
           sudo apt-get install -y -qq lftp > /dev/null
           L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30"
-          lftp -u "$U,$P" "$H" -e "$L; mkdir -p ${D%/}/images/p; cls -1 ${D%/}/images/p/; bye" | xargs -n1 basename 2>/dev/null | sort > remote.txt || true
-          ls images/p | grep -v '^\.' | sort > local.txt
-          comm -23 local.txt remote.txt > missing.txt
-          echo "Chybí na hostingu: $(wc -l < missing.txt) souborů"
+          lftp -u "$U,$P" "$H" -e "$L; mkdir -p ${D%/}/images/p; cls -1 -s --block-size=1 ${D%/}/images/p/; bye" | awk '{n=$2; sub(".*/","",n); print n" "$1}' | sort > remote.txt || true
+          (cd images/p && for f in *; do echo "$f $(stat -c %s "$f")"; done) | sort > local.txt
+          comm -23 local.txt remote.txt | cut -d' ' -f1 > missing.txt
+          echo "Chybí nebo se liší: $(wc -l < missing.txt) souborů (na hostingu $(wc -l < remote.txt))"
           split -l 5 missing.txt batch_
           for b in batch_*; do
             [ -f "$b" ] || continue
