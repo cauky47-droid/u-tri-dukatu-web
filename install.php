@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $code = "<?php\ndefine('DB_DSN', " . var_export($dsn, true) . ");\ndefine('DB_USER', " . var_export($u, true) . ");\ndefine('DB_PASS', " . var_export($pass, true) . ");\ndefine('ADMIN_HASH', " . var_export(password_hash($pw, PASSWORD_DEFAULT), true) . ");\n";
     if (@file_put_contents($cfg, $code) === false) { $manual = $code; }
     else {
-      try { require __DIR__ . '/api/lib.php'; db(); header('Location: install.php'); exit; }
+      try { require __DIR__ . '/app/bootstrap.php'; db(); header('Location: install.php'); exit; }
       catch (Throwable $e) { file_put_contents($cfg, "<?php\n// NOT_INSTALLED\n"); $err = 'Vytvoření tabulek selhalo: ' . $e->getMessage(); }
     }
   }

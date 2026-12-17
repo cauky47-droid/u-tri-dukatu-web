@@ -1,1 +1,6 @@
 Options -Indexes
+RewriteEngine On
+RewriteRule ^(app|_zdroje|data)/ - [F,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php?route=$1 [QSA,L]

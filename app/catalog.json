@@ -1,0 +1,722 @@
+{
+ "categories": [
+  {
+   "slug": "zlate-mince-cnb",
+   "name": "Zlaté mince ČNB",
+   "intro": "Pamětní zlaté mince České národní banky – zákonné platidlo s garantovanou ryzostí a nízkým nákladem."
+  },
+  {
+   "slug": "sberatelske-razby",
+   "name": "Sběratelské ražby",
+   "intro": "Zlaté ražby České mincovny s motivy osobností, automobilové historie a české kultury."
+  },
+  {
+   "slug": "dukaty",
+   "name": "Dukáty",
+   "intro": "Svatováclavské dukáty v běžném provedení i v certifikovaných pouzdrech NGC."
+  }
+ ],
+ "products": [
+  {
+   "slug": "knize-vaclav-10000-kc-2025-standard",
+   "name": "Kníže Václav · 10 000 Kč · 2025 · standard",
+   "category": "zlate-mince-cnb",
+   "year": "2025",
+   "issuer": "Česká národní banka",
+   "mint": "Česká mincovna",
+   "weight": 31.107,
+   "fineness": "999,9/1000",
+   "diameter": "34 mm",
+   "grade": "Standard",
+   "price": 84124,
+   "stock": 2,
+   "featured": 1,
+   "description": "Zlatá pamětní mince ČNB v nominální hodnotě 10 000 Kč s motivem knížete Václava. Ražba z jedné trojské unce ryzího zlata v provedení standard (matný reliéf, vroubkovaná hrana). Dodáváme v originálním pouzdře s certifikátem ČNB.",
+   "images": [
+    "knize-vaclav-10000-kc-2025-standard-1",
+    "knize-vaclav-10000-kc-2025-standard-2"
+   ]
+  },
+  {
+   "slug": "knize-vaclav-10000-kc-2025-proof",
+   "name": "Kníže Václav · 10 000 Kč · 2025 · proof",
+   "category": "zlate-mince-cnb",
+   "year": "2025",
+   "issuer": "Česká národní banka",
+   "mint": "Česká mincovna",
+   "weight": 31.107,
+   "fineness": "999,9/1000",
+   "diameter": "34 mm",
+   "grade": "Proof",
+   "price": 89900,
+   "stock": 1,
+   "featured": 1,
+   "description": "Zlatá pamětní mince ČNB 10 000 Kč s motivem knížete Václava v nejvyšší kvalitě proof – zrcadlové pole a matovaný reliéf. Jedna trojská unce ryzího zlata, originální etue a certifikát ČNB.",
+   "images": [
+    "knize-vaclav-10000-kc-2025-proof-1",
+    "knize-vaclav-10000-kc-2025-proof-2"
+   ]
+  },
+  {
+   "slug": "jan-hus-10000-kc-2015-proof",
+   "name": "Mistr Jan Hus · 10 000 Kč · 2015 · proof",
+   "category": "zlate-mince-cnb",
+   "year": "2015",
+   "issuer": "Česká národní banka",
+   "mint": "Česká mincovna",
+   "weight": 31.107,
+   "fineness": "999,9/1000",
+   "diameter": "34 mm",
+   "grade": "Proof",
+   "price": 96500,
+   "stock": 1,
+   "featured": 0,
+   "description": "Zlatá pamětní mince ČNB 10 000 Kč k 600. výročí upálení Mistra Jana Husa. Výrazně stylizovaná postava reformátora na lícní straně, rubová strana s textem a státním znakem. Provedení proof, jedna trojská unce zlata.",
+   "images": [
+    "jan-hus-10000-kc-2015-proof-1",
+    "jan-hus-10000-kc-2015-proof-2"
+   ]
+  },
+  {
+   "slug": "kromeriz-5000-kc-2023-standard",
+   "name": "Město Kroměříž · 5 000 Kč · 2023 · standard",
+   "category": "zlate-mince-cnb",
+   "year": "2023",
+   "issuer": "Česká národní banka",
+   "mint": "Česká mincovna",
+   "weight": 15.55,
+   "fineness": "999,9/1000",
+   "diameter": "28 mm",
+   "grade": "Standard",
+   "price": 42053,
+   "stock": 3,
+   "featured": 1,
+   "description": "Zlatá mince ČNB 5 000 Kč z cyklu Městské památkové rezervace s motivem Kroměříže – zámecké věže, Květné zahrady a náměstí. Půl trojské unce zlata v provedení standard.",
+   "images": [
+    "kromeriz-5000-kc-2023-standard-1",
+    "kromeriz-5000-kc-2023-standard-2"
+   ]
+  },
+  {
+   "slug": "kromeriz-5000-kc-2023-proof",
+   "name": "Město Kroměříž · 5 000 Kč · 2023 · proof",
+   "category": "zlate-mince-cnb",
+   "year": "2023",
+   "issuer": "Česká národní banka",
+   "mint": "Česká mincovna",
+   "weight": 15.55,
+   "fineness": "999,9/1000",
+   "diameter": "28 mm",
+   "grade": "Proof",
+   "price": 44900,
+   "stock": 1,
+   "featured": 0,
+   "description": "Zlatá mince ČNB 5 000 Kč z cyklu Městské památkové rezervace s motivem Kroměříže v provedení proof. Půl trojské unce zlata, originální etue a certifikát.",
+   "images": [
+    "kromeriz-5000-kc-2023-proof-1",
+    "kromeriz-5000-kc-2023-proof-2"
+   ]
+  },
+  {
+   "slug": "hradec-kralove-5000-kc-2023-standard",
+   "name": "Město Hradec Králové · 5 000 Kč · 2023 · standard",
+   "category": "zlate-mince-cnb",
+   "year": "2023",
+   "issuer": "Česká národní banka",
+   "mint": "Česká mincovna",
+   "weight": 15.55,
+   "fineness": "999,9/1000",
+   "diameter": "28 mm",
+   "grade": "Standard",
+   "price": 42053,
+   "stock": 2,
+   "featured": 0,
+   "description": "Zlatá mince ČNB 5 000 Kč z cyklu Městské památkové rezervace s panoramatem Hradce Králové – Bílá věž, katedrála sv. Ducha a městská brána. Provedení standard.",
+   "images": [
+    "hradec-kralove-5000-kc-2023-standard-1",
+    "hradec-kralove-5000-kc-2023-standard-2"
+   ]
+  },
+  {
+   "slug": "hradec-kralove-5000-kc-2023-proof",
+   "name": "Město Hradec Králové · 5 000 Kč · 2023 · proof",
+   "category": "zlate-mince-cnb",
+   "year": "2023",
+   "issuer": "Česká národní banka",
+   "mint": "Česká mincovna",
+   "weight": 15.55,
+   "fineness": "999,9/1000",
+   "diameter": "28 mm",
+   "grade": "Proof",
+   "price": 44900,
+   "stock": 1,
+   "featured": 1,
+   "description": "Zlatá mince ČNB 5 000 Kč z cyklu Městské památkové rezervace s motivem Hradce Králové v provedení proof – zrcadlové pole zvýrazňuje siluetu historického centra.",
+   "images": [
+    "hradec-kralove-5000-kc-2023-proof-1",
+    "hradec-kralove-5000-kc-2023-proof-2"
+   ]
+  },
+  {
+   "slug": "tabor-5000-kc-2025-proof",
+   "name": "Město Tábor · 5 000 Kč · 2025 · proof",
+   "category": "zlate-mince-cnb",
+   "year": "2025",
+   "issuer": "Česká národní banka",
+   "mint": "Česká mincovna",
+   "weight": 15.55,
+   "fineness": "999,9/1000",
+   "diameter": "28 mm",
+   "grade": "Proof",
+   "price": 45900,
+   "stock": 1,
+   "featured": 1,
+   "badge": "Novinka",
+   "description": "Závěrečná mince cyklu Městské památkové rezervace věnovaná Táboru – gotická radnice a štíty domů na Žižkově náměstí. Provedení proof, půl trojské unce zlata.",
+   "images": [
+    "tabor-5000-kc-2025-proof-1",
+    "tabor-5000-kc-2025-proof-2"
+   ]
+  },
+  {
+   "slug": "klementinum-2500-kc-2006-proof",
+   "name": "Klementinum – observatoř · 2 500 Kč · 2006 · proof",
+   "category": "zlate-mince-cnb",
+   "year": "2006",
+   "issuer": "Česká národní banka",
+   "mint": "Česká mincovna",
+   "weight": 7.78,
+   "fineness": "999,9/1000",
+   "diameter": "22 mm",
+   "grade": "Proof",
+   "price": 32700,
+   "stock": 1,
+   "featured": 0,
+   "description": "Zlatá mince ČNB 2 500 Kč s motivem astronomické věže pražského Klementina. Kompletní balení: originální etue a certifikát ČNB. Provedení proof.",
+   "images": [
+    "klementinum-2500-kc-2006-proof-1"
+   ]
+  },
+  {
+   "slug": "zamek-kacina-2000-kc-2004-proof",
+   "name": "Zámek Kačina · 2 000 Kč · 2004 · proof",
+   "category": "zlate-mince-cnb",
+   "year": "2004",
+   "issuer": "Česká národní banka",
+   "mint": "Česká mincovna",
+   "weight": 6.22,
+   "fineness": "999,9/1000",
+   "diameter": "20 mm",
+   "grade": "Proof",
+   "price": 16821,
+   "stock": 1,
+   "featured": 0,
+   "description": "Zlatá mince ČNB 2 000 Kč ze série architektonických památek s motivem empírového zámku Kačina. Pětina trojské unce zlata v provedení proof.",
+   "images": [
+    "zamek-kacina-2000-kc-2004-proof-1"
+   ]
+  },
+  {
+   "slug": "zamek-buchlovice-2000-kc-2003-proof",
+   "name": "Zámek Buchlovice · 2 000 Kč · 2003 · proof",
+   "category": "zlate-mince-cnb",
+   "year": "2003",
+   "issuer": "Česká národní banka",
+   "mint": "Česká mincovna",
+   "weight": 6.22,
+   "fineness": "999,9/1000",
+   "diameter": "20 mm",
+   "grade": "Proof",
+   "price": 16821,
+   "stock": 0,
+   "featured": 0,
+   "description": "Zlatá mince ČNB 2 000 Kč ze série architektonických památek s motivem barokního zámku Buchlovice. Pětina trojské unce zlata v provedení proof.",
+   "images": [
+    "zamek-buchlovice-2000-kc-2003-proof-1"
+   ]
+  },
+  {
+   "slug": "freddie-mercury-1-2-oz-proof",
+   "name": "Freddie Mercury · 1/2 oz · proof",
+   "category": "sberatelske-razby",
+   "year": "2025",
+   "issuer": "Niue",
+   "mint": "Česká mincovna",
+   "weight": 15.55,
+   "fineness": "999,9/1000",
+   "diameter": "",
+   "grade": "Proof",
+   "price": 42053,
+   "stock": 2,
+   "featured": 1,
+   "description": "Zlatá sběratelská mince České mincovny s portrétem Freddieho Mercuryho a scénami z koncertního pódia. Půl trojské unce zlata v provedení proof, zákonné platidlo Niue.",
+   "images": [
+    "freddie-mercury-1-2-oz-proof-1",
+    "freddie-mercury-1-2-oz-proof-2"
+   ]
+  },
+  {
+   "slug": "vecernicek-60-let-1-2-oz-proof",
+   "name": "Večerníček 60 let · 1/2 oz · proof",
+   "category": "sberatelske-razby",
+   "year": "2025",
+   "issuer": "Niue",
+   "mint": "Česká mincovna",
+   "weight": 15.55,
+   "fineness": "999,9/1000",
+   "diameter": "",
+   "grade": "Proof",
+   "price": 42053,
+   "stock": 1,
+   "featured": 0,
+   "description": "Zlatá mince k 60. výročí Večerníčka s ikonickým chlapečkem v papírové čepici. Půl trojské unce zlata v provedení proof.",
+   "images": [
+    "vecernicek-60-let-1-2-oz-proof-1",
+    "vecernicek-60-let-1-2-oz-proof-2"
+   ]
+  },
+  {
+   "slug": "hurvinek-100-let-proof",
+   "name": "Hurvínek 100 let · zlatá mince · proof",
+   "category": "sberatelske-razby",
+   "year": "2026",
+   "issuer": "Niue",
+   "mint": "Česká mincovna",
+   "weight": 7.78,
+   "fineness": "999,9/1000",
+   "diameter": "22 mm",
+   "grade": "Proof",
+   "price": 21490,
+   "stock": 3,
+   "featured": 1,
+   "badge": "Novinka",
+   "description": "Zlatá mince ke 100. výročí Hurvínka (1926–2026). Lícní strana s postavičkou Hurvínka, rub s portrétem Karla III. Provedení proof.",
+   "images": [
+    "hurvinek-100-let-proof-1",
+    "hurvinek-100-let-proof-2"
+   ]
+  },
+  {
+   "slug": "laurin-klement-fc-proof",
+   "name": "ŠKODA · Laurin & Klement FC · proof",
+   "category": "sberatelske-razby",
+   "year": "2026",
+   "issuer": "Niue",
+   "mint": "Česká mincovna",
+   "weight": 7.78,
+   "fineness": "999,9/1000",
+   "diameter": "22 mm",
+   "grade": "Proof",
+   "price": 21040,
+   "stock": 1,
+   "featured": 0,
+   "mintage": "200 ks",
+   "description": "Zlatá mince z cyklu Škoda s závodním vozem Laurin & Klement FC (1907–1909). Číslovaná emise s nákladem 200 kusů.",
+   "images": [
+    "laurin-klement-fc-proof-1",
+    "laurin-klement-fc-proof-2"
+   ]
+  },
+  {
+   "slug": "skoda-popular-monte-carlo-proof",
+   "name": "ŠKODA · Popular Monte Carlo · proof",
+   "category": "sberatelske-razby",
+   "year": "2026",
+   "issuer": "Niue",
+   "mint": "Česká mincovna",
+   "weight": 7.78,
+   "fineness": "999,9/1000",
+   "diameter": "22 mm",
+   "grade": "Proof",
+   "price": 21040,
+   "stock": 2,
+   "featured": 0,
+   "description": "Zlatá mince z cyklu Škoda s vozem Popular Monte Carlo (1935–1937) a startovní tabulkou Rallye Monte Carlo. Provedení proof.",
+   "images": [
+    "skoda-popular-monte-carlo-proof-1",
+    "skoda-popular-monte-carlo-proof-2"
+   ]
+  },
+  {
+   "slug": "skoda-sport-proof",
+   "name": "ŠKODA · Sport · proof",
+   "category": "sberatelske-razby",
+   "year": "2026",
+   "issuer": "Niue",
+   "mint": "Česká mincovna",
+   "weight": 7.78,
+   "fineness": "999,9/1000",
+   "diameter": "22 mm",
+   "grade": "Proof",
+   "price": 21040,
+   "stock": 1,
+   "featured": 0,
+   "description": "Zlatá mince z cyklu Škoda se závodním vozem Škoda Sport, který startoval v roce 1950 ve 24 hodinách Le Mans. Provedení proof.",
+   "images": [
+    "skoda-sport-proof-1"
+   ]
+  },
+  {
+   "slug": "skoda-440-spartak-proof",
+   "name": "ŠKODA · 440 Spartak · proof",
+   "category": "sberatelske-razby",
+   "year": "2027",
+   "issuer": "Niue",
+   "mint": "Česká mincovna",
+   "weight": 7.78,
+   "fineness": "999,9/1000",
+   "diameter": "22 mm",
+   "grade": "Proof",
+   "price": 21490,
+   "stock": 0,
+   "featured": 0,
+   "badge": "Připravujeme",
+   "preorder": 1,
+   "description": "Připravovaná zlatá mince z cyklu Škoda s vozem 440 „Spartak“ (1955–1959). Vyobrazení je vzor, finální podoba se může drobně lišit. Přijímáme nezávazné rezervace.",
+   "images": [
+    "skoda-440-spartak-proof-1",
+    "skoda-440-spartak-proof-2"
+   ]
+  },
+  {
+   "slug": "alfons-mucha-zlata-mince-v-karte",
+   "name": "Alfons Mucha · zlatá mince v kartě",
+   "category": "sberatelske-razby",
+   "year": "2026",
+   "issuer": "Niue",
+   "mint": "Česká mincovna",
+   "weight": 0,
+   "fineness": "999,9/1000",
+   "diameter": "",
+   "grade": "Proof",
+   "price": 4990,
+   "stock": 5,
+   "featured": 0,
+   "description": "Drobná zlatá mince v dárkové kartě s reprodukcí díla Alfonse Muchy. Ideální dárek pro začínající sběratele.",
+   "images": [
+    "alfons-mucha-zlata-mince-v-karte-1",
+    "alfons-mucha-zlata-mince-v-karte-2",
+    "alfons-mucha-zlata-mince-v-karte-3",
+    "alfons-mucha-zlata-mince-v-karte-4"
+   ]
+  },
+  {
+   "slug": "dukat-sv-vaclav-2024-standard",
+   "name": "Dukát sv. Václav · 2024 · standard",
+   "category": "dukaty",
+   "year": "2024",
+   "issuer": "Česká republika",
+   "mint": "Česká mincovna",
+   "weight": 3.49,
+   "fineness": "986/1000",
+   "diameter": "19,75 mm",
+   "grade": "Standard",
+   "price": 9307,
+   "stock": 6,
+   "featured": 1,
+   "description": "Svatováclavský dukát podle tradice obchodních dukátů – na líci svatý Václav, na rubu český lev. Ryzost 986/1000, hmotnost 3,49 g.",
+   "images": [
+    "dukat-sv-vaclav-2024-standard-1",
+    "dukat-sv-vaclav-2024-standard-2"
+   ]
+  },
+  {
+   "slug": "dukat-sv-vaclav-2024-ngc-ms70",
+   "name": "Dukát sv. Václav · 2024 · NGC MS 70",
+   "category": "dukaty",
+   "year": "2024",
+   "issuer": "Česká republika",
+   "mint": "Česká mincovna",
+   "weight": 3.49,
+   "fineness": "986/1000",
+   "diameter": "19,75 mm",
+   "grade": "NGC MS 70",
+   "price": 12900,
+   "stock": 1,
+   "featured": 0,
+   "description": "Svatováclavský dukát 2024 v certifikovaném pouzdře NGC s nejvyšší možnou známkou MS 70 – bez viditelných vad ani při pětinásobném zvětšení.",
+   "images": [
+    "dukat-sv-vaclav-2024-ngc-ms70-1",
+    "dukat-sv-vaclav-2024-ngc-ms70-2"
+   ]
+  }
+ ],
+ "auctions": [
+  {
+   "no": 1,
+   "title": "Zlaté ražby ČNB a moderní numismatika",
+   "days_start": -3,
+   "days_end": 4,
+   "intro": "První elektronická aukce U Tří dukátů: kompletní půlunciové mince cyklu Městské památkové rezervace, historické zlaté tisícikoruny a certifikované dukáty. Položky se uzavírají postupně po jedné minutě."
+  },
+  {
+   "no": 2,
+   "title": "Jarní aukce – české a rakousko-uherské zlato",
+   "days_start": 40,
+   "days_end": 47,
+   "intro": "Katalog připravujeme. Konsignace přijímáme do konce ledna."
+  }
+ ],
+ "lots": [
+  {
+   "auction": 1,
+   "no": 1,
+   "title": "Město Cheb · 5 000 Kč · 2021 · standard",
+   "category": "zlate-mince-cnb",
+   "year": "2021",
+   "weight": 15.55,
+   "grade": "Standard",
+   "start": 36000,
+   "lo": 40000,
+   "hi": 44000,
+   "bids": [
+    36000,
+    37000,
+    38000
+   ],
+   "description": "Úvodní mince cyklu Městské památkové rezervace s motivem chebského Špalíčku. Originální etue a certifikát.",
+   "images": [
+    "lot-1-001-msto-cheb-5-000-k-2021-standard-1",
+    "lot-1-001-msto-cheb-5-000-k-2021-standard-2"
+   ],
+   "slug": "lot-1-001-msto-cheb-5-000-k-2021-standard"
+  },
+  {
+   "auction": 1,
+   "no": 2,
+   "title": "Město Cheb · 5 000 Kč · 2021 · proof",
+   "category": "zlate-mince-cnb",
+   "year": "2021",
+   "weight": 15.55,
+   "grade": "Proof",
+   "start": 38000,
+   "lo": 42000,
+   "hi": 47000,
+   "bids": [
+    38000
+   ],
+   "description": "Mince cyklu Městské památkové rezervace s motivem Chebu v provedení proof.",
+   "images": [
+    "lot-1-002-msto-cheb-5-000-k-2021-proof-1",
+    "lot-1-002-msto-cheb-5-000-k-2021-proof-2"
+   ],
+   "slug": "lot-1-002-msto-cheb-5-000-k-2021-proof"
+  },
+  {
+   "auction": 1,
+   "no": 3,
+   "title": "Město Jihlava · 5 000 Kč · 2021 · standard",
+   "category": "zlate-mince-cnb",
+   "year": "2021",
+   "weight": 15.55,
+   "grade": "Standard",
+   "start": 36000,
+   "lo": 40000,
+   "hi": 44000,
+   "bids": [],
+   "description": "Mince s motivem jihlavského podzemí a kostela sv. Jakuba. Provedení standard.",
+   "images": [
+    "lot-1-003-msto-jihlava-5-000-k-2021-standard-1",
+    "lot-1-003-msto-jihlava-5-000-k-2021-standard-2"
+   ],
+   "slug": "lot-1-003-msto-jihlava-5-000-k-2021-standard"
+  },
+  {
+   "auction": 1,
+   "no": 4,
+   "title": "Město Jihlava · 5 000 Kč · 2021 · proof",
+   "category": "zlate-mince-cnb",
+   "year": "2021",
+   "weight": 15.55,
+   "grade": "Proof",
+   "start": 38000,
+   "lo": 42000,
+   "hi": 47000,
+   "bids": [
+    38000,
+    39000
+   ],
+   "description": "Mince s motivem Jihlavy v provedení proof.",
+   "images": [
+    "lot-1-004-msto-jihlava-5-000-k-2021-proof-1",
+    "lot-1-004-msto-jihlava-5-000-k-2021-proof-2"
+   ],
+   "slug": "lot-1-004-msto-jihlava-5-000-k-2021-proof"
+  },
+  {
+   "auction": 1,
+   "no": 5,
+   "title": "Město Mikulov · 5 000 Kč · 2022 · standard",
+   "category": "zlate-mince-cnb",
+   "year": "2022",
+   "weight": 15.55,
+   "grade": "Standard",
+   "start": 36000,
+   "lo": 40000,
+   "hi": 44000,
+   "bids": [
+    36000
+   ],
+   "description": "Mince s motivem mikulovského zámku a Dietrichsteinské hrobky. Provedení standard.",
+   "images": [
+    "lot-1-005-msto-mikulov-5-000-k-2022-standard-1",
+    "lot-1-005-msto-mikulov-5-000-k-2022-standard-2"
+   ],
+   "slug": "lot-1-005-msto-mikulov-5-000-k-2022-standard"
+  },
+  {
+   "auction": 1,
+   "no": 6,
+   "title": "Město Mikulov · 5 000 Kč · 2022 · proof",
+   "category": "zlate-mince-cnb",
+   "year": "2022",
+   "weight": 15.55,
+   "grade": "Proof",
+   "start": 38000,
+   "lo": 42000,
+   "hi": 47000,
+   "bids": [],
+   "description": "Mince s motivem Mikulova v provedení proof.",
+   "images": [
+    "lot-1-006-msto-mikulov-5-000-k-2022-proof-1",
+    "lot-1-006-msto-mikulov-5-000-k-2022-proof-2"
+   ],
+   "slug": "lot-1-006-msto-mikulov-5-000-k-2022-proof"
+  },
+  {
+   "auction": 1,
+   "no": 7,
+   "title": "Město Litoměřice · 5 000 Kč · 2022 · standard",
+   "category": "zlate-mince-cnb",
+   "year": "2022",
+   "weight": 15.55,
+   "grade": "Standard",
+   "start": 36000,
+   "lo": 40000,
+   "hi": 44000,
+   "bids": [
+    36000,
+    37000
+   ],
+   "description": "Mince s motivem litoměřického Kalichového domu a katedrály. Provedení standard.",
+   "images": [
+    "lot-1-007-msto-litomice-5-000-k-2022-standard-1",
+    "lot-1-007-msto-litomice-5-000-k-2022-standard-2"
+   ],
+   "slug": "lot-1-007-msto-litomice-5-000-k-2022-standard"
+  },
+  {
+   "auction": 1,
+   "no": 8,
+   "title": "Město Litoměřice · 5 000 Kč · 2022 · proof",
+   "category": "zlate-mince-cnb",
+   "year": "2022",
+   "weight": 15.55,
+   "grade": "Proof",
+   "start": 38000,
+   "lo": 42000,
+   "hi": 47000,
+   "bids": [
+    38000,
+    39000,
+    40000,
+    41000
+   ],
+   "description": "Mince s motivem Litoměřic v provedení proof.",
+   "images": [
+    "lot-1-008-msto-litomice-5-000-k-2022-proof-1",
+    "lot-1-008-msto-litomice-5-000-k-2022-proof-2"
+   ],
+   "slug": "lot-1-008-msto-litomice-5-000-k-2022-proof"
+  },
+  {
+   "auction": 1,
+   "no": 9,
+   "title": "1 000 Kč · 1998 · Karel IV. · 1/10 oz · b. k.",
+   "category": "zlate-mince-cnb",
+   "year": "1998",
+   "weight": 3.11,
+   "grade": "Běžná kvalita",
+   "start": 7000,
+   "lo": 8500,
+   "hi": 10000,
+   "bids": [
+    7000,
+    7200,
+    7400
+   ],
+   "description": "Zlatá mince ČNB 1 000 Kč (1/10 oz) s portrétem Karla IV. k výročí 1348–1998. Běžná kvalita.",
+   "images": [
+    "lot-1-009-1-000-k-1998-karel-iv-1-10-oz-b-k-1",
+    "lot-1-009-1-000-k-1998-karel-iv-1-10-oz-b-k-2"
+   ],
+   "slug": "lot-1-009-1-000-k-1998-karel-iv-1-10-oz-b-k"
+  },
+  {
+   "auction": 1,
+   "no": 10,
+   "title": "1 000 Kč · 1996 · Slezská orlice · 1/10 oz",
+   "category": "zlate-mince-cnb",
+   "year": "1996",
+   "weight": 3.11,
+   "grade": "Proof",
+   "start": 7000,
+   "lo": 8500,
+   "hi": 10000,
+   "bids": [],
+   "description": "Zlatá mince ČNB 1 000 Kč (1/10 oz) z řady zemských znaků se slezskou orlicí a nápisem MONETA AVREA SILESIAE. V kapsli.",
+   "images": [
+    "lot-1-010-1-000-k-1996-slezsk-orlice-1-10-oz-1",
+    "lot-1-010-1-000-k-1996-slezsk-orlice-1-10-oz-2"
+   ],
+   "slug": "lot-1-010-1-000-k-1996-slezsk-orlice-1-10-oz"
+  },
+  {
+   "auction": 1,
+   "no": 11,
+   "title": "Dukát sv. Václav · 2024 · NGC MS 69",
+   "category": "dukaty",
+   "year": "2024",
+   "weight": 3.49,
+   "grade": "NGC MS 69",
+   "start": 8000,
+   "lo": 9500,
+   "hi": 11000,
+   "bids": [
+    8000,
+    8200
+   ],
+   "description": "Svatováclavský dukát 2024 v certifikovaném pouzdře NGC, známka MS 69.",
+   "images": [
+    "lot-1-011-dukt-sv-vclav-2024-ngc-ms-69-1",
+    "lot-1-011-dukt-sv-vclav-2024-ngc-ms-69-2"
+   ],
+   "slug": "lot-1-011-dukt-sv-vclav-2024-ngc-ms-69"
+  },
+  {
+   "auction": 1,
+   "no": 12,
+   "title": "Sada 4 zlatých mincí ŠKODA · 110 R, Favorit, Felicia, Octavia · proof",
+   "category": "sberatelske-razby",
+   "year": "2025",
+   "weight": 31.12,
+   "grade": "Proof",
+   "start": 76000,
+   "lo": 84000,
+   "hi": 92000,
+   "bids": [
+    76000,
+    78000
+   ],
+   "description": "Kompletní čtveřice zlatých mincí z cyklu Škoda – 110 R Coupé (1970–1980), Favorit (1987–1994), Felicia (1959–1964) a Octavia (1996–2000). Společný rub s motivem volantu.",
+   "images": [
+    "lot-1-012-sada-4-zlatch-minc-koda-110-r-favorit-fe-1",
+    "lot-1-012-sada-4-zlatch-minc-koda-110-r-favorit-fe-2",
+    "lot-1-012-sada-4-zlatch-minc-koda-110-r-favorit-fe-3",
+    "lot-1-012-sada-4-zlatch-minc-koda-110-r-favorit-fe-4",
+    "lot-1-012-sada-4-zlatch-minc-koda-110-r-favorit-fe-5"
+   ],
+   "slug": "lot-1-012-sada-4-zlatch-minc-koda-110-r-favorit-fe"
+  }
+ ]
+}

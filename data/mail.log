@@ -1,0 +1,34 @@
+2026-12-17T19:41:07+01:00 [FAILED] jan@example.cz | Objednávka č. 2600001 – U Tří dukátů
+Dobrý den,
+
+děkujeme za objednávku č. 2600001.
+
+1× Město Tábor · 5 000 Kč · 2025 · proof … 45 900 Kč
+
+Doprava: Zásilkovna – výdejní místo … 0 Kč
+Platba: Dobírka … 49 Kč
+Celkem: 45 949 Kč
+
+Stav objednávky: http://127.0.0.1:8099/objednavka/2600001?t=e15feded61a9152465eae8ad9d63d840
+
+U Tří dukátů
++420 596 000 000
+
+-----
+2026-12-17T19:41:07+01:00 [FAILED] info@utridukatu.cz | Nová objednávka č. 2600001
+Dobrý den,
+
+děkujeme za objednávku č. 2600001.
+
+1× Město Tábor · 5 000 Kč · 2025 · proof … 45 900 Kč
+
+Doprava: Zásilkovna – výdejní místo … 0 Kč
+Platba: Dobírka … 49 Kč
+Celkem: 45 949 Kč
+
+Stav objednávky: http://127.0.0.1:8099/objednavka/2600001?t=e15feded61a9152465eae8ad9d63d840
+
+U Tří dukátů
++420 596 000 000
+
+-----

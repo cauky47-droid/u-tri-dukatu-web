@@ -1,0 +1,1 @@
+<section class="wrap narrow center pad"><p class="eyebrow">Chyba 404</p><h1>Tuto stránku jsme nenašli</h1><p>Odkaz je možná zastaralý nebo položka už není v nabídce.</p><p><a class="btn" href="<?= url('obchod') ?>">Do obchodu</a> <a class="btn btn-ghost" href="<?= url('aukce') ?>">Aktuální aukce</a></p></section>

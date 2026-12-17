@@ -1,0 +1,106 @@
+<?php
+// Schéma databáze a migrace. Verze 2 = nový portál (obchod + aukce + objednávky).
+
+function migrate(PDO $pdo): void {
+  $sqlite = is_sqlite();
+  $ai = $sqlite ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT AUTO_INCREMENT PRIMARY KEY';
+  $t = $sqlite ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_czech_ci';
+  $pdo->exec("CREATE TABLE IF NOT EXISTS settings(k VARCHAR(64) PRIMARY KEY, v TEXT)$t");
+  $ver = (int)($pdo->query("SELECT v FROM settings WHERE k='schema_version'")->fetchColumn() ?: 0);
+  if ($ver >= SCHEMA_VERSION) return;
+
+  // Původní demo tabulky front-endu v1 mají jiný tvar – katalog se načítá znovu. Účty zůstávají.
+  if ($ver < 2) foreach (['bids', 'lots', 'auctions', 'products', 'sessions'] as $old) $pdo->exec("DROP TABLE IF EXISTS $old");
+
+  $pdo->exec("CREATE TABLE IF NOT EXISTS users(id $ai, login VARCHAR(190) UNIQUE, pass_hash VARCHAR(255), alias VARCHAR(40), created_at VARCHAR(30))$t");
+  $cols = ['email' => 'VARCHAR(190)', 'name' => 'VARCHAR(120)', 'phone' => 'VARCHAR(40)', 'street' => 'VARCHAR(160)', 'city' => 'VARCHAR(100)', 'zip' => 'VARCHAR(12)',
+    'country' => "VARCHAR(2) DEFAULT 'CZ'", 'company' => 'VARCHAR(160)', 'ico' => 'VARCHAR(20)', 'dic' => 'VARCHAR(20)', 'newsletter' => 'INT DEFAULT 0', 'blocked' => 'INT DEFAULT 0'];
+  foreach ($cols as $c => $def) {
+    try { $pdo->query("SELECT $c FROM users LIMIT 1"); } catch (Throwable $e) { $pdo->exec("ALTER TABLE users ADD COLUMN $c $def"); }
+  }
+  // Převzetí adres z tabulky profiles (v1)
+  try {
+    foreach ($pdo->query('SELECT * FROM profiles')->fetchAll() as $p)
+      $pdo->prepare('UPDATE users SET name=?, street=?, city=?, zip=?, phone=?, email=COALESCE(email, ?) WHERE id=?')
+        ->execute([$p['full_name'], $p['street'], $p['city'], $p['zip'], $p['phone'], $p['email'], $p['user_id']]);
+  } catch (Throwable $e) { /* tabulka neexistuje */ }
+
+  $q = [
+    "CREATE TABLE IF NOT EXISTS categories(id $ai, slug VARCHAR(80) UNIQUE, name VARCHAR(120), intro TEXT, sort INT DEFAULT 0)$t",
+    "CREATE TABLE IF NOT EXISTS products(id $ai, slug VARCHAR(190) UNIQUE, name VARCHAR(255), category VARCHAR(80), yr VARCHAR(20), issuer VARCHAR(120), mint VARCHAR(120),
+      weight_g DOUBLE DEFAULT 0, fineness VARCHAR(40), diameter VARCHAR(20), grade VARCHAR(60), mintage VARCHAR(60), price_czk INT DEFAULT 0, stock INT DEFAULT 0,
+      badge VARCHAR(40), preorder INT DEFAULT 0, featured INT DEFAULT 0, active INT DEFAULT 1, description TEXT, images TEXT, created_at VARCHAR(30))$t",
+    "CREATE TABLE IF NOT EXISTS auctions(id $ai, no INT UNIQUE, title VARCHAR(255), intro TEXT, starts_at VARCHAR(30), ends_at VARCHAR(30), published INT DEFAULT 1)$t",
+    "CREATE TABLE IF NOT EXISTS lots(id $ai, auction_id INT, lot_no INT, slug VARCHAR(190), title VARCHAR(255), category VARCHAR(80), yr VARCHAR(20), weight_g DOUBLE DEFAULT 0,
+      grade VARCHAR(60), description TEXT, images TEXT, start_czk INT, est_low INT, est_high INT, ends_at VARCHAR(30), closed INT DEFAULT 0,
+      winner_id INT NULL, hammer_czk INT NULL, order_id INT NULL)$t",
+    "CREATE TABLE IF NOT EXISTS maxbids(id $ai, lot_id INT, user_id INT, max_czk INT, created_at VARCHAR(30))$t",
+    "CREATE TABLE IF NOT EXISTS bids(id $ai, lot_id INT, user_id INT, amount INT, auto INT DEFAULT 0, created_at VARCHAR(30))$t",
+    "CREATE TABLE IF NOT EXISTS watchlist(user_id INT, lot_id INT, PRIMARY KEY(user_id, lot_id))$t",
+    "CREATE TABLE IF NOT EXISTS orders(id $ai, code VARCHAR(20) UNIQUE, token VARCHAR(40), user_id INT NULL, status VARCHAR(20), email VARCHAR(190), phone VARCHAR(40),
+      name VARCHAR(120), company VARCHAR(160), ico VARCHAR(20), dic VARCHAR(20), street VARCHAR(160), city VARCHAR(100), zip VARCHAR(12), country VARCHAR(2),
+      d_name VARCHAR(120), d_street VARCHAR(160), d_city VARCHAR(100), d_zip VARCHAR(12),
+      shipping_code VARCHAR(30), shipping_name VARCHAR(160), shipping_price INT, pickup_point VARCHAR(255),
+      payment_code VARCHAR(30), payment_name VARCHAR(160), payment_price INT, items_total INT, total INT, note TEXT, admin_note TEXT, tracking VARCHAR(80),
+      created_at VARCHAR(30), paid_at VARCHAR(30))$t",
+    "CREATE TABLE IF NOT EXISTS order_items(id $ai, order_id INT, kind VARCHAR(10), ref_id INT, name VARCHAR(255), image VARCHAR(190), unit_price INT, qty INT)$t",
+    "CREATE TABLE IF NOT EXISTS order_log(id $ai, order_id INT, status VARCHAR(20), note VARCHAR(255), created_at VARCHAR(30))$t",
+  ];
+  foreach ($q as $s) $pdo->exec($s);
+  foreach (['CREATE INDEX idx_lots_auction ON lots(auction_id)', 'CREATE INDEX idx_bids_lot ON bids(lot_id)', 'CREATE INDEX idx_maxbids_lot ON maxbids(lot_id)', 'CREATE INDEX idx_items_order ON order_items(order_id)'] as $ix) {
+    try { $pdo->exec($ix); } catch (Throwable $e) { /* existuje */ }
+  }
+  if ($ver < 2) seed_catalog($pdo);
+  $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
+  $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
+}
+
+function seed_catalog(PDO $pdo): void {
+  $c = json_decode(file_get_contents(__DIR__ . '/catalog.json'), true);
+  foreach (['order_items', 'bids', 'maxbids', 'watchlist', 'lots', 'auctions', 'products', 'categories'] as $tb) $pdo->exec("DELETE FROM $tb");
+  $ins = $pdo->prepare('INSERT INTO categories(slug, name, intro, sort) VALUES(?,?,?,?)');
+  foreach ($c['categories'] as $i => $r) $ins->execute([$r['slug'], $r['name'], $r['intro'], $i]);
+
+  $ins = $pdo->prepare('INSERT INTO products(slug,name,category,yr,issuer,mint,weight_g,fineness,diameter,grade,mintage,price_czk,stock,badge,preorder,featured,active,description,images,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?)');
+  $n = count($c['products']);
+  foreach ($c['products'] as $i => $r) {
+    $ins->execute([$r['slug'], $r['name'], $r['category'], $r['year'], $r['issuer'], $r['mint'], $r['weight'], $r['fineness'], $r['diameter'], $r['grade'], $r['mintage'] ?? '',
+      $r['price'], $r['stock'], $r['badge'] ?? '', $r['preorder'] ?? 0, $r['featured'] ?? 0, $r['description'], json_encode($r['images']), db_now(time() - ($n - $i) * 3600)]);
+  }
+
+  // Demo dražitelé – mají náhodné heslo, nelze se za ně přihlásit.
+  $demo = [];
+  foreach (['Sběratel z Brna', 'Numis_Plzeň', 'dukátník'] as $k => $alias) {
+    $login = 'demo' . ($k + 1) . '@utridukatu.invalid';
+    $id = $pdo->query('SELECT id FROM users WHERE login=' . $pdo->quote($login))->fetchColumn();
+    if (!$id) {
+      $pdo->prepare('INSERT INTO users(login, email, pass_hash, alias, created_at, name) VALUES(?,?,?,?,?,?)')->execute([$login, $login, password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT), $alias, db_now(), $alias]);
+      $id = $pdo->lastInsertId();
+    }
+    $demo[] = (int)$id;
+  }
+  $insA = $pdo->prepare('INSERT INTO auctions(no, title, intro, starts_at, ends_at, published) VALUES(?,?,?,?,?,1)');
+  $aid = [];
+  foreach ($c['auctions'] as $a) {
+    $end = strtotime('today 19:00') + $a['days_end'] * 86400;
+    $insA->execute([$a['no'], $a['title'], $a['intro'], db_now(strtotime('today 10:00') + $a['days_start'] * 86400), db_now($end)]);
+    $aid[$a['no']] = [(int)$pdo->lastInsertId(), $end];
+  }
+  $insL = $pdo->prepare('INSERT INTO lots(auction_id, lot_no, slug, title, category, yr, weight_g, grade, description, images, start_czk, est_low, est_high, ends_at, closed) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)');
+  $insB = $pdo->prepare('INSERT INTO bids(lot_id, user_id, amount, auto, created_at) VALUES(?,?,?,?,?)');
+  $insM = $pdo->prepare('INSERT INTO maxbids(lot_id, user_id, max_czk, created_at) VALUES(?,?,?,?)');
+  foreach ($c['lots'] as $l) {
+    [$auctionId, $end] = $aid[$l['auction']];
+    $insL->execute([$auctionId, $l['no'], slugify($l['title']), $l['title'], $l['category'], $l['year'], $l['weight'], $l['grade'], $l['description'], json_encode($l['images']),
+      $l['start'], $l['lo'], $l['hi'], db_now($end + ($l['no'] - 1) * 60)]);
+    $lotId = (int)$pdo->lastInsertId();
+    $nb = count($l['bids']); $last = [];
+    foreach ($l['bids'] as $i => $amt) {
+      $u = $demo[$i % 3];
+      $ts = db_now(time() - ($nb - $i) * 4 * 3600);
+      $insB->execute([$lotId, $u, $amt, 0, $ts]);
+      $last[$u] = [$amt, $ts];
+    }
+    foreach ($last as $u => [$amt, $ts]) $insM->execute([$lotId, $u, $amt, $ts]);
+  }
+}

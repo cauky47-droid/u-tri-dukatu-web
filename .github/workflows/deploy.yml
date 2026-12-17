@@ -25,5 +25,4 @@ jobs:
             install.php
             api/config.php
             data/**
-            image-*.jpg
-            [0-9]*.jpg
+            _zdroje/**
