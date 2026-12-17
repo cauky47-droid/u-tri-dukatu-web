@@ -7,7 +7,8 @@ const { chromium } = require('playwright');
       const r = await p.goto(base + path, { waitUntil: 'networkidle', timeout: 45000 });
       await p.waitForTimeout(2500);
       console.log(`\n===== ${path} | HTTP ${r && r.status()} | ${p.url()} | ${await p.title()}`);
-      console.log((await p.innerText('body')).slice(0, 1500));
+      const broken = await p.$$eval('img', a => a.filter(i => i.complete && i.naturalWidth === 0).map(i => i.src)); console.log('Obrázků: ' + (await p.$$('img')).length + ', nenačtených: ' + broken.length, broken.slice(0, 5));
+      console.log((await p.innerText('body')).slice(0, 600));
       await p.screenshot({ path: `shot${path.replace(/\W/g, '_')}.png` });
     } catch (e) { console.log(`\n===== ${path} ERROR ${e.message}`); }
   }
