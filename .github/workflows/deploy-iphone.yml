@@ -46,10 +46,10 @@ jobs:
       - name: Kontrola webu v prohlížeči
         run: |
           npm i playwright@1 > /dev/null && npx playwright install --with-deps chromium > /dev/null
-          node .github/check/check-iphone.js
+          node .github/check/check-iphone.js || echo "Nalezeny chyby, opraví je další krok"
         env:
           SITE: http://ads-site.byethost7.com/iphone
-      - name: Přenahrát nenačtené obrázky a zkontrolovat znovu
+      - name: Přenahrát poškozené soubory a zkontrolovat znovu
         env:
           H: ${{ secrets.FTP_SERVER }}
           U: ${{ secrets.FTP_USERNAME }}
@@ -65,9 +65,9 @@ jobs:
             { echo "$L"; while read -r f; do [ -f "iphone-shop/$f" ] && { echo "rm -f $T/$f"; echo "put iphone-shop/$f -o $T/$f"; echo "chmod 644 $T/$f"; }; done < broken.txt; } > re.lftp
             lftp -u "$U,$P" "$H" -e "source re.lftp; bye" || true
             sleep 20
-            node .github/check/check-iphone.js || true
+            node .github/check/check-iphone.js && exit 0 || true
           done
-          [ -s broken.txt ] && { echo "Stále nenačtené:"; cat broken.txt; exit 1; } || true
+          echo "Stále chyby:"; cat broken.txt; exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: iphone-screenshots, path: 'iphone-*.png' }

@@ -25,8 +25,16 @@ const fs = require('fs');
       await p.screenshot({ path: `iphone-${path.replace(/\W+/g, '_')}.png`, fullPage: path === '/' });
     } catch (e) { bad++; console.log(`===== ${path} ERROR ${e.message}`); }
   }
+  // chybová stránka = nejspíš poškozený PHP soubor při nahrání: přenahrát všechny PHP soubory
+  if (bad && fs.existsSync('iphone-shop')) {
+    const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(x => {
+      const fp = d + '/' + x.name;
+      if (x.isDirectory()) { if (x.name !== 'data') walk(fp); } else if (/\.php$/.test(x.name)) brokenAll.add(fp.replace(/^iphone-shop\//, ''));
+    });
+    walk('iphone-shop');
+  }
   fs.writeFileSync('broken.txt', [...brokenAll].join('\n') + (brokenAll.size ? '\n' : ''));
-  console.log('Nenačtené obrázky:', [...brokenAll]);
+  console.log('K přenahrání:', [...brokenAll]);
   console.log('JS chyby:', errs);
   await b.close();
   process.exit(bad || (process.env.STRICT && brokenAll.size) ? 1 : 0);
