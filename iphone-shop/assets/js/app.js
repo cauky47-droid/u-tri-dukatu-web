@@ -182,4 +182,42 @@
   Array.prototype.forEach.call(document.querySelectorAll('select[data-autosubmit]'), function (s) {
     s.addEventListener('change', function () { if (s.form) s.form.submit(); });
   });
+  // (e) detail: spodní nákupní lišta (mobil), navigace sekcí, skupiny parametrů
+  var bar = document.querySelector('[data-buybar]');
+  var row = document.querySelector('[data-buy-row]');
+  if (bar && row && 'IntersectionObserver' in window) {
+    var bPrice = bar.querySelector('[data-buybar-price]');
+    var bBtn = bar.querySelector('[data-buybar-btn]');
+    var mPrice = document.querySelector('[data-price]');
+    var mBtn = document.querySelector('[data-add]');
+    var sync = function () {
+      if (mPrice && bPrice) bPrice.textContent = mPrice.textContent;
+      if (mBtn && bBtn) { bBtn.disabled = mBtn.disabled; bBtn.textContent = mBtn.disabled ? 'Vyprodáno' : 'Do košíku'; }
+    };
+    if (vform) vform.addEventListener('change', function () { setTimeout(sync, 0); });
+    sync();
+    new IntersectionObserver(function (en) {
+      var past = !en[0].isIntersecting && en[0].boundingClientRect.top < 0;
+      bar.classList.toggle('is-on', past);
+      bar.setAttribute('aria-hidden', past ? 'false' : 'true');
+      bBtn.tabIndex = past ? 0 : -1;
+    }).observe(row);
+  }
+  var secLinks = document.querySelectorAll('.pdp-nav a');
+  if (secLinks.length && 'IntersectionObserver' in window) {
+    var secObs = new IntersectionObserver(function (en) {
+      en.forEach(function (x) {
+        if (!x.isIntersecting) return;
+        Array.prototype.forEach.call(secLinks, function (a) { a.classList.toggle('is-active', a.getAttribute('href') === '#' + x.target.id); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    Array.prototype.forEach.call(secLinks, function (a) { var t = document.querySelector(a.getAttribute('href')); if (t) secObs.observe(t); });
+  }
+  var groups = document.querySelectorAll('[data-spec-group]');
+  if (groups.length && window.matchMedia) {
+    var mq = window.matchMedia('(min-width: 761px)');
+    var setGroups = function () { if (mq.matches) Array.prototype.forEach.call(groups, function (g) { g.open = true; }); };
+    setGroups();
+    if (mq.addEventListener) mq.addEventListener('change', setGroups);
+  }
 })();

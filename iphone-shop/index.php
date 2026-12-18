@@ -120,7 +120,7 @@ render_header('', '', ['canonical' => '/', 'body_class' => $hero ? 'has-hero' : 
         </thead>
         <tbody>
           <?php foreach (['Displej', 'Čip', 'Fotoaparát', 'Odolnost'] as $r): ?>
-          <tr><th scope="row"><?= e($r) ?></th><?php foreach ($phones as $p): $sp = parse_specs($p['specs']); ?><td><?= e($sp[$r] ?? '–') ?></td><?php endforeach; ?></tr>
+          <tr><th scope="row"><?= e($r) ?></th><?php foreach ($phones as $p): $sp = compare_specs($p); ?><td><?= e($sp[$r] ?? '–') ?></td><?php endforeach; ?></tr>
           <?php endforeach; ?>
           <tr><th scope="row">Barvy</th><?php foreach ($phones as $p): ?><td><span class="dots"><?php foreach (($colors[$p['id']] ?? []) as $c): ?><i style="--c:<?= e($c['color_hex']) ?>" title="<?= e($c['color']) ?>"></i><?php endforeach; ?></span></td><?php endforeach; ?></tr>
           <tr class="cmp-price"><th scope="row">Cena</th><?php foreach ($phones as $p): ?><td><span>od <strong><?= e(money($p['min_price'])) ?></strong></span><a class="btn btn-small" href="<?= e(url('product.php?p=' . $p['slug'])) ?>">Vybrat<span class="sr"> <?= e($p['name']) ?></span></a></td><?php endforeach; ?></tr>

@@ -26,6 +26,8 @@ foreach ($variants as $v) {
 $prices = array_column($variants, 'price');
 $totalStock = array_sum(array_column($variants, 'stock'));
 $specs = parse_specs($p['specs']);
+$info = $isAcc ? null : phone_content($p['slug']);
+$infoBox = 'iPhone, kabel USB-C (1 m), dokumentace. Nabíjecí adaptér není součástí balení.';
 
 // související produkty
 if ($isAcc) {
@@ -64,7 +66,7 @@ if ($prices) {
 $head = '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>';
 $catSlug = array_search($p['category'], category_slugs());
 
-render_header($p['name'], $p['tagline'] . ' Skladem, česká záruka 24 měsíců.', ['canonical' => '/product.php?p=' . $p['slug'], 'head' => $head]);
+render_header($p['name'], $p['tagline'] . ' Skladem, česká záruka 24 měsíců.', ['canonical' => '/product.php?p=' . $p['slug'], 'head' => $head, 'body_class' => 'page-pdp']);
 ?>
 <div class="wrap">
   <nav class="crumbs" aria-label="Drobečková navigace"><a href="<?= e(url('/')) ?>">Obchod</a><span aria-hidden="true">/</span><a href="<?= e(url('/?kat=' . $catSlug)) ?>#katalog"><?= e(categories()[$p['category']] ?? '') ?></a><span aria-hidden="true">/</span><span aria-current="page"><?= e($p['name']) ?></span></nav>
@@ -72,6 +74,15 @@ render_header($p['name'], $p['tagline'] . ' Skladem, česká záruka 24 měsíc�
     <div class="empty"><h1><?= e($p['name']) ?></h1><p>Tento produkt teď není v nabídce.</p><p><a class="btn" href="<?= e(url('/')) ?>#katalog">Zpět na nabídku</a></p></div>
   <?php else: ?>
   <div class="pdp<?= $isAcc ? ' pdp-acc' : '' ?>">
+    <header class="pdp-head">
+      <p class="eyebrow"><?= $isAcc ? e($p['brand']) . ' · ' . e($p['series']) : 'iPhone · ' . e($p['series']) ?></p>
+      <h1><?= e($p['name']) ?></h1>
+      <p class="lead"><?= e($p['tagline']) ?></p>
+      <?php if ($info): ?>
+      <ul class="pdp-chips"><?php foreach (array_slice($info['keyfacts'], 0, 4) as $kf): ?><li><strong><?= e($kf[0]) ?></strong> <?= e($kf[1]) ?></li><?php endforeach; ?></ul>
+      <?php endif; ?>
+    </header>
+
     <div class="stage" style="--tint:<?= e($default['color_hex']) ?>">
       <div class="art art-big" data-name="<?= e($p['name']) ?>"><?= product_art(['image' => $default['image'] ?: $p['image'], 'body_type' => $p['body_type']], $default['color_hex'], $p['name'] . ' – ' . $default['color'], false) ?></div>
       <?php if (count($thumbs) > 1): ?>
@@ -84,24 +95,10 @@ render_header($p['name'], $p['tagline'] . ' Skladem, česká záruka 24 měsíc�
     </div>
 
     <div class="buy">
-      <p class="eyebrow"><?= $isAcc ? e($p['brand']) . ' · ' . e($p['series']) : 'iPhone · ' . e($p['series']) ?></p>
-      <h1><?= e($p['name']) ?></h1>
-      <p class="lead"><?= e($p['tagline']) ?></p>
-
-      <form method="post" action="<?= e(url('cart.php')) ?>" data-variant-form>
+      <form method="post" action="<?= e(url('cart.php')) ?>" id="buy-form" data-variant-form>
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="add">
         <input type="hidden" name="product_id" value="<?= (int)$p['id'] ?>">
-
-        <fieldset class="opt"<?= count($storages) < 2 ? ' hidden' : '' ?>>
-          <legend><?= e($p['opt1_label']) ?></legend>
-          <div class="pills">
-            <?php foreach (array_keys($storages) as $s): ?>
-            <label class="pill"><input type="radio" name="storage" value="<?= e($s) ?>" <?= $s === $default['storage'] ? 'checked' : '' ?>><span><?= e($s) ?></span></label>
-            <?php endforeach; ?>
-          </div>
-        </fieldset>
-        <?php if (count($storages) < 2): ?><p class="opt-single"><span><?= e($p['opt1_label']) ?></span><strong><?= e($default['storage']) ?></strong></p><?php endif; ?>
 
         <fieldset class="opt"<?= count($colors) < 2 ? ' hidden' : '' ?>>
           <legend><?= e($p['opt2_label']) ?> <span data-color-name><?= e($default['color']) ?></span></legend>
@@ -111,14 +108,29 @@ render_header($p['name'], $p['tagline'] . ' Skladem, česká záruka 24 měsíc�
             <?php endforeach; ?>
           </div>
         </fieldset>
-        <?php if (count($colors) < 2): ?><p class="opt-single"><span><?= e($p['opt2_label']) ?></span><strong><?= e($default['color']) ?></strong></p><?php endif; ?>
+
+        <fieldset class="opt"<?= count($storages) < 2 ? ' hidden' : '' ?>>
+          <legend><?= e($p['opt1_label']) ?></legend>
+          <div class="pills">
+            <?php foreach (array_keys($storages) as $s): ?>
+            <label class="pill"><input type="radio" name="storage" value="<?= e($s) ?>" <?= $s === $default['storage'] ? 'checked' : '' ?>><span><?= e($s) ?></span></label>
+            <?php endforeach; ?>
+          </div>
+        </fieldset>
+
+        <?php if (count($storages) < 2 || count($colors) < 2): ?>
+        <dl class="opt-single">
+          <?php if (count($storages) < 2): ?><div><dt><?= e($p['opt1_label']) ?></dt><dd><?= e($default['storage']) ?></dd></div><?php endif; ?>
+          <?php if (count($colors) < 2): ?><div><dt><?= e($p['opt2_label']) ?></dt><dd><?= e($default['color']) ?></dd></div><?php endif; ?>
+        </dl>
+        <?php endif; ?>
 
         <div class="buy-box">
           <div class="buy-price">
             <p class="price-big" data-price><?= e(money($default['price'])) ?></p>
             <p class="stock <?= $default['stock'] <= 0 ? 'out' : ($default['stock'] <= 2 ? 'low' : 'ok') ?>" data-stock role="status"><?= $default['stock'] <= 0 ? 'Vyprodáno' : ($default['stock'] <= 2 ? 'Poslední ' . (int)$default['stock'] . ' ks skladem' : 'Skladem') ?></p>
           </div>
-          <div class="buy-row">
+          <div class="buy-row" data-buy-row>
             <label class="sr" for="qty">Počet kusů</label>
             <select id="qty" name="qty"><?php for ($i = 1; $i <= max(1, min(5, (int)$default['stock'])); $i++): ?><option><?= $i ?></option><?php endfor; ?></select>
             <button class="btn btn-wide" type="submit" data-add <?= $default['stock'] <= 0 ? 'disabled' : '' ?>>Přidat do košíku</button>
@@ -129,13 +141,63 @@ render_header($p['name'], $p['tagline'] . ' Skladem, česká záruka 24 měsíc�
       <script type="application/json" id="variants-json"><?= json_encode($json, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
 
       <ul class="assure">
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Doručení za 1–2 pracovní dny</li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/></svg>Záruka 24 měsíců, vrácení do 14 dnů</li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><?= $isAcc ? 'Originální balení, ověřená kompatibilita' : 'Nový, zapečetěný, s českou fakturou' ?></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span><strong>Doručení za 1–2 dny</strong>Zásilkovna, PPL nebo osobně</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/></svg><span><strong>Záruka 24 měsíců</strong>Vrácení do 14 dnů bez udání důvodu</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span><strong><?= $isAcc ? 'Originální balení' : 'Nový a zapečetěný' ?></strong><?= $isAcc ? 'Ověřená kompatibilita' : 'Česká distribuce a faktura' ?></span></li>
       </ul>
     </div>
   </div>
+  <?php endif; ?>
+</div>
 
+<?php if ($variants && $info): ?>
+<nav class="pdp-nav" aria-label="Sekce stránky">
+  <div class="wrap pdp-nav-in">
+    <strong><?= e($p['name']) ?></strong>
+    <a href="#prehled">Přehled</a><a href="#co-umi">Co umí</a><a href="#parametry">Parametry</a><?php if ($related): ?><a href="#prislusenstvi">Příslušenství</a><?php endif; ?>
+  </div>
+</nav>
+
+<section class="facts" id="prehled" aria-label="Klíčové parametry">
+  <div class="wrap">
+    <ul class="facts-list"><?php foreach ($info['keyfacts'] as $kf): ?><li><strong><?= e($kf[0]) ?></strong><span><?= e($kf[1]) ?></span></li><?php endforeach; ?></ul>
+  </div>
+</section>
+
+<section class="pdp-sec" id="co-umi" aria-labelledby="cu-h">
+  <div class="wrap">
+    <div class="intro">
+      <div><p class="kicker">Co umí</p><h2 id="cu-h"><?= e($p['tagline']) ?></h2></div>
+      <div class="intro-text"><?php foreach ($info['intro'] as $para): ?><p><?= e($para) ?></p><?php endforeach; ?></div>
+    </div>
+    <ul class="features">
+      <?php foreach ($info['features'] as $ft): ?>
+      <li><span class="ft-ico"><?= feature_icon($ft[0]) ?></span><h3><?= e($ft[1]) ?></h3><p><?= e($ft[2]) ?></p></li>
+      <?php endforeach; ?>
+    </ul>
+  </div>
+</section>
+
+<section class="pdp-sec pdp-specs" id="parametry" aria-labelledby="par-h">
+  <div class="wrap">
+    <div class="section-head"><div><p class="kicker">Technické údaje</p><h2 id="par-h">Kompletní parametry</h2></div></div>
+    <div class="spec-groups">
+      <?php $gi = 0; foreach ($info['specs'] as $group => $rows): $gi++; ?>
+      <details class="spec-group"<?= $gi <= 2 ? ' open' : '' ?> data-spec-group>
+        <summary><h3><?= e($group) ?></h3><span class="chev" aria-hidden="true"></span></summary>
+        <dl><?php foreach ($rows as $r): ?><div><dt><?= e($r[0]) ?></dt><dd><?= e($r[1]) ?></dd></div><?php endforeach; ?></dl>
+      </details>
+      <?php endforeach; ?>
+      <details class="spec-group" data-spec-group>
+        <summary><h3>Obsah balení</h3><span class="chev" aria-hidden="true"></span></summary>
+        <p class="box-note"><?= e($infoBox) ?></p>
+      </details>
+    </div>
+    <p class="muted small spec-foot">Údaje vycházejí z oficiálních informací výrobce. Výdrž baterie se liší podle nastavení a způsobu používání.</p>
+  </div>
+</section>
+<?php elseif ($variants): ?>
+<div class="wrap">
   <div class="detail">
     <section>
       <p class="kicker">Popis</p>
@@ -150,9 +212,12 @@ render_header($p['name'], $p['tagline'] . ' Skladem, česká záruka 24 měsíc�
     </section>
     <?php endif; ?>
   </div>
+</div>
+<?php endif; ?>
 
-  <?php if ($related): ?>
-  <section class="related" aria-labelledby="rel-h">
+<?php if ($variants && $related): ?>
+<section class="related" id="prislusenstvi" aria-labelledby="rel-h">
+  <div class="wrap">
     <div class="section-head"><div><p class="kicker"><?= $isAcc ? 'Kompatibilita' : 'Příslušenství' ?></p><h2 id="rel-h"><?= e($relTitle) ?></h2></div>
       <?php if (!$isAcc): ?><a class="more" href="<?= e(url('/?kat=prislusenstvi')) ?>#katalog">Všechno příslušenství</a><?php endif; ?></div>
     <ul class="acc-grid">
@@ -163,8 +228,16 @@ render_header($p['name'], $p['tagline'] . ' Skladem, česká záruka 24 měsíc�
       </a></li>
       <?php endforeach; ?>
     </ul>
-  </section>
-  <?php endif; ?>
-  <?php endif; ?>
+  </div>
+</section>
+<?php endif; ?>
+
+<?php if ($variants): ?>
+<div class="buybar" data-buybar aria-hidden="true">
+  <div class="buybar-in">
+    <div class="buybar-txt"><span><?= e($p['name']) ?></span><strong data-buybar-price><?= e(money($default['price'])) ?></strong></div>
+    <button class="btn" type="submit" form="buy-form" data-buybar-btn tabindex="-1" <?= $default['stock'] <= 0 ? 'disabled' : '' ?>>Do košíku</button>
+  </div>
 </div>
+<?php endif; ?>
 <?php render_footer();

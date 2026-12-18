@@ -196,6 +196,33 @@ function parse_specs($text) {
     }
     return $out;
 }
+function phone_content($slug) {
+    static $all = null;
+    if ($all === null) { $f = __DIR__ . '/phone_content.php'; $all = is_file($f) ? (array)require $f : []; }
+    return $all[$slug] ?? null;
+}
+// krátké hodnoty pro srovnávací tabulku: rozšířený obsah má přednost před DB
+function compare_specs($p) {
+    $c = phone_content($p['slug'] ?? '');
+    return ($c && !empty($c['compare'])) ? $c['compare'] + parse_specs($p['specs']) : parse_specs($p['specs']);
+}
+function feature_icon($name) {
+    $paths = [
+        'chip'    => '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
+        'display' => '<rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 5h3"/>',
+        'camera'  => '<path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.4"/>',
+        'battery' => '<rect x="3" y="7.5" width="16" height="9" rx="2"/><path d="M21 11v2"/><path d="M11.5 9.5l-2 3h3l-2 3"/>',
+        'shield'  => '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
+        'zoom'    => '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20.5 20.5l-5.4-5.4M8 10.5h5M10.5 8v5"/>',
+        'video'   => '<rect x="3" y="6.5" width="13" height="11" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/>',
+        'button'  => '<rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M17 8.5h1.5M17 13h1.5M5.5 7v3"/>',
+        'wifi'    => '<path d="M3 9.5a13 13 0 0 1 18 0M6.2 13a8.5 8.5 0 0 1 11.6 0M9.4 16.4a4 4 0 0 1 5.2 0"/><circle cx="12" cy="19.4" r=".6"/>',
+        'feather' => '<path d="M5 19L19 5M8.5 3.5h7v17h-7z"/>',
+        'ai'      => '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2"/>',
+        'usb'     => '<rect x="5" y="8" width="14" height="8" rx="4"/><path d="M9 12h6"/>',
+    ];
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' . ($paths[$name] ?? $paths['chip']) . '</svg>';
+}
 function is_cutout($src) { return substr($src, -5) === '.webp'; }
 function product_art($p, $hex, $label = '', $lazy = true) {
     $src = image_url($p['image'] ?? '');

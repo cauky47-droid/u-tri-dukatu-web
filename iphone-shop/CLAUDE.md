@@ -29,3 +29,7 @@ DALŠÍ KROKY (volitelné): QR platba (SPAYD), Zásilkovna widget, faktury PDF, 
 - `mail()` může na byethost nefungovat; objednávka je vždy v DB a v adminu.
 - Ceny a sklad v seedu jsou ukázkové, uživatel je upraví v adminu.
 - Fotky: SVG telefon je výchozí; skutečná fotka se přidá přes admin (pole `image`).
+
+## Detail iPhonu (2026-12-18)
+Rozšířený obsah (klíčové parametry, „Co umí“, kompletní parametry ve skupinách, hodnoty pro srovnání) je v `includes/phone_content.php`, klíč = slug.
+Produkt bez záznamu tam (příslušenství, nový model z adminu) používá pole description/specs z DB. Mobil: spodní nákupní lišta `.buybar`.
