@@ -1,6 +1,6 @@
 <?php $imgs = lot_images($lot); $u = current_user(); $base = url('aukce/' . $a['no'] . '/'); ?>
 <div class="wrap">
-<nav class="crumbs"><a href="<?= url('') ?>">Úvod</a><a href="<?= url('aukce') ?>">Aukce</a><a href="<?= url('aukce/' . $a['no']) ?>">Aukce č. <?= (int)$a['no'] ?></a><span>Položka <?= (int)$lot['lot_no'] ?></span></nav>
+<nav class="crumbs"><a href="<?= url('') ?>">Úvod</a><a href="<?= url('aukce') ?>">Aukce</a><a href="<?= url('aukce/' . $a['no']) ?>"><?= e($a['title']) ?></a><span>Položka <?= (int)$lot['lot_no'] ?></span></nav>
 <div class="lot-nav"><?= $prev ? '<a href="' . e($base . $prev['lot_no'] . '-' . $prev['slug']) . '">← Položka ' . (int)$prev['lot_no'] . '</a>' : '<span></span>' ?><a href="<?= url('aukce/' . $a['no']) ?>">Katalog aukce</a><?= $next ? '<a href="' . e($base . $next['lot_no'] . '-' . $next['slug']) . '">Položka ' . (int)$next['lot_no'] . ' →</a>' : '<span></span>' ?></div>
 <div class="detail">
   <div class="gallery" data-gallery>
@@ -8,7 +8,7 @@
     <?php if (count($imgs) > 1): ?><div class="g-thumbs"><?php foreach ($imgs as $i => $im): ?><button type="button" data-src="<?= img_url($im, 1200) ?>" aria-label="Fotografie <?= $i + 1 ?>"<?= $i ? '' : ' aria-current="true"' ?>><img src="<?= img_url($im) ?>" alt="" width="80" height="80" loading="lazy"></button><?php endforeach; ?></div><?php endif; ?>
   </div>
   <div class="d-info" id="prihoz">
-    <p class="eyebrow">Aukce č. <?= (int)$a['no'] ?> · položka <?= (int)$lot['lot_no'] ?></p>
+    <p class="eyebrow">Aukce · položka <?= (int)$lot['lot_no'] ?></p>
     <h1><?= e($lot['title']) ?></h1>
     <ul class="d-facts"><?php foreach (['Ročník' => $lot['yr'], 'Zachovalost' => $lot['grade'], 'Hmotnost' => grams($lot['weight_g']), 'Odhad' => czk($lot['est_low'], false) . '–' . czk($lot['est_high'])] as $k => $v) if ($v) echo '<li><span>' . $k . '</span>' . e($v) . '</li>'; ?></ul>
     <div class="bidbox" data-lot="<?= (int)$lot['id'] ?>" data-poll="<?= url('ajax/lot/' . $lot['id']) ?>">

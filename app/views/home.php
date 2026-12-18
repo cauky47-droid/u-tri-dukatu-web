@@ -9,7 +9,7 @@ if ($a) { $lots = rows('SELECT * FROM lots WHERE auction_id=? AND closed=0 ORDER
     <p class="eyebrow">Numismatický e-shop a online aukce</p>
     <h1>Zlaté mince, dukáty a&nbsp;aukce pro sběratele</h1>
     <p class="lead">Pamětní mince ČNB, sběratelské ražby České mincovny a certifikované dukáty. Každý kus osobně kontrolujeme a odesíláme pojištěně.</p>
-    <p class="hero-cta"><a class="btn btn-gold" href="<?= url('obchod') ?>">Prohlédnout nabídku</a><?php if ($a): ?> <a class="btn btn-outline-light" href="<?= url('aukce/' . $a['no']) ?>"><?= $as === 'live' ? 'Dražit v aukci č. ' . $a['no'] : 'Aukce č. ' . $a['no'] ?></a><?php endif; ?></p>
+    <p class="hero-cta"><a class="btn btn-gold" href="<?= url('obchod') ?>">Prohlédnout nabídku</a><?php if ($a): ?> <a class="btn btn-outline-light" href="<?= url('aukce/' . $a['no']) ?>"><?= $as === 'live' ? 'Dražit v aukci' : 'Aukce' ?></a><?php endif; ?></p>
   </div>
   <figure class="hero-img"><img src="<?= img_url('knize-vaclav-10000-kc-2025-proof-1', 1200) ?>" alt="Zlatá mince Kníže Václav 10 000 Kč, proof" width="560" height="560" fetchpriority="high"></figure>
 </div></section>
@@ -27,7 +27,7 @@ if ($a) { $lots = rows('SELECT * FROM lots WHERE auction_id=? AND closed=0 ORDER
 </div></section>
 <?php if ($lots): ?>
 <section class="band"><div class="wrap section">
-  <div class="sec-head"><div><p class="eyebrow">Aukce č. <?= (int)$a['no'] ?> · <?= auction_state_label($as) ?></p><h2><?= e($a['title']) ?></h2></div><a class="more" href="<?= url('aukce/' . $a['no']) ?>">Celý katalog aukce →</a></div>
+  <div class="sec-head"><div><p class="eyebrow">Aukce · <?= auction_state_label($as) ?></p><h2><?= e($a['title']) ?></h2></div><a class="more" href="<?= url('aukce/' . $a['no']) ?>">Celý katalog aukce →</a></div>
   <div class="grid"><?php foreach ($lots as $l) echo lot_card($l); ?></div>
 </div></section>
 <?php endif; ?>

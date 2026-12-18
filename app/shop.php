@@ -59,7 +59,7 @@ function cart_lines(): array {
       $l = row('SELECT l.*, a.no AS auction_no FROM lots l JOIN auctions a ON a.id=l.auction_id WHERE l.id=?', [(int)$id]);
       if (!$l || !$u || (int)$l['winner_id'] !== (int)$u['id'] || $l['order_id']) { cart_set($key, 0); continue; }
       $out[] = ['key' => $key, 'kind' => 'lot', 'id' => (int)$l['id'], 'name' => $l['title'], 'url' => lot_url($l), 'image' => json_decode($l['images'], true)[0] ?? null,
-        'meta' => 'Vydraženo v aukci č. ' . $l['auction_no'] . ', položka ' . $l['lot_no'] . ' · vč. aukční přirážky ' . (int)premium_pct() . ' %', 'unit' => lot_total_price($l), 'qty' => 1, 'max' => 1, 'error' => ''];
+        'meta' => 'Vydraženo v aukci, položka ' . $l['lot_no'] . ' · vč. aukční přirážky ' . (int)premium_pct() . ' %', 'unit' => lot_total_price($l), 'qty' => 1, 'max' => 1, 'error' => ''];
     }
   }
   return $out;

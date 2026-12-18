@@ -1,7 +1,7 @@
 <?php $s = auction_state($a); $qs = $_GET; unset($qs['route']); ?>
 <div class="wrap">
-<nav class="crumbs"><a href="<?= url('') ?>">Úvod</a><a href="<?= url('aukce') ?>">Aukce</a><span>Aukce č. <?= (int)$a['no'] ?></span></nav>
-<header class="auction-head"><div><p class="eyebrow">Aukce č. <?= (int)$a['no'] ?> · <span class="tag tag-<?= $s === 'live' ? 'live' : 'muted' ?>"><?= auction_state_label($s) ?></span></p><h1><?= e($a['title']) ?></h1><p class="lead"><?= e($a['intro']) ?></p></div>
+<nav class="crumbs"><a href="<?= url('') ?>">Úvod</a><a href="<?= url('aukce') ?>">Aukce</a><span><?= e($a['title']) ?></span></nav>
+<header class="auction-head"><div><p class="eyebrow">Aukce · <span class="tag tag-<?= $s === 'live' ? 'live' : 'muted' ?>"><?= auction_state_label($s) ?></span></p><h1><?= e($a['title']) ?></h1><p class="lead"><?= e($a['intro']) ?></p></div>
 <dl class="auction-facts"><div><dt><?= $s === 'upcoming' ? 'Začátek' : 'Zahájena' ?></dt><dd><?= dt($a['starts_at']) ?></dd></div><div><dt>Uzavírání položek</dt><dd>od <?= dt($a['ends_at']) ?></dd></div><div><dt>Aukční přirážka</dt><dd><?= (int)premium_pct() ?> %</dd></div>
 <?php if ($s === 'live'): ?><div><dt>Do konce první položky</dt><dd class="countdown big" data-end="<?= strtotime($a['ends_at']) ?>"></dd></div><?php endif; ?></dl></header>
 <?php if (!current_user() && $s !== 'closed'): ?><p class="note">Pro dražení se <a href="<?= url('prihlaseni?next=' . rawurlencode(url('aukce/' . $a['no']))) ?>">přihlaste</a> nebo si <a href="<?= url('registrace') ?>">založte účet</a> – trvá to minutu. <a href="<?= url('stranka/jak-drazit') ?>">Jak dražit?</a></p><?php endif; ?>

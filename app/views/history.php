@@ -16,7 +16,7 @@ $auctions = []; foreach ($lots as $l) $auctions[$l['auction_no']] = $l['auction_
   <div><dt>Položek</dt><dd><?= count($lots) ?></dd></div>
   <div><dt>Prodáno</dt><dd><?= count($sold) ?> <small>(<?= round(count($sold) / count($lots) * 100) ?> %)</small></dd></div>
   <div><dt>Nejvyšší cena</dt><dd><?= czk($top) ?></dd></div>
-  <div><dt>Aukce</dt><dd><?php foreach ($auctions as $no => $t): ?><a href="<?= url('aukce/' . $no) ?>">č. <?= (int)$no ?></a> <?php endforeach; ?></dd></div>
+  <div><dt>Aukce</dt><dd><?php foreach ($auctions as $no => $t): ?><a href="<?= url('aukce/' . $no) ?>">Výsledky</a> <?php endforeach; ?></dd></div>
 </dl>
 <nav class="era-nav" aria-label="Období"><?php foreach ($eras as $k => $er) if (!empty($by[$k])): ?><a href="#<?= $k ?>"><?= e($er[0]) ?> <span><?= count($by[$k]) ?></span></a><?php endif; ?></nav>
 <?php foreach ($eras as $k => $er) if (!empty($by[$k])): ?>

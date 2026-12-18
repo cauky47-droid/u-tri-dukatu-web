@@ -115,6 +115,16 @@ function migrate(PDO $pdo): void {
     convert_ended_auctions($pdo, 0.21);
     $pdo->prepare('UPDATE categories SET intro=? WHERE slug=?')->execute(['Pražské groše, tolary a zlaté dukáty od středověku po první republiku – sběratelské kusy z našich proběhlých aukcí, nyní skladem.', 'historicke-mince']);
   }
+  if ($ver < 14) {
+    // v14: probíhající aukce – aktuální cena (příhozy i limity) o 35 % nižší
+    foreach ($pdo->query('SELECT id, start_czk FROM lots WHERE closed=0')->fetchAll() as $l) {
+      $id = (int)$l['id'];
+      foreach ($pdo->query("SELECT id, amount FROM bids WHERE lot_id=$id")->fetchAll() as $b) $pdo->prepare('UPDATE bids SET amount=? WHERE id=?')->execute([(int)(round($b['amount'] * 0.65 / 100) * 100), $b['id']]);
+      foreach ($pdo->query("SELECT user_id, max_czk FROM maxbids WHERE lot_id=$id")->fetchAll() as $m) $pdo->prepare('UPDATE maxbids SET max_czk=? WHERE lot_id=? AND user_id=?')->execute([(int)(round($m['max_czk'] * 0.65 / 100) * 100), $id, $m['user_id']]);
+      $min = (int)$pdo->query("SELECT MIN(amount) FROM bids WHERE lot_id=$id")->fetchColumn();
+      if ($min > 0 && $min < (int)$l['start_czk']) $pdo->prepare('UPDATE lots SET start_czk=? WHERE id=?')->execute([$min, $id]);
+    }
+  }
   if ($ver < 13) {
     // v13: přehlednější kategorie historických mincí + nové položky podle výsledků aukcí (cena o 30 % nižší, ne pod hodnotou zlata)
     restructure_categories($pdo);
@@ -153,7 +163,7 @@ function import_extra_products(PDO $pdo, float $discount): void {
     while ($pdo->query('SELECT COUNT(*) FROM products WHERE slug=' . $pdo->quote($try))->fetchColumn()) $try = $slug . '-' . $n++;
     $price = (int)(round($r['sold'] * (1 - $discount) / 10) * 10);
     $price = max($price, gold_value(['weight_g' => $r['weight'], 'fineness' => $r['fineness']]));
-    $ins->execute([$try, $r['name'], $r['cat'], $r['year'], $r['issuer'], $r['mint'], $r['weight'], $r['fineness'], $r['diam'], $r['grade'], '', $price, $price, '', $r['desc'], '[]', db_now(time() + $i)]);
+    $ins->execute([$try, $r['name'], $r['cat'], $r['year'], $r['issuer'], $r['mint'], $r['weight'], $r['fineness'], $r['diam'], $r['grade'], '', $price, $price, '', $r['desc'], json_encode($r['images'] ?? []), db_now(time() + $i)]);
   }
 }
 

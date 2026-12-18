@@ -150,7 +150,7 @@ switch ($s0) {
       foreach ($lots as &$l) { $l['auction_no'] = $a['no']; $l['st'] = lot_state($l, current_user()); } unset($l);
       if ($f['stav'] === 'bez') $lots = array_values(array_filter($lots, function ($l) { return !$l['st']['hasBids']; }));
       if ($f['stav'] === 'moje') $lots = array_values(array_filter($lots, function ($l) { return $l['st']['you'] !== null; }));
-      view('auction', ['title' => 'Aukce č. ' . $a['no'] . ' – ' . $a['title'], 'a' => $a, 'lots' => $lots, 'f' => $f]);
+      view('auction', ['title' => 'Aukce – ' . $a['title'], 'a' => $a, 'lots' => $lots, 'f' => $f]);
     }
     $lot = row('SELECT * FROM lots WHERE auction_id=? AND lot_no=?', [$a['id'], (int)$seg[2]]);
     if (!$lot) not_found();
