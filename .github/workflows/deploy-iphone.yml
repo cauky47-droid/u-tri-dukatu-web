@@ -14,27 +14,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Cílová složka
-        id: dir
+      - name: Nahrání na FTP (smazat a nahrát znovu – hosting neumí přepis)
         env:
+          H: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
           D: ${{ secrets.FTP_DIR }}
-        run: echo "dir=${D%/}/iphone/" >> "$GITHUB_OUTPUT"
-      - name: Nahrání na FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./iphone-shop/
-          server-dir: ${{ steps.dir.outputs.dir }}
-          exclude: |
-            **/.git*
-            **/.git*/**
-            CLAUDE.md
-            README.md
-            install.sql
-            data/*.sqlite
-            data/*.sqlite-*
+        run: |
+          sudo apt-get install -y -qq lftp > /dev/null
+          T="${D%/}/iphone"
+          L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set cmd:fail-exit no"
+          cd iphone-shop
+          # databáze a dokumentace se nenahrávají
+          find . -type f ! -name 'CLAUDE.md' ! -name 'README.md' ! -name 'install.sql' ! -path './data/*.sqlite*' ! -name '.gitignore' | sed 's#^\./##' | sort > ../files.txt
+          find . -type d | sed 's#^\./\?##' | grep . | sort > ../dirs.txt
+          echo "Souborů: $(wc -l < ../files.txt)"
+          { echo "$L"; echo "mkdir -f -p $T"; while read -r d; do echo "mkdir -f -p $T/$d"; done < ../dirs.txt; } > ../mk.lftp
+          lftp -u "$U,$P" "$H" -f ../mk.lftp || true
+          split -l 25 ../files.txt ../batch_
+          for b in ../batch_*; do
+            { echo "$L"; while read -r f; do echo "rm -f $T/$f"; echo "put $f -o $T/$f"; done < "$b"; } > "$b.lftp"
+            n=0; until lftp -u "$U,$P" "$H" -f "$b.lftp"; do n=$((n+1)); [ $n -ge 3 ] && { echo "Dávka $b selhala"; exit 1; }; sleep 30; done
+          done
+          # kontrola velikostí na serveru
+          lftp -u "$U,$P" "$H" -e "$L; cd $T; find -l .; bye" > ../remote.txt || true
+          missing=0
+          while read -r f; do
+            sz=$(stat -c %s "$f"); grep -q " $sz .*\./$f\$\| $sz .* $f\$" ../remote.txt || { echo "Nesedí: $f ($sz)"; missing=$((missing+1)); }
+          done < ../files.txt
+          echo "Nesedících souborů: $missing"
       - name: Kontrola webu v prohlížeči
         run: |
           npm i playwright@1 > /dev/null && npx playwright install --with-deps chromium > /dev/null
