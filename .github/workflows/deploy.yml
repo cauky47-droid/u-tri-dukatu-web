@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      full:
+        description: 'Nahrát celý kód znovu'
+        type: boolean
+        default: false
 
 jobs:
   deploy:
@@ -24,6 +29,7 @@ jobs:
           R=${D%/}
           prev=$(lftp -u "$U,$P" "$H" -e "$L; cat $R/.deploy-sha; bye" 2>/dev/null | tr -dc '0-9a-f' | head -c 40 || true)
           SKIP='^(\.git|\.github/|README\.md$|install\.php$|api/config\.php$|data/|_zdroje/|images/p/)'
+          [ "${{ inputs.full }}" = "true" ] && prev=""
           if [ -n "$prev" ] && git cat-file -e "$prev^{commit}" 2>/dev/null; then
             echo "Poslední nasazení: $prev"
             git diff --name-only --diff-filter=ACMRT "$prev" HEAD > ch.txt
