@@ -72,7 +72,7 @@ render_header('', '', ['canonical' => '/', 'body_class' => $hero ? 'has-hero' : 
       <?php if (sale_active()): ?>
       <p class="eyebrow eyebrow-sale"><span class="live" aria-hidden="true"></span><?= e(sale_cfg()['name']) ?> · −<?= sale_percent() ?> % na všechno</p>
       <h1>Nejlepší iPhony.<br><span>O <?= sale_percent() ?> % levněji pod stromeček.</span></h1>
-      <p class="lead">Sleva <?= sale_percent() ?> % na všechny iPhony i příslušenství. Při objednávce do <?= e(sale_cfg()['xmas_by']) ?> garantujeme doručení do Vánoc a dárek vám zdarma vánočně zabalíme.</p>
+      <p class="lead">Sleva <?= sale_percent() ?> % na všechny iPhony i příslušenství platí pro objednávky do <?= e(sale_cfg()['xmas_by']) ?> – stejně jako garance doručení do Vánoc. Dárek vám zdarma vánočně zabalíme.</p>
       <?php else: ?>
       <p class="eyebrow"><span class="live" aria-hidden="true"></span><?= e($hero['name']) ?> · skladem</p>
       <h1>Nejlepší iPhony.<br><span>Doma do dvou dnů.</span></h1>

@@ -44,8 +44,8 @@ return [
     'sale' => [
         'percent'   => 21,
         'name'      => 'Vánoční akce',
-        'until'     => '2026-12-24 23:59',   // po tomto okamžiku se sleva sama vypne
-        'xmas_by'   => '20. 12. do 12:00',   // do kdy garantujeme doručení do Vánoc
+        'until'     => '2026-12-20 23:59',   // po tomto okamžiku se sleva sama vypne (objednávky do 20. 12.)
+        'xmas_by'   => '20. 12.',   // do kdy garantujeme doručení do Vánoc
         'gift_wrap' => true,                 // nabídka dárkového balení zdarma v objednávce
     ],
 
