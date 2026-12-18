@@ -25,6 +25,24 @@ const fs = require('fs');
       await p.screenshot({ path: `iphone-${path.replace(/\W+/g, '_')}.png`, fullPage: path === '/' });
     } catch (e) { bad++; console.log(`===== ${path} ERROR ${e.message}`); }
   }
+  // všechny fotky produktů (i galerie, které se na stránkách načítají líně)
+  const imgDir = 'iphone-shop/assets/img/products';
+  if (fs.existsSync(imgDir)) {
+    try {
+      await p.goto(base + '/', { waitUntil: 'networkidle', timeout: 60000 });
+      const files = fs.readdirSync(imgDir).filter(f => /\.(jpe?g|png|webp)$/i.test(f));
+      const badImg = await p.evaluate(async L => {
+        const out = [];
+        for (const f of L) {
+          const ok = await new Promise(res => { const i = new Image(); i.onload = () => res(i.naturalWidth > 0); i.onerror = () => res(false); i.src = 'assets/img/products/' + f + '?v=' + Date.now(); });
+          if (!ok) out.push('assets/img/products/' + f);
+        }
+        return out;
+      }, files);
+      badImg.forEach(f => brokenAll.add(f));
+      console.log(`Fotky produktů: ${files.length}, poškozených ${badImg.length}`);
+    } catch (e) { console.log('Kontrola fotek selhala:', e.message); }
+  }
   // chybová stránka = nejspíš poškozený PHP soubor při nahrání: přenahrát všechny PHP soubory
   if (bad && fs.existsSync('iphone-shop')) {
     const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(x => {
