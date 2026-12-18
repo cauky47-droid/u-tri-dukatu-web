@@ -27,6 +27,7 @@ jobs:
             data/**
             _zdroje/**
             images/p/**
+            iphone-shop/**
       - name: Nahrání fotek po dávkách (jen chybějící)
         env:
           H: ${{ secrets.FTP_SERVER }}

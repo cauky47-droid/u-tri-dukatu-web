@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /iphone/admin/
+Disallow: /iphone/cart.php
+Disallow: /iphone/checkout.php
+Disallow: /iphone/thanks.php
+
+Sitemap: https://ads-site.byethost7.com/iphone/sitemap.php

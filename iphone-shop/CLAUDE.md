@@ -1,0 +1,31 @@
+# iPhone obchod (byethost) – předávací dokument
+
+Jazyk komunikace: čeština, stručně, věcně, bez zbytečných dotazů (rozhodni sám, předpoklad uveď). Odborné termíny a kód anglicky.
+Uživatel dělá weby a aukční portály na míru, projekty jsou jen pro jeho potřebu. Nevypadat jako od AI (vlastní vizuální styl, žádné fialové gradienty).
+Šetřit kredity: nespouštět zbytečné agenty, psát rovnou funkční celé soubory.
+
+## Cíl
+Kompletní e-shop s iPhony běžící na **byethost** (PHP + MySQL přes FTP, bez SSH, bez Composeru, bez cronu, bez odchozích spojení ze serveru). Kód psát kompatibilní s **PHP 7.4+** (žádné `match`, `str_contains` bez polyfillu, union types, `never`).
+
+## Stav (2026-12-18)
+HOTOVO (soubory v této složce):
+- `config.php` – DB, název, doprava/platba, bankovní účet
+- `install.sql` – schéma + seed (5 modelů, 55 variant, admin `admin` / `ZmenMe-2026!`). Generuje se z `../tools/gen_seed.php` (pokud chybí, upravuj SQL přímo)
+- `includes/helpers.php` – db(), q(), csrf, flash, košík v session, `phone_svg()` (telefon kreslený v SVG, barva přes CSS proměnné `--p --pd --pl`), `product_art()`, `mail_utf8()`
+- `includes/layout.php` – `render_header()` / `render_footer()`, SEO meta, session start
+- Veřejné stránky: `index.php` (hero, filtr, řazení, prázdný stav), `product.php` (varianty + JSON-LD), `cart.php`, `checkout.php` (transakce, FOR UPDATE, odečet skladu, e-maily), `thanks.php` (stav objednávky přes token), `info.php`, `404.php`, `sitemap.php`
+- `.htaccess` (root, includes, assets/img/products)
+
+HOTOVO TAKÉ (2026-12-18): style.css, app.js, celý admin + admin.css, README, robots.txt, kategorie příslušenství (12 produktů),
+sloupce products.brand/category/opt1_label/opt2_label, variants.image (fotka podle barvy), 50 fotek z Datartu v assets/img/products.
+Otestováno na MariaDB 10.11 + php -S + Playwright (katalog, filtry, varianty, košík, checkout, admin, storno).
+tools/gen_seed.php odstraněn – install.sql se upravuje přímo.
+
+DALŠÍ KROKY (volitelné): QR platba (SPAYD), Zásilkovna widget, faktury PDF, galerie více fotek na produkt.
+
+## Rozhodnutí a omezení
+- Bez mod_rewrite (URL `product.php?p=slug`), aby to běželo i bez něj.
+- Platba: převod a dobírka, bez platební brány (byethost blokuje odchozí spojení). QR platba a brána = další krok.
+- `mail()` může na byethost nefungovat; objednávka je vždy v DB a v adminu.
+- Ceny a sklad v seedu jsou ukázkové, uživatel je upraví v adminu.
+- Fotky: SVG telefon je výchozí; skutečná fotka se přidá přes admin (pole `image`).

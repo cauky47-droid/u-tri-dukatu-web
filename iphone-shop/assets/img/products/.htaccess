@@ -1,0 +1,5 @@
+# Jen obrázky, žádné skripty
+<FilesMatch "\.(php|phtml|php5|phar)$">
+  Require all denied
+</FilesMatch>
+Options -ExecCGI

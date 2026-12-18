@@ -1,0 +1,220 @@
+<?php
+// Kompatibilní s PHP 7.4+ (byethost nabízí různé verze)
+date_default_timezone_set('Europe/Prague');
+
+if (!function_exists('str_contains')) {
+    function str_contains($h, $n) { return $n === '' || strpos($h, $n) !== false; }
+}
+
+function cfg($k, $d = null) {
+    static $c = null;
+    if ($c === null) { $c = require __DIR__ . '/../config.php'; }
+    return array_key_exists($k, $c) ? $c[$k] : $d;
+}
+function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+function money($n) { return number_format((float)$n, 0, ',', "\u{00A0}") . "\u{00A0}" . cfg('currency', 'Kč'); }
+function url($p = '') { return rtrim((string)cfg('base_url', ''), '/') . '/' . ltrim($p, '/'); }
+function abs_url($p = '') {
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    return ($https ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url($p);
+}
+function redirect($p) {
+    header('Location: ' . (preg_match('~^https?://~', $p) ? $p : url($p)));
+    exit;
+}
+
+function fail($code, $msg = 'Něco se pokazilo.') {
+    http_response_code($code);
+    echo '<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+       . '<title>Chyba ' . (int)$code . '</title><body style="font:16px/1.5 system-ui;max-width:32rem;margin:15vh auto;padding:0 1rem">'
+       . '<h1 style="font-size:1.4rem">' . e($msg) . '</h1><p><a href="' . e(url('/')) . '">Zpět do obchodu</a></p></body></html>';
+    exit;
+}
+
+function is_sqlite() { return cfg('db_driver', 'mysql') === 'sqlite'; }
+function now() { return date('Y-m-d H:i:s'); }
+function ago($seconds) { return date('Y-m-d H:i:s', time() - (int)$seconds); }
+function for_update() { return is_sqlite() ? '' : ' FOR UPDATE'; }
+
+function db() {
+    static $pdo = null;
+    if ($pdo) return $pdo;
+    $opts = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC];
+    try {
+        if (is_sqlite()) {
+            $file = cfg('db_file');
+            $fresh = !is_file($file) || filesize($file) === 0;
+            if (!is_dir(dirname($file))) @mkdir(dirname($file), 0755, true);
+            $pdo = new PDO('sqlite:' . $file, null, null, $opts);
+            $pdo->exec('PRAGMA foreign_keys = ON');
+            $pdo->exec('PRAGMA busy_timeout = 5000');
+            if ($fresh) {
+                // první spuštění: schéma + ukázková data
+                $pdo->beginTransaction();
+                $pdo->exec(file_get_contents(__DIR__ . '/../install_sqlite.sql'));
+                $pdo->commit();
+            }
+        } else {
+            $opts[PDO::ATTR_EMULATE_PREPARES] = false;
+            $pdo = new PDO('mysql:host=' . cfg('db_host') . ';dbname=' . cfg('db_name') . ';charset=utf8mb4', cfg('db_user'), cfg('db_pass'), $opts);
+            $pdo->exec("SET time_zone = '" . date('P') . "'");
+        }
+    } catch (Throwable $ex) {
+        if ($pdo && $pdo->inTransaction()) $pdo->rollBack();
+        if (is_sqlite() && isset($fresh) && $fresh) @unlink(cfg('db_file'));
+        error_log('DB connect: ' . $ex->getMessage());
+        fail(503, 'Obchod je dočasně nedostupný. Zkuste to prosím za chvíli.');
+    }
+    return $pdo;
+}
+function q($sql, $params = []) { $st = db()->prepare($sql); $st->execute($params); return $st; }
+
+// ---------- session, CSRF, flash ----------
+function start_session() {
+    if (session_status() === PHP_SESSION_ACTIVE) return;
+    session_set_cookie_params([
+        'lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
+        'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+    ]);
+    session_name('fxsid');
+    session_start();
+}
+function csrf_token() {
+    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
+    return $_SESSION['csrf'];
+}
+function csrf_field() { return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">'; }
+function csrf_check() {
+    $t = $_POST['_csrf'] ?? '';
+    if (!is_string($t) || !hash_equals(csrf_token(), $t)) fail(400, 'Platnost formuláře vypršela. Vraťte se zpět a odešlete jej znovu.');
+}
+function flash($msg, $type = 'ok') { $_SESSION['flash'][] = [$type, $msg]; }
+function flash_all() { $f = $_SESSION['flash'] ?? []; unset($_SESSION['flash']); return $f; }
+function is_post() { return ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'; }
+
+// ---------- utils ----------
+function slugify($s) {
+    $s = mb_strtolower(trim((string)$s));
+    $s = strtr($s, ['á'=>'a','č'=>'c','ď'=>'d','é'=>'e','ě'=>'e','í'=>'i','ň'=>'n','ó'=>'o','ř'=>'r','š'=>'s','ť'=>'t','ú'=>'u','ů'=>'u','ý'=>'y','ž'=>'z']);
+    $s = trim(preg_replace('~[^a-z0-9]+~', '-', $s), '-');
+    return $s !== '' ? $s : 'produkt';
+}
+function shade_hex($hex, $f) {
+    $hex = ltrim((string)$hex, '#');
+    if (!preg_match('~^[0-9a-fA-F]{6}$~', $hex)) $hex = '888888';
+    $c = [hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2))];
+    foreach ($c as &$v) { $v = (int)round($f < 0 ? $v * (1 + $f) : $v + (255 - $v) * $f); }
+    unset($v);
+    return sprintf('#%02x%02x%02x', $c[0], $c[1], $c[2]);
+}
+function status_labels() {
+    return ['new' => 'Nová', 'paid' => 'Zaplacená', 'shipped' => 'Odeslaná', 'done' => 'Vyřízená', 'cancelled' => 'Stornovaná'];
+}
+
+// ---------- košík (session: variant_id => qty) ----------
+function cart_get() { return isset($_SESSION['cart']) && is_array($_SESSION['cart']) ? $_SESSION['cart'] : []; }
+function cart_count() { return array_sum(cart_get()); }
+function cart_lines() {
+    $cart = cart_get();
+    if (!$cart) return [];
+    $ids = array_map('intval', array_keys($cart));
+    $in = implode(',', array_fill(0, count($ids), '?'));
+    $rows = q("SELECT v.*, p.name AS pname, p.slug, p.body_type, COALESCE(NULLIF(v.image, ''), p.image) AS image
+               FROM variants v JOIN products p ON p.id = v.product_id
+               WHERE v.id IN ($in) AND p.is_active = 1", $ids)->fetchAll();
+    $lines = [];
+    foreach ($rows as $r) {
+        $qty = (int)$cart[$r['id']];
+        $r['qty'] = max(0, min($qty, (int)$r['stock']));
+        $r['sum'] = $r['qty'] * (int)$r['price'];
+        $lines[] = $r;
+    }
+    return $lines;
+}
+function shipping_cost($key, $subtotal) {
+    $s = cfg('shipping');
+    if (!isset($s[$key])) return 0;
+    if ($subtotal >= (int)cfg('free_shipping_from', 0) && $key !== 'osobne') return 0;
+    return (int)$s[$key][1];
+}
+
+// ---------- SVG telefon (zadní strana, barva přes CSS proměnné) ----------
+function lens_svg($x, $y, $r) {
+    return '<circle cx="' . $x . '" cy="' . $y . '" r="' . $r . '" fill="#15151a" stroke="#3b3b45" stroke-width="3"/>'
+         . '<circle cx="' . $x . '" cy="' . $y . '" r="' . round($r * 0.46, 1) . '" fill="#07070a" stroke="#262633" stroke-width="1.5"/>'
+         . '<circle cx="' . round($x - $r * 0.26, 1) . '" cy="' . round($y - $r * 0.26, 1) . '" r="' . round($r * 0.12, 1) . '" fill="#7d8cc0" opacity=".75"/>';
+}
+function acc_svg($hex, $label = '') {
+    return '<svg class="phone acc" viewBox="0 0 200 200" role="img" aria-label="' . e($label) . '" xmlns="http://www.w3.org/2000/svg">'
+         . '<rect x="30" y="30" width="140" height="140" rx="34" fill="' . e(shade_hex($hex, -0.2)) . '"/>'
+         . '<rect x="34" y="34" width="132" height="132" rx="30" fill="' . e($hex) . '"/>'
+         . '<circle cx="100" cy="100" r="34" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/></svg>';
+}
+function categories() { return ['phone' => 'iPhony', 'accessory' => 'Příslušenství']; }
+function category_slugs() { return ['telefony' => 'phone', 'prislusenstvi' => 'accessory']; }
+
+function phone_svg($type, $hex, $label = '') {
+    if ($type === 'acc') return acc_svg($hex, $label);
+    $p = $hex; $pd = shade_hex($hex, -0.28); $pl = shade_hex($hex, 0.16);
+    $cam = '';
+    if ($type === 'pro') {
+        $cam = '<rect x="22" y="22" width="92" height="92" rx="24" fill="var(--pl,' . $pl . ')"/>'
+             . lens_svg(50, 50, 15) . lens_svg(50, 86, 15) . lens_svg(86, 68, 15)
+             . '<circle cx="96" cy="38" r="5" fill="#f3e9c4" opacity=".9"/><circle cx="96" cy="98" r="3" fill="#222" opacity=".6"/>';
+    } elseif ($type === 'air') {
+        $cam = '<rect x="22" y="22" width="156" height="46" rx="23" fill="var(--pl,' . $pl . ')"/>'
+             . lens_svg(52, 45, 14) . '<circle cx="150" cy="38" r="4" fill="#222" opacity=".6"/><circle cx="150" cy="53" r="4" fill="#f3e9c4" opacity=".9"/>';
+    } else {
+        $cam = '<rect x="22" y="22" width="62" height="92" rx="24" fill="var(--pl,' . $pl . ')"/>'
+             . lens_svg(53, 50, 15) . lens_svg(53, 86, 15) . '<circle cx="73" cy="34" r="4" fill="#f3e9c4" opacity=".9"/>';
+    }
+    return '<svg class="phone" viewBox="0 0 200 410" role="img" aria-label="' . e($label) . '" '
+         . 'style="--p:' . e($p) . ';--pd:' . e($pd) . ';--pl:' . e($pl) . '" xmlns="http://www.w3.org/2000/svg">'
+         . '<defs><linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient></defs>'
+         . '<rect x="3" y="95" width="5" height="30" rx="2" fill="var(--pd,' . $pd . ')"/><rect x="3" y="135" width="5" height="30" rx="2" fill="var(--pd,' . $pd . ')"/>'
+         . '<rect x="192" y="120" width="5" height="52" rx="2" fill="var(--pd,' . $pd . ')"/>'
+         . '<rect x="6" y="4" width="188" height="402" rx="42" fill="var(--pd,' . $pd . ')"/>'
+         . '<rect x="9" y="7" width="182" height="396" rx="39" fill="var(--p,' . $p . ')"/>'
+         . $cam
+         . '<rect x="9" y="7" width="182" height="396" rx="39" fill="url(#sheen)"/>'
+         . '</svg>';
+}
+
+function image_url($file) {
+    $img = $file !== null && $file !== '' ? basename((string)$file) : '';
+    $dir = __DIR__ . '/../assets/img/products/';
+    if ($img === '' || !is_file($dir . $img)) return '';
+    // výřez bez pozadí (stejný název, .webp) má přednost
+    $cut = preg_replace('~\.(jpe?g|png)$~i', '.webp', $img);
+    if ($cut !== $img && is_file($dir . $cut)) $img = $cut;
+    return url('assets/img/products/' . rawurlencode($img));
+}
+function parse_specs($text) {
+    $out = [];
+    foreach (preg_split('~\R~', (string)$text) as $line) {
+        if (strpos($line, '|') !== false) { list($k, $v) = explode('|', $line, 2); $out[trim($k)] = trim($v); }
+    }
+    return $out;
+}
+function is_cutout($src) { return substr($src, -5) === '.webp'; }
+function product_art($p, $hex, $label = '', $lazy = true) {
+    $src = image_url($p['image'] ?? '');
+    if ($src !== '') {
+        return '<img class="art-img' . (is_cutout($src) ? ' cut' : '') . '" src="' . e($src) . '" alt="' . e($label) . '" width="800" height="800"' . ($lazy ? ' loading="lazy"' : ' fetchpriority="high"') . ' decoding="async">';
+    }
+    return phone_svg($p['body_type'] ?? 'std', $hex, $label);
+}
+function mail_utf8($to, $subject, $body, $replyTo = null) {
+    $from = cfg('site_email');
+    $h = "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n"
+       . 'From: ' . mb_encode_mimeheader(cfg('site_name')) . " <$from>\r\n"
+       . ($replyTo ? "Reply-To: $replyTo\r\n" : '');
+    return @mail($to, mb_encode_mimeheader($subject, 'UTF-8'), $body, $h);
+}
+
+// ---------- obecný zpracovatel chyb ----------
+set_exception_handler(function ($ex) {
+    error_log('Uncaught: ' . $ex->getMessage() . ' @ ' . $ex->getFile() . ':' . $ex->getLine());
+    if (cfg('debug')) { echo '<pre>' . e($ex) . '</pre>'; exit; }
+    fail(500, 'Omlouváme se, došlo k chybě. Zkuste to prosím znovu.');
+});

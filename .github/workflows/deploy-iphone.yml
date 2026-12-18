@@ -1,0 +1,46 @@
+name: Deploy iPhone e-shop (/iphone/)
+
+# Nahrává jen složku iphone-shop/ do podsložky iphone/ na hostingu. Hlavní web U tří dukátů se nemění.
+on:
+  push:
+    branches: [ccr-18986849-x4mo4k]
+    paths: ['iphone-shop/**', '.github/workflows/deploy-iphone.yml', '.github/check/check-iphone.js']
+  workflow_dispatch:
+
+concurrency: deploy-iphone
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cílová složka
+        id: dir
+        env:
+          D: ${{ secrets.FTP_DIR }}
+        run: echo "dir=${D%/}/iphone/" >> "$GITHUB_OUTPUT"
+      - name: Nahrání na FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./iphone-shop/
+          server-dir: ${{ steps.dir.outputs.dir }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            CLAUDE.md
+            README.md
+            install.sql
+            data/*.sqlite
+            data/*.sqlite-*
+      - name: Kontrola webu v prohlížeči
+        run: |
+          npm i playwright@1 > /dev/null && npx playwright install --with-deps chromium > /dev/null
+          node .github/check/check-iphone.js
+        env:
+          SITE: http://ads-site.byethost7.com/iphone
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone-screenshots, path: 'iphone-*.png' }

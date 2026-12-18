@@ -1,0 +1,42 @@
+<?php
+// === NASTAVENÍ – uprav před nahráním na byethost ===
+// Údaje k databázi najdeš ve vPanelu: MySQL Databases (host je např. sql123.byethost7.com).
+return [
+    // 'sqlite' = databáze se vytvoří sama v data/ (nic nenastavuješ), 'mysql' = vlastní MySQL z vPanelu (pak naimportuj install.sql)
+    'db_driver' => 'sqlite',
+    'db_file'   => __DIR__ . '/data/shop.sqlite',
+
+    'db_host'   => 'sqlXXX.byethost7.com',
+    'db_name'   => 'b7_XXXXXXXX_iphone',
+    'db_user'   => 'b7_XXXXXXXX',
+    'db_pass'   => 'HESLO_K_DATABAZI',
+
+    'site_name'  => 'Fenix Mobile',
+    'site_email' => 'obchod@example.com',   // odesílatel a příjemce upozornění na nové objednávky
+    'site_phone' => '+420 777 000 000',
+    'company'    => 'Fenix Mobile s.r.o., IČO 00000000, Příkladná 1, 110 00 Praha 1',
+
+    // '' = web je v kořeni (htdocs), '/obchod' = web je v podsložce
+    'base_url'   => '/iphone',
+    'currency'   => 'Kč',
+
+    // Platba převodem
+    'bank_account' => '123456789/0800',
+    'iban'         => 'CZ00 0000 0000 0000 0000 0000',
+
+    // Doprava: klíč => [název, cena]
+    'shipping' => [
+        'zasilkovna' => ['Zásilkovna – výdejní místo', 79],
+        'ppl'        => ['PPL – doručení na adresu', 129],
+        'osobne'     => ['Osobní odběr na prodejně', 0],
+    ],
+    // Platba: klíč => [název, příplatek]
+    'payment' => [
+        'prevod'  => ['Bankovní převod předem', 0],
+        'dobirka' => ['Dobírka', 39],
+        'osobne'  => ['Platba při osobním odběru', 0],
+    ],
+    'free_shipping_from' => 5000,   // doprava zdarma od částky
+
+    'debug' => false,               // true jen při ladění
+];
