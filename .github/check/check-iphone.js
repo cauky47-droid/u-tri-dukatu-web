@@ -15,7 +15,8 @@ const { chromium } = require('playwright');
       const fatal = /Fatal error|Warning:|Obchod je dočasně nedostupný|došlo k chybě/.test(text);
       if (status >= 500 || fatal || broken.length) bad++;
       console.log(`\n===== ${path} | HTTP ${status} | ${await p.title()} | obrázků ${(await p.$$('img')).length}, nenačtených ${broken.length}${fatal ? ' | CHYBA NA STRÁNCE' : ''}`);
-      console.log(text.slice(0, 300));
+      console.log(text.slice(0, process.env.LONG ? 1500 : 300));
+      if (broken.length) { const u = broken[0]; const rr = await p.request.get(u); console.log('Obrázek', u, '-> HTTP', rr.status(), (await rr.text()).slice(0, 200)); }
       await p.screenshot({ path: `iphone-${path.replace(/\W+/g, '_')}.png`, fullPage: path === '/' });
     } catch (e) { bad++; console.log(`\n===== ${path} ERROR ${e.message}`); }
   }
