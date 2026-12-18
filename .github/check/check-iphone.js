@@ -3,6 +3,9 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
   const base = process.env.SITE; let bad = 0;
+  if (process.env.DIAG) { await p.goto(base + '/diag.php?k=' + process.env.DIAG, { waitUntil: 'networkidle', timeout: 60000 }); await p.waitForTimeout(2500);
+    if (/aes\.js|slowAES/.test(await p.content())) { await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(2000); }
+    console.log('===== DIAG\n' + await p.innerText('body')); }
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   for (const path of ['/', '/?kat=prislusenstvi', '/product.php?p=iphone-17-pro', '/product.php?p=apple-silikonovy-kryt-magsafe-17', '/cart.php', '/info.php', '/admin/login.php']) {
     try {
