@@ -41,8 +41,8 @@ render_header('Objednávka č. ' . $o['number'], '', ['noindex' => true]);
     <span class="done-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     <p class="eyebrow">Děkujeme za nákup</p>
     <h1>Objednávka č. <?= e($o['number']) ?> je dokončená</h1>
-    <p class="lead">Platební údaje a všechny další informace k objednávce jsme poslali na e-mail <strong><?= e($o['email']) ?></strong>.</p>
-    <p class="muted">Pokud e-mail do pár minut nedorazí, podívejte se do složky hromadné pošty nebo spamu, případně nám zavolejte na <?= e(cfg('site_phone')) ?>.</p>
+    <p class="lead">Platební údaje a všechny další informace vám obratem pošleme na e-mail <strong><?= e($o['email']) ?></strong>.</p>
+    <p class="muted">S dotazy nám klidně zavolejte na <?= e(cfg('site_phone')) ?>.</p>
     <?php if (strpos((string)$o['note'], '[DÁRKOVÉ BALENÍ]') === 0): ?><p class="xmas-box">Zboží vám vánočně zabalíme.</p><?php endif; ?>
     <p><a class="btn" href="<?= e(url('/')) ?>">Zpět do obchodu</a></p>
   </div>
@@ -75,7 +75,7 @@ render_header('Objednávka č. ' . $o['number'], '', ['noindex' => true]);
     <p><span>Platba – <?= e($pay[$o['payment_method']][0] ?? $o['payment_method']) ?></span><span><?= e(money($o['payment_price'])) ?></span></p>
     <p class="grand"><span>Celkem</span><strong><?= e(money($o['total'])) ?></strong></p>
   </div>
-  <p class="muted">Odkaz na tuto stránku si uložte – najdete na něm stav objednávky. Potvrzení jsme poslali na <?= e($o['email']) ?>.</p>
+  <p class="muted">Odkaz na tuto stránku si uložte – najdete na něm stav objednávky. Platební údaje a další informace vám pošleme na <?= e($o['email']) ?>.</p>
   <p><a class="btn btn-ghost" href="<?= e(url('/')) ?>">Zpět do obchodu</a></p>
   <?php endif; ?>
 </div>

@@ -85,7 +85,7 @@ if (is_post()) {
         $body .= "\nDoprava: {$shipOpts[$f['shipping']][0]} – " . money($ship) . "\nPlatba: {$payOpts[$f['payment']][0]} – " . money($pay) . "\nCelkem: " . money($grand) . "\n";
         if ($f['payment'] === 'prevod') $body .= "\nÚčet: " . cfg('bank_account') . ", variabilní symbol: $number, částka: " . money($grand) . "\n";
         $body .= "\nStav objednávky: " . abs_url('thanks.php?t=' . $token) . "\n";
-        mail_utf8($f['email'], 'Objednávka č. ' . $number, $body, cfg('site_email'));
+        // zákazníkovi se automaticky nic neposílá – platební údaje posílá obchod ručně po upozornění
         mail_utf8(cfg('site_email'), 'Nová objednávka č. ' . $number, $body . "\nZákazník: {$f['name']}, {$f['phone']}, {$f['email']}\n" . abs_url('admin/order.php?id=' . $oid), $f['email']);
 
         $_SESSION['cart'] = [];
