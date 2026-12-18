@@ -74,7 +74,7 @@ function shipping_price(array $m, int $total): int {
   $free = (int)setting('free_shipping_from', 0);
   return (!empty($m['free']) && $free > 0 && $total >= $free) ? 0 : (int)$m['price'];
 }
-function escrow_ready(): bool { return setting('escrow_name') !== '' && setting('escrow_account') !== ''; }
+function escrow_ready(): bool { return setting('escrow_name') !== ''; }
 function payment_available(array $p, string $ship, int $total, bool $hasLot = false): bool {
   if (!empty($p['max']) && $total > (int)$p['max']) return false;
   if ($p['code'] === 'uschova' && (!escrow_ready() || (!empty($p['lots']) && !$hasLot))) return false;
@@ -139,7 +139,7 @@ function order_mail(array $o): void {
   $t = "Dobrý den,\n\nděkujeme za objednávku č. {$o['code']}.\n\n";
   foreach (order_items((int)$o['id']) as $i) $t .= "{$i['qty']}× {$i['name']} … " . czk($i['unit_price'] * $i['qty']) . "\n";
   $t .= "\nDoprava: {$o['shipping_name']} … " . czk($o['shipping_price']) . "\nPlatba: {$o['payment_name']} … " . czk($o['payment_price']) . "\nCelkem: " . czk($o['total']) . "\n\n";
-  if ($o['payment_code'] === 'uschova') $t .= "Platba do úschovy:\nSprávce úschovy: " . setting('escrow_name') . "\nÚčet úschovy: " . setting('escrow_account') . "\nVariabilní symbol: {$o['code']}\nČástka: " . czk($o['total']) . "\nPeníze se prodávajícímu uvolní až po potvrzení převzetí zásilky.\n\n";
+  if ($o['payment_code'] === 'uschova') $t .= "Platba do úschovy:\nSprávce úschovy: " . setting('escrow_name') . "\nÚčet úschovy: " . (setting('escrow_account') ?: 'zašleme e-mailem') . "\nVariabilní symbol: {$o['code']}\nČástka: " . czk($o['total']) . "\nPeníze se prodávajícímu uvolní až po potvrzení převzetí zásilky.\n\n";
   if ($o['payment_code'] === 'prevod') $t .= "Platební údaje:\n" . (setting('bank_account') ? 'Účet: ' . setting('bank_account') . "\n" : "Číslo účtu vám zašleme e-mailem.\n") . "Variabilní symbol: {$o['code']}\nČástka: " . czk($o['total']) . "\nSplatnost: " . (int)setting('payment_days') . " dní\n\n";
   $t .= "Stav objednávky: " . order_public_url($o) . "\n\n" . setting('shop_name') . "\n" . setting('email') . "\n";
   // zákazníkovi se automaticky nic neposílá – platební údaje posílá obchod ručně po upozornění

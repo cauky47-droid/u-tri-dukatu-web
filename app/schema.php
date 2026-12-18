@@ -85,6 +85,19 @@ function migrate(PDO $pdo): void {
       $sv($k, json_encode(array_values(array_filter(json_decode($cur[$k], true) ?: [], function ($m) use ($drop) { return ($m['code'] ?? '') !== $drop; })), JSON_UNESCAPED_UNICODE));
     $sv('hours', default_settings()['hours']);
   }
+  if ($ver < 11) {
+    // v11: úschovu (escrow) vede NoCo, s.r.o.; účet se doplní v administraci
+    $set = function ($k, $v) use ($pdo) { $pdo->prepare('DELETE FROM settings WHERE k=?')->execute([$k]); $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute([$k, $v]); };
+    $cur = $pdo->query("SELECT k, v FROM settings WHERE k IN ('escrow_name','escrow_ico','payment')")->fetchAll(PDO::FETCH_KEY_PAIR);
+    if (($cur['escrow_name'] ?? '') === '') $set('escrow_name', 'NoCo, s.r.o.');
+    if (($cur['escrow_ico'] ?? '') === '') $set('escrow_ico', '28130405');
+    if (isset($cur['payment'])) {
+      $pm = json_decode($cur['payment'], true) ?: []; $has = false;
+      foreach ($pm as &$m) if (($m['code'] ?? '') === 'uschova') { $m['desc'] = 'Peníze leží na odděleném účtu úschovy a prodávajícímu se uvolní až po převzetí zásilky.'; $has = true; } unset($m);
+      if (!$has) foreach (json_decode(default_settings()['payment'], true) as $m) if ($m['code'] === 'uschova') $pm[] = $m;
+      $set('payment', json_encode(array_values($pm), JSON_UNESCAPED_UNICODE));
+    }
+  }
   if ($ver < 10) {
     // v10: e-mail pro upozornění na přijaté objednávky
     $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['notify_email']);

@@ -8,7 +8,7 @@ date_default_timezone_set('Europe/Prague');
 mb_internal_encoding('UTF-8');
 
 define('APP_ROOT', dirname(__DIR__));
-define('SCHEMA_VERSION', 10);
+define('SCHEMA_VERSION', 11);
 
 function installed(): bool { return defined('DB_DSN') && DB_DSN !== ''; }
 
@@ -94,7 +94,7 @@ function default_settings(): array {
     'bank_account' => '', 'iban' => '',
     'free_shipping_from' => '20000', 'premium_pct' => '15', 'payment_days' => '7',
     'packeta_api_key' => '',
-    'escrow_name' => '', 'escrow_ico' => '', 'escrow_account' => '', 'escrow_iban' => '', 'escrow_days' => '5',
+    'escrow_name' => 'NoCo, s.r.o.', 'escrow_ico' => '28130405', 'escrow_account' => '', 'escrow_iban' => '', 'escrow_days' => '5',
     'gold_czk_g' => '2793', 'sale_pct' => '5', 'xmas_by' => '20. 12.',
     'notify_email' => 'Naseveci@proton.me', 'smtp_host' => '', 'smtp_port' => '465', 'smtp_user' => '', 'smtp_pass' => '',
     'shipping' => json_encode([
@@ -105,7 +105,7 @@ function default_settings(): array {
     'payment' => json_encode([
       ['code' => 'prevod', 'name' => 'Bankovní převod', 'desc' => 'Po dokončení objednávky zobrazíme QR platbu. Zboží odesíláme po připsání platby.', 'price' => 0, 'max' => 0, 'only' => ''],
       ['code' => 'dobirka', 'name' => 'Dobírka', 'desc' => 'Platba hotově nebo kartou při převzetí.', 'price' => 49, 'max' => 50000, 'only' => 'zasilkovna,ppl'],
-      ['code' => 'uschova', 'name' => 'Úschova kupní ceny (escrow)', 'desc' => 'Platbu držíte u nezávislého správce úschovy, prodávajícímu se uvolní až po převzetí zásilky.', 'price' => 0, 'max' => 0, 'only' => 'zasilkovna,ppl,cenne', 'lots' => 1],
+      ['code' => 'uschova', 'name' => 'Úschova kupní ceny (escrow)', 'desc' => 'Peníze leží na odděleném účtu úschovy a prodávajícímu se uvolní až po převzetí zásilky.', 'price' => 0, 'max' => 0, 'only' => 'zasilkovna,ppl,cenne', 'lots' => 1],
     ], JSON_UNESCAPED_UNICODE),
   ];
 }
