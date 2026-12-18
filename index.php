@@ -39,11 +39,6 @@ switch ($s0) {
   case 'hledat':
     $cat = $seg[1] ?? '';
     if ($cat !== '' && !isset(categories()[$cat])) not_found();
-    if ($cat === 'historicke-mince') {
-      $lots = rows("SELECT l.*, a.no AS auction_no, a.title AS auction_title FROM lots l JOIN auctions a ON a.id=l.auction_id AND a.published=1 WHERE l.category='historicke-mince' AND l.closed=1 ORDER BY a.ends_at DESC, l.lot_no");
-      foreach ($lots as &$l) $l['st'] = lot_state($l, current_user()); unset($l);
-      view('history', ['title' => 'Historické mince', 'cat' => categories()[$cat], 'lots' => $lots]);
-    }
     $f = ['cat' => $cat, 'q' => trim((string)($_GET['q'] ?? '')), 'grade' => (array)($_GET['provedeni'] ?? []), 'pmin' => $_GET['od'] ?? '', 'pmax' => $_GET['do'] ?? '', 'stock' => !empty($_GET['skladem']), 'sort' => $_GET['razeni'] ?? ''];
     $title = $s0 === 'hledat' ? 'Hledání: ' . $f['q'] : ($cat ? categories()[$cat]['name'] : 'Obchod');
     view('category', ['title' => $title, 'f' => $f, 'products' => product_search($f), 'cat' => $cat ? categories()[$cat] : null, 'isSearch' => $s0 === 'hledat']);

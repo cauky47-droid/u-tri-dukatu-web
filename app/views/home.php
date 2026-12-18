@@ -21,8 +21,8 @@ if ($a) { $lots = rows('SELECT * FROM lots WHERE auction_id=? AND closed=0 ORDER
 </ul></section>
 <section class="wrap section"><div class="sec-head"><h2>Kategorie</h2></div><div class="cat-grid">
 <?php $covers = ['zlate-mince-cnb' => 'tabor-5000-kc-2025-proof-1', 'sberatelske-razby' => 'freddie-mercury-1-2-oz-proof-1', 'dukaty' => 'dukat-sv-vaclav-2024-standard-1', 'historicke-mince' => 'historie-7082479129-1'];
-foreach (categories() as $c): $h = $c['slug'] === 'historicke-mince'; $n = (int)val($h ? 'SELECT COUNT(*) FROM lots WHERE closed=1 AND category=?' : 'SELECT COUNT(*) FROM products WHERE active=1 AND category=?', [$c['slug']]); ?>
-  <a class="cat-tile" href="<?= url('obchod/' . $c['slug']) ?>"><img src="<?= img_url($covers[$c['slug']] ?? null) ?>" alt="" loading="lazy" width="480" height="480"><span><b><?= e($c['name']) ?></b><small><?= $n ?> <?= plural($n, 'položka', 'položky', 'položek') ?><?= $h ? ' · výsledky aukcí' : '' ?></small></span></a>
+foreach (categories() as $c): $n = (int)val('SELECT COUNT(*) FROM products WHERE active=1 AND category=?', [$c['slug']]); ?>
+  <a class="cat-tile" href="<?= url('obchod/' . $c['slug']) ?>"><img src="<?= img_url($covers[$c['slug']] ?? null) ?>" alt="" loading="lazy" width="480" height="480"><span><b><?= e($c['name']) ?></b><small><?= $n ?> <?= plural($n, 'položka', 'položky', 'položek') ?></small></span></a>
 <?php endforeach; ?>
 </div></section>
 <?php if ($lots): ?>

@@ -110,8 +110,39 @@ function migrate(PDO $pdo): void {
       $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute([$k, $v]);
     }
   }
+  if ($ver < 12) {
+    // v12: ukončené aukce → položky do e-shopu s cenou o 21 % nižší, z aukce zmizí
+    convert_ended_auctions($pdo, 0.21);
+    $pdo->prepare('UPDATE categories SET intro=? WHERE slug=?')->execute(['Pražské groše, tolary a zlaté dukáty od středověku po první republiku – sběratelské kusy z našich proběhlých aukcí, nyní skladem.', 'historicke-mince']);
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
+}
+
+/**
+ * Převede položky ukončených aukcí do e-shopu (cena = konečná cena nebo vyvolávací cena u neprodaných, snížená o $discount)
+ * a smaže je z aukce včetně příhozů; prázdné ukončené aukce se smažou. Položky s reálným vítězem se nechají být.
+ */
+function convert_ended_auctions(PDO $pdo, float $discount): array {
+  $now = db_now(); $done = []; $touched = [];
+  $lots = $pdo->query('SELECT l.*, u.login AS wlogin FROM lots l LEFT JOIN users u ON u.id = l.winner_id WHERE l.closed = 1 OR l.ends_at <= ' . $pdo->quote($now) . ' ORDER BY l.auction_id, l.lot_no')->fetchAll();
+  $ins = $pdo->prepare('INSERT INTO products(slug,name,category,yr,issuer,mint,weight_g,fineness,diameter,grade,mintage,price_czk,price_list,stock,badge,preorder,featured,active,description,images,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,0,0,1,?,?,?)');
+  foreach ($lots as $l) {
+    if (!empty($l['order_id'])) continue;
+    if (!empty($l['winner_id']) && strpos((string)$l['wlogin'], 'demo') !== 0) continue; // skutečný vítěz – nechat
+    $base = (int)($l['hammer_czk'] ?: $l['start_czk']);
+    $price = max(10, (int)(round($base * (1 - $discount) / 10) * 10));
+    $slug = slugify($l['title']); $n = 2; $try = $slug;
+    while ($pdo->query('SELECT COUNT(*) FROM products WHERE slug=' . $pdo->quote($try))->fetchColumn()) $try = $slug . '-' . $n++;
+    $ins->execute([$try, $l['title'], $l['category'], $l['yr'], '', '', $l['weight_g'], '', '', $l['grade'], '', $price, $price, '', $l['description'], $l['images'], $now]);
+    foreach (['bids', 'maxbids', 'watchlist'] as $tb) $pdo->exec("DELETE FROM $tb WHERE lot_id = " . (int)$l['id']);
+    $pdo->exec('DELETE FROM lots WHERE id = ' . (int)$l['id']);
+    $done[] = [$l['title'], $base, $price]; $touched[$l['auction_id']] = true;
+  }
+  foreach (array_keys($touched) as $aid) {
+    if (!(int)$pdo->query('SELECT COUNT(*) FROM lots WHERE auction_id = ' . (int)$aid)->fetchColumn()) $pdo->exec('DELETE FROM auctions WHERE id = ' . (int)$aid);
+  }
+  return $done;
 }
 
 function seed_catalog(PDO $pdo): void {
