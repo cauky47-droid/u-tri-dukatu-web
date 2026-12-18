@@ -8,7 +8,7 @@ date_default_timezone_set('Europe/Prague');
 mb_internal_encoding('UTF-8');
 
 define('APP_ROOT', dirname(__DIR__));
-define('SCHEMA_VERSION', 8);
+define('SCHEMA_VERSION', 9);
 
 function installed(): bool { return defined('DB_DSN') && DB_DSN !== ''; }
 
@@ -87,11 +87,11 @@ function set_setting(string $k, string $v): void {
 function default_settings(): array {
   return [
     'shop_name' => 'U Tří dukátů',
-    'company' => 'Galerie Filip s.r.o.', 'ico' => '07195800', 'dic' => '',
-    'address' => 'Jiráskovo náměstí 121/8, 702 00 Ostrava – Moravská Ostrava',
-    'email' => 'info@utridukatu.cz', 'phone' => '+420 596 000 000',
+    'company' => 'NoCo, s.r.o.', 'ico' => '28130405', 'dic' => '',
+    'address' => 'Masarykovo náměstí 106, 377 01 Jindřichův Hradec',
+    'email' => 'info@utridukatu.cz', 'phone' => '',
     'hours' => 'Kamenná prodejna je kvůli rekonstrukci dočasně uzavřena · objednávky online nonstop',
-    'bank_account' => '123456789/0100', 'iban' => 'CZ6501000000000123456789',
+    'bank_account' => '', 'iban' => '',
     'free_shipping_from' => '20000', 'premium_pct' => '15', 'payment_days' => '7',
     'packeta_api_key' => '',
     'escrow_name' => '', 'escrow_ico' => '', 'escrow_account' => '', 'escrow_iban' => '', 'escrow_days' => '5',

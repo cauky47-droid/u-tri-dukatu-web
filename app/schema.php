@@ -85,6 +85,13 @@ function migrate(PDO $pdo): void {
       $sv($k, json_encode(array_values(array_filter(json_decode($cur[$k], true) ?: [], function ($m) use ($drop) { return ($m['code'] ?? '') !== $drop; })), JSON_UNESCAPED_UNICODE));
     $sv('hours', default_settings()['hours']);
   }
+  if ($ver < 9) {
+    // v9: provozovatel NoCo, s.r.o.; telefon a číslo účtu se na webu nezobrazují
+    foreach (['company' => 'NoCo, s.r.o.', 'ico' => '28130405', 'dic' => '', 'address' => 'Masarykovo náměstí 106, 377 01 Jindřichův Hradec', 'phone' => '', 'bank_account' => '', 'iban' => ''] as $k => $v) {
+      $pdo->prepare('DELETE FROM settings WHERE k=?')->execute([$k]);
+      $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute([$k, $v]);
+    }
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }
