@@ -1,4 +1,5 @@
 <?php
+// v2.1 – vynucené znovunahrání
 /* ---------- Aukce ---------- */
 const SNIPE_WINDOW = 120; // příhoz v posledních 2 min prodlouží konec položky o 2 min
 
