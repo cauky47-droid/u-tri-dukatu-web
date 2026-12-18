@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
   const base = process.env.SITE; let bad = [];
   p.on('response', r => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); }); p.on('requestfailed', q => bad.push('FAIL ' + q.url()));
-  for (const path of ['/', '/obchod', '/aukce/1', '/obchod/historicke-mince', '/admin/']) {
+  for (const path of ['/', '/obchod', '/aukce/1', '/obchod/historicke-mince', '/admin/', '/']) {
     bad = [];
     try {
       const r = await p.goto(base + path, { waitUntil: 'networkidle', timeout: 45000 });
@@ -15,5 +15,7 @@ const { chromium } = require('playwright');
       await p.screenshot({ path: `shot${path.replace(/\W/g, '_')}.png` });
     } catch (e) { console.log(`\n===== ${path} ERROR ${e.message}`); }
   }
+  const cs = await p.evaluate(async () => { const l = document.querySelector('link[rel=stylesheet]'); if (!l) return 'bez <link>'; const r = await fetch(l.href); const t = await r.text(); return l.href + ' | ' + r.status + ' ' + r.headers.get('content-type') + ' | ' + t.length + ' B | ' + JSON.stringify(t.slice(0, 160)); });
+  console.log('CSSFILE ' + cs);
   await b.close();
 })();
