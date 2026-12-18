@@ -16,7 +16,7 @@ if (!empty($_SESSION['notify_order']) && hash_equals($_SESSION['notify_order'], 
     $notify = [
         'url'  => 'https://formsubmit.co/ajax/' . rawurlencode(cfg('notify_email')),
         'data' => [
-            '_subject'  => 'Nová objednávka č. ' . $o['number'] . ' – ' . money($o['total']),
+            '_subject'  => '[' . cfg('site_name') . '] Nová objednávka č. ' . $o['number'] . ' – ' . money($o['total']),
             '_template' => 'table', '_captcha' => 'false',
             'Objednávka' => $o['number'], 'Celkem' => money($o['total']),
             'Zboží' => implode("\n", $lines),
