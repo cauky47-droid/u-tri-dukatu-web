@@ -29,7 +29,7 @@ jobs:
           find . -type f ! -name 'CLAUDE.md' ! -name 'README.md' ! -name 'install.sql' ! -path './data/*.sqlite*' ! -name '.gitignore' | sed 's#^\./##' | sort > ../files.txt
           find . -type d | sed 's#^\./\?##' | grep . | sort > ../dirs.txt
           echo "Souborů: $(wc -l < ../files.txt)"
-          { echo "$L"; echo "mkdir -f -p $T"; while read -r d; do echo "mkdir -f -p $T/$d"; done < ../dirs.txt; } > ../mk.lftp
+          { echo "$L"; echo "mkdir -f -p $T"; echo "rm -f $T/diag.php"; while read -r d; do echo "mkdir -f -p $T/$d"; done < ../dirs.txt; } > ../mk.lftp
           lftp -u "$U,$P" "$H" -e "source ../mk.lftp; bye" || true
           split -l 25 ../files.txt ../batch_
           for b in ../batch_*; do
@@ -49,8 +49,25 @@ jobs:
           node .github/check/check-iphone.js
         env:
           SITE: http://ads-site.byethost7.com/iphone
-          LONG: '1'
-          DIAG: 'd17790187307ef5a9aef4d62'
+      - name: Přenahrát nenačtené obrázky a zkontrolovat znovu
+        env:
+          H: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+          D: ${{ secrets.FTP_DIR }}
+          SITE: http://ads-site.byethost7.com/iphone
+          STRICT: '1'
+        run: |
+          T="${D%/}/iphone"; L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set cmd:fail-exit no"
+          for round in 1 2 3; do
+            [ -s broken.txt ] || { echo "Vše v pořádku"; exit 0; }
+            echo "Kolo $round, přenahrávám:"; cat broken.txt
+            { echo "$L"; while read -r f; do [ -f "iphone-shop/$f" ] && { echo "rm -f $T/$f"; echo "put iphone-shop/$f -o $T/$f"; echo "chmod 644 $T/$f"; }; done < broken.txt; } > re.lftp
+            lftp -u "$U,$P" "$H" -e "source re.lftp; bye" || true
+            sleep 20
+            node .github/check/check-iphone.js || true
+          done
+          [ -s broken.txt ] && { echo "Stále nenačtené:"; cat broken.txt; exit 1; } || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: iphone-screenshots, path: 'iphone-*.png' }

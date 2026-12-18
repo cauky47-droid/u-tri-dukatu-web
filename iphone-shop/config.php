@@ -38,5 +38,5 @@ return [
     ],
     'free_shipping_from' => 5000,   // doprava zdarma od částky
 
-    'debug' => true,               // true jen při ladění
+    'debug' => false,               // true jen při ladění
 ];
