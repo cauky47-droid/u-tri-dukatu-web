@@ -12,11 +12,43 @@ function cfg($k, $d = null) {
     return array_key_exists($k, $c) ? $c[$k] : $d;
 }
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+// ---------- akce / sleva ----------
+function sale_cfg() { $s = cfg('sale'); return is_array($s) ? $s : []; }
+function sale_active() {
+    $s = sale_cfg();
+    if (empty($s['percent'])) return false;
+    return empty($s['until']) || time() <= strtotime($s['until']);
+}
+function sale_percent() { return sale_active() ? (int)sale_cfg()['percent'] : 0; }
+// zlevněná cena zaokrouhlená dolů na „hezkou“ částku (…90 Kč, u levných …9 Kč) – sleva je tak vždy aspoň uvedených X %
+function sale_price($price) {
+    $price = (int)$price; $pc = sale_percent();
+    if (!$pc || $price <= 0) return $price;
+    $x = (int)floor($price * (100 - $pc) / 100);
+    $nice = $x >= 1000 ? (int)(floor(($x + 10) / 100) * 100 - 10) : (int)(floor(($x + 1) / 10) * 10 - 1);
+    return max(1, $nice <= $x ? $nice : $x);
+}
+// do řádku z DB doplní price_orig a price po slevě (u klíče $key)
+function apply_sale($row, $key = 'price') {
+    if (!isset($row[$key]) || $row[$key] === null) return $row;
+    $row[$key . '_orig'] = (int)$row[$key];
+    $row[$key] = sale_price($row[$key]);
+    return $row;
+}
+function apply_sale_all($rows, $key = 'price') { return array_map(function ($r) use ($key) { return apply_sale($r, $key); }, $rows); }
+// cena s přeškrtnutou původní (escapované HTML)
+function price_html($price, $orig = null, $from = false) {
+    $h = ($from ? '<small>od</small> ' : '') . '<span class="now">' . e(money($price)) . '</span>';
+    if ($orig !== null && (int)$orig > (int)$price) $h .= ' <s class="was"><span class="sr">původně </span>' . e(money($orig)) . '</s>';
+    return $h;
+}
 function money($n) { return number_format((float)$n, 0, ',', "\u{00A0}") . "\u{00A0}" . cfg('currency', 'Kč'); }
 function url($p = '') { return rtrim((string)cfg('base_url', ''), '/') . '/' . ltrim($p, '/'); }
 function abs_url($p = '') {
     $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
-    return ($https ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url($p);
+    $b = rtrim((string)cfg('base_url', ''), '/');
+    $path = ($b !== '' && strpos($p, $b . '/') === 0) ? $p : url($p); // už obsahuje base_url (např. z image_url)
+    return ($https ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . $path;
 }
 function redirect($p) {
     header('Location: ' . (preg_match('~^https?://~', $p) ? $p : url($p)));
@@ -52,6 +84,20 @@ function db() {
                 // první spuštění: schéma + ukázková data
                 $pdo->beginTransaction();
                 $pdo->exec(file_get_contents(__DIR__ . '/../install_sqlite.sql'));
+                $pdo->commit();
+            }
+            // migrace existující databáze: v2 = ceny iPhonů podle nejlevnějších e-shopů (12/2026)
+            if ((int)$pdo->query('PRAGMA user_version')->fetchColumn() < 2) {
+                $pdo->beginTransaction();
+                $ratio = ['iphone-17-pro-max' => 31990 / 37990, 'iphone-17-pro' => 27990 / 33990, 'iphone-air' => 21490 / 29990, 'iphone-17' => 19490 / 24990, 'iphone-16' => 16490 / 19990];
+                $base = ['iphone-17-pro-max' => 37990, 'iphone-17-pro' => 33990, 'iphone-air' => 29990, 'iphone-17' => 24990, 'iphone-16' => 19990];
+                $upd = $pdo->prepare('UPDATE variants SET price = ? WHERE id = ?');
+                foreach ($pdo->query("SELECT v.id, v.price, p.slug, (SELECT MIN(price) FROM variants WHERE product_id = p.id) AS minp FROM variants v JOIN products p ON p.id = v.product_id")->fetchAll() as $v) {
+                    // jen pokud ceny nikdo v adminu nezměnil (nejnižší cena = původní seed)
+                    if (!isset($ratio[$v['slug']]) || (int)$v['minp'] !== $base[$v['slug']]) continue;
+                    $upd->execute([(int)(round($v['price'] * $ratio[$v['slug']] / 100) * 100 - 10), $v['id']]);
+                }
+                $pdo->exec('PRAGMA user_version = 2');
                 $pdo->commit();
             }
         } else {
@@ -124,6 +170,7 @@ function cart_lines() {
                WHERE v.id IN ($in) AND p.is_active = 1", $ids)->fetchAll();
     $lines = [];
     foreach ($rows as $r) {
+        $r = apply_sale($r);
         $qty = (int)$cart[$r['id']];
         $r['qty'] = max(0, min($qty, (int)$r['stock']));
         $r['sum'] = $r['qty'] * (int)$r['price'];

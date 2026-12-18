@@ -77,7 +77,7 @@ render_header('Košík', 'Váš nákupní košík.', ['noindex' => true]);
           <label class="sr" for="q<?= (int)$l['id'] ?>">Počet kusů – <?= e($l['pname']) ?></label>
           <input id="q<?= (int)$l['id'] ?>" type="number" name="qty[<?= (int)$l['id'] ?>]" value="<?= (int)$l['qty'] ?>" min="0" max="<?= max(0, min(10, (int)$l['stock'])) ?>" inputmode="numeric">
         </div>
-        <div class="line-sum"><?= e(money($l['sum'])) ?></div>
+        <div class="line-sum"><?= e(money($l['sum'])) ?><?php if (!empty($l['price_orig']) && $l['price_orig'] > $l['price'] && $l['qty'] > 0): ?><s class="was"><?= e(money($l['price_orig'] * $l['qty'])) ?></s><?php endif; ?></div>
         <button class="link-btn" type="submit" form="rm-<?= (int)$l['id'] ?>" aria-label="Odebrat <?= e($l['pname']) ?>">Odebrat</button>
       </li>
       <?php endforeach; ?>
@@ -91,7 +91,10 @@ render_header('Košík', 'Váš nákupní košík.', ['noindex' => true]);
   <?php endforeach; ?>
 
   <div class="summary">
+    <?php $savedC = 0; foreach ($lines as $l) { $savedC += ((int)($l['price_orig'] ?? $l['price']) - (int)$l['price']) * (int)$l['qty']; } ?>
     <p><span>Mezisoučet</span><strong><?= e(money($subtotal)) ?></strong></p>
+    <?php if ($savedC > 0): ?><p class="row-save"><span><?= e(sale_cfg()['name']) ?> −<?= sale_percent() ?> %</span><strong>ušetříte <?= e(money($savedC)) ?></strong></p><?php endif; ?>
+    <?php if (sale_active()): ?><p class="xmas-box">Doručení do Vánoc garantujeme při objednávce do <?= e(sale_cfg()['xmas_by']) ?>. V objednávce si zvolíte vánoční balení zdarma.</p><?php endif; ?>
     <p class="muted"><?= $subtotal >= (int)cfg('free_shipping_from') ? 'Doprava je zdarma.' : 'Dopravu a platbu vyberete v dalším kroku. Zdarma od ' . e(money(cfg('free_shipping_from'))) . '.' ?></p>
     <?php if ($blocked): ?>
       <p class="stock out" role="alert">V košíku je vyprodaná položka. Odeberte ji a pokračujte.</p>

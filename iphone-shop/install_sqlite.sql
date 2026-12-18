@@ -72,85 +72,85 @@ Fotoaparát|Trojitý 48 Mpx systém
 Konektivita|5G, Wi-Fi 7, USB-C
 Odolnost|IP68',1,1);
 INSERT INTO variants (product_id,storage,color,color_hex,price,stock,sku,sort_order) VALUES
-(1,'256 GB','Kosmická oranžová','#c86a3b',37990,3,'IP17-PRO-MAX-256-1',0),
-(1,'256 GB','Tmavě modrá','#2f3d57',37990,0,'IP17-PRO-MAX-256-2',1),
-(1,'256 GB','Stříbrná','#dfe0e3',37990,9,'IP17-PRO-MAX-256-3',2),
-(1,'512 GB','Kosmická oranžová','#c86a3b',43990,1,'IP17-PRO-MAX-512-1',10),
-(1,'512 GB','Tmavě modrá','#2f3d57',43990,4,'IP17-PRO-MAX-512-2',11),
-(1,'512 GB','Stříbrná','#dfe0e3',43990,2,'IP17-PRO-MAX-512-3',12),
-(1,'1 TB','Kosmická oranžová','#c86a3b',49990,7,'IP17-PRO-MAX-1T-1',20),
-(1,'1 TB','Tmavě modrá','#2f3d57',49990,6,'IP17-PRO-MAX-1T-2',21),
-(1,'1 TB','Stříbrná','#dfe0e3',49990,3,'IP17-PRO-MAX-1T-3',22);
+(1,'256 GB','Kosmická oranžová','#c86a3b',31990,3,'IP17-PRO-MAX-256-1',0),
+(1,'256 GB','Tmavě modrá','#2f3d57',31990,0,'IP17-PRO-MAX-256-2',1),
+(1,'256 GB','Stříbrná','#dfe0e3',31990,9,'IP17-PRO-MAX-256-3',2),
+(1,'512 GB','Kosmická oranžová','#c86a3b',36990,1,'IP17-PRO-MAX-512-1',10),
+(1,'512 GB','Tmavě modrá','#2f3d57',36990,4,'IP17-PRO-MAX-512-2',11),
+(1,'512 GB','Stříbrná','#dfe0e3',36990,2,'IP17-PRO-MAX-512-3',12),
+(1,'1 TB','Kosmická oranžová','#c86a3b',42090,7,'IP17-PRO-MAX-1T-1',20),
+(1,'1 TB','Tmavě modrá','#2f3d57',42090,6,'IP17-PRO-MAX-1T-2',21),
+(1,'1 TB','Stříbrná','#dfe0e3',42090,3,'IP17-PRO-MAX-1T-3',22);
 INSERT INTO products (id,slug,name,series,body_type,tagline,description,specs,is_featured,sort_order) VALUES (2,'iphone-17-pro','iPhone 17 Pro','Pro','pro','Pro výkon v kompaktním těle.','Stejný výkon jako Pro Max, ale do jedné ruky. Profesionální foťák a rychlý čip bez kompromisů ve velikosti.','Displej|6,3" Super Retina XDR OLED, 120 Hz
 Čip|A19 Pro
 Fotoaparát|Trojitý 48 Mpx systém
 Konektivita|5G, Wi-Fi 7, USB-C
 Odolnost|IP68',0,2);
 INSERT INTO variants (product_id,storage,color,color_hex,price,stock,sku,sort_order) VALUES
-(2,'256 GB','Kosmická oranžová','#c86a3b',33990,9,'IP17-PRO-256-1',0),
-(2,'256 GB','Tmavě modrá','#2f3d57',33990,1,'IP17-PRO-256-2',1),
-(2,'256 GB','Stříbrná','#dfe0e3',33990,4,'IP17-PRO-256-3',2),
-(2,'512 GB','Kosmická oranžová','#c86a3b',39990,2,'IP17-PRO-512-1',10),
-(2,'512 GB','Tmavě modrá','#2f3d57',39990,7,'IP17-PRO-512-2',11),
-(2,'512 GB','Stříbrná','#dfe0e3',39990,6,'IP17-PRO-512-3',12),
-(2,'1 TB','Kosmická oranžová','#c86a3b',45990,3,'IP17-PRO-1T-1',20),
-(2,'1 TB','Tmavě modrá','#2f3d57',45990,0,'IP17-PRO-1T-2',21),
-(2,'1 TB','Stříbrná','#dfe0e3',45990,9,'IP17-PRO-1T-3',22);
+(2,'256 GB','Kosmická oranžová','#c86a3b',27990,9,'IP17-PRO-256-1',0),
+(2,'256 GB','Tmavě modrá','#2f3d57',27990,1,'IP17-PRO-256-2',1),
+(2,'256 GB','Stříbrná','#dfe0e3',27990,4,'IP17-PRO-256-3',2),
+(2,'512 GB','Kosmická oranžová','#c86a3b',32890,2,'IP17-PRO-512-1',10),
+(2,'512 GB','Tmavě modrá','#2f3d57',32890,7,'IP17-PRO-512-2',11),
+(2,'512 GB','Stříbrná','#dfe0e3',32890,6,'IP17-PRO-512-3',12),
+(2,'1 TB','Kosmická oranžová','#c86a3b',37890,3,'IP17-PRO-1T-1',20),
+(2,'1 TB','Tmavě modrá','#2f3d57',37890,0,'IP17-PRO-1T-2',21),
+(2,'1 TB','Stříbrná','#dfe0e3',37890,9,'IP17-PRO-1T-3',22);
 INSERT INTO products (id,slug,name,series,body_type,tagline,description,specs,is_featured,sort_order) VALUES (3,'iphone-air','iPhone Air','Air','air','Nejtenčí a nejlehčí iPhone.','Extrémně tenký telefon s velkým displejem, který skoro necítíte v kapse. Volba pro ty, kdo chtějí lehkost a design.','Displej|6,5" Super Retina XDR OLED, 120 Hz
 Čip|A19 Pro
 Fotoaparát|Jeden 48 Mpx
 Konektivita|5G, Wi-Fi 7, eSIM
 Odolnost|IP68',0,3);
 INSERT INTO variants (product_id,storage,color,color_hex,price,stock,sku,sort_order) VALUES
-(3,'256 GB','Vesmírně černá','#2b2b2e',29990,4,'IPAIR-256-1',0),
-(3,'256 GB','Bílá jako oblak','#efeee8',29990,2,'IPAIR-256-2',1),
-(3,'256 GB','Světle zlatá','#d8c7a1',29990,7,'IPAIR-256-3',2),
-(3,'256 GB','Nebesky modrá','#b7cce0',29990,6,'IPAIR-256-4',3),
-(3,'512 GB','Vesmírně černá','#2b2b2e',35990,3,'IPAIR-512-1',10),
-(3,'512 GB','Bílá jako oblak','#efeee8',35990,0,'IPAIR-512-2',11),
-(3,'512 GB','Světle zlatá','#d8c7a1',35990,9,'IPAIR-512-3',12),
-(3,'512 GB','Nebesky modrá','#b7cce0',35990,1,'IPAIR-512-4',13),
-(3,'1 TB','Vesmírně černá','#2b2b2e',41990,4,'IPAIR-1T-1',20),
-(3,'1 TB','Bílá jako oblak','#efeee8',41990,2,'IPAIR-1T-2',21),
-(3,'1 TB','Světle zlatá','#d8c7a1',41990,7,'IPAIR-1T-3',22),
-(3,'1 TB','Nebesky modrá','#b7cce0',41990,6,'IPAIR-1T-4',23);
+(3,'256 GB','Vesmírně černá','#2b2b2e',21490,4,'IPAIR-256-1',0),
+(3,'256 GB','Bílá jako oblak','#efeee8',21490,2,'IPAIR-256-2',1),
+(3,'256 GB','Světle zlatá','#d8c7a1',21490,7,'IPAIR-256-3',2),
+(3,'256 GB','Nebesky modrá','#b7cce0',21490,6,'IPAIR-256-4',3),
+(3,'512 GB','Vesmírně černá','#2b2b2e',25790,3,'IPAIR-512-1',10),
+(3,'512 GB','Bílá jako oblak','#efeee8',25790,0,'IPAIR-512-2',11),
+(3,'512 GB','Světle zlatá','#d8c7a1',25790,9,'IPAIR-512-3',12),
+(3,'512 GB','Nebesky modrá','#b7cce0',25790,1,'IPAIR-512-4',13),
+(3,'1 TB','Vesmírně černá','#2b2b2e',30090,4,'IPAIR-1T-1',20),
+(3,'1 TB','Bílá jako oblak','#efeee8',30090,2,'IPAIR-1T-2',21),
+(3,'1 TB','Světle zlatá','#d8c7a1',30090,7,'IPAIR-1T-3',22),
+(3,'1 TB','Nebesky modrá','#b7cce0',30090,6,'IPAIR-1T-4',23);
 INSERT INTO products (id,slug,name,series,body_type,tagline,description,specs,is_featured,sort_order) VALUES (4,'iphone-17','iPhone 17','iPhone','std','Nejlepší volba pro většinu lidí.','Vyvážený telefon s plynulým displejem, výborným foťákem a výdrží na celý den. Rozumný poměr ceny a výbavy.','Displej|6,3" Super Retina XDR OLED, 120 Hz
 Čip|A19
 Fotoaparát|Duální 48 Mpx systém
 Konektivita|5G, Wi-Fi 7, USB-C
 Odolnost|IP68',0,4);
 INSERT INTO variants (product_id,storage,color,color_hex,price,stock,sku,sort_order) VALUES
-(4,'256 GB','Černá','#26262a',24990,0,'IP17-256-1',0),
-(4,'256 GB','Bílá','#f1f0ec',24990,9,'IP17-256-2',1),
-(4,'256 GB','Mlžně modrá','#9fb4cc',24990,1,'IP17-256-3',2),
-(4,'256 GB','Šalvějová','#a9b99d',24990,4,'IP17-256-4',3),
-(4,'256 GB','Levandulová','#b9aed0',24990,2,'IP17-256-5',4),
-(4,'512 GB','Černá','#26262a',30990,7,'IP17-512-1',10),
-(4,'512 GB','Bílá','#f1f0ec',30990,6,'IP17-512-2',11),
-(4,'512 GB','Mlžně modrá','#9fb4cc',30990,3,'IP17-512-3',12),
-(4,'512 GB','Šalvějová','#a9b99d',30990,0,'IP17-512-4',13),
-(4,'512 GB','Levandulová','#b9aed0',30990,9,'IP17-512-5',14);
+(4,'256 GB','Černá','#26262a',19490,0,'IP17-256-1',0),
+(4,'256 GB','Bílá','#f1f0ec',19490,9,'IP17-256-2',1),
+(4,'256 GB','Mlžně modrá','#9fb4cc',19490,1,'IP17-256-3',2),
+(4,'256 GB','Šalvějová','#a9b99d',19490,4,'IP17-256-4',3),
+(4,'256 GB','Levandulová','#b9aed0',19490,2,'IP17-256-5',4),
+(4,'512 GB','Černá','#26262a',24190,7,'IP17-512-1',10),
+(4,'512 GB','Bílá','#f1f0ec',24190,6,'IP17-512-2',11),
+(4,'512 GB','Mlžně modrá','#9fb4cc',24190,3,'IP17-512-3',12),
+(4,'512 GB','Šalvějová','#a9b99d',24190,0,'IP17-512-4',13),
+(4,'512 GB','Levandulová','#b9aed0',24190,9,'IP17-512-5',14);
 INSERT INTO products (id,slug,name,series,body_type,tagline,description,specs,is_featured,sort_order) VALUES (5,'iphone-16','iPhone 16','iPhone','std','Předchozí generace za výhodnější cenu.','Spolehlivý iPhone minulé generace. Pro ty, kdo nepotřebují nejnovější čip a chtějí ušetřit.','Displej|6,1" Super Retina XDR OLED, 60 Hz
 Čip|A18
 Fotoaparát|Duální 48 Mpx systém
 Konektivita|5G, Wi-Fi 7, USB-C
 Odolnost|IP68',0,5);
 INSERT INTO variants (product_id,storage,color,color_hex,price,stock,sku,sort_order) VALUES
-(5,'128 GB','Černá','#2a2a2d',19990,4,'IP16-128-1',0),
-(5,'128 GB','Bílá','#f0efea',19990,2,'IP16-128-2',1),
-(5,'128 GB','Růžová','#e9b9c4',19990,7,'IP16-128-3',2),
-(5,'128 GB','Modrozelená','#9cc3c0',19990,6,'IP16-128-4',3),
-(5,'128 GB','Ultramarínová','#6f86d6',19990,3,'IP16-128-5',4),
-(5,'256 GB','Černá','#2a2a2d',22990,0,'IP16-256-1',10),
-(5,'256 GB','Bílá','#f0efea',22990,9,'IP16-256-2',11),
-(5,'256 GB','Růžová','#e9b9c4',22990,1,'IP16-256-3',12),
-(5,'256 GB','Modrozelená','#9cc3c0',22990,4,'IP16-256-4',13),
-(5,'256 GB','Ultramarínová','#6f86d6',22990,2,'IP16-256-5',14),
-(5,'512 GB','Černá','#2a2a2d',28990,7,'IP16-512-1',20),
-(5,'512 GB','Bílá','#f0efea',28990,6,'IP16-512-2',21),
-(5,'512 GB','Růžová','#e9b9c4',28990,3,'IP16-512-3',22),
-(5,'512 GB','Modrozelená','#9cc3c0',28990,0,'IP16-512-4',23),
-(5,'512 GB','Ultramarínová','#6f86d6',28990,9,'IP16-512-5',24);
+(5,'128 GB','Černá','#2a2a2d',16490,4,'IP16-128-1',0),
+(5,'128 GB','Bílá','#f0efea',16490,2,'IP16-128-2',1),
+(5,'128 GB','Růžová','#e9b9c4',16490,7,'IP16-128-3',2),
+(5,'128 GB','Modrozelená','#9cc3c0',16490,6,'IP16-128-4',3),
+(5,'128 GB','Ultramarínová','#6f86d6',16490,3,'IP16-128-5',4),
+(5,'256 GB','Černá','#2a2a2d',18990,0,'IP16-256-1',10),
+(5,'256 GB','Bílá','#f0efea',18990,9,'IP16-256-2',11),
+(5,'256 GB','Růžová','#e9b9c4',18990,1,'IP16-256-3',12),
+(5,'256 GB','Modrozelená','#9cc3c0',18990,4,'IP16-256-4',13),
+(5,'256 GB','Ultramarínová','#6f86d6',18990,2,'IP16-256-5',14),
+(5,'512 GB','Černá','#2a2a2d',23890,7,'IP16-512-1',20),
+(5,'512 GB','Bílá','#f0efea',23890,6,'IP16-512-2',21),
+(5,'512 GB','Růžová','#e9b9c4',23890,3,'IP16-512-3',22),
+(5,'512 GB','Modrozelená','#9cc3c0',23890,0,'IP16-512-4',23),
+(5,'512 GB','Ultramarínová','#6f86d6',23890,9,'IP16-512-5',24);
 
 -- Příslušenství (jen pro iPhone)
 INSERT INTO products (id,slug,name,brand,category,series,body_type,opt1_label,opt2_label,tagline,description,specs,image,is_featured,sort_order) VALUES (6,'apple-silikonovy-kryt-magsafe-17','Silikonový kryt s MagSafe','Apple','accessory','Kryty','acc','Pro model','Barva','Originální kryt Apple, měkký na dotek.','Silikonový kryt od Applu s magnety MagSafe. Vnitřek je z mikrovlákna, které chrání záda telefonu. Drží na něm nabíječky i peněženka MagSafe.','Materiál|Silikon, vnitřek z mikrovlákna
@@ -267,3 +267,4 @@ UPDATE products SET image = (SELECT v.image FROM variants v WHERE v.product_id =
 
 -- Administrátor: uživatel 'admin', heslo 'ZmenMe-2026!' → HNED PO PŘIHLÁŠENÍ ZMĚŇ (Admin → Účet)
 INSERT INTO admin_users (username, pass_hash) VALUES ('admin', '$2y$10$1qma1o78fjFM45Z/vd5jce2R7VHkRfBKzzfRE93KujQk7oXxGO/jy');
+PRAGMA user_version = 2;

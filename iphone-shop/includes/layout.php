@@ -40,6 +40,13 @@ function render_header($title = '', $desc = '', $opts = []) {
 </head>
 <body class="<?= e($opts['body_class'] ?? '') ?>">
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
+<?php if (sale_active()): $sc = sale_cfg(); ?>
+<div class="promo" role="region" aria-label="<?= e($sc['name']) ?>"><div class="wrap promo-in">
+  <span><strong><?= e($sc['name']) ?>: −<?= sale_percent() ?> % na všechno</strong></span>
+  <span>Doručení do Vánoc garantujeme<span class="promo-x"> při objednávce do <?= e($sc['xmas_by']) ?></span></span>
+  <?php if (!empty($sc['gift_wrap'])): ?><span class="promo-x">Vánoční balení zdarma</span><?php endif; ?>
+</div></div>
+<?php endif; ?>
 <header class="site-header">
   <div class="wrap bar">
     <a class="brand" href="<?= e(url('/')) ?>" aria-label="<?= e($site) ?> – úvodní strana">

@@ -6,7 +6,7 @@ $p = q('SELECT * FROM products WHERE slug = ? AND is_active = 1', [$slug])->fetc
 if (!$p) { require __DIR__ . '/404.php'; exit; }
 $isAcc = $p['category'] === 'accessory';
 
-$variants = q('SELECT * FROM variants WHERE product_id = ? ORDER BY sort_order, id', [$p['id']])->fetchAll();
+$variants = apply_sale_all(q('SELECT * FROM variants WHERE product_id = ? ORDER BY sort_order, id', [$p['id']])->fetchAll());
 $storages = []; $colors = []; $thumbs = [];
 foreach ($variants as $v) {
     $storages[$v['storage']] = true;
@@ -21,7 +21,7 @@ $json = [];
 foreach ($variants as $v) {
     $json[] = ['id' => (int)$v['id'], 's' => $v['storage'], 'c' => $v['color'], 'hex' => $v['color_hex'],
                'pd' => shade_hex($v['color_hex'], -0.28), 'pl' => shade_hex($v['color_hex'], 0.16),
-               'price' => (int)$v['price'], 'stock' => (int)$v['stock'], 'img' => image_url($v['image'] ?: $p['image'])];
+               'price' => (int)$v['price'], 'orig' => (int)$v['price_orig'], 'stock' => (int)$v['stock'], 'img' => image_url($v['image'] ?: $p['image'])];
 }
 $prices = array_column($variants, 'price');
 $totalStock = array_sum(array_column($variants, 'stock'));
@@ -36,11 +36,13 @@ if ($isAcc) {
     $in = implode(',', array_fill(0, count($names), '?'));
     $related = $names ? q("SELECT p.*, MIN(v.price) AS min_price, MIN(v.image) AS vimg, MIN(v.color_hex) AS hex FROM products p JOIN variants v ON v.product_id = p.id
                            WHERE p.is_active = 1 AND p.category = 'phone' AND p.name IN ($in) GROUP BY p.id ORDER BY p.sort_order", $names)->fetchAll() : [];
+    $related = apply_sale_all($related, 'min_price');
     $relTitle = 'Hodí se k';
     if (!$related) {
         $related = q("SELECT p.*, MIN(v.price) AS min_price, MIN(v.image) AS vimg, MIN(v.color_hex) AS hex FROM products p JOIN variants v ON v.product_id = p.id
                       WHERE p.is_active = 1 AND p.category = 'accessory' AND p.id <> ? GROUP BY p.id HAVING SUM(v.stock) > 0 ORDER BY p.series = ? DESC, p.sort_order LIMIT 4",
                      [$p['id'], $p['series']])->fetchAll();
+        $related = apply_sale_all($related, 'min_price');
         $relTitle = 'Mohlo by se hodit';
     }
 } else {
@@ -52,6 +54,7 @@ if ($isAcc) {
                   GROUP BY p.id
                   HAVING exact = 1 OR MAX(CASE WHEN v.storage LIKE 'iPhone%' THEN 1 ELSE 0 END) = 0
                   ORDER BY exact DESC, p.sort_order LIMIT 8", [$p['name']])->fetchAll();
+    $related = apply_sale_all($related, 'min_price');
     $relTitle = 'Příslušenství pro ' . $p['name'];
 }
 
@@ -127,20 +130,25 @@ render_header($p['name'], $p['tagline'] . ' Skladem, česká záruka 24 měsíc�
 
         <div class="buy-box">
           <div class="buy-price">
-            <p class="price-big" data-price><?= e(money($default['price'])) ?></p>
+            <p class="price-big"><span data-price><?= e(money($default['price'])) ?></span><?php if (sale_active()): ?> <s class="was" data-price-orig><?= e(money($default['price_orig'])) ?></s><?php endif; ?></p>
             <p class="stock <?= $default['stock'] <= 0 ? 'out' : ($default['stock'] <= 2 ? 'low' : 'ok') ?>" data-stock role="status"><?= $default['stock'] <= 0 ? 'Vyprodáno' : ($default['stock'] <= 2 ? 'Poslední ' . (int)$default['stock'] . ' ks skladem' : 'Skladem') ?></p>
           </div>
+          <?php if (sale_active()): ?><p class="sale-note"><span class="tag-sale">−<?= sale_percent() ?> %</span> <?= e(sale_cfg()['name']) ?> · ušetříte <strong data-save><?= e(money($default['price_orig'] - $default['price'])) ?></strong></p><?php endif; ?>
           <div class="buy-row" data-buy-row>
             <label class="sr" for="qty">Počet kusů</label>
             <select id="qty" name="qty"><?php for ($i = 1; $i <= max(1, min(5, (int)$default['stock'])); $i++): ?><option><?= $i ?></option><?php endfor; ?></select>
             <button class="btn btn-wide" type="submit" data-add <?= $default['stock'] <= 0 ? 'disabled' : '' ?>>Přidat do košíku</button>
           </div>
+          
           <p class="muted small">Cena včetně DPH. <?= (int)$default['price'] >= (int)cfg('free_shipping_from') ? 'Doprava zdarma.' : 'Doprava zdarma od ' . e(money(cfg('free_shipping_from'))) . '.' ?></p>
         </div>
       </form>
       <script type="application/json" id="variants-json"><?= json_encode($json, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
 
       <ul class="assure">
+        <?php if (sale_active()): ?>
+        <li class="xmas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9h19V6.5h-19zM12 6.5v14"/><path d="M12 6.5C10 3 6.5 3.5 7.5 5.5 8.2 6.6 12 6.5 12 6.5zM12 6.5c2-3.5 5.5-3 4.5-1-.7 1.1-4.5 1-4.5 1z"/></svg><span><strong>Doručení do Vánoc garantujeme</strong>Při objednávce do <?= e(sale_cfg()['xmas_by']) ?>, dárkové balení zdarma</span></li>
+        <?php endif; ?>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span><strong>Doručení za 1–2 dny</strong>Zásilkovna, PPL nebo osobně</span></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/></svg><span><strong>Záruka 24 měsíců</strong>Vrácení do 14 dnů bez udání důvodu</span></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span><strong><?= $isAcc ? 'Originální balení' : 'Nový a zapečetěný' ?></strong><?= $isAcc ? 'Ověřená kompatibilita' : 'Česká distribuce a faktura' ?></span></li>
@@ -224,7 +232,7 @@ render_header($p['name'], $p['tagline'] . ' Skladem, česká záruka 24 měsíc�
       <?php foreach ($related as $r): ?>
       <li><a href="<?= e(url('product.php?p=' . $r['slug'])) ?>">
         <span class="acc-art"><?= product_art(['image' => $r['image'] ?: $r['vimg'], 'body_type' => $r['body_type']], $r['hex'] ?: '#888888', $r['name']) ?></span>
-        <span class="acc-meta"><span class="kicker"><?= e($r['series']) ?></span><strong><?= e($r['name']) ?></strong><span>od <?= e(money($r['min_price'])) ?></span></span>
+        <span class="acc-meta"><span class="kicker"><?= e($r['series']) ?></span><strong><?= e($r['name']) ?></strong><span class="acc-pr"><?= price_html($r['min_price'], $r['min_price_orig'] ?? null, true) ?></span></span>
       </a></li>
       <?php endforeach; ?>
     </ul>

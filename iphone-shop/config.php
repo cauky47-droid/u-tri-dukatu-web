@@ -38,5 +38,14 @@ return [
     ],
     'free_shipping_from' => 5000,   // doprava zdarma od částky
 
+    // Akce: sleva na všechny produkty (ceny v DB = běžná cena). percent 0 = vypnuto.
+    'sale' => [
+        'percent'   => 25,
+        'name'      => 'Vánoční akce',
+        'until'     => '2026-12-24 23:59',   // po tomto okamžiku se sleva sama vypne
+        'xmas_by'   => '21. 12. do 12:00',   // do kdy garantujeme doručení do Vánoc
+        'gift_wrap' => true,                 // nabídka dárkového balení zdarma v objednávce
+    ],
+
     'debug' => false,               // true jen při ladění
 ];

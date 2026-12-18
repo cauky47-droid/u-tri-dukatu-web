@@ -22,6 +22,7 @@ if ($q !== '') {
 $products = q("SELECT p.*, MIN(v.price) AS min_price, COALESCE(SUM(v.stock),0) AS stock
                FROM products p LEFT JOIN variants v ON v.product_id = p.id
                WHERE " . implode(' AND ', $where) . " GROUP BY p.id ORDER BY $order", $params)->fetchAll();
+$products = apply_sale_all($products, 'min_price');
 $seriesList = q("SELECT series FROM products WHERE is_active = 1 AND series <> ''" . ($cat !== '' ? ' AND category = ?' : '') . " GROUP BY series ORDER BY MIN(category) DESC, MIN(sort_order)", $cat !== '' ? [$cat] : [])->fetchAll(PDO::FETCH_COLUMN);
 $catCounts = q('SELECT category, COUNT(*) FROM products WHERE is_active = 1 GROUP BY category')->fetchAll(PDO::FETCH_KEY_PAIR);
 
@@ -29,6 +30,7 @@ $phones = [];
 if (!$filtered) {
     $phones = q("SELECT p.*, MIN(v.price) AS min_price, COALESCE(SUM(v.stock),0) AS stock FROM products p JOIN variants v ON v.product_id = p.id
                  WHERE p.is_active = 1 AND p.category = 'phone' GROUP BY p.id ORDER BY p.sort_order, p.id")->fetchAll();
+    $phones = apply_sale_all($phones, 'min_price');
 }
 $allIds = array_values(array_unique(array_merge(array_column($products, 'id'), array_column($phones, 'id'))));
 $colors = [];
@@ -67,9 +69,15 @@ render_header('', '', ['canonical' => '/', 'body_class' => $hero ? 'has-hero' : 
 <section class="hero" style="--glow:<?= e($heroColor['color_hex']) ?>">
   <div class="wrap hero-grid">
     <div class="hero-copy">
+      <?php if (sale_active()): ?>
+      <p class="eyebrow eyebrow-sale"><span class="live" aria-hidden="true"></span><?= e(sale_cfg()['name']) ?> · −<?= sale_percent() ?> % na všechno</p>
+      <h1>Nejlepší iPhony.<br><span>O <?= sale_percent() ?> % levněji pod stromeček.</span></h1>
+      <p class="lead">Sleva <?= sale_percent() ?> % na všechny iPhony i příslušenství. Při objednávce do <?= e(sale_cfg()['xmas_by']) ?> garantujeme doručení do Vánoc a dárek vám zdarma vánočně zabalíme.</p>
+      <?php else: ?>
       <p class="eyebrow"><span class="live" aria-hidden="true"></span><?= e($hero['name']) ?> · skladem</p>
       <h1>Nejlepší iPhony.<br><span>Doma do dvou dnů.</span></h1>
       <p class="lead">Nové, zapečetěné telefony s českou zárukou 24 měsíců. Ověřené příslušenství, férové ceny a lidé, kteří vám poradí.</p>
+      <?php endif; ?>
       <div class="hero-cta">
         <a class="btn btn-light" href="<?= e(url('product.php?p=' . $hero['slug'])) ?>">Koupit od <?= e(money($hero['min_price'])) ?></a>
         <a class="btn btn-outline-light" href="#srovnani">Porovnat modely</a>
@@ -86,7 +94,7 @@ render_header('', '', ['canonical' => '/', 'body_class' => $hero ? 'has-hero' : 
         <a href="<?= e(url('product.php?p=' . $p['slug'])) ?>">
           <span class="lineup-art"><?= art_of($p, $colors) ?></span>
           <span class="lineup-name"><?= e($p['name']) ?></span>
-          <span class="lineup-price">od <?= e(money($p['min_price'])) ?></span>
+          <span class="lineup-price"><?= price_html($p['min_price'], $p['min_price_orig'] ?? null, true) ?></span>
           <span class="dots" aria-hidden="true"><?php foreach (($colors[$p['id']] ?? []) as $c): ?><i style="--c:<?= e($c['color_hex']) ?>"></i><?php endforeach; ?></span>
         </a>
       </li>
@@ -123,7 +131,7 @@ render_header('', '', ['canonical' => '/', 'body_class' => $hero ? 'has-hero' : 
           <tr><th scope="row"><?= e($r) ?></th><?php foreach ($phones as $p): $sp = compare_specs($p); ?><td><?= e($sp[$r] ?? '–') ?></td><?php endforeach; ?></tr>
           <?php endforeach; ?>
           <tr><th scope="row">Barvy</th><?php foreach ($phones as $p): ?><td><span class="dots"><?php foreach (($colors[$p['id']] ?? []) as $c): ?><i style="--c:<?= e($c['color_hex']) ?>" title="<?= e($c['color']) ?>"></i><?php endforeach; ?></span></td><?php endforeach; ?></tr>
-          <tr class="cmp-price"><th scope="row">Cena</th><?php foreach ($phones as $p): ?><td><span>od <strong><?= e(money($p['min_price'])) ?></strong></span><a class="btn btn-small" href="<?= e(url('product.php?p=' . $p['slug'])) ?>">Vybrat<span class="sr"> <?= e($p['name']) ?></span></a></td><?php endforeach; ?></tr>
+          <tr class="cmp-price"><th scope="row">Cena</th><?php foreach ($phones as $p): ?><td><span class="cmp-pr"><?= price_html($p['min_price'], $p['min_price_orig'] ?? null, true) ?></span><a class="btn btn-small" href="<?= e(url('product.php?p=' . $p['slug'])) ?>">Vybrat<span class="sr"> <?= e($p['name']) ?></span></a></td><?php endforeach; ?></tr>
         </tbody>
       </table>
     </div>
@@ -142,7 +150,7 @@ render_header('', '', ['canonical' => '/', 'body_class' => $hero ? 'has-hero' : 
       <?php foreach ($accTeaser as $a): ?>
       <li><a href="<?= e(url('product.php?p=' . $a['slug'])) ?>">
         <span class="acc-art"><?= art_of($a, $colors) ?></span>
-        <span class="acc-meta"><span class="kicker"><?= e($a['series']) ?></span><strong><?= e($a['name']) ?></strong><span>od <?= e(money($a['min_price'])) ?></span></span>
+        <span class="acc-meta"><span class="kicker"><?= e($a['series']) ?></span><strong><?= e($a['name']) ?></strong><span class="acc-pr"><?= price_html($a['min_price'], $a['min_price_orig'] ?? null, true) ?></span></span>
       </a></li>
       <?php endforeach; ?>
     </ul>
@@ -202,7 +210,7 @@ render_header('', '', ['canonical' => '/', 'body_class' => $hero ? 'has-hero' : 
       <li class="card card-<?= e($p['category']) ?><?= $soldout ? ' is-out' : '' ?>">
         <a class="card-link" href="<?= e(url('product.php?p=' . $p['slug'])) ?>">
           <span class="art"><?= art_of($p, $colors) ?>
-            <?php if ($soldout): ?><span class="tag">Vyprodáno</span><?php elseif ($p['is_featured']): ?><span class="tag tag-accent">Novinka</span><?php endif; ?></span>
+            <?php if ($soldout): ?><span class="tag">Vyprodáno</span><?php elseif (sale_active()): ?><span class="tag tag-sale">−<?= sale_percent() ?> %</span><?php elseif ($p['is_featured']): ?><span class="tag tag-accent">Novinka</span><?php endif; ?></span>
           <span class="card-body">
             <span class="kicker"><?= $p['category'] === 'accessory' ? e($p['brand']) . ' · ' . e($p['series']) : 'iPhone · ' . e($p['series']) ?></span>
             <span class="card-title"><?= e($p['name']) ?></span>
@@ -210,7 +218,7 @@ render_header('', '', ['canonical' => '/', 'body_class' => $hero ? 'has-hero' : 
           </span>
         </a>
         <div class="card-foot">
-          <p class="price"><?= $p['min_price'] !== null ? '<small>od</small> ' . e(money($p['min_price'])) : 'Cena na dotaz' ?></p>
+          <p class="price"><?= $p['min_price'] !== null ? price_html($p['min_price'], $p['min_price_orig'] ?? null, true) : 'Cena na dotaz' ?></p>
           <ul class="dots" aria-label="Dostupné barvy">
             <?php foreach (array_slice($cl, 0, 6) as $c): ?><li style="--c:<?= e($c['color_hex']) ?>" title="<?= e($c['color']) ?>"><span class="sr"><?= e($c['color']) ?></span></li><?php endforeach; ?>
             <?php if (count($cl) > 6): ?><li class="more-dots">+<?= count($cl) - 6 ?></li><?php endif; ?>

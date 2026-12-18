@@ -3,19 +3,23 @@ require __DIR__ . '/includes/layout.php';
 
 $lines = cart_lines();
 if (!$lines) { flash('Košík je prázdný.', 'err'); redirect('cart.php'); }
-$subtotal = 0;
+$subtotal = 0; $saved = 0;
 foreach ($lines as $l) {
+    $saved += ((int)($l['price_orig'] ?? $l['price']) - (int)$l['price']) * (int)$l['qty'];
     if ($l['qty'] <= 0) { flash('V košíku je vyprodaná položka.', 'err'); redirect('cart.php'); }
     $subtotal += $l['sum'];
 }
 $shipOpts = cfg('shipping'); $payOpts = cfg('payment');
 $f = ['name' => '', 'email' => '', 'phone' => '', 'street' => '', 'city' => '', 'zip' => '', 'shipping' => 'zasilkovna', 'payment' => 'prevod', 'note' => ''];
 $err = [];
+$giftOn = sale_active() && !empty(sale_cfg()['gift_wrap']);
+$gift = is_post() ? !empty($_POST['gift']) : $giftOn;
 
 if (is_post()) {
     csrf_check();
     foreach ($f as $k => $_) { $f[$k] = trim((string)($_POST[$k] ?? '')); }
     $f['name'] = mb_substr($f['name'], 0, 120); $f['note'] = mb_substr($f['note'], 0, 1000);
+    $noteDb = ($giftOn && $gift ? "[DÁRKOVÉ BALENÍ] Zabalit vánočně.\n" : '') . $f['note'];
 
     if (!empty($_POST['website'])) { fail(400, 'Odeslání se nezdařilo.'); } // honeypot
     if (mb_strlen($f['name']) < 3) $err['name'] = 'Zadejte jméno a příjmení.';
@@ -42,7 +46,7 @@ if (is_post()) {
             $in = implode(',', array_fill(0, count($ids), '?'));
             $locked = [];
             foreach (q("SELECT v.*, p.name AS pname FROM variants v JOIN products p ON p.id = v.product_id
-                        WHERE v.id IN ($in) AND p.is_active = 1" . for_update(), $ids) as $r) { $locked[$r['id']] = $r; }
+                        WHERE v.id IN ($in) AND p.is_active = 1" . for_update(), $ids) as $r) { $locked[$r['id']] = apply_sale($r); }
             $cart = cart_get(); $total = 0; $items = [];
             foreach ($cart as $vid => $qty) {
                 $r = $locked[$vid] ?? null;
@@ -56,7 +60,7 @@ if (is_post()) {
             $token = bin2hex(random_bytes(16));
             q('INSERT INTO orders (created_at, token, name, email, phone, street, city, zip, shipping_method, payment_method, shipping_price, payment_price, total, note)
                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-              [now(), $token, $f['name'], $f['email'], $f['phone'], $f['street'], $f['city'], $f['zip'], $f['shipping'], $f['payment'], $ship, $pay, $grand, $f['note']]);
+              [now(), $token, $f['name'], $f['email'], $f['phone'], $f['street'], $f['city'], $f['zip'], $f['shipping'], $f['payment'], $ship, $pay, $grand, $noteDb]);
             $oid = (int)$pdo->lastInsertId();
             $number = date('y') . str_pad((string)$oid, 6, '0', STR_PAD_LEFT);
             q('UPDATE orders SET number = ? WHERE id = ?', [$number, $oid]);
@@ -132,6 +136,9 @@ $aria = function ($k) use ($err) { return isset($err[$k]) ? ' aria-invalid="true
         <?php endforeach; ?><?= $errTxt('payment') ?>
       </fieldset>
 
+      <?php if ($giftOn): ?>
+      <label class="gift"><input type="checkbox" name="gift" value="1" <?= $gift ? 'checked' : '' ?>><span><strong>Zabalit jako vánoční dárek – zdarma</strong><span>Zboží hezky vánočně zabalíme a přiložíme přáníčko. Fakturu pošleme jen e-mailem, aby obdarovaný neviděl cenu.</span></span></label>
+      <?php endif; ?>
       <div class="field"><label for="note">Poznámka k objednávce <span class="muted">(volitelné)</span></label><textarea id="note" name="note" rows="3"><?= $val('note') ?></textarea></div>
       <div class="hp" aria-hidden="true"><label>Web <input name="website" tabindex="-1" autocomplete="off"></label></div>
       <label class="check"><input type="checkbox" name="consent" value="1" <?= !empty($_POST['consent']) ? 'checked' : '' ?><?= $aria('consent') ?>><span>Souhlasím s obchodními podmínkami a se zpracováním osobních údajů pro vyřízení objednávky.</span></label><?= $errTxt('consent') ?>
@@ -143,6 +150,8 @@ $aria = function ($k) use ($err) { return isset($err[$k]) ? ' aria-invalid="true
         <?php foreach ($lines as $l): ?><li><span><?= e($l['pname']) ?> <span class="muted"><?= e($l['storage']) ?>, <?= e($l['color']) ?> × <?= (int)$l['qty'] ?></span></span><strong><?= e(money($l['sum'])) ?></strong></li><?php endforeach; ?>
       </ul>
       <p class="row"><span>Zboží</span><span><?= e(money($subtotal)) ?></span></p>
+      <?php if ($saved > 0): ?><p class="row row-save"><span><?= e(sale_cfg()['name']) ?> −<?= sale_percent() ?> %</span><span>ušetříte <?= e(money($saved)) ?></span></p><?php endif; ?>
+      <?php if ($giftOn): ?><p class="row"><span>Vánoční balení</span><span>zdarma</span></p><?php endif; ?>
       <p class="row"><span>Doprava</span><span data-ship-total>–</span></p>
       <p class="row"><span>Platba</span><span data-pay-total>–</span></p>
       <p class="row grand"><span>Celkem</span><strong data-grand><?= e(money($subtotal)) ?></strong></p>

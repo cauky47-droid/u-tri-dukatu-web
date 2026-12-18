@@ -67,6 +67,9 @@
         return;
       }
       if (priceEl) priceEl.textContent = fmt(v.price);
+      var origEl = vform.querySelector('[data-price-orig]'), saveEl = vform.querySelector('[data-save]');
+      if (origEl && v.orig) origEl.textContent = fmt(v.orig);
+      if (saveEl && v.orig) saveEl.textContent = fmt(v.orig - v.price);
       if (stockEl) {
         var cls = v.stock <= 0 ? 'out' : (v.stock <= 2 ? 'low' : 'ok');
         stockEl.className = 'stock ' + cls;
