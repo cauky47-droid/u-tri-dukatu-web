@@ -70,7 +70,7 @@ if (is_post()) {
       if ($P['status'] !== $o['status']) {
         if ($P['status'] === 'stornovana') foreach (order_items((int)$o['id']) as $i) { if ($i['kind'] === 'product') q('UPDATE products SET stock=stock+? WHERE id=?', [$i['qty'], $i['ref_id']]); else q('UPDATE lots SET order_id=NULL WHERE id=?', [$i['ref_id']]); }
         q('INSERT INTO order_log(order_id, status, note, created_at) VALUES(?,?,?,?)', [$o['id'], $P['status'], 'Změna stavu v administraci', db_now()]);
-        send_mail($o['email'], 'Objednávka ' . $o['code'] . ': ' . status_label($P['status']), "Dobrý den,\n\nstav vaší objednávky č. {$o['code']} je nyní: " . status_label($P['status']) . ($P['tracking'] ? "\nČíslo zásilky: {$P['tracking']}" : '') . "\n\n" . order_public_url($o) . "\n\n" . setting('shop_name'));
+        // e-mail zákazníkovi o změně stavu se automaticky neposílá (obchod komunikuje ručně)
       }
       q('UPDATE orders SET status=?, tracking=?, admin_note=?, paid_at=? WHERE id=?', [$P['status'], $P['tracking'], $P['admin_note'], in_array($P['status'], ['zaplacena', 'uschova'], true) && !$o['paid_at'] ? db_now() : $o['paid_at'], $o['id']]);
       $msg = 'Objednávka uložena.';

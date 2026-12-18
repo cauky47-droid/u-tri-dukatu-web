@@ -142,7 +142,7 @@ function order_mail(array $o): void {
   if ($o['payment_code'] === 'uschova') $t .= "Platba do úschovy:\nSprávce úschovy: " . setting('escrow_name') . "\nÚčet úschovy: " . setting('escrow_account') . "\nVariabilní symbol: {$o['code']}\nČástka: " . czk($o['total']) . "\nPeníze se prodávajícímu uvolní až po potvrzení převzetí zásilky.\n\n";
   if ($o['payment_code'] === 'prevod') $t .= "Platební údaje:\nÚčet: " . setting('bank_account') . "\nVariabilní symbol: {$o['code']}\nČástka: " . czk($o['total']) . "\nSplatnost: " . (int)setting('payment_days') . " dní\n\n";
   $t .= "Stav objednávky: " . order_public_url($o) . "\n\n" . setting('shop_name') . "\n" . setting('phone') . "\n";
-  send_mail($o['email'], 'Objednávka č. ' . $o['code'] . ' – ' . setting('shop_name'), $t);
+  // zákazníkovi se automaticky nic neposílá – platební údaje posílá obchod ručně po upozornění
   $host = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
   $adr = trim($o['street'] . ', ' . $o['zip'] . ' ' . $o['city'], ' ,') . ($o['d_street'] ? "\nDoručit na: {$o['d_name']}, {$o['d_street']}, {$o['d_zip']} {$o['d_city']}" : '');
   $a = "Nová objednávka č. {$o['code']} – " . czk($o['total']) . "\n\nZákazník: {$o['name']}" . ($o['company'] ? " ({$o['company']}, IČO {$o['ico']})" : '')

@@ -1,6 +1,6 @@
 <?php $paid = in_array($o['status'], ['zaplacena', 'odeslana', 'vyrizena', 'pripravena'], true); ?>
 <div class="wrap narrow">
-<?php if ($isNew): ?><?= steps(4) ?><div class="thanks"><h1>Děkujeme, objednávka č. <?= e($o['code']) ?> je dokončená</h1><p>Platební údaje a všechny další informace k objednávce jsme poslali na e-mail <b><?= e($o['email']) ?></b>.</p><p class="muted small">Pokud e-mail do pár minut nedorazí, zkontrolujte složku hromadné pošty nebo spamu, případně nám zavolejte na <?= e(setting('phone')) ?>.</p><p><a class="btn btn-ghost" href="<?= url('obchod') ?>">Pokračovat v nákupu</a></p></div>
+<?php if ($isNew): ?><?= steps(4) ?><div class="thanks"><h1>Děkujeme, objednávka č. <?= e($o['code']) ?> je dokončená</h1><p>Platební údaje a všechny další informace vám obratem pošleme na e-mail <b><?= e($o['email']) ?></b>.</p><p class="muted small">S dotazy nám klidně zavolejte na <?= e(setting('phone')) ?>.</p><p><a class="btn btn-ghost" href="<?= url('obchod') ?>">Pokračovat v nákupu</a></p></div>
 <?php else: ?><h1>Objednávka č. <?= e($o['code']) ?></h1><?php endif; ?>
 <?php if (!$isNew): ?>
 <p class="status-line">Stav: <span class="tag tag-<?= $o['status'] === 'stornovana' ? 'warn' : 'ok' ?>"><?= e(status_label($o['status'])) ?></span> · vytvořena <?= dt($o['created_at']) ?><?= $o['tracking'] ? ' · sledování zásilky: <b>' . e($o['tracking']) . '</b>' : '' ?></p>
