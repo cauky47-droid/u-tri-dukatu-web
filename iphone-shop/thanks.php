@@ -12,7 +12,7 @@ render_header('Objednávka č. ' . $o['number'], '', ['noindex' => true]);
 <div class="wrap narrow">
   <p class="eyebrow">Děkujeme</p>
   <h1>Objednávka č. <?= e($o['number']) ?></h1>
-  <?php if (strpos((string)$o['note'], '[DÁRKOVÉ BALENÍ]') === 0): ?><p class="xmas-box">Zboží vám vánočně zabalíme. Při objednávce do <?= e(sale_cfg()['xmas_by'] ?? '21. 12.') ?> garantujeme doručení do Vánoc.</p><?php endif; ?>
+  <?php if (strpos((string)$o['note'], '[DÁRKOVÉ BALENÍ]') === 0): ?><p class="xmas-box">Zboží vám vánočně zabalíme. Při objednávce do <?= e(sale_cfg()['xmas_by'] ?? '20. 12.') ?> garantujeme doručení do Vánoc.</p><?php endif; ?>
   <p class="lead">Přijali jsme ji <?= e(date('j. n. Y H:i', strtotime($o['created_at']))) ?>. Aktuální stav: <strong><?= e($st[$o['status']] ?? $o['status']) ?></strong>.</p>
 
   <?php if ($o['payment_method'] === 'prevod' && $o['status'] === 'new'): ?>
