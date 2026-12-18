@@ -30,11 +30,11 @@ jobs:
           find . -type d | sed 's#^\./\?##' | grep . | sort > ../dirs.txt
           echo "Souborů: $(wc -l < ../files.txt)"
           { echo "$L"; echo "mkdir -f -p $T"; while read -r d; do echo "mkdir -f -p $T/$d"; done < ../dirs.txt; } > ../mk.lftp
-          lftp -u "$U,$P" "$H" -f ../mk.lftp || true
+          lftp -u "$U,$P" "$H" -e "source ../mk.lftp; bye" || true
           split -l 25 ../files.txt ../batch_
           for b in ../batch_*; do
             { echo "$L"; while read -r f; do echo "rm -f $T/$f"; echo "put $f -o $T/$f"; done < "$b"; } > "$b.lftp"
-            n=0; until lftp -u "$U,$P" "$H" -f "$b.lftp"; do n=$((n+1)); [ $n -ge 3 ] && { echo "Dávka $b selhala"; exit 1; }; sleep 30; done
+            n=0; until lftp -u "$U,$P" "$H" -e "source $b.lftp; bye"; do n=$((n+1)); [ $n -ge 3 ] && { echo "Dávka $b selhala"; exit 1; }; sleep 30; done
           done
           # kontrola velikostí na serveru
           lftp -u "$U,$P" "$H" -e "$L; cd $T; find -l .; bye" > ../remote.txt || true
