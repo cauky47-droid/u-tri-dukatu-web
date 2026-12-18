@@ -85,6 +85,11 @@ function migrate(PDO $pdo): void {
       $sv($k, json_encode(array_values(array_filter(json_decode($cur[$k], true) ?: [], function ($m) use ($drop) { return ($m['code'] ?? '') !== $drop; })), JSON_UNESCAPED_UNICODE));
     $sv('hours', default_settings()['hours']);
   }
+  if ($ver < 10) {
+    // v10: e-mail pro upozornění na přijaté objednávky
+    $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['notify_email']);
+    $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['notify_email', 'Naseveci@proton.me']);
+  }
   if ($ver < 9) {
     // v9: provozovatel NoCo, s.r.o.; telefon a číslo účtu se na webu nezobrazují
     foreach (['company' => 'NoCo, s.r.o.', 'ico' => '28130405', 'dic' => '', 'address' => 'Masarykovo náměstí 106, 377 01 Jindřichův Hradec', 'phone' => '', 'bank_account' => '', 'iban' => ''] as $k => $v) {

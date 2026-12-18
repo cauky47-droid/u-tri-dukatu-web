@@ -8,7 +8,7 @@ date_default_timezone_set('Europe/Prague');
 mb_internal_encoding('UTF-8');
 
 define('APP_ROOT', dirname(__DIR__));
-define('SCHEMA_VERSION', 9);
+define('SCHEMA_VERSION', 10);
 
 function installed(): bool { return defined('DB_DSN') && DB_DSN !== ''; }
 
@@ -96,7 +96,7 @@ function default_settings(): array {
     'packeta_api_key' => '',
     'escrow_name' => '', 'escrow_ico' => '', 'escrow_account' => '', 'escrow_iban' => '', 'escrow_days' => '5',
     'gold_czk_g' => '2793', 'sale_pct' => '5', 'xmas_by' => '20. 12.',
-    'notify_email' => '', 'smtp_host' => '', 'smtp_port' => '465', 'smtp_user' => '', 'smtp_pass' => '',
+    'notify_email' => 'Naseveci@proton.me', 'smtp_host' => '', 'smtp_port' => '465', 'smtp_user' => '', 'smtp_pass' => '',
     'shipping' => json_encode([
       ['code' => 'zasilkovna', 'name' => 'Zásilkovna – výdejní místo', 'desc' => 'Doručení na vybrané výdejní místo do 2 pracovních dnů. Pojištěno do 100 000 Kč.', 'price' => 89, 'max' => 100000, 'pickup' => 1, 'free' => 1],
       ['code' => 'ppl', 'name' => 'PPL – na adresu', 'desc' => 'Doručení kurýrem následující pracovní den. Pojištěno do 100 000 Kč.', 'price' => 149, 'max' => 100000, 'pickup' => 0, 'free' => 1],
