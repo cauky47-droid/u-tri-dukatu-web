@@ -213,6 +213,12 @@ function mail_utf8($to, $subject, $body, $replyTo = null) {
 }
 
 // ---------- obecný zpracovatel chyb ----------
+register_shutdown_function(function () {
+    $er = error_get_last();
+    if (!$er || !in_array($er['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) return;
+    error_log('Fatal: ' . $er['message'] . ' @ ' . $er['file'] . ':' . $er['line']);
+    if (cfg('debug')) { echo '<pre>FATAL: ' . e($er['message'] . ' @ ' . basename($er['file']) . ':' . $er['line']) . '</pre>'; }
+});
 set_exception_handler(function ($ex) {
     error_log('Uncaught: ' . $ex->getMessage() . ' @ ' . $ex->getFile() . ':' . $ex->getLine());
     if (cfg('debug')) { echo '<pre>' . e($ex) . '</pre>'; exit; }

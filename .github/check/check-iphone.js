@@ -10,6 +10,7 @@ const { chromium } = require('playwright');
       await p.waitForTimeout(2000);
       if (/aes\.js|slowAES/.test(await p.content())) { r = await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(2000); }
       const status = r && r.status();
+      const html = await p.content(); if (!(await p.title())) console.log('HTML (' + html.length + '):', html.slice(0, 800));
       const broken = await p.$$eval('img', a => a.filter(i => i.complete && i.naturalWidth === 0).map(i => i.src));
       const text = (await p.innerText('body')).replace(/\s+/g, ' ');
       const fatal = /Fatal error|Warning:|Obchod je dočasně nedostupný|došlo k chybě/.test(text);
