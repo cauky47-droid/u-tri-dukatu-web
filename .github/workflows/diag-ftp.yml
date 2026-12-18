@@ -16,17 +16,10 @@ jobs:
           sudo apt-get install -y -qq lftp > /dev/null
           L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set ftp:passive-mode on; set ftp:prefer-epsv no; set ftp:ignore-pasv-address yes"
           R=${D%/}
-          echo "== výpis brand/"; lftp -u "$U,$P" "$H" -e "$L; ls $R/brand/; bye" 2>&1 | tail -12
-          echo "== lokálně"; ls -l brand/; file brand/vodoznak.png
+          echo "== vypis brand"; lftp -u "$U,$P" "$H" -e "$L; ls $R/brand/; bye" 2>&1 | tail -12
+          echo "== lokalne"; ls -l brand/; file brand/vodoznak.png
           echo "== get z FTP"; lftp -u "$U,$P" "$H" -e "$L; get $R/brand/vodoznak.png -o ftp.png; bye" 2>&1 | tail -5; ls -l ftp.png || true
           echo "== HTTP"; curl -sS -m 40 -o http.png -w "%{http_code} %{size_download} %{content_type}\n" https://ads-site.byethost7.com/brand/vodoznak.png; file http.png
-          cmp -l brand/vodoznak.png http.png | head -5; cmp brand/vodoznak.png http.png; python3 -c "
-import zlib,struct
-for n in ('brand/vodoznak.png','http.png'):
-    d=open(n,'rb').read(); i=8; out=[]
-    while i<len(d):
-        l,=struct.unpack('>I',d[i:i+4]); out.append((d[i+4:i+8].decode('latin1'),l)); i+=12+l
-    print(n,len(d),out)
-"
-          echo "== nahrání pod jiným jménem a zpět"; cp brand/vodoznak.png vodoznak-test.png
+          cmp -l brand/vodoznak.png http.png | head -5; cmp brand/vodoznak.png http.png; tail -c 64 brand/vodoznak.png | xxd | tail -3; tail -c 64 http.png | xxd | tail -3
+          echo "== upload pod jinym jmenem a zpet"; cp brand/vodoznak.png vodoznak-test.png
           lftp -u "$U,$P" "$H" -e "$L; put vodoznak-test.png -o $R/brand/vodoznak-test.png; get $R/brand/vodoznak-test.png -o back.png; rm -f $R/brand/vodoznak-test.png; bye" 2>&1 | tail -5; ls -l back.png || true; cmp vodoznak-test.png back.png && echo STEJNE
