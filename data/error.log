@@ -8,3 +8,5 @@
 2026-12-18T18:44:53+01:00 PDOException: SQLSTATE[HY000]: General error: 1 no such column: price_before @ schema.php:68
 2026-12-18T18:44:53+01:00 PDOException: SQLSTATE[HY000]: General error: 1 no such column: price_before @ schema.php:68
 2026-12-18T18:44:53+01:00 PDOException: SQLSTATE[HY000]: General error: 1 no such column: price_before @ schema.php:68
+2026-12-18T22:11:34+01:00 ParseError: syntax error, unexpected identifier "extra", expecting ")" @ schema.php:136
+2026-12-18T22:11:34+01:00 ParseError: syntax error, unexpected identifier "extra", expecting ")" @ schema.php:136
