@@ -59,7 +59,7 @@ p{margin:0 0 1em}
 .section{padding-top:56px;padding-bottom:16px}.band{background:hsl(40 24% 92%);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:40px;padding-bottom:40px}
 .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:12px}.sec-head h2{margin:0}
 .more{font-size:.9rem;white-space:nowrap}
-.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .cat-tile{display:flex;align-items:center;gap:18px;background:var(--card);border:1px solid var(--line);padding:16px;text-decoration:none;color:var(--fg);transition:border-color .15s}
 .cat-tile:hover{border-color:var(--gold);color:var(--fg)}.cat-tile img{width:96px;height:96px;object-fit:contain;background:#fff}
 .cat-tile b{display:block;font-family:var(--serif);font-weight:500;font-size:1.2rem}.cat-tile small{color:var(--muted)}
@@ -219,3 +219,12 @@ fieldset{border:0;padding:0;margin:0 0 22px}legend{font:500 1.2rem var(--serif);
 .esc-steps li{padding:10px;border-top:3px solid var(--line);color:var(--muted)}.esc-steps li.done{border-color:var(--ok);color:var(--fg)}
 .dispute{margin-top:14px;font-size:.9rem}.dispute summary{cursor:pointer;color:var(--muted)}
 @media (max-width:860px){.esc-steps{grid-template-columns:1fr 1fr}}
+/* Historické mince */
+.hist-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 22px}
+.hist-stats div{background:var(--card);padding:14px 18px}.hist-stats dt{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.hist-stats dd{margin:4px 0 0;font-family:var(--serif,Georgia,serif);font-size:1.35rem}.hist-stats small{font-size:.8rem;color:var(--muted)}
+.era-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.era-nav a{border:1px solid var(--line);padding:7px 14px;text-decoration:none;color:inherit;background:var(--card)}
+.era-nav a:hover{border-color:var(--gold,#b08d3c)}.era-nav span{color:var(--muted);font-size:.85em;margin-left:4px}
+.era{padding:26px 0 6px;scroll-margin-top:90px}.era>header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:16px;padding-bottom:8px}
+.era>header h2{margin:0}.era>header p{margin:0;color:var(--muted)}.hist-cta{margin:26px 0 10px}
+@media (max-width:700px){.hist-stats{grid-template-columns:1fr 1fr}}

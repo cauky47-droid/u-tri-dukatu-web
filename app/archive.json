@@ -1,171 +1,185 @@
 [
  {
-  "no": 1,
-  "title": "Svatováclavský dukát 1929 · NGC MS 66",
-  "year": "1929",
-  "grade": "NGC MS 66",
-  "weight": 3.49,
-  "start": 40000,
-  "hammer": 62000,
-  "bids": 9,
-  "description": "Svatováclavský dukát první republiky v certifikovaném pouzdře NGC se známkou MS 66.",
+  "title": "Václav II. · pražský groš, typ Sm. 1",
+  "year": "1300–1305",
+  "grade": "VF",
+  "weight": 3.7,
+  "start": 1500,
+  "hammer": 2150,
+  "bids": 6,
+  "description": "Pražský groš Václava II., nejstarší typ Sm. 1, mincovna Kutná Hora. Originál, běžný oběh.",
   "images": [
-   "archiv-01"
-  ]
+   "historie-6975854136-1",
+   "historie-6975854136-2"
+  ],
+  "no": 1
  },
  {
-  "no": 2,
-  "title": "Svatováclavský dukát 1930",
-  "year": "1930",
-  "grade": "1/1-",
-  "weight": 3.49,
-  "start": 150000,
-  "hammer": 0,
-  "bids": 0,
-  "description": "Vzácný ročník svatováclavského dukátu s pěknou patinou.",
+  "title": "Václav II. · pražský groš „malý lev“, Sm. 2",
+  "year": "1300–1305",
+  "grade": "VF+",
+  "weight": 3.69,
+  "start": 12000,
+  "hammer": 16300,
+  "bids": 9,
+  "description": "Vzácnější varianta s malým lvem, 3,69 g. Výrazná ražba, krásná patina.",
   "images": [
-   "archiv-02"
-  ]
+   "historie-7063393463-1",
+   "historie-7063393463-2"
+  ],
+  "no": 2
  },
  {
   "no": 3,
-  "title": "Svatováclavský dukát 1931",
-  "year": "1931",
-  "grade": "1",
-  "weight": 3.49,
-  "start": 45000,
-  "hammer": 0,
-  "bids": 0,
-  "description": "Svatováclavský dukát ročníku 1931, mincovna Kremnica.",
+  "title": "Zikmund Lucemburský · dukát · Budín",
+  "year": "1387–1437",
+  "grade": "1-/2",
+  "weight": 3.5,
+  "start": 20000,
+  "hammer": 34000,
+  "bids": 9,
+  "description": "Uherský dukát Zikmunda Lucemburského z mincovny Budín. RR.",
   "images": [
-   "archiv-03"
+   "archiv-14"
   ]
  },
  {
-  "no": 4,
-  "title": "Svatováclavský dukát 1931 · NGC MS 63",
-  "year": "1931",
-  "grade": "NGC MS 63",
-  "weight": 3.49,
-  "start": 32000,
-  "hammer": 40000,
-  "bids": 6,
-  "description": "Dukát 1931 v certifikovaném pouzdře NGC, známka MS 63.",
-  "images": [
-   "archiv-04"
-  ]
- },
- {
-  "no": 5,
-  "title": "Svatováclavský dukát 1935",
-  "year": "1935",
-  "grade": "1/1",
-  "weight": 3.49,
-  "start": 90000,
-  "hammer": 138000,
+  "title": "Leopold I. · tolar 1693 Hall",
+  "year": "1693",
+  "grade": "VF+",
+  "weight": 28.2,
+  "start": 7000,
+  "hammer": 10700,
   "bids": 11,
-  "description": "Svatováclavský dukát 1935 – jeden z nejvzácnějších ročníků první republiky.",
+  "description": "Stříbrný tolar Leopolda I., mincovna Hall. Vzácnější ročník ve velmi pěkném stavu.",
   "images": [
-   "archiv-05"
-  ]
+   "historie-7017133325-1",
+   "historie-7017133325-2",
+   "historie-7017133325-3"
+  ],
+  "no": 4
  },
  {
-  "no": 6,
-  "title": "Sada svatováclavských dukátů 1935 · 1, 2, 5 a 10 dukát",
-  "year": "1935",
-  "grade": "1/1",
-  "weight": 68.9,
-  "start": 600000,
-  "hammer": 1250000,
-  "bids": 7,
-  "description": "Kompletní sada nominálů 1, 2, 5 a 10 dukátů ročníku 1935.",
-  "images": [
-   "archiv-06"
-  ]
- },
- {
-  "no": 7,
-  "title": "Svatováclavský desetidukát 1934 v etui",
-  "year": "1934",
-  "grade": "1",
-  "weight": 34.9,
-  "start": 500000,
-  "hammer": 850000,
-  "bids": 15,
-  "description": "Desetidukát 1934 v dobovém etui. Mimořádně vzácná ražba.",
-  "images": [
-   "archiv-07"
-  ]
- },
- {
-  "no": 8,
-  "title": "Svatováclavský dukát 1936",
-  "year": "1936",
-  "grade": "1/1-",
-  "weight": 3.49,
-  "start": 60000,
-  "hammer": 96000,
-  "bids": 8,
-  "description": "Velmi vzácný a krásný exemplář ročníku 1936.",
-  "images": [
-   "archiv-08"
-  ]
- },
- {
-  "no": 9,
-  "title": "Svatováclavský dukát 1937 · se znaleckým posudkem",
-  "year": "1937",
-  "grade": "1",
-  "weight": 3.49,
-  "start": 50000,
-  "hammer": 82000,
+  "title": "Leopold I. · tolar 1695 Hall",
+  "year": "1695",
+  "grade": "XF",
+  "weight": 28.5,
+  "start": 7000,
+  "hammer": 10400,
   "bids": 10,
-  "description": "Dukát 1937 s nákladem pouhých 324 kusů, včetně znaleckého posudku.",
+  "description": "Tolar Leopolda I. z tyrolské mincovny Hall v krásném stavu.",
   "images": [
-   "archiv-09"
-  ]
+   "historie-7059003885-1",
+   "historie-7059003885-2"
+  ],
+  "no": 5
  },
  {
-  "no": 10,
-  "title": "Dukát sv. Václav 2024",
-  "year": "2024",
-  "grade": "Standard",
+  "title": "Leopold I. · tolar 1704 GE Praha",
+  "year": "1704",
+  "grade": "XF",
+  "weight": 28.6,
+  "start": 45000,
+  "hammer": 76000,
+  "bids": 17,
+  "description": "Pražský tolar Leopolda I., mincmistr G. E., 45 mm. Sbírková kvalita s tmavou patinou, bez ouška a stop po zavěšení.",
+  "images": [
+   "historie-7082479129-1",
+   "historie-7082479129-2"
+  ],
+  "no": 6
+ },
+ {
+  "title": "Karel VI. · dukát 1730 NB",
+  "year": "1730",
+  "grade": "XF",
   "weight": 3.49,
-  "start": 8699,
-  "hammer": 8699,
-  "bids": 1,
-  "description": "Svatováclavský dukát ČNB 2024, ryzost 986/1000.",
+  "start": 40000,
+  "hammer": 64724,
+  "bids": 15,
+  "description": "Velmi vzácný uherský dukát Karla VI., mincovna Nagybánya.",
   "images": [
-   "archiv-10"
-  ]
+   "historie-6991810905-1",
+   "historie-6991810905-2",
+   "historie-6991810905-3"
+  ],
+  "no": 7
  },
  {
-  "no": 11,
-  "title": "Dukát sv. Václav 2024 · 3,49 g",
-  "year": "2024",
-  "grade": "Standard",
+  "title": "Marie Terezie · dukát 1743 KB",
+  "year": "1743",
+  "grade": "XF",
   "weight": 3.49,
-  "start": 8500,
-  "hammer": 10100,
-  "bids": 4,
-  "description": "Obchodní dukát ČNB 2024 v originálním balení.",
+  "start": 25000,
+  "hammer": 36900,
+  "bids": 12,
+  "description": "Dukát Marie Terezie, mincovna Kremnica. Hledaný raný ročník.",
   "images": [
-   "archiv-11"
-  ]
+   "historie-7068174526-1",
+   "historie-7068174526-2"
+  ],
+  "no": 8
  },
  {
-  "no": 12,
-  "title": "Dukát sv. Václav 2024 · limitovaná edice",
-  "year": "2024",
-  "grade": "Proof",
+  "title": "Marie Terezie · dukát 1748 KB",
+  "year": "1748",
+  "grade": "VF+",
   "weight": 3.49,
   "start": 10000,
-  "hammer": 12800,
-  "bids": 6,
-  "description": "Limitovaná edice svatováclavského dukátu 2024, náklad 1 000 kusů.",
+  "hammer": 14800,
+  "bids": 8,
+  "description": "Kremnický dukát Marie Terezie, 3,49 g. Hledaný ročník.",
   "images": [
-   "archiv-12"
-  ]
+   "historie-7001384827-1",
+   "historie-7001384827-2",
+   "historie-7001384827-3"
+  ],
+  "no": 9
+ },
+ {
+  "title": "Marie Terezie · dukát 1756 Vídeň",
+  "year": "1756",
+  "grade": "XF",
+  "weight": 3.49,
+  "start": 30000,
+  "hammer": 48000,
+  "bids": 14,
+  "description": "Dukát Marie Terezie z vídeňské mincovny, vzácnější ročník.",
+  "images": [
+   "historie-7024792436-1",
+   "historie-7024792436-2"
+  ],
+  "no": 10
+ },
+ {
+  "title": "Marie Terezie · 2 dukát 1765 KB",
+  "year": "1765",
+  "grade": "XF",
+  "weight": 6.98,
+  "start": 40000,
+  "hammer": 59500,
+  "bids": 13,
+  "description": "Dvoudukát Marie Terezie, Kremnica, s Madonou na reverzu.",
+  "images": [
+   "historie-7071879350-1",
+   "historie-7071879350-2"
+  ],
+  "no": 11
+ },
+ {
+  "title": "Marie Terezie · dukát 1778 HS Sedmihradsko",
+  "year": "1778",
+  "grade": "VF+",
+  "weight": 3.49,
+  "start": 22000,
+  "hammer": 31130,
+  "bids": 10,
+  "description": "Sedmihradský dukát Marie Terezie, mincovna Hermannstadt. Katalogová hodnota 2 500 €.",
+  "images": [
+   "historie-7054129014-1",
+   "historie-7054129014-2"
+  ],
+  "no": 12
  },
  {
   "no": 13,
@@ -182,45 +196,159 @@
   ]
  },
  {
-  "no": 14,
-  "title": "Zikmund Lucemburský · dukát · Budín",
-  "year": "1387–1437",
-  "grade": "1-/2",
-  "weight": 3.5,
-  "start": 20000,
-  "hammer": 34000,
+  "title": "František Josef I. · 4 dukát 1915",
+  "year": "1915",
+  "grade": "UNC",
+  "weight": 13.96,
+  "start": 18000,
+  "hammer": 23900,
   "bids": 9,
-  "description": "Uherský dukát Zikmunda Lucemburského z mincovny Budín. RR.",
+  "description": "Čtyřdukát Františka Josefa I. – oficiální novoražba ročníku 1915, Au 986/1000, 39,5 mm.",
   "images": [
-   "archiv-14"
-  ]
+   "historie-7057530165-1",
+   "historie-7057530165-2"
+  ],
+  "no": 14
  },
  {
-  "no": 15,
-  "title": "Jánošíkův dukát 1713",
-  "year": "1713",
-  "grade": "1",
-  "weight": 0,
-  "start": 500,
-  "hammer": 1200,
-  "bids": 5,
-  "description": "Sběratelská ražba tzv. Jánošíkova dukátu.",
+  "title": "František Josef I. · 20 korun 1915",
+  "year": "1915",
+  "grade": "UNC",
+  "weight": 6.78,
+  "start": 9000,
+  "hammer": 11400,
+  "bids": 7,
+  "description": "Rakouská dvacetikoruna Františka Josefa I. – oficiální novoražba ročníku 1915, Au 900/1000.",
   "images": [
-   "archiv-15"
-  ]
+   "historie-7006413058-1",
+   "historie-7006413058-2"
+  ],
+  "no": 15
  },
  {
   "no": 16,
-  "title": "Dvoudukátová medaile · ak. soch. Jiří Dostál",
-  "year": "—",
-  "grade": "Proof",
-  "weight": 6.98,
-  "start": 14000,
-  "hammer": 16500,
-  "bids": 3,
-  "description": "Zlatá medaile ve váze dvou dukátů od akademického sochaře Jiřího Dostála, s certifikátem.",
+  "title": "Svatováclavský dukát 1929 · NGC MS 66",
+  "year": "1929",
+  "grade": "NGC MS 66",
+  "weight": 3.49,
+  "start": 40000,
+  "hammer": 62000,
+  "bids": 9,
+  "description": "Svatováclavský dukát první republiky v certifikovaném pouzdře NGC se známkou MS 66.",
   "images": [
-   "archiv-16"
+   "archiv-01"
+  ]
+ },
+ {
+  "no": 17,
+  "title": "Svatováclavský dukát 1930",
+  "year": "1930",
+  "grade": "1/1-",
+  "weight": 3.49,
+  "start": 150000,
+  "hammer": 0,
+  "bids": 0,
+  "description": "Vzácný ročník svatováclavského dukátu s pěknou patinou.",
+  "images": [
+   "archiv-02"
+  ]
+ },
+ {
+  "no": 18,
+  "title": "Svatováclavský dukát 1931",
+  "year": "1931",
+  "grade": "1",
+  "weight": 3.49,
+  "start": 45000,
+  "hammer": 0,
+  "bids": 0,
+  "description": "Svatováclavský dukát ročníku 1931, mincovna Kremnica.",
+  "images": [
+   "archiv-03"
+  ]
+ },
+ {
+  "no": 19,
+  "title": "Svatováclavský dukát 1931 · NGC MS 63",
+  "year": "1931",
+  "grade": "NGC MS 63",
+  "weight": 3.49,
+  "start": 32000,
+  "hammer": 40000,
+  "bids": 6,
+  "description": "Dukát 1931 v certifikovaném pouzdře NGC, známka MS 63.",
+  "images": [
+   "archiv-04"
+  ]
+ },
+ {
+  "no": 20,
+  "title": "Svatováclavský desetidukát 1934 v etui",
+  "year": "1934",
+  "grade": "1",
+  "weight": 34.9,
+  "start": 500000,
+  "hammer": 850000,
+  "bids": 15,
+  "description": "Desetidukát 1934 v dobovém etui. Mimořádně vzácná ražba.",
+  "images": [
+   "archiv-07"
+  ]
+ },
+ {
+  "no": 21,
+  "title": "Svatováclavský dukát 1935",
+  "year": "1935",
+  "grade": "1/1",
+  "weight": 3.49,
+  "start": 90000,
+  "hammer": 138000,
+  "bids": 11,
+  "description": "Svatováclavský dukát 1935 – jeden z nejvzácnějších ročníků první republiky.",
+  "images": [
+   "archiv-05"
+  ]
+ },
+ {
+  "no": 22,
+  "title": "Sada svatováclavských dukátů 1935 · 1, 2, 5 a 10 dukát",
+  "year": "1935",
+  "grade": "1/1",
+  "weight": 68.9,
+  "start": 600000,
+  "hammer": 1250000,
+  "bids": 7,
+  "description": "Kompletní sada nominálů 1, 2, 5 a 10 dukátů ročníku 1935.",
+  "images": [
+   "archiv-06"
+  ]
+ },
+ {
+  "no": 23,
+  "title": "Svatováclavský dukát 1936",
+  "year": "1936",
+  "grade": "1/1-",
+  "weight": 3.49,
+  "start": 60000,
+  "hammer": 96000,
+  "bids": 8,
+  "description": "Velmi vzácný a krásný exemplář ročníku 1936.",
+  "images": [
+   "archiv-08"
+  ]
+ },
+ {
+  "no": 24,
+  "title": "Svatováclavský dukát 1937 · se znaleckým posudkem",
+  "year": "1937",
+  "grade": "1",
+  "weight": 3.49,
+  "start": 50000,
+  "hammer": 82000,
+  "bids": 10,
+  "description": "Dukát 1937 s nákladem pouhých 324 kusů, včetně znaleckého posudku.",
+  "images": [
+   "archiv-09"
   ]
  }
 ]

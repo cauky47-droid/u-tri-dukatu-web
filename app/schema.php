@@ -53,6 +53,7 @@ function migrate(PDO $pdo): void {
   }
   if ($ver < 2) seed_catalog($pdo);
   if ($ver < 3) seed_archive($pdo);
+  if ($ver < 4) seed_history($pdo);
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }
@@ -108,14 +109,14 @@ function seed_catalog(PDO $pdo): void {
 }
 
 /** v3: proběhlá aukce dukátů (archiv s výsledky) jako aukce č. 1, ostatní se přečíslují. */
-function seed_archive(PDO $pdo): void {
-  foreach ($pdo->query('SELECT id, no FROM auctions ORDER BY no DESC')->fetchAll() as $a)
+function seed_archive(PDO $pdo, bool $renumber = true): void {
+  if ($renumber) foreach ($pdo->query('SELECT id, no FROM auctions ORDER BY no DESC')->fetchAll() as $a)
     $pdo->prepare('UPDATE auctions SET no=? WHERE id=?')->execute([$a['no'] + 1, $a['id']]);
   $demo = array_map('intval', $pdo->query("SELECT id FROM users WHERE login LIKE 'demo%@utridukatu.invalid' ORDER BY id")->fetchAll(PDO::FETCH_COLUMN));
   if (!$demo) { $pdo->prepare('INSERT INTO users(login, email, pass_hash, alias, created_at) VALUES(?,?,?,?,?)')->execute(['demo1@utridukatu.invalid', 'demo1@utridukatu.invalid', password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT), 'Sběratel z Brna', db_now()]); $demo = [(int)$pdo->lastInsertId()]; }
   $start = strtotime('today 10:00') - 45 * 86400; $end = strtotime('today 19:00') - 38 * 86400;
-  $pdo->prepare('INSERT INTO auctions(no, title, intro, starts_at, ends_at, published) VALUES(?,?,?,?,?,1)')->execute([1, 'Svatováclavské a historické dukáty',
-    'Proběhlá aukce zaměřená na svatováclavské dukáty první republiky, moderní dukáty ČNB a historické zlaté ražby. Výsledky slouží jako orientační přehled cen (ilustrační data).', db_now($start), db_now($end)]);
+  $pdo->prepare('INSERT INTO auctions(no, title, intro, starts_at, ends_at, published) VALUES(?,?,?,?,?,1)')->execute([1, 'Historické mince – groše, tolary a dukáty',
+    'Proběhlá aukce historických mincí: pražské groše Václava II., tolary Leopolda I., dukáty Karla VI. a Marie Terezie, ražby Františka Josefa I. a svatováclavské dukáty první republiky. Výsledky slouží jako orientační přehled cen (ilustrační data).', db_now($start), db_now($end)]);
   $aid = (int)$pdo->lastInsertId();
   $insL = $pdo->prepare('INSERT INTO lots(auction_id, lot_no, slug, title, category, yr, weight_g, grade, description, images, start_czk, est_low, est_high, ends_at, closed, winner_id, hammer_czk, order_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,0)');
   $insB = $pdo->prepare('INSERT INTO bids(lot_id, user_id, amount, auto, created_at) VALUES(?,?,?,0,?)');
@@ -123,7 +124,7 @@ function seed_archive(PDO $pdo): void {
   foreach (json_decode(file_get_contents(__DIR__ . '/archive.json'), true) as $l) {
     $lotEnd = $end + ($l['no'] - 1) * 60; $n = (int)$l['bids']; $h = (int)$l['hammer'];
     $winner = $n ? $demo[($n - 1) % count($demo)] : null;
-    $insL->execute([$aid, $l['no'], slugify($l['title']), $l['title'], 'dukaty', $l['year'], $l['weight'], $l['grade'], $l['description'], json_encode($l['images']),
+    $insL->execute([$aid, $l['no'], slugify($l['title']), $l['title'], 'historicke-mince', $l['year'], $l['weight'], $l['grade'], $l['description'], json_encode($l['images']),
       $l['start'], (int)round($l['start'] * 1.1, -2), (int)round($l['start'] * 1.4, -2), db_now($lotEnd), $winner, $n ? $h : null]);
     $lid = (int)$pdo->lastInsertId();
     for ($i = 0; $i < $n; $i++) {
@@ -132,4 +133,19 @@ function seed_archive(PDO $pdo): void {
     }
     if ($n) $insM->execute([$lid, $winner, $h, db_now($lotEnd - 3600)]);
   }
+}
+
+/** v4: kategorie Novodobé dukáty / Historické mince, archivní aukce jen s historickými mincemi. */
+function seed_history(PDO $pdo): void {
+  $pdo->exec("UPDATE categories SET name='Novodobé dukáty' WHERE slug='dukaty'");
+  if (!$pdo->query("SELECT COUNT(*) FROM categories WHERE slug='historicke-mince'")->fetchColumn())
+    $pdo->prepare('INSERT INTO categories(slug, name, intro, sort) VALUES(?,?,?,?)')->execute(['historicke-mince', 'Historické mince',
+      'Pražské groše, tolary a zlaté dukáty od středověku po první republiku – výsledky našich proběhlých aukcí.', 9]);
+  $old = $pdo->query("SELECT id, no FROM auctions WHERE title='Svatováclavské a historické dukáty'")->fetch();
+  if (!$old) return;
+  $ids = 'SELECT id FROM lots WHERE auction_id=' . (int)$old['id'];
+  foreach (['bids', 'maxbids', 'watchlist'] as $tb) $pdo->exec("DELETE FROM $tb WHERE lot_id IN ($ids)");
+  $pdo->exec('DELETE FROM lots WHERE auction_id=' . (int)$old['id']);
+  $pdo->exec('DELETE FROM auctions WHERE id=' . (int)$old['id']);
+  seed_archive($pdo, false);
 }

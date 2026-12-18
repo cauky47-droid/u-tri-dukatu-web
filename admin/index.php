@@ -17,6 +17,14 @@ close_expired_lots();
 function a_url(string $q = ''): string { return url('admin/' . ($q ? '?' . $q : '')); }
 function inp(string $n, $v = '', string $t = 'text', string $l = '', string $extra = ''): string { return '<label>' . e($l ?: $n) . '<input name="' . $n . '" type="' . $t . '" value="' . e($v) . '"' . $extra . '></label>'; }
 function sel(string $n, array $o, $v, string $l = ''): string { $x = ''; foreach ($o as $k => $t) $x .= '<option value="' . e($k) . '"' . ((string)$k === (string)$v ? ' selected' : '') . '>' . e($t) . '</option>'; return '<label>' . e($l ?: $n) . '<select name="' . $n . '">' . $x . '</select></label>'; }
+/** Vodoznak „U Tří dukátů“ (brand/vodoznak.png) do pravého dolního rohu, šířka ~32 % fotky. */
+function watermark($img): void {
+  static $wm = null; if ($wm === null) $wm = @imagecreatefrompng(APP_ROOT . '/brand/vodoznak.png') ?: false;
+  if (!$wm || setting('watermark', '1') !== '1') return;
+  $W = imagesx($img); $H = imagesy($img); $w = (int)($W * .32); $h = (int)(imagesy($wm) * $w / imagesx($wm));
+  imagealphablending($img, true);
+  imagecopyresampled($img, $wm, $W - $w - (int)($W * .03), $H - $h - (int)($H * .03), 0, 0, $w, $h, imagesx($wm), imagesy($wm));
+}
 function save_upload(array $f, string $base): ?string {
   if (empty($f['tmp_name']) || !function_exists('imagecreatefromstring')) return null;
   $im = @imagecreatefromstring((string)file_get_contents($f['tmp_name'])); if (!$im) return null;
@@ -24,6 +32,7 @@ function save_upload(array $f, string $base): ?string {
   foreach ([480, 1200] as $s) {
     $w = imagesx($im); $h = imagesy($im); $k = min(1, $s / max($w, $h));
     $r = imagescale($im, max(1, (int)($w * $k)), max(1, (int)($h * $k)));
+    watermark($r);
     function_exists('imagewebp') ? imagewebp($r, APP_ROOT . "/images/p/$base-$s.webp", 82) : imagejpeg($r, APP_ROOT . "/images/p/$base-$s.webp", 85);
   }
   return $base;
