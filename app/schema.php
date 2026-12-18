@@ -62,6 +62,12 @@ function migrate(PDO $pdo): void {
       $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute([$k, $v]);
     }
   }
+  if ($ver < 5) {
+    // v5: ceníková cena + cena nikdy pod hodnotou zlata v minci
+    try { $pdo->query('SELECT price_list FROM products LIMIT 1'); } catch (Throwable $e) { $pdo->exec('ALTER TABLE products ADD COLUMN price_list INT NULL'); }
+    $pdo->exec('UPDATE products SET price_list = COALESCE(NULLIF(price_before, 0), price_czk) WHERE price_list IS NULL OR price_list = 0');
+    reprice_by_gold();
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }

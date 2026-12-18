@@ -83,6 +83,7 @@ if (is_post()) {
       $f = [$P['name'], $slug, $P['category'], $P['yr'], $P['issuer'], $P['mint'], (float)str_replace(',', '.', $P['weight_g']), $P['fineness'], $P['diameter'], $P['grade'], $P['mintage'], (int)$P['price_czk'], ((int)($P['price_before'] ?? 0)) ?: null, (int)$P['stock'], $P['badge'], (int)!empty($P['preorder']), (int)!empty($P['featured']), (int)!empty($P['active']), $P['description'], $imgs];
       if ($id) q('UPDATE products SET name=?,slug=?,category=?,yr=?,issuer=?,mint=?,weight_g=?,fineness=?,diameter=?,grade=?,mintage=?,price_czk=?,price_before=?,stock=?,badge=?,preorder=?,featured=?,active=?,description=?,images=? WHERE id=?', array_merge($f, [$id]));
       else q('INSERT INTO products(name,slug,category,yr,issuer,mint,weight_g,fineness,diameter,grade,mintage,price_czk,price_before,stock,badge,preorder,featured,active,description,images,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', array_merge($f, [db_now()]));
+      $pid = $id ?: (int)db()->lastInsertId(); q('UPDATE products SET price_list=? WHERE id=?', [((int)($P['price_before'] ?? 0)) ?: (int)$P['price_czk'], $pid]);
       $msg = 'Produkt uložen.';
     }
     if ($do === 'auction') {
@@ -106,10 +107,11 @@ if (is_post()) {
     if ($do === 'del') { $t = ['product' => 'products', 'lot' => 'lots', 'auction' => 'auctions'][$P['what']]; q("DELETE FROM $t WHERE id=?", [(int)$P['id']]); $msg = 'Smazáno.'; }
     if ($do === 'user') { q('UPDATE users SET blocked=? WHERE id=?', [(int)!empty($P['blocked']), (int)$P['id']]); if ($P['pw'] !== '') q('UPDATE users SET pass_hash=? WHERE id=?', [password_hash($P['pw'], PASSWORD_DEFAULT), (int)$P['id']]); $msg = 'Uživatel uložen.'; }
     if ($do === 'settings') {
-      foreach (['shop_name', 'company', 'ico', 'dic', 'address', 'email', 'phone', 'hours', 'bank_account', 'iban', 'free_shipping_from', 'premium_pct', 'payment_days', 'packeta_api_key', 'escrow_name', 'escrow_ico', 'escrow_account', 'escrow_iban', 'escrow_days', 'sale_label', 'sale_until', 'notify_email', 'smtp_host', 'smtp_port', 'smtp_user'] as $k) set_setting($k, trim((string)($P[$k] ?? '')));
+      foreach (['shop_name', 'company', 'ico', 'dic', 'address', 'email', 'phone', 'hours', 'bank_account', 'iban', 'free_shipping_from', 'premium_pct', 'payment_days', 'packeta_api_key', 'escrow_name', 'escrow_ico', 'escrow_account', 'escrow_iban', 'escrow_days', 'sale_label', 'sale_until', 'sale_pct', 'gold_czk_g', 'notify_email', 'smtp_host', 'smtp_port', 'smtp_user'] as $k) set_setting($k, trim((string)($P[$k] ?? '')));
       foreach (['shipping', 'payment'] as $k) { $j = json_decode((string)$P[$k], true); if (!is_array($j)) throw new Exception("Pole „$k“ není platný JSON – neuloženo."); set_setting($k, json_encode($j, JSON_UNESCAPED_UNICODE)); }
       if (($P['smtp_pass'] ?? '') !== '') set_setting('smtp_pass', (string)$P['smtp_pass']);
-      $msg = 'Nastavení uloženo.';
+      $fl = reprice_by_gold();
+      $msg = 'Nastavení uloženo, ceny přepočteny podle ceny zlata.' . ($fl ? ' Na hodnotě zlata (bez slevy pod ni): ' . count($fl) . ' ks.' : '');
     }
     if ($do === 'testmail') {
       $to = setting('notify_email') ?: setting('email');
@@ -218,7 +220,7 @@ if ($S === 'settings') {
   echo '</div><h3>Upozornění na objednávky (e-mail)</h3><p class="muted">Při každé nové objednávce přijde e-mail se zákazníkem, položkami a odkazem do administrace. Free hosting Byethost funkci mail() neposílá spolehlivě – vyplňte SMTP svého e-mailu (Seznam: smtp.seznam.cz, port 465; Gmail: smtp.gmail.com, port 465 a heslo aplikace).</p><div class="grid">'
     . inp('notify_email', setting('notify_email'), 'email', 'Posílat upozornění na (prázdné = e-mail obchodu)') . inp('smtp_host', setting('smtp_host'), 'text', 'SMTP server') . inp('smtp_port', setting('smtp_port') ?: '465', 'number', 'SMTP port (465 SSL / 587 STARTTLS)')
     . inp('smtp_user', setting('smtp_user'), 'text', 'SMTP uživatel (celý e-mail)') . inp('smtp_pass', '', 'password', setting('smtp_pass') !== '' ? 'SMTP heslo (uloženo – prázdné = beze změny)' : 'SMTP heslo');
-  echo '</div><h3>Akce v e-shopu</h3><div class="grid">' . inp('sale_label', setting('sale_label'), 'text', 'Název akce (např. Vánoční akce)') . inp('sale_until', setting('sale_until'), 'date', 'Akce platí do (po tomto dni se přeškrtnuté ceny skryjí)');
+  echo '</div><h3>Akce v e-shopu</h3><div class="grid">' . inp('sale_label', setting('sale_label'), 'text', 'Název akce (např. Vánoční akce)') . inp('sale_pct', setting('sale_pct'), 'number', 'Sleva akce v % (nikdy pod hodnotu zlata)') . inp('gold_czk_g', setting('gold_czk_g'), 'text', 'Cena zlata Kč/g (ryzí) – minimum pro cenu mince') . inp('sale_until', setting('sale_until'), 'date', 'Akce platí do (po tomto dni se přeškrtnuté ceny skryjí)');
   echo '</div><h3>Doprava a platba (JSON)</h3><p class="muted">price = cena Kč, max = max. hodnota objednávky (0 = bez limitu), free = 1 → zdarma nad limitem, pickup = 1 → výběr výdejního místa, only = povolené kódy dopravy.</p>'
     . '<label>Doprava<textarea name="shipping" rows="10" style="font-family:monospace;font-size:12px">' . e(json_encode(json_decode($s['shipping']), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) . '</textarea></label><label>Platby<textarea name="payment" rows="10" style="font-family:monospace;font-size:12px">' . e(json_encode(json_decode($s['payment']), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) . '</textarea></label><br><button>Uložit nastavení</button></form><form method="post" class="box">' . $T . '<input type="hidden" name="do" value="testmail"><b>Test upozornění:</b> odešle zkušební e-mail na adresu pro upozornění. <button>Poslat testovací e-mail</button></form>';
 }

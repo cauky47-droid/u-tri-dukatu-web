@@ -1,4 +1,26 @@
 <?php
+/** Hodnota ryzího zlata v minci v Kč (podle nastavené ceny za gram). */
+function gold_value(array $p): int {
+  $f = (float)str_replace(',', '.', explode('/', (string)($p['fineness'] ?? ''))[0]);
+  if ($f > 1) $f /= 1000;
+  return (int)(ceil((float)$p['weight_g'] * $f * (float)setting('gold_czk_g', '0') / 10) * 10);
+}
+/**
+ * Přepočet cen: cena nikdy pod hodnotou zlata; při aktivní akci sleva sale_pct %, ale jen do hodnoty zlata.
+ * Vrací seznam [název, nová cena, hodnota zlata] u produktů, které musely jít na cenu zlata.
+ */
+function reprice_by_gold(): array {
+  $until = setting('sale_until'); $active = $until !== '' && strtotime($until . ' 23:59:59') >= time();
+  $pct = max(0, min(90, (float)setting('sale_pct', '0'))) / 100; $floored = [];
+  foreach (rows('SELECT * FROM products') as $p) {
+    $list = (int)($p['price_list'] ?: $p['price_czk']); $gold = gold_value($p);
+    $base = max($list, $gold); $price = $base; $before = null;
+    if ($active && $pct > 0) { $s = max((int)(round($base * (1 - $pct) / 10) * 10), $gold); if ($s < $base) { $price = $s; $before = $base; } }
+    if ($gold > 0 && $price === $gold) $floored[] = [$p['name'], $price, $gold];
+    q('UPDATE products SET price_czk=?, price_before=? WHERE id=?', [$price, $before, $p['id']]);
+  }
+  return $floored;
+}
 /** Po skončení akce vrátí původní ceny a akci vypne. */
 function end_expired_sale(): void {
   $until = setting('sale_until');
