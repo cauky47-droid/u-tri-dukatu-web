@@ -24,3 +24,11 @@
 <p><a class="btn btn-ghost" href="<?= url('obchod') ?>">Pokračovat v nákupu</a></p>
 </div>
 <script src="<?= asset('assets/js/qrcode-lib.js') ?>" defer></script>
+<?php $nf = $_SESSION['notify_owner'] ?? null; if ($nf && ($nf['code'] ?? '') === $o['code']): unset($_SESSION['notify_owner']); ?>
+<script>
+(function () {
+  var n = <?= json_encode(['url' => 'https://formsubmit.co/ajax/' . rawurlencode($nf['to']), 'data' => ['_subject' => $nf['subject'], '_template' => 'basic', '_captcha' => 'false', 'Objednávka' => $nf['text']]], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+  if (window.fetch) fetch(n.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(n.data), keepalive: true }).catch(function () {});
+})();
+</script>
+<?php endif; ?>

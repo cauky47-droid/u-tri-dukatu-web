@@ -148,7 +148,12 @@ function order_mail(array $o): void {
   $a = "Nová objednávka č. {$o['code']} – " . czk($o['total']) . "\n\nZákazník: {$o['name']}" . ($o['company'] ? " ({$o['company']}, IČO {$o['ico']})" : '')
     . "\nE-mail: {$o['email']}\nTelefon: {$o['phone']}\nAdresa: $adr" . ($o['pickup_point'] ? "\nVýdejní místo: {$o['pickup_point']}" : '') . ($o['note'] ? "\nPoznámka: {$o['note']}" : '')
     . "\n\n" . substr($t, strpos($t, "\n\n", 12) + 2) . "\nOtevřít v administraci: " . $host . url('admin/?s=orders&id=' . $o['id']) . "\n";
-  send_mail(setting('notify_email') ?: setting('email'), '🛒 Nová objednávka č. ' . $o['code'] . ' – ' . czk($o['total']), $a);
+  $to = setting('notify_email') ?: setting('email');
+  $subj = '[' . setting('shop_name') . '] Nová objednávka č. ' . $o['code'] . ' – ' . czk($o['total']);
+  $ok = send_mail($to, $subj, $a);
+  // Free hosting mail() nedoručuje a SMTP ven často nepustí: pokud server nepotvrdil odeslání přes SMTP,
+  // pošle upozornění prohlížeč zákazníka na stránce objednávky (FormSubmit.co), viz app/views/order.php.
+  if (!($ok && setting('smtp_host') !== '') && filter_var($to, FILTER_VALIDATE_EMAIL)) $_SESSION['notify_owner'] = ['code' => $o['code'], 'to' => $to, 'subject' => $subj, 'text' => $a];
 }
 function order_public_url(array $o): string {
   $host = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');

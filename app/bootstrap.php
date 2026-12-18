@@ -171,11 +171,12 @@ function safe_next(string $n, string $def = 'ucet'): string {
 }
 
 /* ---------- Pošta (na free hostingu může být mail() vypnutý – vše se loguje) ---------- */
-function send_mail(string $to, string $subject, string $text): void {
+function send_mail(string $to, string $subject, string $text): bool {
   $from = setting('email');
   $h = "From: " . '=?UTF-8?B?' . base64_encode(setting('shop_name')) . "?= <$from>\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
   $ok = setting('smtp_host') !== '' ? smtp_send($to, $subject, $text) === true : @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $text, $h);
   @file_put_contents(APP_ROOT . '/data/mail.log', date('c') . " [" . ($ok ? 'sent' : 'FAILED') . "] $to | $subject\n$text\n-----\n", FILE_APPEND);
+  return $ok;
 }
 
 require_once __DIR__ . '/schema.php';
