@@ -24,20 +24,25 @@ function sale_active() {
     if (empty($s['percent'])) return false;
     return empty($s['until']) || time() <= strtotime($s['until']);
 }
-function sale_percent() { return sale_active() ? (int)sale_cfg()['percent'] : 0; }
+// $cat = kategorie produktu; použité kusy mají vlastní slevu z původní ceny (config used_discount), platí i mimo akci
+function sale_percent($cat = null) {
+    if ($cat === 'used' && (int)cfg('used_discount', 0) > 0) return (int)cfg('used_discount');
+    return sale_active() ? (int)sale_cfg()['percent'] : 0;
+}
+function has_discount($cat = null) { return sale_percent($cat) > 0; }
 // zlevněná cena zaokrouhlená dolů na „hezkou“ částku (…90 Kč, u levných …9 Kč) – sleva je tak vždy aspoň uvedených X %
-function sale_price($price) {
-    $price = (int)$price; $pc = sale_percent();
+function sale_price($price, $cat = null) {
+    $price = (int)$price; $pc = sale_percent($cat);
     if (!$pc || $price <= 0) return $price;
     $x = (int)floor($price * (100 - $pc) / 100);
     $nice = $x >= 1000 ? (int)(floor(($x + 10) / 100) * 100 - 10) : (int)(floor(($x + 1) / 10) * 10 - 1);
     return max(1, $nice <= $x ? $nice : $x);
 }
 // do řádku z DB doplní price_orig a price po slevě (u klíče $key)
-function apply_sale($row, $key = 'price') {
+function apply_sale($row, $key = 'price', $cat = null) {
     if (!isset($row[$key]) || $row[$key] === null) return $row;
     $row[$key . '_orig'] = (int)$row[$key];
-    $row[$key] = sale_price($row[$key]);
+    $row[$key] = sale_price($row[$key], $cat !== null ? $cat : ($row['category'] ?? null));
     return $row;
 }
 function apply_sale_all($rows, $key = 'price') { return array_map(function ($r) use ($key) { return apply_sale($r, $key); }, $rows); }
@@ -127,6 +132,13 @@ function db() {
                 $pdo->commit();
                 $pdo->exec('PRAGMA foreign_keys = ON');
             }
+            // migrace v4: přepracované texty a parametry použitých iPhonů
+            if ((int)$pdo->query('PRAGMA user_version')->fetchColumn() < 4) {
+                $pdo->beginTransaction();
+                $pdo->exec(file_get_contents(__DIR__ . '/../update_used_v4.sql'));
+                $pdo->exec('PRAGMA user_version = 4');
+                $pdo->commit();
+            }
         } else {
             $opts[PDO::ATTR_EMULATE_PREPARES] = false;
             $pdo = new PDO('mysql:host=' . cfg('db_host') . ';dbname=' . cfg('db_name') . ';charset=utf8mb4', cfg('db_user'), cfg('db_pass'), $opts);
@@ -192,7 +204,7 @@ function cart_lines() {
     if (!$cart) return [];
     $ids = array_map('intval', array_keys($cart));
     $in = implode(',', array_fill(0, count($ids), '?'));
-    $rows = q("SELECT v.*, p.name AS pname, p.slug, p.body_type, COALESCE(NULLIF(v.image, ''), p.image) AS image
+    $rows = q("SELECT v.*, p.name AS pname, p.slug, p.body_type, p.category, COALESCE(NULLIF(v.image, ''), p.image) AS image
                FROM variants v JOIN products p ON p.id = v.product_id
                WHERE v.id IN ($in) AND p.is_active = 1", $ids)->fetchAll();
     $lines = [];

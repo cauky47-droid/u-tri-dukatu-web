@@ -33,3 +33,7 @@ DALŠÍ KROKY (volitelné): QR platba (SPAYD), Zásilkovna widget, faktury PDF, 
 ## Detail iPhonu (2026-12-18)
 Rozšířený obsah (klíčové parametry, „Co umí“, kompletní parametry ve skupinách, hodnoty pro srovnání) je v `includes/phone_content.php`, klíč = slug.
 Produkt bez záznamu tam (příslušenství, nový model z adminu) používá pole description/specs z DB. Mobil: spodní nákupní lišta `.buybar`.
+
+## Použité iPhony (2026-12-18)
+Kategorie `used` (15 kusů z Aukra), data v `install_used.sql` (migrace v3), texty v `update_used_v4.sql` (migrace v4).
+Cena varianty = původní cena; zákazník platí o `used_discount` % méně (config, nyní 30 %, platí i po Vánocích). Ostatní zboží má vánoční `sale`.

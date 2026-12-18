@@ -210,7 +210,7 @@ render_header('', '', ['canonical' => '/', 'body_class' => $hero ? 'has-hero' : 
       <li class="card card-<?= e($p['category']) ?><?= $soldout ? ' is-out' : '' ?>">
         <a class="card-link" href="<?= e(url('product.php?p=' . $p['slug'])) ?>">
           <span class="art"><?= art_of($p, $colors) ?>
-            <?php if ($soldout): ?><span class="tag">Prodáno</span><?php elseif ($p['category'] === 'used'): ?><span class="tag tag-used">Použitý<?= sale_active() ? ' · −' . sale_percent() . ' %' : '' ?></span><?php elseif (sale_active()): ?><span class="tag tag-sale">−<?= sale_percent() ?> %</span><?php elseif ($p['is_featured']): ?><span class="tag tag-accent">Novinka</span><?php endif; ?></span>
+            <?php if ($soldout): ?><span class="tag">Prodáno</span><?php elseif ($p['category'] === 'used'): ?><span class="tag tag-used">Použitý<?= has_discount('used') ? ' · −' . sale_percent('used') . ' %' : '' ?></span><?php elseif (sale_active()): ?><span class="tag tag-sale">−<?= sale_percent() ?> %</span><?php elseif ($p['is_featured']): ?><span class="tag tag-accent">Novinka</span><?php endif; ?></span>
           <span class="card-body">
             <span class="kicker"><?= $p['category'] === 'accessory' ? e($p['brand']) . ' · ' . e($p['series']) : ($p['category'] === 'used' ? 'Bazar · 1 kus' : 'iPhone · ' . e($p['series'])) ?></span>
             <span class="card-title"><?= e($p['name']) ?></span>

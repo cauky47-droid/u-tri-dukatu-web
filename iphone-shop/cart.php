@@ -93,7 +93,7 @@ render_header('Košík', 'Váš nákupní košík.', ['noindex' => true]);
   <div class="summary">
     <?php $savedC = 0; foreach ($lines as $l) { $savedC += ((int)($l['price_orig'] ?? $l['price']) - (int)$l['price']) * (int)$l['qty']; } ?>
     <p><span>Mezisoučet</span><strong><?= e(money($subtotal)) ?></strong></p>
-    <?php if ($savedC > 0): ?><p class="row-save"><span><?= e(sale_cfg()['name']) ?> −<?= sale_percent() ?> %</span><strong>ušetříte <?= e(money($savedC)) ?></strong></p><?php endif; ?>
+    <?php if ($savedC > 0): ?><p class="row-save"><span>Sleva</span><strong>ušetříte <?= e(money($savedC)) ?></strong></p><?php endif; ?>
     <?php if (sale_active()): ?><p class="xmas-box">Doručení do Vánoc garantujeme při objednávce do <?= e(sale_cfg()['xmas_by']) ?>. V objednávce si zvolíte vánoční balení zdarma.</p><?php endif; ?>
     <p class="muted"><?= $subtotal >= (int)cfg('free_shipping_from') ? 'Doprava je zdarma.' : 'Dopravu a platbu vyberete v dalším kroku. Zdarma od ' . e(money(cfg('free_shipping_from'))) . '.' ?></p>
     <?php if ($blocked): ?>

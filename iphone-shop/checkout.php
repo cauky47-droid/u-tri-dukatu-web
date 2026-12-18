@@ -45,7 +45,7 @@ if (is_post()) {
             $ids = array_column($lines, 'id');
             $in = implode(',', array_fill(0, count($ids), '?'));
             $locked = [];
-            foreach (q("SELECT v.*, p.name AS pname FROM variants v JOIN products p ON p.id = v.product_id
+            foreach (q("SELECT v.*, p.name AS pname, p.category FROM variants v JOIN products p ON p.id = v.product_id
                         WHERE v.id IN ($in) AND p.is_active = 1" . for_update(), $ids) as $r) { $locked[$r['id']] = apply_sale($r); }
             $cart = cart_get(); $total = 0; $items = [];
             foreach ($cart as $vid => $qty) {
@@ -151,7 +151,7 @@ $aria = function ($k) use ($err) { return isset($err[$k]) ? ' aria-invalid="true
         <?php foreach ($lines as $l): ?><li><span><?= e($l['pname']) ?> <span class="muted"><?= e($l['storage']) ?>, <?= e($l['color']) ?> × <?= (int)$l['qty'] ?></span></span><strong><?= e(money($l['sum'])) ?></strong></li><?php endforeach; ?>
       </ul>
       <p class="row"><span>Zboží</span><span><?= e(money($subtotal)) ?></span></p>
-      <?php if ($saved > 0): ?><p class="row row-save"><span><?= e(sale_cfg()['name']) ?> −<?= sale_percent() ?> %</span><span>ušetříte <?= e(money($saved)) ?></span></p><?php endif; ?>
+      <?php if ($saved > 0): ?><p class="row row-save"><span>Sleva</span><span>ušetříte <?= e(money($saved)) ?></span></p><?php endif; ?>
       <?php if ($giftOn): ?><p class="row"><span>Vánoční balení</span><span>zdarma</span></p><?php endif; ?>
       <p class="row"><span>Doprava</span><span data-ship-total>–</span></p>
       <p class="row"><span>Platba</span><span data-pay-total>–</span></p>

@@ -39,6 +39,8 @@ return [
     'free_shipping_from' => 5000,   // doprava zdarma od částky
 
     // Akce: sleva na všechny produkty (ceny v DB = běžná cena). percent 0 = vypnuto.
+    // použité kusy: cena v adminu = původní cena, zákazník platí o X % méně (0 = vypnuto)
+    'used_discount' => 30,
     'sale' => [
         'percent'   => 21,
         'name'      => 'Vánoční akce',

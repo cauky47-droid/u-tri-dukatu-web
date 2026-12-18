@@ -8,7 +8,7 @@ $isAcc = $p['category'] === 'accessory';
 $isUsed = $p['category'] === 'used';
 $gallery = $isUsed ? gallery_images($p['image']) : [];
 
-$variants = apply_sale_all(q('SELECT * FROM variants WHERE product_id = ? ORDER BY sort_order, id', [$p['id']])->fetchAll());
+$variants = array_map(function ($v) use ($p) { return apply_sale($v, 'price', $p['category']); }, q('SELECT * FROM variants WHERE product_id = ? ORDER BY sort_order, id', [$p['id']])->fetchAll());
 $storages = []; $colors = []; $thumbs = [];
 foreach ($variants as $v) {
     $storages[$v['storage']] = true;
@@ -142,10 +142,10 @@ render_header($p['name'], $p['tagline'] . ' Skladem, česká záruka 24 měsíc�
 
         <div class="buy-box">
           <div class="buy-price">
-            <p class="price-big"><span data-price><?= e(money($default['price'])) ?></span><?php if (sale_active()): ?> <s class="was" data-price-orig><?= e(money($default['price_orig'])) ?></s><?php endif; ?></p>
+            <p class="price-big"><span data-price><?= e(money($default['price'])) ?></span><?php if (has_discount($p['category'])): ?> <s class="was" data-price-orig><?= e(money($default['price_orig'])) ?></s><?php endif; ?></p>
             <p class="stock <?= $default['stock'] <= 0 ? 'out' : ($default['stock'] <= 2 ? 'low' : 'ok') ?>" data-stock role="status"><?= $default['stock'] <= 0 ? 'Vyprodáno' : ($default['stock'] <= 2 ? 'Poslední ' . (int)$default['stock'] . ' ks skladem' : 'Skladem') ?></p>
           </div>
-          <?php if (sale_active()): ?><p class="sale-note"><span class="tag-sale">−<?= sale_percent() ?> %</span> <?= e(sale_cfg()['name']) ?> · ušetříte <strong data-save><?= e(money($default['price_orig'] - $default['price'])) ?></strong></p><?php endif; ?>
+          <?php if (has_discount($p['category'])): ?><p class="sale-note"><span class="tag-sale">−<?= sale_percent($p['category']) ?> %</span> <?= e($isUsed ? 'Bazarová cena oproti původní' : sale_cfg()['name']) ?> · ušetříte <strong data-save><?= e(money($default['price_orig'] - $default['price'])) ?></strong></p><?php endif; ?>
           <div class="buy-row" data-buy-row>
             <label class="sr" for="qty">Počet kusů</label>
             <select id="qty" name="qty"><?php for ($i = 1; $i <= max(1, min(5, (int)$default['stock'])); $i++): ?><option><?= $i ?></option><?php endfor; ?></select>
