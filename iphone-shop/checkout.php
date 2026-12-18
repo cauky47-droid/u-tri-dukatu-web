@@ -90,7 +90,7 @@ if (is_post()) {
 
         $_SESSION['cart'] = [];
         $_SESSION['notify_order'] = $token; // thanks.php jednou odešle upozornění majiteli
-        redirect('thanks.php?t=' . $token);
+        redirect('thanks.php?t=' . $token . '&nova=1'); // nova=1: jen potvrzení, platební údaje jsou v e-mailu
     }
 }
 
