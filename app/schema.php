@@ -115,8 +115,46 @@ function migrate(PDO $pdo): void {
     convert_ended_auctions($pdo, 0.21);
     $pdo->prepare('UPDATE categories SET intro=? WHERE slug=?')->execute(['Pražské groše, tolary a zlaté dukáty od středověku po první republiku – sběratelské kusy z našich proběhlých aukcí, nyní skladem.', 'historicke-mince']);
   }
+  if ($ver < 13) {
+    // v13: přehlednější kategorie historických mincí + nové položky podle výsledků aukcí (cena o 30 % nižší, ne pod hodnotou zlata)
+    restructure_categories($pdo);
+    import_extra_products($pdo, 0.30);
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
+}
+
+/** v13: Historické mince se dělí na Svatováclavské dukáty, Rakousko-uherské zlato a Středověk a raný novověk. */
+function restructure_categories(PDO $pdo): void {
+  $cats = [
+    ['zlate-mince-cnb', null, null, 0], ['sberatelske-razby', null, null, 1], ['dukaty', null, null, 2],
+    ['svatovaclavske-dukaty', 'Svatováclavské dukáty', 'Zlaté svatováclavské dukáty a jejich násobky ražené v Kremnici od roku 1923 – nejoblíbenější sběratelské zlato u nás. Od jednoho dukátu po desetidukát a limitované novoražby.', 3],
+    ['rakousko-uherske-zlato', 'Rakousko-uherské zlato', 'Zlaté desetikoruny, dvacetikoruny a stokoruny z doby Františka Josefa I. a Karla I., včetně slavné stokoruny Dáma v oblacích.', 4],
+    ['historicke-mince', 'Středověk a raný novověk', 'Pražské groše, tolary a zlaté dukáty od středověku po konec 18. století – sběratelské kusy z našich proběhlých aukcí, nyní skladem.', 5],
+  ];
+  foreach ($cats as [$slug, $name, $intro, $sort]) {
+    $exists = (int)$pdo->query('SELECT COUNT(*) FROM categories WHERE slug=' . $pdo->quote($slug))->fetchColumn();
+    if (!$exists) $pdo->prepare('INSERT INTO categories(slug, name, intro, sort) VALUES(?,?,?,?)')->execute([$slug, $name, $intro, $sort]);
+    elseif ($name !== null) $pdo->prepare('UPDATE categories SET name=?, intro=?, sort=? WHERE slug=?')->execute([$name, $intro, $sort, $slug]);
+    else $pdo->prepare('UPDATE categories SET sort=? WHERE slug=?')->execute([$sort, $slug]);
+  }
+  $pdo->exec("UPDATE products SET category='svatovaclavske-dukaty' WHERE category='historicke-mince' AND (name LIKE 'Svatováclavský%' OR name LIKE 'Sada svatováclavských%')");
+  $pdo->exec("UPDATE products SET category='rakousko-uherske-zlato' WHERE category='historicke-mince' AND name LIKE 'František Josef I.%'");
+}
+
+/** v13: položky z app/extra_products.json; cena = prodejní cena z aukce snížená o $discount, nejméně hodnota zlata v minci. */
+function import_extra_products(PDO $pdo, float $discount): void {
+  $file = __DIR__ . '/extra_products.json';
+  if (!is_file($file)) return;
+  settings(true);
+  $ins = $pdo->prepare('INSERT INTO products(slug,name,category,yr,issuer,mint,weight_g,fineness,diameter,grade,mintage,price_czk,price_list,stock,badge,preorder,featured,active,description,images,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,0,0,1,?,?,?)');
+  foreach (json_decode(file_get_contents($file), true) ?: [] as $i => $r) {
+    $slug = slugify($r['name']); $n = 2; $try = $slug;
+    while ($pdo->query('SELECT COUNT(*) FROM products WHERE slug=' . $pdo->quote($try))->fetchColumn()) $try = $slug . '-' . $n++;
+    $price = (int)(round($r['sold'] * (1 - $discount) / 10) * 10);
+    $price = max($price, gold_value(['weight_g' => $r['weight'], 'fineness' => $r['fineness']]));
+    $ins->execute([$try, $r['name'], $r['cat'], $r['year'], $r['issuer'], $r['mint'], $r['weight'], $r['fineness'], $r['diam'], $r['grade'], '', $price, $price, '', $r['desc'], '[]', db_now(time() + $i)]);
+  }
 }
 
 /**
