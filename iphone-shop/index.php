@@ -7,7 +7,7 @@ $sort = (string)($_GET['razeni'] ?? '');
 $katSlug = (string)($_GET['kat'] ?? '');
 $cat = category_slugs()[$katSlug] ?? '';
 if ($cat === '') $katSlug = '';
-$order = ['cena-asc' => 'min_price ASC', 'cena-desc' => 'min_price DESC'][$sort] ?? "CASE p.category WHEN 'phone' THEN 0 ELSE 1 END, p.sort_order ASC, p.id ASC";
+$order = ['cena-asc' => 'min_price ASC', 'cena-desc' => 'min_price DESC'][$sort] ?? "CASE p.category WHEN 'phone' THEN 0 WHEN 'used' THEN 1 ELSE 2 END, p.sort_order ASC, p.id ASC";
 $filtered = ($q !== '' || $series !== '' || $sort !== '' || $cat !== '');
 
 $where = ['p.is_active = 1']; $params = [];
@@ -210,9 +210,9 @@ render_header('', '', ['canonical' => '/', 'body_class' => $hero ? 'has-hero' : 
       <li class="card card-<?= e($p['category']) ?><?= $soldout ? ' is-out' : '' ?>">
         <a class="card-link" href="<?= e(url('product.php?p=' . $p['slug'])) ?>">
           <span class="art"><?= art_of($p, $colors) ?>
-            <?php if ($soldout): ?><span class="tag">Vyprodáno</span><?php elseif (sale_active()): ?><span class="tag tag-sale">−<?= sale_percent() ?> %</span><?php elseif ($p['is_featured']): ?><span class="tag tag-accent">Novinka</span><?php endif; ?></span>
+            <?php if ($soldout): ?><span class="tag">Prodáno</span><?php elseif ($p['category'] === 'used'): ?><span class="tag tag-used">Použitý<?= sale_active() ? ' · −' . sale_percent() . ' %' : '' ?></span><?php elseif (sale_active()): ?><span class="tag tag-sale">−<?= sale_percent() ?> %</span><?php elseif ($p['is_featured']): ?><span class="tag tag-accent">Novinka</span><?php endif; ?></span>
           <span class="card-body">
-            <span class="kicker"><?= $p['category'] === 'accessory' ? e($p['brand']) . ' · ' . e($p['series']) : 'iPhone · ' . e($p['series']) ?></span>
+            <span class="kicker"><?= $p['category'] === 'accessory' ? e($p['brand']) . ' · ' . e($p['series']) : ($p['category'] === 'used' ? 'Bazar · 1 kus' : 'iPhone · ' . e($p['series'])) ?></span>
             <span class="card-title"><?= e($p['name']) ?></span>
             <span class="card-sub"><?= e($p['tagline']) ?></span>
           </span>

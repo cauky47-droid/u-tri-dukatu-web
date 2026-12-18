@@ -67,7 +67,7 @@ if (is_post()) {
         'series' => mb_substr(trim((string)($_POST['series'] ?? '')), 0, 40),
         'body_type' => in_array($_POST['body_type'] ?? '', ['pro', 'air', 'std', 'acc'], true) ? $_POST['body_type'] : 'std',
         'brand' => mb_substr(trim((string)($_POST['brand'] ?? '')), 0, 60) ?: 'Apple',
-        'category' => ($_POST['category'] ?? '') === 'accessory' ? 'accessory' : 'phone',
+        'category' => isset(categories()[$_POST['category'] ?? '']) ? $_POST['category'] : 'phone',
         'opt1_label' => mb_substr(trim((string)($_POST['opt1_label'] ?? '')), 0, 40) ?: 'Úložiště',
         'opt2_label' => mb_substr(trim((string)($_POST['opt2_label'] ?? '')), 0, 40) ?: 'Barva',
         'tagline' => mb_substr(trim((string)($_POST['tagline'] ?? '')), 0, 200),

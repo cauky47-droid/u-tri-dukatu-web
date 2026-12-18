@@ -5,6 +5,8 @@ $slug = (string)($_GET['p'] ?? '');
 $p = q('SELECT * FROM products WHERE slug = ? AND is_active = 1', [$slug])->fetch();
 if (!$p) { require __DIR__ . '/404.php'; exit; }
 $isAcc = $p['category'] === 'accessory';
+$isUsed = $p['category'] === 'used';
+$gallery = $isUsed ? gallery_images($p['image']) : [];
 
 $variants = apply_sale_all(q('SELECT * FROM variants WHERE product_id = ? ORDER BY sort_order, id', [$p['id']])->fetchAll());
 $storages = []; $colors = []; $thumbs = [];
@@ -53,13 +55,14 @@ if ($isAcc) {
                   WHERE p.is_active = 1 AND p.category = 'accessory' AND v.stock > 0
                   GROUP BY p.id
                   HAVING exact = 1 OR MAX(CASE WHEN v.storage LIKE 'iPhone%' THEN 1 ELSE 0 END) = 0
-                  ORDER BY exact DESC, p.sort_order LIMIT 8", [$p['name']])->fetchAll();
+                  ORDER BY exact DESC, p.sort_order LIMIT 8", [$isUsed ? $p['series'] : $p['name']])->fetchAll();
     $related = apply_sale_all($related, 'min_price');
-    $relTitle = 'Příslušenství pro ' . $p['name'];
+    $relTitle = 'Příslušenství pro ' . ($isUsed ? $p['series'] : $p['name']);
 }
 
 $ld = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['name'], 'description' => $p['tagline'] . ' ' . $p['description'],
        'brand' => ['@type' => 'Brand', 'name' => $p['brand'] ?: 'Apple']];
+if ($isUsed) $ld['itemCondition'] = 'https://schema.org/UsedCondition';
 $ldImg = image_url($p['image']);
 if ($ldImg !== '') $ld['image'] = abs_url($ldImg);
 if ($prices) {
@@ -76,19 +79,28 @@ render_header($p['name'], $p['tagline'] . ' Skladem, česká záruka 24 měsíc�
   <?php if (!$variants): ?>
     <div class="empty"><h1><?= e($p['name']) ?></h1><p>Tento produkt teď není v nabídce.</p><p><a class="btn" href="<?= e(url('/')) ?>#katalog">Zpět na nabídku</a></p></div>
   <?php else: ?>
-  <div class="pdp<?= $isAcc ? ' pdp-acc' : '' ?>">
+  <div class="pdp<?= $isAcc ? ' pdp-acc' : '' ?><?= $isUsed ? ' pdp-used' : '' ?>">
     <header class="pdp-head">
-      <p class="eyebrow"><?= $isAcc ? e($p['brand']) . ' · ' . e($p['series']) : 'iPhone · ' . e($p['series']) ?></p>
+      <p class="eyebrow"><?= $isAcc ? e($p['brand']) . ' · ' . e($p['series']) : ($isUsed ? 'Použitý iPhone · jediný kus' : 'iPhone · ' . e($p['series'])) ?></p>
       <h1><?= e($p['name']) ?></h1>
       <p class="lead"><?= e($p['tagline']) ?></p>
       <?php if ($info): ?>
       <ul class="pdp-chips"><?php foreach (array_slice($info['keyfacts'], 0, 4) as $kf): ?><li><strong><?= e($kf[0]) ?></strong> <?= e($kf[1]) ?></li><?php endforeach; ?></ul>
       <?php endif; ?>
+      <?php if ($isUsed): ?>
+      <ul class="pdp-chips"><?php foreach (['Stav', 'Kondice baterie', 'Balení'] as $k): if (!empty($specs[$k]) && $specs[$k] !== 'neuvedeno'): ?><li><strong><?= e($k) ?>:</strong> <?= e($specs[$k]) ?></li><?php endif; endforeach; ?></ul>
+      <?php endif; ?>
     </header>
 
     <div class="stage" style="--tint:<?= e($default['color_hex']) ?>">
       <div class="art art-big" data-name="<?= e($p['name']) ?>"><?= product_art(['image' => $default['image'] ?: $p['image'], 'body_type' => $p['body_type']], $default['color_hex'], $p['name'] . ' – ' . $default['color'], false) ?></div>
-      <?php if (count($thumbs) > 1): ?>
+      <?php if ($gallery): ?>
+      <div class="thumbs" role="group" aria-label="Fotografie kusu">
+        <?php foreach ($gallery as $gi => $src): ?>
+        <button type="button" class="thumb<?= $src === image_url($p['image']) ? ' is-active' : '' ?>" data-thumb-src="<?= e($src) ?>" aria-label="Fotografie <?= $gi + 1 ?> z <?= count($gallery) ?>"><img src="<?= e($src) ?>" alt="" width="72" height="72" loading="lazy"></button>
+        <?php endforeach; ?>
+      </div>
+      <?php elseif (count($thumbs) > 1): ?>
       <div class="thumbs" role="group" aria-label="Fotky podle barvy">
         <?php foreach ($thumbs as $cName => $src): ?>
         <button type="button" class="thumb<?= $cName === $default['color'] ? ' is-active' : '' ?>" data-thumb-color="<?= e($cName) ?>" aria-label="Zobrazit barvu <?= e($cName) ?>"><img src="<?= e($src) ?>" alt="" width="72" height="72" loading="lazy"></button>
@@ -150,8 +162,8 @@ render_header($p['name'], $p['tagline'] . ' Skladem, česká záruka 24 měsíc�
         <li class="xmas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9h19V6.5h-19zM12 6.5v14"/><path d="M12 6.5C10 3 6.5 3.5 7.5 5.5 8.2 6.6 12 6.5 12 6.5zM12 6.5c2-3.5 5.5-3 4.5-1-.7 1.1-4.5 1-4.5 1z"/></svg><span><strong>Doručení do Vánoc garantujeme</strong>Při objednávce do <?= e(sale_cfg()['xmas_by']) ?>, dárkové balení zdarma</span></li>
         <?php endif; ?>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span><strong>Doručení za 1–2 dny</strong>Zásilkovna, PPL nebo osobně</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/></svg><span><strong>Záruka 24 měsíců</strong>Vrácení do 14 dnů bez udání důvodu</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span><strong><?= $isAcc ? 'Originální balení' : 'Nový a zapečetěný' ?></strong><?= $isAcc ? 'Ověřená kompatibilita' : 'Česká distribuce a faktura' ?></span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/></svg><span><strong><?= $isUsed ? 'Záruka 12 měsíců' : 'Záruka 24 měsíců' ?></strong>Vrácení do 14 dnů bez udání důvodu</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span><strong><?= $isAcc ? 'Originální balení' : ($isUsed ? 'Prověřený kus' : 'Nový a zapečetěný') ?></strong><?= $isAcc ? 'Ověřená kompatibilita' : ($isUsed ? 'Fotky přesně tohoto telefonu' : 'Česká distribuce a faktura') ?></span></li>
       </ul>
     </div>
   </div>
@@ -209,7 +221,7 @@ render_header($p['name'], $p['tagline'] . ' Skladem, česká záruka 24 měsíc�
   <div class="detail">
     <section>
       <p class="kicker">Popis</p>
-      <h2><?= $isAcc ? 'O produktu' : 'O telefonu' ?></h2>
+      <h2><?= $isAcc ? 'O produktu' : ($isUsed ? 'O tomto kusu' : 'O telefonu') ?></h2>
       <p class="prose-lg"><?= nl2br(e($p['description'])) ?></p>
     </section>
     <?php if ($specs): ?>

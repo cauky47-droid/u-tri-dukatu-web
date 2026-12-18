@@ -10,6 +10,7 @@ $rows = q("SELECT v.*, p.id AS pid, p.slug, p.name AS pname, p.brand, p.category
 $cats = [
     'phone'     => 'Elektronika | Mobilní telefony',
     'accessory' => 'Elektronika | Mobilní telefony | Příslušenství k mobilům',
+    'used'      => 'Elektronika | Mobilní telefony',
 ];
 $deliveries = ['zasilkovna' => 'ZASILKOVNA', 'ppl' => 'PPL'];
 $ship = cfg('shipping'); $cod = (int)(cfg('payment')['dobirka'][1] ?? 0);
@@ -34,6 +35,7 @@ foreach ($rows as $r) {
     echo '  <DESCRIPTION>' . $x(trim($r['tagline'] . ' ' . $r['description'])) . "</DESCRIPTION>\n";
     echo '  <URL>' . $x(abs_url('/product.php?p=' . $r['slug'])) . "</URL>\n";
     if ($img !== '') echo '  <IMGURL>' . $x(abs_url($img)) . "</IMGURL>\n";
+    if ($r['category'] === 'used') echo "  <ITEM_TYPE>bazar</ITEM_TYPE>\n";
     echo '  <PRICE_VAT>' . (int)$r['price'] . "</PRICE_VAT>\n";
     echo '  <MANUFACTURER>' . $x($brand) . "</MANUFACTURER>\n";
     echo '  <CATEGORYTEXT>' . $x($cats[$r['category']] ?? $cats['accessory']) . "</CATEGORYTEXT>\n";

@@ -185,6 +185,15 @@
   Array.prototype.forEach.call(document.querySelectorAll('select[data-autosubmit]'), function (s) {
     s.addEventListener('change', function () { if (s.form) s.form.submit(); });
   });
+  // galerie fotek kusu (použité telefony)
+  Array.prototype.forEach.call(document.querySelectorAll('[data-thumb-src]'), function (t) {
+    t.addEventListener('click', function () {
+      var img = document.querySelector('.stage .art-big .art-img');
+      if (img) { img.src = t.getAttribute('data-thumb-src'); img.removeAttribute('srcset'); }
+      Array.prototype.forEach.call(document.querySelectorAll('[data-thumb-src]'), function (x) { x.classList.toggle('is-active', x === t); });
+    });
+  });
+
   // (e) detail: spodní nákupní lišta (mobil), navigace sekcí, skupiny parametrů
   var bar = document.querySelector('[data-buybar]');
   var row = document.querySelector('[data-buy-row]');

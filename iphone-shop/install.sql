@@ -8,7 +8,7 @@ CREATE TABLE products (
   slug VARCHAR(120) NOT NULL,
   name VARCHAR(120) NOT NULL,
   brand VARCHAR(60) NOT NULL DEFAULT 'Apple',
-  category ENUM('phone','accessory') NOT NULL DEFAULT 'phone',
+  category ENUM('phone','accessory','used') NOT NULL DEFAULT 'phone',
   series VARCHAR(40) NOT NULL DEFAULT '',
   body_type ENUM('pro','air','std','acc') NOT NULL DEFAULT 'std',
   opt1_label VARCHAR(40) NOT NULL DEFAULT 'Úložiště',
@@ -292,3 +292,5 @@ UPDATE products SET image = (SELECT v.image FROM variants v WHERE v.product_id =
 
 -- Administrátor: uživatel 'admin', heslo 'ZmenMe-2026!' → HNED PO PŘIHLÁŠENÍ ZMĚŇ (Admin → Účet)
 INSERT INTO admin_users (username, pass_hash) VALUES ('admin', '$2y$10$1qma1o78fjFM45Z/vd5jce2R7VHkRfBKzzfRE93KujQk7oXxGO/jy');
+
+-- Použité iPhony (pro MySQL spusťte i obsah install_used.sql)

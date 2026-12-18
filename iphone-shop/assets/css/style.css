@@ -621,3 +621,12 @@ span.tag-sale, .sale-note .tag-sale { display: inline-block; font-family: var(--
 .done-box .btn { margin-top: 1rem; }
 .done-ico { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 1.25rem; border-radius: 50%; background: #e8f3ea; }
 .done-ico svg { width: 30px; height: 30px; fill: none; stroke: var(--ok); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* použité telefony (bazar) – skutečné fotky kusu */
+.tag-used { background: #1f4d3a; color: #fff; }
+.card-used .art { background: #fff; }
+.card-used .art > .art-img { object-fit: cover; padding: 0; }
+.pdp-used .stage .art-big { background: #fff; box-shadow: var(--shadow); }
+.pdp-used .stage .art-big > .art-img { object-fit: contain; padding: 3%; filter: none; mix-blend-mode: normal; }
+.pdp-used .thumb { padding: 0; overflow: hidden; }
+.pdp-used .thumb img { object-fit: cover; }

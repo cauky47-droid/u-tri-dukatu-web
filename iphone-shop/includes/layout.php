@@ -55,6 +55,7 @@ function render_header($title = '', $desc = '', $opts = []) {
     </a>
     <nav id="nav" class="nav" aria-label="Hlavní navigace">
       <a href="<?= e(url('/?kat=telefony')) ?>#katalog"<?= $kat === 'telefony' ? ' aria-current="page"' : '' ?>>iPhony</a>
+      <a href="<?= e(url('/?kat=pouzite')) ?>#katalog"<?= $kat === 'pouzite' ? ' aria-current="page"' : '' ?>>Použité</a>
       <a href="<?= e(url('/?kat=prislusenstvi')) ?>#katalog"<?= $kat === 'prislusenstvi' ? ' aria-current="page"' : '' ?>>Příslušenství</a>
       <a href="<?= e(url('/#srovnani')) ?>">Srovnání</a>
       <a href="<?= e(url('info.php')) ?>"<?= $path === 'info.php' ? ' aria-current="page"' : '' ?>>Doprava a záruka</a>

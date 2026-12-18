@@ -105,6 +105,28 @@ function db() {
                 $pdo->exec('PRAGMA user_version = 2');
                 $pdo->commit();
             }
+            // migrace v3: kategorie „Použité“ (bazar) + 15 použitých iPhonů z install_used.sql
+            if ((int)$pdo->query('PRAGMA user_version')->fetchColumn() < 3) {
+                $pdo->exec('PRAGMA foreign_keys = OFF');
+                $pdo->beginTransaction();
+                $tbl = (string)$pdo->query("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'products'")->fetchColumn();
+                if (strpos($tbl, "'used'") === false) {
+                    // SQLite neumí změnit CHECK – tabulka se přestaví se stejnými sloupci
+                    $new = str_replace("CHECK (category IN ('phone','accessory'))", "CHECK (category IN ('phone','accessory','used'))", $tbl);
+                    $new = preg_replace('~^CREATE TABLE\s+"?products"?~i', 'CREATE TABLE products_new', $new);
+                    $pdo->exec($new);
+                    $pdo->exec('INSERT INTO products_new SELECT * FROM products');
+                    $pdo->exec('DROP TABLE products');
+                    $pdo->exec('ALTER TABLE products_new RENAME TO products');
+                    $pdo->exec('CREATE INDEX IF NOT EXISTS ix_active ON products (is_active, category, sort_order)');
+                }
+                if (!$pdo->query("SELECT COUNT(*) FROM products WHERE category = 'used'")->fetchColumn()) {
+                    $pdo->exec(file_get_contents(__DIR__ . '/../install_used.sql'));
+                }
+                $pdo->exec('PRAGMA user_version = 3');
+                $pdo->commit();
+                $pdo->exec('PRAGMA foreign_keys = ON');
+            }
         } else {
             $opts[PDO::ATTR_EMULATE_PREPARES] = false;
             $pdo = new PDO('mysql:host=' . cfg('db_host') . ';dbname=' . cfg('db_name') . ';charset=utf8mb4', cfg('db_user'), cfg('db_pass'), $opts);
@@ -202,8 +224,8 @@ function acc_svg($hex, $label = '') {
          . '<rect x="34" y="34" width="132" height="132" rx="30" fill="' . e($hex) . '"/>'
          . '<circle cx="100" cy="100" r="34" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/></svg>';
 }
-function categories() { return ['phone' => 'iPhony', 'accessory' => 'Příslušenství']; }
-function category_slugs() { return ['telefony' => 'phone', 'prislusenstvi' => 'accessory']; }
+function categories() { return ['phone' => 'iPhony', 'used' => 'Použité', 'accessory' => 'Příslušenství']; }
+function category_slugs() { return ['telefony' => 'phone', 'pouzite' => 'used', 'prislusenstvi' => 'accessory']; }
 
 function phone_svg($type, $hex, $label = '') {
     if ($type === 'acc') return acc_svg($hex, $label);
@@ -274,6 +296,15 @@ function feature_icon($name) {
         'usb'     => '<rect x="5" y="8" width="14" height="8" rx="4"/><path d="M9 12h6"/>',
     ];
     return '<svg viewBox="0 0 24 24" aria-hidden="true">' . ($paths[$name] ?? $paths['chip']) . '</svg>';
+}
+// galerie fotek kusu: soubor končící -1.jpg má sourozence -2.jpg, -3.jpg … (použité telefony)
+function gallery_images($file) {
+    $img = basename((string)$file);
+    if (!preg_match('~^(.+)-\d+\.(jpe?g|webp|png)$~i', $img, $m)) return [];
+    $dir = __DIR__ . '/../assets/img/products/';
+    $out = [];
+    for ($i = 1; $i <= 12; $i++) { if (is_file($dir . $m[1] . '-' . $i . '.' . $m[2])) $out[] = url('assets/img/products/' . rawurlencode($m[1] . '-' . $i . '.' . $m[2])); }
+    return count($out) > 1 ? $out : [];
 }
 function is_cutout($src) { return substr($src, -5) === '.webp'; }
 function product_art($p, $hex, $label = '', $lazy = true) {
