@@ -68,6 +68,14 @@ function migrate(PDO $pdo): void {
     $pdo->exec('UPDATE products SET price_list = COALESCE(NULLIF(price_before, 0), price_czk) WHERE price_list IS NULL OR price_list = 0');
     reprice_by_gold();
   }
+  if ($ver < 6) {
+    // v6: akce i doručení do Vánoc platí pro objednávky do 20. 12.
+    foreach (['sale_until' => '2026-12-20', 'xmas_by' => '20. 12.'] as $k => $v) {
+      $pdo->prepare('DELETE FROM settings WHERE k=?')->execute([$k]);
+      $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute([$k, $v]);
+    }
+    settings(true); reprice_by_gold();
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }

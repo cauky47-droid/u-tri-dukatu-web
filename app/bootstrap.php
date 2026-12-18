@@ -8,7 +8,7 @@ date_default_timezone_set('Europe/Prague');
 mb_internal_encoding('UTF-8');
 
 define('APP_ROOT', dirname(__DIR__));
-define('SCHEMA_VERSION', 5);
+define('SCHEMA_VERSION', 6);
 
 function installed(): bool { return defined('DB_DSN') && DB_DSN !== ''; }
 
@@ -95,7 +95,7 @@ function default_settings(): array {
     'free_shipping_from' => '20000', 'premium_pct' => '15', 'payment_days' => '7',
     'packeta_api_key' => '',
     'escrow_name' => '', 'escrow_ico' => '', 'escrow_account' => '', 'escrow_iban' => '', 'escrow_days' => '5',
-    'gold_czk_g' => '2793', 'sale_pct' => '5',
+    'gold_czk_g' => '2793', 'sale_pct' => '5', 'xmas_by' => '20. 12.',
     'notify_email' => '', 'smtp_host' => '', 'smtp_port' => '465', 'smtp_user' => '', 'smtp_pass' => '',
     'shipping' => json_encode([
       ['code' => 'osobne', 'name' => 'Osobní odběr – prodejna Ostrava', 'desc' => 'Jiráskovo náměstí 121/8. Připravíme do 1 pracovního dne, zavoláme vám.', 'price' => 0, 'max' => 0, 'pickup' => 0, 'free' => 0],

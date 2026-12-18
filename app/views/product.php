@@ -17,7 +17,7 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['n
     <div class="buybox">
       <?php $sale = product_sale($p); ?>
       <p class="d-price-row"><?= price_html($p, 'd-price') ?></p>
-      <?php if ($sale): ?><p class="sale-note"><strong><?= e(setting('sale_label') ?: 'Akce') ?> −<?= $sale[1] ?> %</strong><?= setting('sale_until') ? ' · platí do ' . e(dt(setting('sale_until'), 'j. n. Y')) : '' ?>. Přeškrtnutá cena je nejnižší cena za posledních 30 dní před slevou.</p><?php endif; ?>
+      <?php if ($sale): ?><p class="sale-note"><strong><?= e(setting('sale_label') ?: 'Akce') ?> −<?= $sale[1] ?> %</strong><?= setting('sale_until') ? ' · platí pro objednávky do ' . e(dt(setting('sale_until'), 'j. n. Y')) . ', při objednávce do tohoto data doručíme do Vánoc' : '' ?>. Přeškrtnutá cena je nejnižší cena za posledních 30 dní před slevou.</p><?php endif; ?>
       <p class="stock stock-<?= $sc ?>"><?= e($sl) ?><?= $sc === 'in' || $sc === 'last' ? ' · odesíláme do 24 hodin' : '' ?></p>
       <?php if ($sc === 'in' || $sc === 'last'): ?>
       <form class="add-form d-add" method="post" action="<?= url('ajax/kosik') ?>"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$p['id'] ?>">

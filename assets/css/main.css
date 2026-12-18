@@ -241,3 +241,5 @@ fieldset{border:0;padding:0;margin:0 0 22px}legend{font:500 1.2rem var(--serif);
 .mk-price .lbl{font-size:.75rem;color:var(--muted,#6b6b63)}
 .mk-note{max-width:820px}
 @media (max-width:720px){.mk-row{grid-template-columns:96px 1fr;gap:12px;padding:12px}.mk-img img{width:96px;height:96px}.mk-price{grid-column:1/-1;flex-direction:row;align-items:baseline;justify-content:space-between;min-width:0;border-top:1px solid var(--line,#e4ddcf);padding-top:8px}}
+.promo-bar{background:var(--green,#1b3229);color:#fff;font-size:.9rem;padding:8px 0;text-align:center}
+.promo-bar strong{color:var(--gold2,#c9a24a)}

@@ -38,6 +38,9 @@
   <li><a href="<?= url('stranka/kontakt') ?>">Kontakt</a></li>
 </ul></div></nav>
 </header>
+<?php $sUntil = setting('sale_until'); if ($sUntil && strtotime($sUntil . ' 23:59:59') >= time()): ?>
+<div class="promo-bar" role="region" aria-label="<?= e(setting('sale_label') ?: 'Akce') ?>"><div class="wrap"><strong><?= e(setting('sale_label') ?: 'Akce') ?></strong> · sleva i doručení do Vánoc platí pro objednávky do <?= e(setting('xmas_by') ?: dt($sUntil, 'j. n.')) ?></div></div>
+<?php endif; ?>
 <main id="main">
 <?php foreach (flashes() as [$t, $m]): ?><div class="wrap"><p class="flash flash-<?= e($t) ?>" role="status"><?= e($m) ?></p></div><?php endforeach; ?>
 <?= $content ?>
