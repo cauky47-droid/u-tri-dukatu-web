@@ -28,6 +28,6 @@ $fmtOrig = function (array $m): string {
   </article>
 <?php endforeach; ?>
 </div>
-<p class="muted small mk-note">Ceny zahraničních aukcí jsou včetně aukční přirážky kupujícího a do korun přepočtené kurzem ČNB ze 7.&nbsp;12.&nbsp;2026 (1&nbsp;USD = 22,444&nbsp;Kč). Údaje a fotografie pocházejí z veřejných archivů uvedených aukčních domů (Heritage Auctions, Classical Numismatic Group, KENDRO) a slouží jako orientační přehled trhu – nejde o položky naší nabídky.</p>
+<p class="muted small mk-note">Ceny jsou konečné ceny ukončených aukcí. Cena aukce Classical Numismatic Group je včetně aukční přirážky kupujícího a do korun přepočtená kurzem ČNB ze 7.&nbsp;12.&nbsp;2026 (1&nbsp;USD = 22,444&nbsp;Kč). Údaje a fotografie pocházejí z veřejných archivů uvedených aukcí (Aukro, Classical Numismatic Group) a slouží jako orientační přehled trhu.</p>
 <?php endif; ?>
 </div>

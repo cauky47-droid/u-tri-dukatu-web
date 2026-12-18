@@ -135,6 +135,11 @@ function migrate(PDO $pdo): void {
     foreach (json_decode((string)@file_get_contents(__DIR__ . '/extra_products.json'), true) ?: [] as $r)
       if (!empty($r['images'])) $pdo->prepare("UPDATE products SET images=? WHERE name=? AND (images IS NULL OR images='' OR images='[]' OR images LIKE '%extra-%')")->execute([json_encode($r['images']), $r['name']]);
   }
+  if ($ver < 16) {
+    // v16: další prodané aukce z Aukra od 100 000 Kč jako zboží (cena o 30 % nižší); u starších položek pryč věta o fotkách na vyžádání
+    import_extra_products($pdo, 0.30, 'extra_products2.json');
+    $pdo->exec("UPDATE products SET description=REPLACE(description, ' Fotografie a podrobný popis stavu této mince zašleme na vyžádání.', '')");
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }
@@ -158,8 +163,8 @@ function restructure_categories(PDO $pdo): void {
 }
 
 /** v13: položky z app/extra_products.json; cena = prodejní cena z aukce snížená o $discount, nejméně hodnota zlata v minci. */
-function import_extra_products(PDO $pdo, float $discount): void {
-  $file = __DIR__ . '/extra_products.json';
+function import_extra_products(PDO $pdo, float $discount, string $name = 'extra_products.json'): void {
+  $file = __DIR__ . '/' . $name;
   if (!is_file($file)) return;
   settings(true);
   $ins = $pdo->prepare('INSERT INTO products(slug,name,category,yr,issuer,mint,weight_g,fineness,diameter,grade,mintage,price_czk,price_list,stock,badge,preorder,featured,active,description,images,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,0,0,1,?,?,?)');
