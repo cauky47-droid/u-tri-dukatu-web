@@ -143,7 +143,12 @@ function order_mail(array $o): void {
   if ($o['payment_code'] === 'prevod') $t .= "Platební údaje:\nÚčet: " . setting('bank_account') . "\nVariabilní symbol: {$o['code']}\nČástka: " . czk($o['total']) . "\nSplatnost: " . (int)setting('payment_days') . " dní\n\n";
   $t .= "Stav objednávky: " . order_public_url($o) . "\n\n" . setting('shop_name') . "\n" . setting('phone') . "\n";
   send_mail($o['email'], 'Objednávka č. ' . $o['code'] . ' – ' . setting('shop_name'), $t);
-  send_mail(setting('email'), 'Nová objednávka č. ' . $o['code'], $t);
+  $host = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+  $adr = trim($o['street'] . ', ' . $o['zip'] . ' ' . $o['city'], ' ,') . ($o['d_street'] ? "\nDoručit na: {$o['d_name']}, {$o['d_street']}, {$o['d_zip']} {$o['d_city']}" : '');
+  $a = "Nová objednávka č. {$o['code']} – " . czk($o['total']) . "\n\nZákazník: {$o['name']}" . ($o['company'] ? " ({$o['company']}, IČO {$o['ico']})" : '')
+    . "\nE-mail: {$o['email']}\nTelefon: {$o['phone']}\nAdresa: $adr" . ($o['pickup_point'] ? "\nVýdejní místo: {$o['pickup_point']}" : '') . ($o['note'] ? "\nPoznámka: {$o['note']}" : '')
+    . "\n\n" . substr($t, strpos($t, "\n\n", 12) + 2) . "\nOtevřít v administraci: " . $host . url('admin/?s=orders&id=' . $o['id']) . "\n";
+  send_mail(setting('notify_email') ?: setting('email'), '🛒 Nová objednávka č. ' . $o['code'] . ' – ' . czk($o['total']), $a);
 }
 function order_public_url(array $o): string {
   $host = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
