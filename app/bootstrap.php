@@ -8,7 +8,7 @@ date_default_timezone_set('Europe/Prague');
 mb_internal_encoding('UTF-8');
 
 define('APP_ROOT', dirname(__DIR__));
-define('SCHEMA_VERSION', 4);
+define('SCHEMA_VERSION', 7);
 
 function installed(): bool { return defined('DB_DSN') && DB_DSN !== ''; }
 
@@ -75,14 +75,14 @@ function rows(string $sql, array $p = []): array { return q($sql, $p)->fetchAll(
 function val(string $sql, array $p = []) { return q($sql, $p)->fetchColumn(); }
 
 /* ---------- Nastavení ---------- */
-function settings(): array {
+function settings(bool $reload = false): array {
   static $s = null;
-  if ($s === null) { $s = default_settings(); foreach (rows('SELECT k, v FROM settings') as $r) $s[$r['k']] = $r['v']; }
+  if ($s === null || $reload) { $s = default_settings(); foreach (rows('SELECT k, v FROM settings') as $r) $s[$r['k']] = $r['v']; }
   return $s;
 }
 function setting(string $k, $def = '') { $s = settings(); return $s[$k] ?? $def; }
 function set_setting(string $k, string $v): void {
-  q('DELETE FROM settings WHERE k=?', [$k]); q('INSERT INTO settings(k, v) VALUES(?, ?)', [$k, $v]);
+  q('DELETE FROM settings WHERE k=?', [$k]); q('INSERT INTO settings(k, v) VALUES(?, ?)', [$k, $v]); settings(true);
 }
 function default_settings(): array {
   return [
@@ -95,6 +95,8 @@ function default_settings(): array {
     'free_shipping_from' => '20000', 'premium_pct' => '15', 'payment_days' => '7',
     'packeta_api_key' => '',
     'escrow_name' => '', 'escrow_ico' => '', 'escrow_account' => '', 'escrow_iban' => '', 'escrow_days' => '5',
+    'gold_czk_g' => '2793', 'sale_pct' => '5', 'xmas_by' => '20. 12.',
+    'notify_email' => '', 'smtp_host' => '', 'smtp_port' => '465', 'smtp_user' => '', 'smtp_pass' => '',
     'shipping' => json_encode([
       ['code' => 'osobne', 'name' => 'Osobní odběr – prodejna Ostrava', 'desc' => 'Jiráskovo náměstí 121/8. Připravíme do 1 pracovního dne, zavoláme vám.', 'price' => 0, 'max' => 0, 'pickup' => 0, 'free' => 0],
       ['code' => 'zasilkovna', 'name' => 'Zásilkovna – výdejní místo', 'desc' => 'Doručení na vybrané výdejní místo do 2 pracovních dnů. Pojištěno do 100 000 Kč.', 'price' => 89, 'max' => 100000, 'pickup' => 1, 'free' => 1],
@@ -134,11 +136,48 @@ function safe_next(string $n, string $def = 'ucet'): string {
 }
 
 /* ---------- Pošta (na free hostingu může být mail() vypnutý – vše se loguje) ---------- */
-function send_mail(string $to, string $subject, string $text): void {
+/**
+ * Odeslání přes externí SMTP (Seznam, Gmail, Forpsi…) – na hostingu bez funkce mail().
+ * Port 465 = SSL, 587 = STARTTLS. Vrací true, nebo text chyby.
+ */
+function smtp_send(string $to, string $subject, string $text) {
+  $host = setting('smtp_host'); $port = (int)(setting('smtp_port') ?: 465); $user = setting('smtp_user'); $pass = setting('smtp_pass');
+  $from = $user ?: setting('email');
+  $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true]]);
+  $fp = @stream_socket_client(($port === 465 ? 'ssl://' : 'tcp://') . $host . ':' . $port, $errno, $errstr, 20, STREAM_CLIENT_CONNECT, $ctx);
+  if (!$fp) return "Spojení se SMTP serverem selhalo: $errstr ($errno)";
+  stream_set_timeout($fp, 20);
+  $read = function () use ($fp) { $r = ''; while (($l = fgets($fp, 515)) !== false) { $r .= $l; if (isset($l[3]) && $l[3] === ' ') break; } return $r; };
+  $cmd = function (string $c, array $ok) use ($fp, $read) { if ($c !== '') fwrite($fp, $c . "\r\n"); $r = $read(); if (!in_array((int)substr($r, 0, 3), $ok, true)) throw new RuntimeException(trim($r) ?: 'bez odpovědi'); return $r; };
+  try {
+    $cmd('', [220]);
+    $ehlo = 'EHLO ' . preg_replace('/[^a-z0-9.-]/i', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
+    $cmd($ehlo, [250]);
+    if ($port !== 465) {
+      $cmd('STARTTLS', [220]);
+      if (!stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) throw new RuntimeException('STARTTLS selhalo');
+      $cmd($ehlo, [250]);
+    }
+    if ($user !== '') { $cmd('AUTH LOGIN', [334]); $cmd(base64_encode($user), [334]); $cmd(base64_encode($pass), [235]); }
+    $cmd("MAIL FROM:<$from>", [250]);
+    $cmd("RCPT TO:<$to>", [250, 251]);
+    $cmd('DATA', [354]);
+    $name = '=?UTF-8?B?' . base64_encode(setting('shop_name')) . '?=';
+    $body = preg_replace('/^\./m', '..', str_replace(["\r\n", "\r"], "\n", $text));
+    $msg = "From: $name <$from>\r\nTo: <$to>\r\nSubject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\nDate: " . date('r') . "\r\nMIME-Version: 1.0\r\n"
+      . "Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($body)) . "\r\n.";
+    $cmd($msg, [250]);
+    @fwrite($fp, "QUIT\r\n"); fclose($fp);
+    return true;
+  } catch (Throwable $e) { @fclose($fp); return 'SMTP chyba: ' . $e->getMessage(); }
+}
+
+function send_mail(string $to, string $subject, string $text): bool {
   $from = setting('email');
   $h = "From: " . '=?UTF-8?B?' . base64_encode(setting('shop_name')) . "?= <$from>\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
-  $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $text, $h);
+  $ok = setting('smtp_host') !== '' ? smtp_send($to, $subject, $text) === true : @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $text, $h);
   @file_put_contents(APP_ROOT . '/data/mail.log', date('c') . " [" . ($ok ? 'sent' : 'FAILED') . "] $to | $subject\n$text\n-----\n", FILE_APPEND);
+  return $ok;
 }
 
 require_once __DIR__ . '/schema.php';

@@ -142,8 +142,18 @@ function order_mail(array $o): void {
   if ($o['payment_code'] === 'uschova') $t .= "Platba do úschovy:\nSprávce úschovy: " . setting('escrow_name') . "\nÚčet úschovy: " . setting('escrow_account') . "\nVariabilní symbol: {$o['code']}\nČástka: " . czk($o['total']) . "\nPeníze se prodávajícímu uvolní až po potvrzení převzetí zásilky.\n\n";
   if ($o['payment_code'] === 'prevod') $t .= "Platební údaje:\nÚčet: " . setting('bank_account') . "\nVariabilní symbol: {$o['code']}\nČástka: " . czk($o['total']) . "\nSplatnost: " . (int)setting('payment_days') . " dní\n\n";
   $t .= "Stav objednávky: " . order_public_url($o) . "\n\n" . setting('shop_name') . "\n" . setting('phone') . "\n";
-  send_mail($o['email'], 'Objednávka č. ' . $o['code'] . ' – ' . setting('shop_name'), $t);
-  send_mail(setting('email'), 'Nová objednávka č. ' . $o['code'], $t);
+  // zákazníkovi se automaticky nic neposílá – platební údaje posílá obchod ručně po upozornění
+  $host = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+  $adr = trim($o['street'] . ', ' . $o['zip'] . ' ' . $o['city'], ' ,') . ($o['d_street'] ? "\nDoručit na: {$o['d_name']}, {$o['d_street']}, {$o['d_zip']} {$o['d_city']}" : '');
+  $a = "Nová objednávka č. {$o['code']} – " . czk($o['total']) . "\n\nZákazník: {$o['name']}" . ($o['company'] ? " ({$o['company']}, IČO {$o['ico']})" : '')
+    . "\nE-mail: {$o['email']}\nTelefon: {$o['phone']}\nAdresa: $adr" . ($o['pickup_point'] ? "\nVýdejní místo: {$o['pickup_point']}" : '') . ($o['note'] ? "\nPoznámka: {$o['note']}" : '')
+    . "\n\n" . substr($t, strpos($t, "\n\n", 12) + 2) . "\nOtevřít v administraci: " . $host . url('admin/?s=orders&id=' . $o['id']) . "\n";
+  $to = setting('notify_email') ?: setting('email');
+  $subj = '[' . setting('shop_name') . '] Nová objednávka č. ' . $o['code'] . ' – ' . czk($o['total']);
+  $ok = send_mail($to, $subj, $a);
+  // Free hosting mail() nedoručuje a SMTP ven často nepustí: pokud server nepotvrdil odeslání přes SMTP,
+  // pošle upozornění prohlížeč zákazníka na stránce objednávky (FormSubmit.co), viz app/views/order.php.
+  if (!($ok && setting('smtp_host') !== '') && filter_var($to, FILTER_VALIDATE_EMAIL)) $_SESSION['notify_owner'] = ['code' => $o['code'], 'to' => $to, 'subject' => $subj, 'text' => $a];
 }
 function order_public_url(array $o): string {
   $host = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');

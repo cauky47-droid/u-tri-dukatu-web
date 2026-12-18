@@ -1,0 +1,10 @@
+2026-12-18T18:44:45+01:00 ParseError: Unclosed '{' on line 162 @ schema.php:196
+2026-12-18T18:44:45+01:00 ParseError: Unclosed '{' on line 162 @ schema.php:196
+2026-12-18T18:44:45+01:00 ParseError: Unclosed '{' on line 162 @ schema.php:196
+2026-12-18T18:44:45+01:00 ParseError: Unclosed '{' on line 162 @ schema.php:196
+2026-12-18T18:44:45+01:00 ParseError: Unclosed '{' on line 162 @ schema.php:196
+2026-12-18T18:44:45+01:00 ParseError: Unclosed '{' on line 162 @ schema.php:196
+2026-12-18T18:44:45+01:00 ParseError: Unclosed '{' on line 162 @ schema.php:196
+2026-12-18T18:44:53+01:00 PDOException: SQLSTATE[HY000]: General error: 1 no such column: price_before @ schema.php:68
+2026-12-18T18:44:53+01:00 PDOException: SQLSTATE[HY000]: General error: 1 no such column: price_before @ schema.php:68
+2026-12-18T18:44:53+01:00 PDOException: SQLSTATE[HY000]: General error: 1 no such column: price_before @ schema.php:68

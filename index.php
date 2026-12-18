@@ -18,7 +18,7 @@ header('X-Frame-Options: SAMEORIGIN');
 $route = trim((string)($_GET['route'] ?? ''), '/');
 $seg = $route === '' ? [] : explode('/', $route);
 db();
-close_expired_lots();
+close_expired_lots(); end_expired_sale();
 
 function view(string $name, array $vars = []): void {
   extract($vars);
@@ -278,6 +278,10 @@ switch ($s0) {
     }
     view('account', $data);
 
+  case 'vysledky-trhu':
+    $items = json_decode((string)@file_get_contents(__DIR__ . '/app/market.json'), true) ?: [];
+    view('market', ['title' => 'Výsledky trhu – vydražené zlaté mince', 'items' => $items, 'metaDesc' => 'Přehled vydražených zlatých mincí od 100 000 Kč: stokoruny 1908, svatováclavské dukáty a desetidukáty s datem a dosaženou cenou.']);
+
   case 'stranka':
     $pages = require __DIR__ . '/app/pages.php';
     $pg = $pages[$seg[1] ?? ''] ?? null;
@@ -287,7 +291,7 @@ switch ($s0) {
   case 'sitemap.xml':
     header('Content-Type: application/xml; charset=utf-8');
     $h = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
-    $urls = [url(''), url('obchod'), url('aukce')];
+    $urls = [url(''), url('obchod'), url('aukce'), url('vysledky-trhu')];
     foreach (categories() as $c) $urls[] = url('obchod/' . $c['slug']);
     foreach (rows('SELECT slug FROM products WHERE active=1') as $p) $urls[] = product_url($p);
     foreach (rows('SELECT l.*, a.no AS auction_no FROM lots l JOIN auctions a ON a.id=l.auction_id WHERE a.published=1') as $l) $urls[] = lot_url($l);

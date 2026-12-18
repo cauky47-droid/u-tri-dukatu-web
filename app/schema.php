@@ -1,5 +1,5 @@
 <?php
-// v2.1 – vynucené znovunahrání na hosting
+// v6.1 – vynucené znovunahrání na hosting
 // Schéma databáze a migrace. Verze 2 = nový portál (obchod + aukce + objednávky).
 
 function migrate(PDO $pdo): void {
@@ -53,7 +53,30 @@ function migrate(PDO $pdo): void {
   }
   if ($ver < 2) seed_catalog($pdo);
   if ($ver < 3) seed_archive($pdo);
-  if ($ver < 4) seed_history($pdo);
+  if ($ver < 4) {
+    // v4: přeškrtnutá původní cena + vánoční akce (−5 % na celý e-shop)
+    try { $pdo->query('SELECT price_before FROM products LIMIT 1'); } catch (Throwable $e) { $pdo->exec('ALTER TABLE products ADD COLUMN price_before INT NULL'); }
+    $pdo->exec('UPDATE products SET price_before = price_czk, price_czk = ROUND(price_czk * 0.95 / 10) * 10 WHERE price_czk >= 1000 AND (price_before IS NULL OR price_before = 0)');
+    foreach (['sale_label' => 'Vánoční akce', 'sale_until' => '2026-12-31'] as $k => $v) {
+      $pdo->prepare('DELETE FROM settings WHERE k=?')->execute([$k]);
+      $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute([$k, $v]);
+    }
+  }
+  if ($ver < 5) {
+    // v5: ceníková cena + cena nikdy pod hodnotou zlata v minci
+    try { $pdo->query('SELECT price_list FROM products LIMIT 1'); } catch (Throwable $e) { $pdo->exec('ALTER TABLE products ADD COLUMN price_list INT NULL'); }
+    $pdo->exec('UPDATE products SET price_list = COALESCE(NULLIF(price_before, 0), price_czk) WHERE price_list IS NULL OR price_list = 0');
+    reprice_by_gold();
+  }
+  if ($ver < 6) {
+    // v6: akce i doručení do Vánoc platí pro objednávky do 20. 12.
+    foreach (['sale_until' => '2026-12-20', 'xmas_by' => '20. 12.'] as $k => $v) {
+      $pdo->prepare('DELETE FROM settings WHERE k=?')->execute([$k]);
+      $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute([$k, $v]);
+    }
+    settings(true); reprice_by_gold();
+  }
+  if ($ver < 7) seed_history($pdo);
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }
@@ -135,7 +158,7 @@ function seed_archive(PDO $pdo, bool $renumber = true): void {
   }
 }
 
-/** v4: kategorie Novodobé dukáty / Historické mince, archivní aukce jen s historickými mincemi. */
+/** v7: kategorie Novodobé dukáty / Historické mince, archivní aukce jen s historickými mincemi. */
 function seed_history(PDO $pdo): void {
   $pdo->exec("UPDATE categories SET name='Novodobé dukáty' WHERE slug='dukaty'");
   if (!$pdo->query("SELECT COUNT(*) FROM categories WHERE slug='historicke-mince'")->fetchColumn())
@@ -148,4 +171,26 @@ function seed_history(PDO $pdo): void {
   $pdo->exec('DELETE FROM lots WHERE auction_id=' . (int)$old['id']);
   $pdo->exec('DELETE FROM auctions WHERE id=' . (int)$old['id']);
   seed_archive($pdo, false);
+}
+/** Hodnota ryzího zlata v minci v Kč (podle nastavené ceny za gram). */
+function gold_value(array $p): int {
+  $f = (float)str_replace(',', '.', explode('/', (string)($p['fineness'] ?? ''))[0]);
+  if ($f > 1) $f /= 1000;
+  return (int)(ceil((float)$p['weight_g'] * $f * (float)setting('gold_czk_g', '0') / 10) * 10);
+}
+/**
+ * Přepočet cen: cena nikdy pod hodnotou zlata; při aktivní akci sleva sale_pct %, ale jen do hodnoty zlata.
+ * Vrací seznam [název, nová cena, hodnota zlata] u produktů, které musely jít na cenu zlata.
+ */
+function reprice_by_gold(): array {
+  $until = setting('sale_until'); $active = $until !== '' && strtotime($until . ' 23:59:59') >= time();
+  $pct = max(0, min(90, (float)setting('sale_pct', '0'))) / 100; $floored = [];
+  foreach (rows('SELECT * FROM products') as $p) {
+    $list = (int)($p['price_list'] ?: $p['price_czk']); $gold = gold_value($p);
+    $base = max($list, $gold); $price = $base; $before = null;
+    if ($active && $pct > 0) { $s = max((int)(round($base * (1 - $pct) / 10) * 10), $gold); if ($s < $base) { $price = $s; $before = $base; } }
+    if ($gold > 0 && $price === $gold) $floored[] = [$p['name'], $price, $gold];
+    q('UPDATE products SET price_czk=?, price_before=? WHERE id=?', [$price, $before, $p['id']]);
+  }
+  return $floored;
 }

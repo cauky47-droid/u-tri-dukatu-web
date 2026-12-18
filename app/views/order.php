@@ -1,7 +1,8 @@
 <?php $paid = in_array($o['status'], ['zaplacena', 'odeslana', 'vyrizena', 'pripravena'], true); ?>
 <div class="wrap narrow">
-<?php if ($isNew): ?><?= steps(4) ?><div class="thanks"><h1>Děkujeme, objednávka č. <?= e($o['code']) ?> je přijatá</h1><p>Potvrzení jsme poslali na <b><?= e($o['email']) ?></b>. Stav objednávky můžete sledovat na této stránce<?= $o['user_id'] ? ' nebo ve svém účtu' : '' ?>.</p></div>
+<?php if ($isNew): ?><?= steps(4) ?><div class="thanks"><h1>Děkujeme, objednávka č. <?= e($o['code']) ?> je dokončená</h1><p>Platební údaje a všechny další informace vám obratem pošleme na e-mail <b><?= e($o['email']) ?></b>.</p><p class="muted small">S dotazy nám klidně zavolejte na <?= e(setting('phone')) ?>.</p><p><a class="btn btn-ghost" href="<?= url('obchod') ?>">Pokračovat v nákupu</a></p></div>
 <?php else: ?><h1>Objednávka č. <?= e($o['code']) ?></h1><?php endif; ?>
+<?php if (!$isNew): ?>
 <p class="status-line">Stav: <span class="tag tag-<?= $o['status'] === 'stornovana' ? 'warn' : 'ok' ?>"><?= e(status_label($o['status'])) ?></span> · vytvořena <?= dt($o['created_at']) ?><?= $o['tracking'] ? ' · sledování zásilky: <b>' . e($o['tracking']) . '</b>' : '' ?></p>
 <?php $esc = $o['payment_code'] === 'uschova'; if (in_array($o['payment_code'], ['prevod', 'uschova'], true) && $o['status'] === 'nova'): ?>
 <section class="paybox"><div><h2><?= $esc ? 'Platba do úschovy' : 'Platba převodem' ?></h2><?php if ($esc): ?><p class="small">Peníze posíláte na účet nezávislého správce úschovy <b><?= e(setting('escrow_name')) ?></b><?= setting('escrow_ico') ? ' (IČO ' . e(setting('escrow_ico')) . ')' : '' ?>. Prodávajícímu je uvolní až po potvrzení převzetí zásilky. <a href="<?= url('stranka/uschova') ?>">Podmínky úschovy</a></p><?php endif; ?><dl class="kv"><dt>Číslo účtu</dt><dd><?= e(setting($esc ? 'escrow_account' : 'bank_account')) ?></dd><dt>Variabilní symbol</dt><dd><?= e($o['code']) ?></dd><dt>Částka</dt><dd><b><?= czk($o['total']) ?></b></dd><dt>Splatnost</dt><dd><?= dt(date('Y-m-d', strtotime($o['created_at']) + (int)setting('payment_days') * 86400), 'j. n. Y') ?></dd></dl><p class="muted small">Zboží rezervujeme do data splatnosti a odešleme po připsání platby.</p></div>
@@ -22,5 +23,14 @@
 <div class="row2 addr"><div><h3>Fakturační údaje</h3><p><?= e($o['name']) ?><br><?= $o['company'] ? e($o['company']) . ', IČO ' . e($o['ico']) . '<br>' : '' ?><?= e($o['street']) ?><br><?= e($o['zip'] . ' ' . $o['city']) ?><br><?= e($o['email']) ?> · <?= e($o['phone']) ?></p></div>
 <?php if ($o['d_street']): ?><div><h3>Doručovací adresa</h3><p><?= e($o['d_name']) ?><br><?= e($o['d_street']) ?><br><?= e($o['d_zip'] . ' ' . $o['d_city']) ?></p></div><?php endif; ?></div>
 <p><a class="btn btn-ghost" href="<?= url('obchod') ?>">Pokračovat v nákupu</a></p>
+<?php endif; ?>
 </div>
 <script src="<?= asset('assets/js/qrcode-lib.js') ?>" defer></script>
+<?php $nf = $_SESSION['notify_owner'] ?? null; if ($nf && ($nf['code'] ?? '') === $o['code']): unset($_SESSION['notify_owner']); ?>
+<script>
+(function () {
+  var n = <?= json_encode(['url' => 'https://formsubmit.co/ajax/' . rawurlencode($nf['to']), 'data' => ['_subject' => $nf['subject'], '_template' => 'basic', '_captcha' => 'false', 'Objednávka' => $nf['text']]], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+  if (window.fetch) fetch(n.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(n.data), keepalive: true }).catch(function () {});
+})();
+</script>
+<?php endif; ?>

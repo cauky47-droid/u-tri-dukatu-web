@@ -15,7 +15,9 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['n
     <h1><?= e($p['name']) ?></h1>
     <ul class="d-facts"><?php foreach (['Ročník' => $p['yr'], 'Provedení' => $p['grade'], 'Hmotnost' => grams($p['weight_g'])] as $k => $v) if ($v) echo '<li><span>' . $k . '</span>' . e($v) . '</li>'; ?></ul>
     <div class="buybox">
-      <p class="d-price"><?= czk($p['price_czk']) ?></p>
+      <?php $sale = product_sale($p); ?>
+      <p class="d-price-row"><?= price_html($p, 'd-price') ?></p>
+      <?php if ($sale): ?><p class="sale-note"><strong><?= e(setting('sale_label') ?: 'Akce') ?> −<?= $sale[1] ?> %</strong><?= setting('sale_until') ? ' · platí pro objednávky do ' . e(dt(setting('sale_until'), 'j. n. Y')) . ', při objednávce do tohoto data doručíme do Vánoc' : '' ?>. Přeškrtnutá cena je nejnižší cena za posledních 30 dní před slevou.</p><?php endif; ?>
       <p class="stock stock-<?= $sc ?>"><?= e($sl) ?><?= $sc === 'in' || $sc === 'last' ? ' · odesíláme do 24 hodin' : '' ?></p>
       <?php if ($sc === 'in' || $sc === 'last'): ?>
       <form class="add-form d-add" method="post" action="<?= url('ajax/kosik') ?>"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$p['id'] ?>">

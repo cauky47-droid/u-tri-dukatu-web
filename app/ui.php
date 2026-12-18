@@ -1,13 +1,34 @@
 <?php
+/** Po skončení akce vrátí původní ceny a akci vypne. */
+function end_expired_sale(): void {
+  $until = setting('sale_until');
+  if (!$until || strtotime($until . ' 23:59:59') >= time()) return;
+  q('UPDATE products SET price_czk = price_before, price_before = NULL WHERE price_before IS NOT NULL AND price_before > price_czk');
+  set_setting('sale_until', '');
+}
+/** Aktivní sleva: vrací [původní cena, procento] nebo null. */
+function product_sale(array $p): ?array {
+  $b = (int)($p['price_before'] ?? 0); $c = (int)$p['price_czk'];
+  if ($b <= $c || $c <= 0) return null;
+  $until = setting('sale_until');
+  if ($until && strtotime($until . ' 23:59:59') < time()) return null;
+  return [$b, (int)round(($b - $c) / $b * 100)];
+}
+function price_html(array $p, string $cls = 'price'): string {
+  $s = product_sale($p);
+  if (!$s) return '<span class="' . $cls . '">' . czk($p['price_czk']) . '</span>';
+  return '<span class="' . $cls . ' price-sale">' . czk($p['price_czk']) . '</span> <s class="price-before" aria-label="Původní cena">' . czk($s[0]) . '</s>';
+}
 function product_card(array $p): string {
   $img = product_images($p)[0] ?? null; [$sc, $sl] = product_state($p);
-  $badge = $p['badge'] ? '<span class="badge">' . e($p['badge']) . '</span>' : '';
+  $sale = product_sale($p);
+  $badge = $sale ? '<span class="badge badge-sale">−' . $sale[1] . ' %</span>' : ($p['badge'] ? '<span class="badge">' . e($p['badge']) . '</span>' : '');
   $btn = ($sc === 'in' || $sc === 'last')
     ? '<form class="add-form" method="post" action="' . url('ajax/kosik') . '">' . csrf_field() . '<input type="hidden" name="id" value="' . (int)$p['id'] . '"><button class="btn btn-sm">Do košíku</button></form>'
     : '<a class="btn btn-sm btn-ghost" href="' . e(product_url($p)) . '">Detail</a>';
   return '<article class="card">' . $badge . '<a class="card-img" href="' . e(product_url($p)) . '"><img src="' . e(img_url($img)) . '" alt="' . e($p['name']) . '" loading="lazy" width="480" height="480"></a>'
     . '<div class="card-body"><p class="card-meta">' . e(trim($p['grade'] . ' · ' . $p['yr'], ' ·')) . '</p><h3 class="card-title"><a href="' . e(product_url($p)) . '">' . e($p['name']) . '</a></h3>'
-    . '<p class="stock stock-' . $sc . '">' . e($sl) . '</p><div class="card-foot"><span class="price">' . czk($p['price_czk']) . '</span>' . $btn . '</div></div></article>';
+    . '<p class="stock stock-' . $sc . '">' . e($sl) . '</p><div class="card-foot"><span class="price-wrap">' . price_html($p) . '</span>' . $btn . '</div></div></article>';
 }
 function lot_card(array $l): string {
   $st = $l['st']; $img = lot_images($l)[0] ?? null; $u = lot_url($l);

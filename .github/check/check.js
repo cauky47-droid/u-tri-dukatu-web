@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
   const base = process.env.SITE;
-  for (const path of ['/', '/obchod', '/aukce/1', '/admin/']) {
+  for (const path of ['/', '/obchod', '/aukce/1', '/obchod/historicke-mince', '/admin/']) {
     try {
       const r = await p.goto(base + path, { waitUntil: 'networkidle', timeout: 45000 });
       await p.waitForTimeout(2500);
