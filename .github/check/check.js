@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
   const base = process.env.SITE; let bad = [];
   p.on('response', r => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); }); p.on('requestfailed', q => bad.push('FAIL ' + q.url()));
-  for (const path of ['/', '/obchod', '/aukce/1', '/obchod/historicke-mince', '/admin/', '/']) {
+  for (const path of ['/', '/obchod', '/aukce', '/obchod/historicke-mince', '/admin/', '/']) {
     bad = [];
     try {
       const r = await p.goto(base + path, { waitUntil: 'networkidle', timeout: 45000 });
@@ -17,5 +17,8 @@ const { chromium } = require('playwright');
   }
   const cs = await p.evaluate(async () => { const l = document.querySelector('link[rel=stylesheet]'); if (!l) return 'bez <link>'; const r = await fetch(l.href); const t = await r.text(); return l.href + ' | ' + r.status + ' ' + r.headers.get('content-type') + ' | ' + t.length + ' B | ' + JSON.stringify(t.slice(0, 160)); });
   console.log('CSSFILE ' + cs);
+  const files = require('fs').readdirSync('images/p').filter(f => f.endsWith('.webp'));
+  const res = await p.evaluate(async fs => { const out = []; for (const f of fs) { try { const r = await fetch('/images/p/' + f, { cache: 'no-store' }); const t = r.headers.get('content-type') || ''; if (r.status !== 200 || !t.startsWith('image')) out.push(r.status + ' ' + t + ' ' + f); } catch (e) { out.push('ERR ' + f); } } return out; }, files);
+  console.log('FOTKY ' + files.length + ', vadných ' + res.length); res.forEach(x => console.log('VADNA ' + x));
   await b.close();
 })();
