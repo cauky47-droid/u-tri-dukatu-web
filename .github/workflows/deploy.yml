@@ -10,24 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Nahrani na FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_DIR }}
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .github/**
-            README.md
-            install.php
-            api/config.php
-            data/**
-            _zdroje/**
-            images/p/**
-      - name: Nahrání fotek po dávkách (jen chybějící)
+          fetch-depth: 0
+      - name: Nahrání kódu po dávkách (jen změny od posledního nasazení)
         env:
           H: ${{ secrets.FTP_SERVER }}
           U: ${{ secrets.FTP_USERNAME }}
@@ -35,6 +20,37 @@ jobs:
           D: ${{ secrets.FTP_DIR }}
         run: |
           sudo apt-get install -y -qq lftp > /dev/null
+          L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set ftp:passive-mode on"
+          R=${D%/}
+          prev=$(lftp -u "$U,$P" "$H" -e "$L; cat $R/.deploy-sha; bye" 2>/dev/null | tr -dc '0-9a-f' | head -c 40 || true)
+          SKIP='^(\.git|\.github/|README\.md$|install\.php$|api/config\.php$|data/|_zdroje/|images/p/)'
+          if [ -n "$prev" ] && git cat-file -e "$prev^{commit}" 2>/dev/null; then
+            echo "Poslední nasazení: $prev"
+            git diff --name-only --diff-filter=ACMRT "$prev" HEAD > ch.txt
+            git diff --name-only --diff-filter=D "$prev" HEAD > del.txt
+          else
+            echo "Poslední nasazení neznámé – nahrávám celý kód"; git ls-files > ch.txt; : > del.txt
+          fi
+          grep -Ev "$SKIP" ch.txt > up.txt || true; grep -Ev "$SKIP" del.txt > rm.txt || true
+          echo "Nahrát: $(wc -l < up.txt), smazat: $(wc -l < rm.txt)"; cat up.txt rm.txt
+          split -l 5 up.txt cb_ || true
+          fail=0
+          for b in cb_*; do
+            [ -f "$b" ] || continue
+            cmd="$L"; for f in $(cat "$b"); do d=$(dirname "$f"); [ "$d" = . ] && d=""; cmd="$cmd; mkdir -f -p $R/$d; rm -f $R/$f; put -O $R/$d $f"; done
+            n=0; until lftp -u "$U,$P" "$H" -e "$cmd; bye"; do n=$((n+1)); [ $n -ge 3 ] && { echo "Dávka $b selhala"; fail=1; break; }; sleep 30; done
+            sleep 5
+          done
+          if [ -s rm.txt ]; then cmd="$L"; for f in $(cat rm.txt); do cmd="$cmd; rm -f $R/$f"; done; lftp -u "$U,$P" "$H" -e "$cmd; bye" || true; fi
+          [ $fail = 0 ] || exit 1
+          echo "$GITHUB_SHA" > sha.txt; lftp -u "$U,$P" "$H" -e "$L; put sha.txt -o $R/.deploy-sha; bye"
+      - name: Nahrání fotek po dávkách (jen chybějící)
+        env:
+          H: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+          D: ${{ secrets.FTP_DIR }}
+        run: |
           L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30"
           lftp -u "$U,$P" "$H" -e "$L; mkdir -f -p ${D%/}/images/p; bye" || true
           (cd images/p && for f in *; do echo "$f $(stat -c %s "$f")"; done) | sort > local.txt
