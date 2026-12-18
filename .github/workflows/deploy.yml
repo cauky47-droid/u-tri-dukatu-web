@@ -39,9 +39,12 @@ jobs:
           lftp -u "$U,$P" "$H" -e "$L; mkdir -f -p ${D%/}/images/p; bye" || true
           (cd images/p && for f in *; do echo "$f $(stat -c %s "$f")"; done) | sort > local.txt
           for round in 1 2 3; do
-            lftp -u "$U,$P" "$H" -e "$L; cd ${D%/}/images/p; ls; bye" > raw.txt || true
-            grep -m2 webp raw.txt | cat -A; head -2 remote.txt | cat -A; head -2 local.txt | cat -A
-            tr -d '\r' < raw.txt | awk 'NF>=9 && $1 ~ /^-/ {print $9" "$5}' | sort > remote.txt
+            : > remote.txt
+            for f in $(cut -d' ' -f1 local.txt); do
+              h=$(curl -s -o /dev/null -w '%{http_code} %{size_download}' "http://ads-site.byethost7.com/images/p/$f" || true)
+              [ "${h%% *}" = 200 ] && echo "$f ${h##* }" >> remote.txt
+            done
+            sort -o remote.txt remote.txt
             comm -23 local.txt remote.txt | cut -d' ' -f1 > missing.txt
             echo "Kolo $round – chybí nebo se liší: $(wc -l < missing.txt) (na hostingu $(wc -l < remote.txt))"
             [ -s missing.txt ] || break
