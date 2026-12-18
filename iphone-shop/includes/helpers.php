@@ -13,6 +13,9 @@ function cfg($k, $d = null) {
         // config.local.php (není v gitu, vytváří ho deploy) přepisuje hodnoty, např. notify_email
         $local = __DIR__ . '/../config.local.php';
         if (is_file($local)) { $l = require $local; if (is_array($l)) $c = array_replace($c, $l); }
+        // data/settings.json – údaje upravené v administraci (Nastavení obchodu)
+        $js = __DIR__ . '/../data/settings.json';
+        if (is_file($js)) { $j = json_decode((string)file_get_contents($js), true); if (is_array($j)) $c = array_replace_recursive($c, $j); }
     }
     return array_key_exists($k, $c) ? $c[$k] : $d;
 }
