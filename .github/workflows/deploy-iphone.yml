@@ -20,11 +20,14 @@ jobs:
           U: ${{ secrets.FTP_USERNAME }}
           P: ${{ secrets.FTP_PASSWORD }}
           D: ${{ secrets.FTP_DIR }}
+          NE: ${{ secrets.NOTIFY_EMAIL }}
         run: |
           sudo apt-get install -y -qq lftp > /dev/null
           T="${D%/}/iphone"
           L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set cmd:fail-exit no"
           cd iphone-shop
+          # e-mail pro upozornění na objednávky (secret, ať není ve veřejném repozitáři)
+          if [ -n "$NE" ]; then printf "<?php return ['notify_email' => '%s'];\n" "$NE" > config.local.php; fi
           # databáze a dokumentace se nenahrávají
           find . -type f ! -name 'CLAUDE.md' ! -name 'README.md' ! -name 'install.sql' ! -path './data/*.sqlite*' ! -name '.gitignore' | sed 's#^\./##' | sort > ../files.txt
           find . -type d | sed 's#^\./\?##' | grep . | sort > ../dirs.txt

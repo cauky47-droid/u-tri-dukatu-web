@@ -7,6 +7,29 @@ if (!$o) { require __DIR__ . '/404.php'; exit; }
 $items = q('SELECT * FROM order_items WHERE order_id = ?', [$o['id']])->fetchAll();
 $ship = cfg('shipping'); $pay = cfg('payment'); $st = status_labels();
 
+// upozornění majiteli: jen jednou, hned po odeslání objednávky (odesílá prohlížeč, hosting nesmí ven)
+$notify = null;
+if (!empty($_SESSION['notify_order']) && hash_equals($_SESSION['notify_order'], $t) && filter_var(cfg('notify_email'), FILTER_VALIDATE_EMAIL)) {
+    unset($_SESSION['notify_order']);
+    $lines = [];
+    foreach ($items as $i) $lines[] = $i['name'] . ' (' . $i['variant_label'] . ') × ' . (int)$i['qty'] . ' – ' . money($i['price'] * $i['qty']);
+    $notify = [
+        'url'  => 'https://formsubmit.co/ajax/' . rawurlencode(cfg('notify_email')),
+        'data' => [
+            '_subject'  => 'Nová objednávka č. ' . $o['number'] . ' – ' . money($o['total']),
+            '_template' => 'table', '_captcha' => 'false',
+            'Objednávka' => $o['number'], 'Celkem' => money($o['total']),
+            'Zboží' => implode("\n", $lines),
+            'Zákazník' => $o['name'], 'Telefon' => $o['phone'], 'E-mail' => $o['email'],
+            'Adresa' => trim($o['street'] . ', ' . $o['zip'] . ' ' . $o['city'], ' ,'),
+            'Doprava' => $ship[$o['shipping_method']][0] ?? $o['shipping_method'],
+            'Platba' => $pay[$o['payment_method']][0] ?? $o['payment_method'],
+            'Poznámka' => (string)$o['note'],
+            'Administrace' => abs_url('admin/order.php?id=' . $o['id']),
+        ],
+    ];
+}
+
 render_header('Objednávka č. ' . $o['number'], '', ['noindex' => true]);
 ?>
 <div class="wrap narrow">
@@ -41,4 +64,12 @@ render_header('Objednávka č. ' . $o['number'], '', ['noindex' => true]);
   <p class="muted">Odkaz na tuto stránku si uložte – najdete na něm stav objednávky. Potvrzení jsme poslali na <?= e($o['email']) ?>.</p>
   <p><a class="btn btn-ghost" href="<?= e(url('/')) ?>">Zpět do obchodu</a></p>
 </div>
+<?php if ($notify): ?>
+<script>
+(function () {
+  var n = <?= json_encode($notify, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+  if (window.fetch) fetch(n.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(n.data), keepalive: true }).catch(function () {});
+})();
+</script>
+<?php endif; ?>
 <?php render_footer();

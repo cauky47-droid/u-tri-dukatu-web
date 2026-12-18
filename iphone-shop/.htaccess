@@ -10,7 +10,7 @@ ErrorDocument 404 /iphone/404.php
 </IfModule>
 
 # Nikdy neservírovat konfiguraci a SQL zvenčí
-<FilesMatch "^(config\.php|install\.sql|install_sqlite\.sql|README\.md|CLAUDE\.md)$">
+<FilesMatch "^(config\.php|config\.local\.php|install\.sql|install_sqlite\.sql|README\.md|CLAUDE\.md)$">
   Require all denied
 </FilesMatch>
 

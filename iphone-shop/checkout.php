@@ -89,6 +89,7 @@ if (is_post()) {
         mail_utf8(cfg('site_email'), 'Nová objednávka č. ' . $number, $body . "\nZákazník: {$f['name']}, {$f['phone']}, {$f['email']}\n" . abs_url('admin/order.php?id=' . $oid), $f['email']);
 
         $_SESSION['cart'] = [];
+        $_SESSION['notify_order'] = $token; // thanks.php jednou odešle upozornění majiteli
         redirect('thanks.php?t=' . $token);
     }
 }

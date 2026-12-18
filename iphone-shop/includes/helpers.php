@@ -8,7 +8,12 @@ if (!function_exists('str_contains')) {
 
 function cfg($k, $d = null) {
     static $c = null;
-    if ($c === null) { $c = require __DIR__ . '/../config.php'; }
+    if ($c === null) {
+        $c = require __DIR__ . '/../config.php';
+        // config.local.php (není v gitu, vytváří ho deploy) přepisuje hodnoty, např. notify_email
+        $local = __DIR__ . '/../config.local.php';
+        if (is_file($local)) { $l = require $local; if (is_array($l)) $c = array_replace($c, $l); }
+    }
     return array_key_exists($k, $c) ? $c[$k] : $d;
 }
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }

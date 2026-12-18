@@ -47,5 +47,10 @@ return [
         'gift_wrap' => true,                 // nabídka dárkového balení zdarma v objednávce
     ],
 
+    // Upozornění na novou objednávku. Free hosting často neumí mail(), proto se upozornění
+    // posílá i z prohlížeče zákazníka přes FormSubmit.co (první objednávka pošle aktivační e-mail – klikněte na Activate).
+    // Adresa se doplňuje z config.local.php (GitHub secret NOTIFY_EMAIL), aby nebyla ve veřejném repozitáři.
+    'notify_email' => '',
+
     'debug' => false,               // true jen při ladění
 ];
