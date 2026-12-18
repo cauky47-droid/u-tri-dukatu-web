@@ -48,13 +48,14 @@ jobs:
             sleep 5
           done
           if [ -s rm.txt ]; then cmd="$L"; for f in $(cat rm.txt); do cmd="$cmd; rm -f $R/$f"; done; lftp -u "$U,$P" "$H" -e "$cmd; bye" || true; fi
+          # Hosting při nahrání přepíše PNG (jiné bajty, stejný obrázek) – u PNG proto porovnáváme rozměry a typ
           # Ověření: každý nahraný soubor stáhnout zpět a porovnat obsah, vadné nahrát znovu
           for round in 1 2 3; do
             [ -s up.txt ] || break
             rm -rf chk; mkdir chk; cmd="$L"; for f in $(cat up.txt); do cmd="$cmd; get $R/$f -o chk/$(echo $f | tr / _)"; done
             lftp -u "$U,$P" "$H" -e "$cmd; bye" > /dev/null 2>&1 || true
             for f in $(cat up.txt); do c="chk/$(echo $f | tr / _)"; [ -s "$c" ] || curl -fsS -m 40 -o "$c" "https://ads-site.byethost7.com/$f" 2>/dev/null || true; done
-            : > bad.txt; for f in $(cat up.txt); do cmp -s "$f" "chk/$(echo $f | tr / _)" || echo "$f" >> bad.txt; done
+            : > bad.txt; for f in $(cat up.txt); do c="chk/$(echo $f | tr / _)"; cmp -s "$f" "$c" || { case "$f" in *.png) [ -s "$c" ] && [ "$(file -b "$f")" = "$(file -b "$c")" ] && continue;; esac; echo "$f" >> bad.txt; }; done
             echo "Ověření kolo $round: vadných $(wc -l < bad.txt)"; cat bad.txt
             [ -s bad.txt ] || break
             cmd="$L"; for f in $(cat bad.txt); do d=$(dirname "$f"); [ "$d" = . ] && d=""; cmd="$cmd; rm -f $R/$f; put -O $R/$d $f"; done
