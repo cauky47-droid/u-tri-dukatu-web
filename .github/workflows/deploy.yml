@@ -42,6 +42,18 @@ jobs:
             sleep 5
           done
           if [ -s rm.txt ]; then cmd="$L"; for f in $(cat rm.txt); do cmd="$cmd; rm -f $R/$f"; done; lftp -u "$U,$P" "$H" -e "$cmd; bye" || true; fi
+          # Ověření: hosting občas uloží prázdný/useknutý soubor – porovnat velikosti a nahrát znovu
+          for round in 1 2 3; do
+            [ -s up.txt ] || break
+            cmd="$L"; for f in $(cat up.txt); do cmd="$cmd; cls -l $R/$f"; done
+            lftp -u "$U,$P" "$H" -e "$cmd; bye" 2>/dev/null | tr -d '\r' | awk 'NF>=9{print $NF" "$5}' > rsz.txt || true
+            : > bad.txt
+            for f in $(cat up.txt); do rs=$(awk -v n="$R/$f" '$1==n || $1==n"" {print $2}' rsz.txt | head -1); ls_=$(stat -c %s "$f"); [ "$rs" = "$ls_" ] || echo "$f" >> bad.txt; done
+            echo "Ověření kolo $round: nesedí $(wc -l < bad.txt)"; cat bad.txt
+            [ -s bad.txt ] || break
+            cmd="$L"; for f in $(cat bad.txt); do d=$(dirname "$f"); [ "$d" = . ] && d=""; cmd="$cmd; rm -f $R/$f; put -O $R/$d $f"; done
+            lftp -u "$U,$P" "$H" -e "$cmd; bye" || true; sleep 10
+          done
           [ $fail = 0 ] || exit 1
           echo "$GITHUB_SHA" > sha.txt; lftp -u "$U,$P" "$H" -e "$L; put sha.txt -o $R/.deploy-sha; bye"
       - name: Nahrání fotek po dávkách (jen chybějící)
