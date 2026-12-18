@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
   const base = process.env.SITE; let bad = [];
   p.on('response', r => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); }); p.on('requestfailed', q => bad.push('FAIL ' + q.url()));
-  for (const path of ['/', '/obchod', '/aukce', '/obchod/historicke-mince', '/admin/', '/']) {
+  for (const path of ['/', '/obchod', '/aukce', '/vysledky-trhu', '/obchod/svatovaclavske-dukaty', '/obchod/historicke-mince', '/admin/', '/']) {
     bad = [];
     try {
       const r = await p.goto(base + path, { waitUntil: 'networkidle', timeout: 45000 });
