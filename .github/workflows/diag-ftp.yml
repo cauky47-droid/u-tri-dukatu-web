@@ -13,13 +13,13 @@ jobs:
           P: ${{ secrets.FTP_PASSWORD }}
           D: ${{ secrets.FTP_DIR }}
         run: |
-          sudo apt-get install -y -qq lftp > /dev/null
+          set +e; sudo apt-get install -y -qq lftp > /dev/null
           L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set ftp:passive-mode on; set ftp:prefer-epsv no; set ftp:ignore-pasv-address yes"
           R=${D%/}
           echo "== vypis brand"; lftp -u "$U,$P" "$H" -e "$L; ls $R/brand/; bye" 2>&1 | tail -12
           echo "== lokalne"; ls -l brand/; file brand/vodoznak.png
           echo "== get z FTP"; lftp -u "$U,$P" "$H" -e "$L; get $R/brand/vodoznak.png -o ftp.png; bye" 2>&1 | tail -5; ls -l ftp.png || true
-          echo "== HTTP"; curl -sS -m 40 -o http.png -w "%{http_code} %{size_download} %{content_type}\n" https://ads-site.byethost7.com/brand/vodoznak.png; file http.png
-          cmp -l brand/vodoznak.png http.png | head -5; cmp brand/vodoznak.png http.png; tail -c 64 brand/vodoznak.png | xxd | tail -3; tail -c 64 http.png | xxd | tail -3
-          echo "== upload pod jinym jmenem a zpet"; cp brand/vodoznak.png vodoznak-test.png
-          lftp -u "$U,$P" "$H" -e "$L; put vodoznak-test.png -o $R/brand/vodoznak-test.png; get $R/brand/vodoznak-test.png -o back.png; rm -f $R/brand/vodoznak-test.png; bye" 2>&1 | tail -5; ls -l back.png || true; cmp vodoznak-test.png back.png && echo STEJNE
+          echo "== HTTP"; cmp -l brand/vodoznak.png ftp.png | head -8; cmp brand/vodoznak.png ftp.png; file ftp.png; xxd ftp.png | head -3; xxd brand/vodoznak.png | head -3; curl -sS -m 40 -o http.png -w "%{http_code} %{size_download} %{content_type}\n" https://ads-site.byethost7.com/brand/vodoznak.png || true; file http.png || true
+          tail -c 64 brand/vodoznak.png | xxd | tail -3; tail -c 64 http.png | xxd | tail -3
+          echo "== upload pod jinym jmenem a zpet"; cp brand/vodoznak.png vodoznak-test.png; cp brand/vodoznak.png vodoznak-test.bin
+          lftp -u "$U,$P" "$H" -e "$L; set ftp:use-feat no; put vodoznak-test.png -o $R/brand/vodoznak-test.png; put vodoznak-test.bin -o $R/brand/vodoznak-test.bin; get $R/brand/vodoznak-test.png -o back.png; get $R/brand/vodoznak-test.bin -o back.bin; rm -f $R/brand/vodoznak-test.png $R/brand/vodoznak-test.bin; bye" 2>&1 | tail -5; ls -l back.png back.bin || true; cmp vodoznak-test.png back.png && echo STEJNE_PNG; cmp vodoznak-test.bin back.bin && echo STEJNE_BIN; true
