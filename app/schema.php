@@ -77,6 +77,14 @@ function migrate(PDO $pdo): void {
     settings(true); reprice_by_gold();
   }
   if ($ver < 7) seed_history($pdo);
+  if ($ver < 8) {
+    // v8: kamenná prodejna v rekonstrukci – pryč osobní odběr a platba na prodejně
+    $sv = function ($k, $v) use ($pdo) { $pdo->prepare('DELETE FROM settings WHERE k=?')->execute([$k]); $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute([$k, $v]); };
+    $cur = $pdo->query("SELECT k, v FROM settings WHERE k IN ('shipping','payment')")->fetchAll(PDO::FETCH_KEY_PAIR);
+    foreach (['shipping' => 'osobne', 'payment' => 'prodejna'] as $k => $drop) if (isset($cur[$k]))
+      $sv($k, json_encode(array_values(array_filter(json_decode($cur[$k], true) ?: [], function ($m) use ($drop) { return ($m['code'] ?? '') !== $drop; })), JSON_UNESCAPED_UNICODE));
+    $sv('hours', default_settings()['hours']);
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }

@@ -8,7 +8,7 @@ date_default_timezone_set('Europe/Prague');
 mb_internal_encoding('UTF-8');
 
 define('APP_ROOT', dirname(__DIR__));
-define('SCHEMA_VERSION', 7);
+define('SCHEMA_VERSION', 8);
 
 function installed(): bool { return defined('DB_DSN') && DB_DSN !== ''; }
 
@@ -90,7 +90,7 @@ function default_settings(): array {
     'company' => 'Galerie Filip s.r.o.', 'ico' => '07195800', 'dic' => '',
     'address' => 'Jiráskovo náměstí 121/8, 702 00 Ostrava – Moravská Ostrava',
     'email' => 'info@utridukatu.cz', 'phone' => '+420 596 000 000',
-    'hours' => 'Po–Pá 9:00–17:00, polední pauza 12:00–12:30',
+    'hours' => 'Kamenná prodejna je kvůli rekonstrukci dočasně uzavřena · objednávky online nonstop',
     'bank_account' => '123456789/0100', 'iban' => 'CZ6501000000000123456789',
     'free_shipping_from' => '20000', 'premium_pct' => '15', 'payment_days' => '7',
     'packeta_api_key' => '',
@@ -98,7 +98,6 @@ function default_settings(): array {
     'gold_czk_g' => '2793', 'sale_pct' => '5', 'xmas_by' => '20. 12.',
     'notify_email' => '', 'smtp_host' => '', 'smtp_port' => '465', 'smtp_user' => '', 'smtp_pass' => '',
     'shipping' => json_encode([
-      ['code' => 'osobne', 'name' => 'Osobní odběr – prodejna Ostrava', 'desc' => 'Jiráskovo náměstí 121/8. Připravíme do 1 pracovního dne, zavoláme vám.', 'price' => 0, 'max' => 0, 'pickup' => 0, 'free' => 0],
       ['code' => 'zasilkovna', 'name' => 'Zásilkovna – výdejní místo', 'desc' => 'Doručení na vybrané výdejní místo do 2 pracovních dnů. Pojištěno do 100 000 Kč.', 'price' => 89, 'max' => 100000, 'pickup' => 1, 'free' => 1],
       ['code' => 'ppl', 'name' => 'PPL – na adresu', 'desc' => 'Doručení kurýrem následující pracovní den. Pojištěno do 100 000 Kč.', 'price' => 149, 'max' => 100000, 'pickup' => 0, 'free' => 1],
       ['code' => 'cenne', 'name' => 'Česká pošta – Cenný balík', 'desc' => 'Pojištěno na plnou hodnotu zásilky, doručení do vlastních rukou.', 'price' => 290, 'max' => 0, 'pickup' => 0, 'free' => 0],
@@ -107,7 +106,6 @@ function default_settings(): array {
       ['code' => 'prevod', 'name' => 'Bankovní převod', 'desc' => 'Po dokončení objednávky zobrazíme QR platbu. Zboží odesíláme po připsání platby.', 'price' => 0, 'max' => 0, 'only' => ''],
       ['code' => 'dobirka', 'name' => 'Dobírka', 'desc' => 'Platba hotově nebo kartou při převzetí.', 'price' => 49, 'max' => 50000, 'only' => 'zasilkovna,ppl'],
       ['code' => 'uschova', 'name' => 'Úschova kupní ceny (escrow)', 'desc' => 'Platbu držíte u nezávislého správce úschovy, prodávajícímu se uvolní až po převzetí zásilky.', 'price' => 0, 'max' => 0, 'only' => 'zasilkovna,ppl,cenne', 'lots' => 1],
-      ['code' => 'prodejna', 'name' => 'Hotově nebo kartou na prodejně', 'desc' => 'Zaplatíte při převzetí na prodejně.', 'price' => 0, 'max' => 0, 'only' => 'osobne'],
     ], JSON_UNESCAPED_UNICODE),
   ];
 }

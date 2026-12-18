@@ -25,7 +25,7 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['n
         <button class="btn btn-gold btn-lg">Přidat do košíku</button></form>
       <?php elseif ($sc === 'preorder'): ?><a class="btn btn-lg btn-ghost" href="mailto:<?= e(setting('email')) ?>?subject=<?= rawurlencode('Rezervace: ' . $p['name']) ?>">Nezávazně rezervovat e-mailem</a>
       <?php else: ?><p class="muted">Položka je vyprodaná. Napište nám – podobné kusy často nabízíme v aukci.</p><a class="btn btn-ghost" href="mailto:<?= e(setting('email')) ?>?subject=<?= rawurlencode('Poptávka: ' . $p['name']) ?>">Poptat položku</a><?php endif; ?>
-      <ul class="d-ship"><li>Doprava zdarma od <?= czk(setting('free_shipping_from')) ?></li><li>Osobní odběr v Ostravě zdarma</li><li>Pojištěná zásilka, diskrétní balení</li></ul>
+      <ul class="d-ship"><li>Doprava zdarma od <?= czk(setting('free_shipping_from')) ?></li><li>Výdejní místa Zásilkovny po celé ČR</li><li>Pojištěná zásilka, diskrétní balení</li></ul>
     </div>
   </div>
 </div>

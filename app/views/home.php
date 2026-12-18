@@ -6,7 +6,7 @@ if ($a) { $lots = rows('SELECT * FROM lots WHERE auction_id=? AND closed=0 ORDER
 ?>
 <section class="hero"><div class="wrap hero-in">
   <div class="hero-text">
-    <p class="eyebrow">Numismatický obchod · Ostrava</p>
+    <p class="eyebrow">Numismatický e-shop a online aukce</p>
     <h1>Zlaté mince, dukáty a&nbsp;aukce pro sběratele</h1>
     <p class="lead">Pamětní mince ČNB, sběratelské ražby České mincovny a certifikované dukáty. Každý kus osobně kontrolujeme a odesíláme pojištěně.</p>
     <p class="hero-cta"><a class="btn btn-gold" href="<?= url('obchod') ?>">Prohlédnout nabídku</a><?php if ($a): ?> <a class="btn btn-outline-light" href="<?= url('aukce/' . $a['no']) ?>"><?= $as === 'live' ? 'Dražit v aukci č. ' . $a['no'] : 'Aukce č. ' . $a['no'] ?></a><?php endif; ?></p>
@@ -16,7 +16,7 @@ if ($a) { $lots = rows('SELECT * FROM lots WHERE auction_id=? AND closed=0 ORDER
 <section class="usp wrap"><ul>
   <li><b>Garance pravosti</b><span>Originální etue a certifikáty</span></li>
   <li><b>Pojištěná doprava</b><span>Zdarma od <?= czk(setting('free_shipping_from')) ?></span></li>
-  <li><b>Osobní odběr</b><span>Prodejna v centru Ostravy</span></li>
+  <li><b>Zásilkovna i kurýr</b><span>Diskrétní balení, doručení do 2 dnů</span></li>
   <li><b>Výkup a konsignace</b><span>Férová nabídka do 24 hodin</span></li>
 </ul></section>
 <section class="wrap section"><div class="sec-head"><h2>Kategorie</h2></div><div class="cat-grid">
