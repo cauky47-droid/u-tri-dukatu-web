@@ -53,6 +53,15 @@ function migrate(PDO $pdo): void {
   }
   if ($ver < 2) seed_catalog($pdo);
   if ($ver < 3) seed_archive($pdo);
+  if ($ver < 4) {
+    // v4: přeškrtnutá původní cena + vánoční akce (−5 % na celý e-shop)
+    try { $pdo->query('SELECT price_before FROM products LIMIT 1'); } catch (Throwable $e) { $pdo->exec('ALTER TABLE products ADD COLUMN price_before INT NULL'); }
+    $pdo->exec('UPDATE products SET price_before = price_czk, price_czk = ROUND(price_czk * 0.95 / 10) * 10 WHERE price_czk >= 1000 AND (price_before IS NULL OR price_before = 0)');
+    foreach (['sale_label' => 'Vánoční akce', 'sale_until' => '2026-12-31'] as $k => $v) {
+      $pdo->prepare('DELETE FROM settings WHERE k=?')->execute([$k]);
+      $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute([$k, $v]);
+    }
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }

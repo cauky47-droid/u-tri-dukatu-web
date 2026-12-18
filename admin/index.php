@@ -13,7 +13,7 @@ if (!installed()) { header('Location: ../install.php'); exit; }
 start_session('utd_admin');
 header('X-Frame-Options: DENY');
 $pdo = db();
-close_expired_lots();
+close_expired_lots(); end_expired_sale();
 function a_url(string $q = ''): string { return url('admin/' . ($q ? '?' . $q : '')); }
 function inp(string $n, $v = '', string $t = 'text', string $l = '', string $extra = ''): string { return '<label>' . e($l ?: $n) . '<input name="' . $n . '" type="' . $t . '" value="' . e($v) . '"' . $extra . '></label>'; }
 function sel(string $n, array $o, $v, string $l = ''): string { $x = ''; foreach ($o as $k => $t) $x .= '<option value="' . e($k) . '"' . ((string)$k === (string)$v ? ' selected' : '') . '>' . e($t) . '</option>'; return '<label>' . e($l ?: $n) . '<select name="' . $n . '">' . $x . '</select></label>'; }
@@ -80,9 +80,9 @@ if (is_post()) {
       $cur = array_values(array_diff($cur, (array)($P['rmimg'] ?? [])));
       $slug = $P['slug'] !== '' ? slugify($P['slug']) : slugify($P['name']);
       $imgs = json_encode(uploads($slug, $cur));
-      $f = [$P['name'], $slug, $P['category'], $P['yr'], $P['issuer'], $P['mint'], (float)str_replace(',', '.', $P['weight_g']), $P['fineness'], $P['diameter'], $P['grade'], $P['mintage'], (int)$P['price_czk'], (int)$P['stock'], $P['badge'], (int)!empty($P['preorder']), (int)!empty($P['featured']), (int)!empty($P['active']), $P['description'], $imgs];
-      if ($id) q('UPDATE products SET name=?,slug=?,category=?,yr=?,issuer=?,mint=?,weight_g=?,fineness=?,diameter=?,grade=?,mintage=?,price_czk=?,stock=?,badge=?,preorder=?,featured=?,active=?,description=?,images=? WHERE id=?', array_merge($f, [$id]));
-      else q('INSERT INTO products(name,slug,category,yr,issuer,mint,weight_g,fineness,diameter,grade,mintage,price_czk,stock,badge,preorder,featured,active,description,images,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', array_merge($f, [db_now()]));
+      $f = [$P['name'], $slug, $P['category'], $P['yr'], $P['issuer'], $P['mint'], (float)str_replace(',', '.', $P['weight_g']), $P['fineness'], $P['diameter'], $P['grade'], $P['mintage'], (int)$P['price_czk'], ((int)($P['price_before'] ?? 0)) ?: null, (int)$P['stock'], $P['badge'], (int)!empty($P['preorder']), (int)!empty($P['featured']), (int)!empty($P['active']), $P['description'], $imgs];
+      if ($id) q('UPDATE products SET name=?,slug=?,category=?,yr=?,issuer=?,mint=?,weight_g=?,fineness=?,diameter=?,grade=?,mintage=?,price_czk=?,price_before=?,stock=?,badge=?,preorder=?,featured=?,active=?,description=?,images=? WHERE id=?', array_merge($f, [$id]));
+      else q('INSERT INTO products(name,slug,category,yr,issuer,mint,weight_g,fineness,diameter,grade,mintage,price_czk,price_before,stock,badge,preorder,featured,active,description,images,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', array_merge($f, [db_now()]));
       $msg = 'Produkt uložen.';
     }
     if ($do === 'auction') {
@@ -106,7 +106,7 @@ if (is_post()) {
     if ($do === 'del') { $t = ['product' => 'products', 'lot' => 'lots', 'auction' => 'auctions'][$P['what']]; q("DELETE FROM $t WHERE id=?", [(int)$P['id']]); $msg = 'Smazáno.'; }
     if ($do === 'user') { q('UPDATE users SET blocked=? WHERE id=?', [(int)!empty($P['blocked']), (int)$P['id']]); if ($P['pw'] !== '') q('UPDATE users SET pass_hash=? WHERE id=?', [password_hash($P['pw'], PASSWORD_DEFAULT), (int)$P['id']]); $msg = 'Uživatel uložen.'; }
     if ($do === 'settings') {
-      foreach (['shop_name', 'company', 'ico', 'dic', 'address', 'email', 'phone', 'hours', 'bank_account', 'iban', 'free_shipping_from', 'premium_pct', 'payment_days', 'packeta_api_key', 'escrow_name', 'escrow_ico', 'escrow_account', 'escrow_iban', 'escrow_days'] as $k) set_setting($k, trim((string)($P[$k] ?? '')));
+      foreach (['shop_name', 'company', 'ico', 'dic', 'address', 'email', 'phone', 'hours', 'bank_account', 'iban', 'free_shipping_from', 'premium_pct', 'payment_days', 'packeta_api_key', 'escrow_name', 'escrow_ico', 'escrow_account', 'escrow_iban', 'escrow_days', 'sale_label', 'sale_until'] as $k) set_setting($k, trim((string)($P[$k] ?? '')));
       foreach (['shipping', 'payment'] as $k) { $j = json_decode((string)$P[$k], true); if (!is_array($j)) throw new Exception("Pole „$k“ není platný JSON – neuloženo."); set_setting($k, json_encode($j, JSON_UNESCAPED_UNICODE)); }
       $msg = 'Nastavení uloženo.';
     }
@@ -146,7 +146,7 @@ if ($S === 'products') {
     $p = (int)$_GET['id'] ? row('SELECT * FROM products WHERE id=?', [(int)$_GET['id']]) : ['id' => 0, 'active' => 1, 'stock' => 1, 'fineness' => '999,9/1000', 'mint' => 'Česká mincovna', 'issuer' => 'Česká národní banka', 'category' => array_key_first(categories())];
     $g = function ($k) use ($p) { return $p[$k] ?? ''; };
     echo '<p><a href="' . a_url('s=products') . '">← Produkty</a></p><h1>' . ($p['id'] ? e($p['name']) : 'Nový produkt') . '</h1><form method="post" enctype="multipart/form-data" class="box">' . $T . '<input type="hidden" name="do" value="product"><input type="hidden" name="id" value="' . (int)$p['id'] . '"><div class="grid">'
-      . inp('name', $g('name'), 'text', 'Název', ' required') . inp('slug', $g('slug'), 'text', 'URL (prázdné = z názvu)') . sel('category', $cats, $g('category'), 'Kategorie') . inp('price_czk', $g('price_czk'), 'number', 'Cena Kč') . inp('stock', $g('stock'), 'number', 'Skladem ks')
+      . inp('name', $g('name'), 'text', 'Název', ' required') . inp('slug', $g('slug'), 'text', 'URL (prázdné = z názvu)') . sel('category', $cats, $g('category'), 'Kategorie') . inp('price_czk', $g('price_czk'), 'number', 'Cena Kč') . inp('price_before', $g('price_before'), 'number', 'Původní cena Kč (přeškrtnutá, prázdné = bez slevy)') . inp('stock', $g('stock'), 'number', 'Skladem ks')
       . inp('grade', $g('grade'), 'text', 'Provedení') . inp('yr', $g('yr'), 'text', 'Ročník') . inp('weight_g', $g('weight_g'), 'text', 'Hmotnost g') . inp('fineness', $g('fineness'), 'text', 'Ryzost') . inp('diameter', $g('diameter'), 'text', 'Průměr') . inp('mintage', $g('mintage'), 'text', 'Náklad')
       . inp('issuer', $g('issuer'), 'text', 'Emitent') . inp('mint', $g('mint'), 'text', 'Mincovna') . inp('badge', $g('badge'), 'text', 'Štítek (Novinka…)') . '</div><p>'
       . '<label style="display:inline"><input type="checkbox" name="active" value="1" style="display:inline;width:auto"' . ($g('active') ? ' checked' : '') . '> Zobrazit na webu</label> &nbsp; <label style="display:inline"><input type="checkbox" name="featured" value="1" style="display:inline;width:auto"' . ($g('featured') ? ' checked' : '') . '> Doporučený (úvodní strana)</label> &nbsp; <label style="display:inline"><input type="checkbox" name="preorder" value="1" style="display:inline;width:auto"' . ($g('preorder') ? ' checked' : '') . '> Připravujeme (nelze koupit)</label></p>'
@@ -209,6 +209,7 @@ if ($S === 'settings') {
   foreach (['bank_account' => 'Číslo účtu', 'iban' => 'IBAN (pro QR platbu)', 'payment_days' => 'Splatnost (dny)', 'free_shipping_from' => 'Doprava zdarma od (Kč)', 'premium_pct' => 'Aukční přirážka %', 'packeta_api_key' => 'Zásilkovna API klíč (widget)'] as $k => $l) echo inp($k, $s[$k], 'text', $l);
   echo '</div><h3>Úschova kupní ceny (escrow)</h3><p class="muted">Platba přes úschovu se zákazníkům zobrazí, až vyplníte správce a číslo účtu úschovy. Správcem musí být nezávislý subjekt (advokát, notář nebo banka), se kterým máte uzavřenou smlouvu o úschově.</p><div class="grid">';
   foreach (['escrow_name' => 'Správce úschovy', 'escrow_ico' => 'IČO správce', 'escrow_account' => 'Číslo účtu úschovy', 'escrow_iban' => 'IBAN úschovy', 'escrow_days' => 'Automatické uvolnění po (dnech)'] as $k => $l) echo inp($k, $s[$k], 'text', $l);
+  echo '</div><h3>Akce v e-shopu</h3><div class="grid">' . inp('sale_label', setting('sale_label'), 'text', 'Název akce (např. Vánoční akce)') . inp('sale_until', setting('sale_until'), 'date', 'Akce platí do (po tomto dni se přeškrtnuté ceny skryjí)');
   echo '</div><h3>Doprava a platba (JSON)</h3><p class="muted">price = cena Kč, max = max. hodnota objednávky (0 = bez limitu), free = 1 → zdarma nad limitem, pickup = 1 → výběr výdejního místa, only = povolené kódy dopravy.</p>'
     . '<label>Doprava<textarea name="shipping" rows="10" style="font-family:monospace;font-size:12px">' . e(json_encode(json_decode($s['shipping']), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) . '</textarea></label><label>Platby<textarea name="payment" rows="10" style="font-family:monospace;font-size:12px">' . e(json_encode(json_decode($s['payment']), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) . '</textarea></label><br><button>Uložit nastavení</button></form>';
 }

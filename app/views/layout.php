@@ -33,6 +33,7 @@
   <li><a href="<?= url('obchod') ?>">Vše v obchodě</a></li>
   <?php foreach (categories() as $c): ?><li><a href="<?= url('obchod/' . $c['slug']) ?>"><?= e($c['name']) ?></a></li><?php endforeach; ?>
   <li><a class="nav-auction" href="<?= url($live ? 'aukce/' . $live['no'] : 'aukce') ?>">Aukce<?= $live ? ' <span class="live-dot">probíhá</span>' : '' ?></a></li>
+  <li><a href="<?= url('vysledky-trhu') ?>">Výsledky trhu</a></li>
   <li><a href="<?= url('stranka/vykup') ?>">Výkup</a></li>
   <li><a href="<?= url('stranka/kontakt') ?>">Kontakt</a></li>
 </ul></div></nav>
@@ -44,7 +45,7 @@
 <footer class="footer"><div class="wrap foot-grid">
   <div><img src="<?= url('brand/u-tri-dukatu-logo-svetle.svg') ?>" alt="U Tří dukátů" width="212" height="60" loading="lazy"><p><?= e(setting('company')) ?><br><?= e(setting('address')) ?><br>IČO <?= e(setting('ico')) ?></p></div>
   <div><h3>Nakupování</h3><ul><li><a href="<?= url('stranka/doprava-a-platba') ?>">Doprava a platba</a></li><li><a href="<?= url('stranka/obchodni-podminky') ?>">Obchodní podmínky</a></li><li><a href="<?= url('stranka/reklamace') ?>">Reklamace a vrácení</a></li><li><a href="<?= url('stranka/ochrana-osobnich-udaju') ?>">Ochrana osobních údajů</a></li></ul></div>
-  <div><h3>Aukce</h3><ul><li><a href="<?= url('aukce') ?>">Kalendář aukcí</a></li><li><a href="<?= url('stranka/aukcni-rad') ?>">Aukční řád</a></li><li><a href="<?= url('stranka/jak-drazit') ?>">Jak dražit</a></li><li><a href="<?= url('stranka/uschova') ?>">Úschova (escrow)</a></li><li><a href="<?= url('stranka/vykup') ?>">Výkup a konsignace</a></li></ul></div>
+  <div><h3>Aukce</h3><ul><li><a href="<?= url('aukce') ?>">Kalendář aukcí</a></li><li><a href="<?= url('vysledky-trhu') ?>">Výsledky trhu</a></li><li><a href="<?= url('stranka/aukcni-rad') ?>">Aukční řád</a></li><li><a href="<?= url('stranka/jak-drazit') ?>">Jak dražit</a></li><li><a href="<?= url('stranka/uschova') ?>">Úschova (escrow)</a></li><li><a href="<?= url('stranka/vykup') ?>">Výkup a konsignace</a></li></ul></div>
   <div><h3>Prodejna</h3><p><?= e(setting('hours')) ?><br><a href="tel:<?= e(preg_replace('/\s+/', '', setting('phone'))) ?>"><?= e(setting('phone')) ?></a><br><a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></p></div>
 </div><div class="wrap foot-bottom">© <?= date('Y') ?> <?= e(setting('company')) ?> · Ceny jsou konečné, investiční zlato je osvobozeno od DPH.</div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
