@@ -130,6 +130,11 @@ function migrate(PDO $pdo): void {
     restructure_categories($pdo);
     import_extra_products($pdo, 0.30);
   }
+  if ($ver < 15) {
+    // v15: fotky nových položek z původních aukcí na Aukru
+    foreach (json_decode((string)@file_get_contents(__DIR__ . '/extra_products.json'), true) ?: [] as $r)
+      if (!empty($r['images'])) $pdo->prepare("UPDATE products SET images=? WHERE name=? AND (images IS NULL OR images='' OR images='[]' OR images LIKE '%extra-%')")->execute([json_encode($r['images']), $r['name']]);
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }
