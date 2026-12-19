@@ -14,7 +14,7 @@ return [
     'site_name'  => 'Fenix Mobile',
     'site_email' => 'obchod@example.com',   // odesílatel a příjemce upozornění na nové objednávky
     'site_phone' => '+420 777 000 000',
-    'company'    => 'Fenix Mobile s.r.o., IČO 00000000, Příkladná 1, 110 00 Praha 1',
+    'company'    => 'NoCo', // doplnit: právní forma, IČO, sídlo (Heureka je vyžaduje)
 
     // '' = web je v kořeni (htdocs), '/obchod' = web je v podsložce
     'base_url'   => '/iphone',
@@ -41,6 +41,8 @@ return [
     // Akce: sleva na všechny produkty (ceny v DB = běžná cena). percent 0 = vypnuto.
     // použité kusy: cena v adminu = původní cena, zákazník platí o X % méně (0 = vypnuto)
     'used_discount' => 30,
+    // použité kusy do Heureka feedu jen s vlastními fotkami kusů, které máte fyzicky skladem
+    'heureka_used' => false,
     'sale' => [
         'percent'   => 21,
         'name'      => 'Vánoční akce',

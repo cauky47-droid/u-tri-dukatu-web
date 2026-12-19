@@ -4,10 +4,13 @@ name: Deploy iPhone e-shop (/iphone/)
 on:
   push:
     branches: [ccr-18986849-x4mo4k]
-    paths: ['iphone-shop/**', '.github/workflows/deploy-iphone.yml', '.github/check/check-iphone.js']
+    paths: ['iphone-shop/**', '.github/workflows/deploy-iphone.yml', '.github/check/check-iphone.js', '.github/check/fetch-feed.js']
   workflow_dispatch:
 
 concurrency: deploy-iphone
+
+permissions:
+  contents: write
 
 jobs:
   deploy:
@@ -71,6 +74,17 @@ jobs:
             node .github/check/check-iphone.js && exit 0 || true
           done
           echo "Stále chyby:"; cat broken.txt; exit 1
+      - name: Heureka feed do repozitáře (byethost roboty blokuje, Heureka čte z GitHubu)
+        if: always()
+        env:
+          SITE: http://ads-site.byethost7.com/iphone
+        run: |
+          node .github/check/fetch-feed.js feed/heureka.xml || exit 0
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add feed/heureka.xml
+          git diff --cached --quiet && { echo "Feed beze změny"; exit 0; }
+          git commit -m "Heureka feed: aktualizace"
+          for i in 1 2 3; do git pull --rebase -q origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: iphone-screenshots, path: 'iphone-*.png' }

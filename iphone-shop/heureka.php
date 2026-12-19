@@ -5,7 +5,7 @@ require __DIR__ . '/includes/helpers.php';
 
 $rows = q("SELECT v.*, p.id AS pid, p.slug, p.name AS pname, p.brand, p.category, p.description, p.tagline, p.image AS pimage, p.opt1_label, p.opt2_label
            FROM variants v JOIN products p ON p.id = v.product_id
-           WHERE p.is_active = 1 AND v.stock > 0 ORDER BY p.sort_order, p.id, v.sort_order, v.id")->fetchAll();
+           WHERE p.is_active = 1 AND v.stock > 0" . (cfg('heureka_used', false) ? '' : " AND p.category <> 'used'") . " ORDER BY p.sort_order, p.id, v.sort_order, v.id")->fetchAll();
 
 $cats = [
     'phone'     => 'Elektronika | Mobilní telefony',
