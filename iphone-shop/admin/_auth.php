@@ -25,7 +25,7 @@ function require_admin() {
 
 function admin_header($title, $active = '') {
     $css = @filemtime(__DIR__ . '/../assets/css/admin.css') ?: 1;
-    $nav = ['index.php' => 'Přehled', 'orders.php' => 'Objednávky', 'products.php' => 'Produkty', 'account.php' => 'Účet'];
+    $nav = ['index.php' => 'Přehled', 'orders.php' => 'Objednávky', 'products.php' => 'Produkty', 'settings.php' => 'Nastavení', 'account.php' => 'Účet'];
     $newCount = admin_user() ? (int)q("SELECT COUNT(*) FROM orders WHERE status = 'new'")->fetchColumn() : 0;
     ?><!doctype html>
 <html lang="cs">

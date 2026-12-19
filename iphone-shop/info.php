@@ -23,6 +23,6 @@ render_header('Doprava, platba a záruka', 'Jak doručujeme, jak se platí, zár
   <p>Při nákupu na dálku můžete od smlouvy odstoupit do 14 dnů od převzetí zboží, bez udání důvodu. Zboží nám pošlete zpět nepoškozené a kompletní. Peníze vrátíme nejpozději do 14 dnů od odstoupení.</p>
 
   <h2 id="kontakt">Kontakt</h2>
-  <p><?= e(cfg('company')) ?><br><a href="mailto:<?= e(cfg('site_email')) ?>"><?= e(cfg('site_email')) ?></a> · <?= e(cfg('site_phone')) ?></p>
+  <p><?= e(cfg('company')) ?><br><a href="mailto:<?= e(cfg('site_email')) ?>"><?= e(cfg('site_email')) ?></a><?= cfg('site_phone') ? ' · ' . e(cfg('site_phone')) : '' ?></p>
 </div>
 <?php render_footer();

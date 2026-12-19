@@ -13,16 +13,16 @@ return [
 
     'site_name'  => 'Fenix Mobile',
     'site_email' => 'obchod@example.com',   // odesílatel a příjemce upozornění na nové objednávky
-    'site_phone' => '+420 777 000 000',
-    'company'    => 'NoCo', // doplnit: právní forma, IČO, sídlo (Heureka je vyžaduje)
+    'site_phone' => '',                   // na webu se nezobrazuje
+    'company'    => 'NoCo, s.r.o., IČO 28130405, DIČ CZ28130405, Masarykovo náměstí 106, 377 01 Jindřichův Hradec, zapsaná v OR vedeném KS v Českých Budějovicích, oddíl C, vložka 19043',
 
     // '' = web je v kořeni (htdocs), '/obchod' = web je v podsložce
     'base_url'   => '/iphone',
     'currency'   => 'Kč',
 
     // Platba převodem
-    'bank_account' => '123456789/0800',
-    'iban'         => 'CZ00 0000 0000 0000 0000 0000',
+    'bank_account' => '',   // doplní se v administraci; prázdné = zákazník dostane účet e-mailem
+    'iban'         => '',
 
     // Doprava: klíč => [název, cena]
     'shipping' => [
@@ -46,8 +46,8 @@ return [
     'sale' => [
         'percent'   => 21,
         'name'      => 'Vánoční akce',
-        'until'     => '2026-12-24 23:59',   // po tomto okamžiku se sleva sama vypne
-        'xmas_by'   => '20. 12. do 12:00',   // do kdy garantujeme doručení do Vánoc
+        'until'     => '2026-12-20 23:59',   // po tomto okamžiku se sleva sama vypne (objednávky do 20. 12.)
+        'xmas_by'   => '20. 12.',   // do kdy garantujeme doručení do Vánoc
         'gift_wrap' => true,                 // nabídka dárkového balení zdarma v objednávce
     ],
 
