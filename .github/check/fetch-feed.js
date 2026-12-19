@@ -9,7 +9,7 @@ const fs = require('fs');
     let xml = await p.evaluate(() => fetch('heureka.php', { cache: 'no-store' }).then(r => r.ok ? r.text() : ''));
     if (/^<\?xml[\s\S]*<SHOP>[\s\S]*<SHOPITEM>[\s\S]*<\/SHOP>\s*$/.test(xml)) {
       // fotky z byethostu robot Heureky nestáhne (anti-bot) – použijí se kopie z GitHubu
-      const raw = 'https://raw.githubusercontent.com/' + process.env.GITHUB_REPOSITORY + '/' + process.env.GITHUB_REF_NAME + '/iphone-shop/assets/img/products/';
+      const raw = 'https://raw.githubusercontent.com/' + process.env.GITHUB_REPOSITORY + '/' + (process.env.FEED_BRANCH || process.env.GITHUB_REF_NAME) + '/iphone-shop/assets/img/products/';
       if (process.env.GITHUB_REPOSITORY) xml = xml.replace(/(<IMGURL(?:_ALTERNATIVE)?>)[^<]*\/assets\/img\/products\//g, '$1' + raw);
       fs.mkdirSync(require('path').dirname(process.argv[2]), { recursive: true });
       fs.writeFileSync(process.argv[2], xml);
