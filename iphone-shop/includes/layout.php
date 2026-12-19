@@ -100,6 +100,9 @@ function render_footer() {
         <li><a href="<?= e(url('info.php#doprava')) ?>">Doprava a platba</a></li>
         <li><a href="<?= e(url('info.php#zaruka')) ?>">Záruka a reklamace</a></li>
         <li><a href="<?= e(url('info.php#vraceni')) ?>">Vrácení do 14 dnů</a></li>
+        <li><a href="<?= e(url('podminky.php')) ?>">Obchodní podmínky</a></li>
+        <li><a href="<?= e(url('podminky.php#reklamace')) ?>">Reklamační řád</a></li>
+        <li><a href="<?= e(url('podminky.php#osobni-udaje')) ?>">Ochrana osobních údajů</a></li>
         <li><a href="<?= e(url('cart.php')) ?>">Košík</a></li>
       </ul>
     </div>

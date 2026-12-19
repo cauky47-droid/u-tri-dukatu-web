@@ -630,3 +630,12 @@ span.tag-sale, .sale-note .tag-sale { display: inline-block; font-family: var(--
 .pdp-used .stage .art-big > .art-img { object-fit: contain; padding: 3%; filter: none; mix-blend-mode: normal; }
 .pdp-used .thumb { padding: 0; overflow: hidden; }
 .pdp-used .thumb img { object-fit: cover; }
+
+/* obchodní podmínky */
+.legal ol { padding-left: 1.3em; }
+.legal ol li { margin: .45em 0; }
+.legal-toc { border: 1px solid var(--line, #e4e2dc); border-radius: 14px; padding: 1rem 1.25rem; margin: 1.5rem 0 2rem; background: #fff; }
+.legal-toc ol { columns: 2 16rem; margin: 0; }
+.legal h2 { scroll-margin-top: 90px; }
+.legal-form { border: 1px dashed var(--line, #d6d3cb); border-radius: 14px; padding: 1rem 1.25rem; margin: 1.25rem 0 2rem; }
+.legal-form h3 { margin-top: 0; }

@@ -17,10 +17,10 @@ render_header('Doprava, platba a záruka', 'Jak doručujeme, jak se platí, zár
   </ul>
 
   <h2 id="zaruka">Záruka a reklamace</h2>
-  <p>Na nové telefony poskytujeme záruku 24 měsíců od převzetí. Reklamaci můžete uplatnit e-mailem na <a href="mailto:<?= e(cfg('site_email')) ?>"><?= e(cfg('site_email')) ?></a>, v e-mailu uveďte číslo objednávky a popis závady.</p>
+  <p>Na nové telefony poskytujeme záruku 24 měsíců, na použité 12 měsíců od převzetí. Celý postup popisuje <a href="<?= e(url('podminky.php#reklamace')) ?>">reklamační řád</a>. Reklamaci můžete uplatnit e-mailem na <a href="mailto:<?= e(cfg('site_email')) ?>"><?= e(cfg('site_email')) ?></a>, v e-mailu uveďte číslo objednávky a popis závady.</p>
 
   <h2 id="vraceni">Vrácení do 14 dnů</h2>
-  <p>Při nákupu na dálku můžete od smlouvy odstoupit do 14 dnů od převzetí zboží, bez udání důvodu. Zboží nám pošlete zpět nepoškozené a kompletní. Peníze vrátíme nejpozději do 14 dnů od odstoupení.</p>
+  <p>Při nákupu na dálku můžete od smlouvy odstoupit do 14 dnů od převzetí zboží, bez udání důvodu. Zboží nám pošlete zpět nepoškozené a kompletní. Peníze vrátíme nejpozději do 14 dnů od odstoupení. Podrobnosti a vzorový formulář najdete v <a href="<?= e(url('podminky.php#odstoupeni')) ?>">obchodních podmínkách</a>.</p>
 
   <h2 id="kontakt">Kontakt</h2>
   <p><?= e(cfg('company')) ?><br><a href="mailto:<?= e(cfg('site_email')) ?>"><?= e(cfg('site_email')) ?></a><?= cfg('site_phone') ? ' · ' . e(cfg('site_phone')) : '' ?></p>

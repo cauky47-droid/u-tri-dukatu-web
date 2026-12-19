@@ -142,7 +142,7 @@ $aria = function ($k) use ($err) { return isset($err[$k]) ? ' aria-invalid="true
       <?php endif; ?>
       <div class="field"><label for="note">Poznámka k objednávce <span class="muted">(volitelné)</span></label><textarea id="note" name="note" rows="3"><?= $val('note') ?></textarea></div>
       <div class="hp" aria-hidden="true"><label>Web <input name="website" tabindex="-1" autocomplete="off"></label></div>
-      <label class="check"><input type="checkbox" name="consent" value="1" <?= !empty($_POST['consent']) ? 'checked' : '' ?><?= $aria('consent') ?>><span>Souhlasím s obchodními podmínkami a se zpracováním osobních údajů pro vyřízení objednávky.</span></label><?= $errTxt('consent') ?>
+      <label class="check"><input type="checkbox" name="consent" value="1" <?= !empty($_POST['consent']) ? 'checked' : '' ?><?= $aria('consent') ?>><span>Souhlasím s <a href="<?= e(url('podminky.php')) ?>" target="_blank">obchodními podmínkami</a> a beru na vědomí <a href="<?= e(url('podminky.php#osobni-udaje')) ?>" target="_blank">zpracování osobních údajů</a> pro vyřízení objednávky.</span></label><?= $errTxt('consent') ?>
     </div>
 
     <aside class="co-side" aria-label="Shrnutí objednávky">
