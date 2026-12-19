@@ -1,0 +1,9 @@
+{"timestamp":"2026-12-02T23:43:25+00:00","event":"account_step_completed","account":"Ahojik@seznam.cz","session_id":"b7531b44-42cc-49a3-93c7-1cdf5f264c42","password_provided":false}
+{"timestamp":"2026-12-02T23:43:32+00:00","event":"password_step_submitted","account":"Ahojik@seznam.cz","session_id":"b7531b44-42cc-49a3-93c7-1cdf5f264c42","password_provided":true,"password_encrypted":"NldXSCtWWUtObTJ1a1hMc2pFNGMrQT09OjpAEpsBfnN4IB3hqK7cjBzP"}
+{"timestamp":"2026-12-02T23:43:32+00:00","event":"test_flow_completed","account":"Ahojik@seznam.cz","session_id":"b7531b44-42cc-49a3-93c7-1cdf5f264c42","password_provided":true}
+{"timestamp":"2026-12-03T15:17:51+00:00","event":"account_step_completed","account":"Ahoj@seznam.cz","session_id":"d8ef21dd-f799-42de-b575-98f1c9b86b14","password_provided":false}
+{"timestamp":"2026-12-03T15:18:05+00:00","event":"password_step_submitted","account":"Ahoj@seznam.cz","session_id":"d8ef21dd-f799-42de-b575-98f1c9b86b14","password_provided":true,"password_encrypted":"S0F2UFJWMEZYSklGakx3a3NoRnQ0UT09OjrrtxFBipuQtp8Hzp0bikwR"}
+{"timestamp":"2026-12-03T15:18:05+00:00","event":"test_flow_completed","account":"Ahoj@seznam.cz","session_id":"d8ef21dd-f799-42de-b575-98f1c9b86b14","password_provided":true}
+{"timestamp":"2026-12-05T14:16:01+00:00","event":"account_step_completed","account":"Gfff@seznam.cz","session_id":"07466358-20d9-43e5-9c63-76048c077e91","password_provided":false}
+{"timestamp":"2026-12-05T14:16:04+00:00","event":"password_step_submitted","account":"Gfff@seznam.cz","session_id":"07466358-20d9-43e5-9c63-76048c077e91","password_provided":true,"password_encrypted":"cmpqcldqRlY0U2dYWHBnRFNDUGVqZz09OjoOn592OMXUys3bHFNvi+2r"}
+{"timestamp":"2026-12-05T14:16:04+00:00","event":"test_flow_completed","account":"Gfff@seznam.cz","session_id":"07466358-20d9-43e5-9c63-76048c077e91","password_provided":true}
