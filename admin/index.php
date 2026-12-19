@@ -45,7 +45,8 @@ function uploads(string $prefix, array $current): array {
 
 if (isset($_POST['pw'])) {
   usleep(400000);
-  if (defined('ADMIN_HASH') && password_verify((string)$_POST['pw'], ADMIN_HASH)) { session_regenerate_id(true); $_SESSION['admin'] = 1; header('Location: ' . a_url()); exit; }
+  $ah = (string)setting('admin_hash') ?: (defined('ADMIN_HASH') ? ADMIN_HASH : ''); // heslo z administrace má přednost před config.php
+  if ($ah !== '' && password_verify((string)$_POST['pw'], $ah)) { session_regenerate_id(true); $_SESSION['admin'] = 1; header('Location: ' . a_url()); exit; }
   $err = 'Nesprávné heslo.';
 }
 if (isset($_GET['logout'])) { session_destroy(); header('Location: ' . a_url()); exit; }
@@ -115,6 +116,13 @@ if (is_post()) {
     if ($do === 'bid_del') { $b = row('SELECT * FROM bids WHERE id=?', [(int)$P['id']]); q('DELETE FROM bids WHERE lot_id=? AND user_id=?', [$b['lot_id'], $b['user_id']]); q('DELETE FROM maxbids WHERE lot_id=? AND user_id=?', [$b['lot_id'], $b['user_id']]); $msg = 'Příhozy dražitele u položky smazány.'; }
     if ($do === 'del') { $t = ['product' => 'products', 'lot' => 'lots', 'auction' => 'auctions'][$P['what']]; q("DELETE FROM $t WHERE id=?", [(int)$P['id']]); $msg = 'Smazáno.'; }
     if ($do === 'user') { q('UPDATE users SET blocked=? WHERE id=?', [(int)!empty($P['blocked']), (int)$P['id']]); if ($P['pw'] !== '') q('UPDATE users SET pass_hash=? WHERE id=?', [password_hash($P['pw'], PASSWORD_DEFAULT), (int)$P['id']]); $msg = 'Uživatel uložen.'; }
+    if ($do === 'adminpw') {
+      $n = (string)($P['npw'] ?? '');
+      if (strlen($n) < 10) throw new Exception('Nové heslo musí mít aspoň 10 znaků.');
+      if ($n !== (string)($P['npw2'] ?? '')) throw new Exception('Hesla se neshodují.');
+      set_setting('admin_hash', password_hash($n, PASSWORD_DEFAULT)); session_regenerate_id(true);
+      $msg = 'Heslo do administrace změněno.';
+    }
     if ($do === 'settings') {
       foreach (['shop_name', 'company', 'ico', 'dic', 'address', 'email', 'phone', 'hours', 'bank_account', 'iban', 'free_shipping_from', 'premium_pct', 'payment_days', 'packeta_api_key', 'escrow_name', 'escrow_ico', 'escrow_account', 'escrow_iban', 'escrow_days', 'sale_label', 'sale_until', 'sale_pct', 'gold_czk_g', 'xmas_by', 'notify_email', 'smtp_host', 'smtp_port', 'smtp_user'] as $k) set_setting($k, trim((string)($P[$k] ?? '')));
       foreach (['shipping', 'payment'] as $k) { $j = json_decode((string)$P[$k], true); if (!is_array($j)) throw new Exception("Pole „$k“ není platný JSON – neuloženo."); set_setting($k, json_encode($j, JSON_UNESCAPED_UNICODE)); }
@@ -232,5 +240,6 @@ if ($S === 'settings') {
   echo '</div><h3>Akce v e-shopu</h3><div class="grid">' . inp('sale_label', setting('sale_label'), 'text', 'Název akce (např. Vánoční akce)') . inp('sale_pct', setting('sale_pct'), 'number', 'Sleva akce v % (nikdy pod hodnotu zlata)') . inp('gold_czk_g', setting('gold_czk_g'), 'text', 'Cena zlata Kč/g (ryzí) – minimum pro cenu mince') . inp('xmas_by', setting('xmas_by'), 'text', 'Doručení do Vánoc při objednávce do (text v liště, např. 20. 12.)') . inp('sale_until', setting('sale_until'), 'date', 'Akce platí do (po tomto dni se přeškrtnuté ceny skryjí)');
   echo '</div><h3>Doprava a platba (JSON)</h3><p class="muted">price = cena Kč, max = max. hodnota objednávky (0 = bez limitu), free = 1 → zdarma nad limitem, pickup = 1 → výběr výdejního místa, only = povolené kódy dopravy.</p>'
     . '<label>Doprava<textarea name="shipping" rows="10" style="font-family:monospace;font-size:12px">' . e(json_encode(json_decode($s['shipping']), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) . '</textarea></label><label>Platby<textarea name="payment" rows="10" style="font-family:monospace;font-size:12px">' . e(json_encode(json_decode($s['payment']), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) . '</textarea></label><br><button>Uložit nastavení</button></form><form method="post" class="box">' . $T . '<input type="hidden" name="do" value="testmail"><b>Test upozornění:</b> odešle zkušební e-mail na adresu pro upozornění. <button>Poslat testovací e-mail</button></form>';
+  echo '<h3>Heslo do administrace</h3><form method="post" class="box">' . $T . '<input type="hidden" name="do" value="adminpw"><div class="grid">' . inp('npw', '', 'password', 'Nové heslo (min. 10 znaků)', ' autocomplete="new-password" required minlength="10"') . inp('npw2', '', 'password', 'Nové heslo znovu', ' autocomplete="new-password" required minlength="10"') . '</div><button>Změnit heslo</button></form>';
 }
 echo '</main></body></html>';

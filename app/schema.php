@@ -144,6 +144,11 @@ function migrate(PDO $pdo): void {
     // v17: 5 dukát 1935 – pryč fotka, která k minci nepatří
     $pdo->prepare('UPDATE products SET images=? WHERE name=?')->execute([json_encode(['aukro-7037157633-1', 'aukro-7037157633-2']), 'Svatováclavský 5 dukát 1935']);
   }
+  if ($ver > 0 && $ver < 18) {
+    // v18: nové heslo do administrace (původní z instalace zapomenuté); dá se změnit v Nastavení
+    $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['admin_hash']);
+    $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['admin_hash', '$2y$10$gtokN/x.1jc48HqkfhcCQOxZp0xg18fZ22F.Q/lT7qss1/gc6OU3K']);
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }
