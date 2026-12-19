@@ -28,7 +28,7 @@ jobs:
           L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set ftp:passive-mode on; set ftp:prefer-epsv no; set ftp:ignore-pasv-address yes"
           R=${D%/}
           prev=$(lftp -u "$U,$P" "$H" -e "$L; cat $R/.deploy-sha; bye" 2>/dev/null | tr -dc '0-9a-f' | head -c 40 || true)
-          SKIP='(\.gitkeep$)|^(\.git|\.github/|README\.md$|install\.php$|api/config\.php$|data/|_zdroje/|images/p/)'
+          SKIP='(\.gitkeep$)|^(szn/|\.git|\.github/|README\.md$|install\.php$|api/config\.php$|data/|_zdroje/|images/p/)'
           [ "${{ inputs.full }}" = "true" ] && prev=""
           if [ -n "$prev" ] && git cat-file -e "$prev^{commit}" 2>/dev/null; then
             echo "Poslední nasazení: $prev"

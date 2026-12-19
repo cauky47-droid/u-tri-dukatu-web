@@ -17,3 +17,6 @@ PHP 7.4+ (server-rendered, bez buildu), MySQL nebo SQLite. Hosting: Byethost (FT
 3. V administraci → Nastavení doplnit telefon, e-mail, číslo účtu a IBAN, případně Zásilkovna API klíč a údaje správce úschovy.
 
 Originální fotografie jsou v `_zdroje/foto` (nenahrávají se na hosting). Web používá WebP v `images/p/`.
+
+## Podsložka `/szn`
+Složka `szn/` je samostatný web na `http://ads-site.byethost7.com/szn/` s vlastním deployem (`.github/workflows/deploy-szn.yml`). Návod v `szn/README.md`.

@@ -1,0 +1,67 @@
+name: Deploy /szn
+
+# Nahrává jen složku szn/ do podsložky szn/ na hostingu (http://ads-site.byethost7.com/szn/).
+# Hlavní web U tří dukátů se nemění.
+on:
+  push:
+    branches: [main, ccr-786f88b7-4e26zb]
+    paths: ['szn/**', '.github/workflows/deploy-szn.yml', '.github/check/check-szn.js']
+  workflow_dispatch:
+    inputs:
+      clean:
+        description: 'Vyčistit – nejdřív smazat celou složku szn/ na hostingu'
+        type: boolean
+        default: false
+
+concurrency: deploy-szn
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nahrání na FTP (smazat a nahrát znovu – hosting neumí přepis)
+        env:
+          H: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+          D: ${{ secrets.FTP_DIR }}
+        run: |
+          sudo apt-get install -y -qq lftp > /dev/null
+          T="${D%/}/szn"
+          L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set ftp:passive-mode on; set ftp:prefer-epsv no; set ftp:ignore-pasv-address yes; set cmd:fail-exit no"
+          if [ "${{ inputs.clean }}" = "true" ]; then
+            echo "Mažu $T"; lftp -u "$U,$P" "$H" -e "$L; rm -r -f $T; bye" || true
+          fi
+          cd szn
+          find . -type f ! -name 'README.md' ! -name 'CLAUDE.md' ! -name '.gitkeep' ! -name '*.sqlite*' | sed 's#^\./##' | sort > ../files.txt
+          find . -type d | sed 's#^\./\?##' | grep . | sort > ../dirs.txt || true
+          echo "Souborů: $(wc -l < ../files.txt)"
+          { echo "$L"; echo "mkdir -f -p $T"; while read -r d; do echo "mkdir -f -p $T/$d"; done < ../dirs.txt; } > ../mk.lftp
+          lftp -u "$U,$P" "$H" -e "source ../mk.lftp; bye" || true
+          split -l 25 ../files.txt ../batch_
+          for b in ../batch_*; do
+            { echo "$L"; while read -r f; do echo "rm -f \"$T/$f\""; echo "put \"$f\" -o \"$T/$f\""; done < "$b"; } > "$b.lftp"
+            n=0; until lftp -u "$U,$P" "$H" -e "source $b.lftp; bye"; do n=$((n+1)); [ $n -ge 3 ] && { echo "Dávka $b selhala"; exit 1; }; sleep 30; done
+          done
+          # kontrola velikostí na serveru, nesedící soubory zkusit nahrát znovu
+          for round in 1 2 3; do
+            lftp -u "$U,$P" "$H" -e "$L; cd $T; find -l .; bye" > ../remote.txt || true
+            : > ../bad.txt
+            while read -r f; do
+              sz=$(stat -c %s "$f"); awk -v f="./$f" -v s=" $sz " '$NF==f && index($0,s){x=1} END{exit !x}' ../remote.txt || echo "$f" >> ../bad.txt
+            done < ../files.txt
+            echo "Kolo $round – nesedících souborů: $(wc -l < ../bad.txt)"; cat ../bad.txt
+            [ -s ../bad.txt ] || break
+            { echo "$L"; while read -r f; do echo "rm -f \"$T/$f\""; echo "put \"$f\" -o \"$T/$f\""; done < ../bad.txt; } > ../re.lftp
+            lftp -u "$U,$P" "$H" -e "source ../re.lftp; bye" || true; sleep 10
+          done
+      - name: Kontrola webu v prohlížeči
+        env:
+          SITE: http://ads-site.byethost7.com/szn
+        run: |
+          npm i playwright@1 > /dev/null && npx playwright install --with-deps chromium > /dev/null
+          node .github/check/check-szn.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: szn-screenshots, path: 'szn-*.png' }
