@@ -83,8 +83,8 @@ function render_footer() {
   <div class="wrap foot">
     <div class="foot-main">
       <p class="foot-brand"><?= e(cfg('site_name')) ?></p>
-      <p>Nové iPhony a ověřené příslušenství s českou zárukou. Poradíme vám s výběrem telefonem i e-mailem.</p>
-      <p class="foot-contact"><a href="tel:<?= e(preg_replace('~\s+~', '', cfg('site_phone'))) ?>"><?= e(cfg('site_phone')) ?></a><a href="mailto:<?= e(cfg('site_email')) ?>"><?= e(cfg('site_email')) ?></a></p>
+      <p>Nové iPhony a ověřené příslušenství s českou zárukou. Poradíme vám s výběrem<?= cfg('site_phone') ? ' telefonem i' : '' ?> e-mailem.</p>
+      <p class="foot-contact"><?php if (cfg('site_phone')): ?><a href="tel:<?= e(preg_replace('~\s+~', '', cfg('site_phone'))) ?>"><?= e(cfg('site_phone')) ?></a><?php endif; ?><a href="mailto:<?= e(cfg('site_email')) ?>"><?= e(cfg('site_email')) ?></a></p>
     </div>
     <div>
       <p class="foot-h">Nabídka</p>

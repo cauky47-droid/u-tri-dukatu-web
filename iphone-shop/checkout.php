@@ -83,7 +83,7 @@ if (is_post()) {
         $body = "Dobrý den,\n\nděkujeme za objednávku č. $number v obchodě " . cfg('site_name') . ".\n\n";
         foreach ($items as [$r, $qty]) { $body .= "- {$r['pname']} ({$r['storage']}, {$r['color']}) × $qty – " . money($r['price'] * $qty) . "\n"; }
         $body .= "\nDoprava: {$shipOpts[$f['shipping']][0]} – " . money($ship) . "\nPlatba: {$payOpts[$f['payment']][0]} – " . money($pay) . "\nCelkem: " . money($grand) . "\n";
-        if ($f['payment'] === 'prevod') $body .= "\nÚčet: " . cfg('bank_account') . ", variabilní symbol: $number, částka: " . money($grand) . "\n";
+        if ($f['payment'] === 'prevod') $body .= "\nÚčet: " . (cfg('bank_account') ?: 'zatím nevyplněný – zákazníkovi pošlete ručně') . ", variabilní symbol: $number, částka: " . money($grand) . "\n";
         $body .= "\nStav objednávky: " . abs_url('thanks.php?t=' . $token) . "\n";
         // zákazníkovi se automaticky nic neposílá – platební údaje posílá obchod ručně po upozornění
         mail_utf8(cfg('site_email'), 'Nová objednávka č. ' . $number, $body . "\nZákazník: {$f['name']}, {$f['phone']}, {$f['email']}\n" . abs_url('admin/order.php?id=' . $oid), $f['email']);

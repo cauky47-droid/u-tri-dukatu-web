@@ -42,7 +42,7 @@ render_header('Objednávka č. ' . $o['number'], '', ['noindex' => true]);
     <p class="eyebrow">Děkujeme za nákup</p>
     <h1>Objednávka č. <?= e($o['number']) ?> je dokončená</h1>
     <p class="lead">Platební údaje a všechny další informace vám obratem pošleme na e-mail <strong><?= e($o['email']) ?></strong>.</p>
-    <p class="muted">S dotazy nám klidně zavolejte na <?= e(cfg('site_phone')) ?>.</p>
+    <p class="muted">S dotazy nám klidně <?= cfg('site_phone') ? 'zavolejte na ' . e(cfg('site_phone')) . ' nebo ' : '' ?>napište na <a href="mailto:<?= e(cfg('site_email')) ?>"><?= e(cfg('site_email')) ?></a>.</p>
     <?php if (strpos((string)$o['note'], '[DÁRKOVÉ BALENÍ]') === 0): ?><p class="xmas-box">Zboží vám vánočně zabalíme.</p><?php endif; ?>
     <p><a class="btn" href="<?= e(url('/')) ?>">Zpět do obchodu</a></p>
   </div>
@@ -56,8 +56,8 @@ render_header('Objednávka č. ' . $o['number'], '', ['noindex' => true]);
   <section class="notice" aria-labelledby="pl">
     <h2 id="pl">Platba převodem</h2>
     <dl class="specs">
-      <div><dt>Číslo účtu</dt><dd><?= e(cfg('bank_account')) ?></dd></div>
-      <div><dt>IBAN</dt><dd><?= e(cfg('iban')) ?></dd></div>
+      <?php if (cfg('bank_account')): ?><div><dt>Číslo účtu</dt><dd><?= e(cfg('bank_account')) ?></dd></div><?php else: ?><div><dt>Číslo účtu</dt><dd>pošleme vám e-mailem</dd></div><?php endif; ?>
+      <?php if (cfg('iban')): ?><div><dt>IBAN</dt><dd><?= e(cfg('iban')) ?></dd></div><?php endif; ?>
       <div><dt>Variabilní symbol</dt><dd><?= e($o['number']) ?></dd></div>
       <div><dt>Částka</dt><dd><?= e(money($o['total'])) ?></dd></div>
     </dl>

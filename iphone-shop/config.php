@@ -13,16 +13,16 @@ return [
 
     'site_name'  => 'Fenix Mobile',
     'site_email' => 'obchod@example.com',   // odesílatel a příjemce upozornění na nové objednávky
-    'site_phone' => '+420 777 000 000',
-    'company'    => 'Fenix Mobile s.r.o., IČO 00000000, Příkladná 1, 110 00 Praha 1',
+    'site_phone' => '',                   // na webu se nezobrazuje
+    'company'    => 'NoCo, s.r.o., IČO 28130405, DIČ CZ28130405, Masarykovo náměstí 106, 377 01 Jindřichův Hradec, zapsaná v OR vedeném KS v Českých Budějovicích, oddíl C, vložka 19043',
 
     // '' = web je v kořeni (htdocs), '/obchod' = web je v podsložce
     'base_url'   => '/iphone',
     'currency'   => 'Kč',
 
     // Platba převodem
-    'bank_account' => '123456789/0800',
-    'iban'         => 'CZ00 0000 0000 0000 0000 0000',
+    'bank_account' => '',   // doplní se v administraci; prázdné = zákazník dostane účet e-mailem
+    'iban'         => '',
 
     // Doprava: klíč => [název, cena]
     'shipping' => [
