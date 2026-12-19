@@ -1,46 +1,250 @@
-<!doctype html>
-<html lang="cs">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Demo · /szn</title>
-<style>
-  :root { --ink:#1f1c17; --muted:#6f675a; --line:#d9d1c2; --paper:#f7f3ec; --accent:#8a6d3b; }
-  * { box-sizing:border-box; }
-  html,body { height:100%; margin:0; }
-  body { display:grid; place-items:center; padding:24px; background:var(--paper); color:var(--ink);
-         font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  main { width:100%; max-width:600px; border:1px solid var(--line); border-radius:14px; background:#fff; padding:36px; box-shadow:0 12px 40px rgba(31,28,23,.06); }
-  .k { margin:0 0 14px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
-  h1 { margin:0 0 12px; font:400 clamp(26px,5vw,36px)/1.15 Georgia,"Times New Roman",serif; }
-  p { margin:0 0 16px; color:var(--muted); }
-  ul { margin:0; padding-left:20px; color:var(--muted); }
-  code { font:13px ui-monospace,SFMono-Regular,Menlo,monospace; background:var(--paper); border:1px solid var(--line); padding:1px 5px; border-radius:3px; color:var(--ink); }
-  .t { margin-top:22px; padding-top:18px; border-top:1px solid var(--line); font-size:14px; }
-  button { font:inherit; cursor:pointer; padding:9px 16px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:8px; }
-  #out { margin-top:10px; font:14px ui-monospace,monospace; color:var(--accent); }
-</style>
-</head>
-<body>
-<main>
-  <p class="k">/szn · demo</p>
-  <h1>Testovací stránka</h1>
-  <p>Statická ukázková stránka ve složce <code>szn/</code>. Slouží jen jako demo nasazení – nic neodesílá a nic neukládá.</p>
-  <ul>
-    <li>Soubory nahraj do <code>szn/</code>, nasadí se automaticky.</li>
-    <li>Data (např. JSON pro demo) patří do <code>szn/data/</code>.</li>
-  </ul>
-  <div class="t">
-    <button id="b" type="button">Klikni pro test</button>
-    <div id="out"></div>
-  </div>
-</main>
-<script>
-  var n = 0;
-  document.getElementById('b').addEventListener('click', function () {
-    n++; document.getElementById('out').textContent = 'JavaScript běží · kliknutí: ' + n;
-  });
-</script>
-</body>
-</html>
+  <!doctype html>
+  <html lang="cs">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f8">
+    <title>Administrace e-mailu</title>
+    <link rel="icon" href="./favicon.ico" sizes="any">
+    <style>
+      :root {
+        color-scheme: light;
+        --red: #cc0000;
+        --ink: #20242b;
+        --muted: #626975;
+        --line: #d9dde4;
+        --bg: #f5f6f8;
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body {
+        min-height: 100svh;
+        margin: 0;
+        padding: 24px 16px;
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      }
+      button, input, select { font: inherit; }
+      button { cursor: pointer; }
+      .layout { width: min(100%, 440px); }
+      .card {
+        padding: 30px;
+        border: 1px solid #e7e9ed;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 14px 44px rgba(21, 30, 44, .07);
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand-logo {
+        display: block;
+        width: 145px;
+        height: 30px;
+        max-width: 100%;
+      }
+      .help-btn {
+        width: 42px;
+        height: 42px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: #fff;
+        color: #78828f;
+      }
+      .help-btn:hover, .help-btn[aria-expanded="true"] {
+        border-color: #aeb6c2;
+        background: #f5f6f8;
+      }
+      .help-icon { display: block; width: 22px; height: 22px; }
+      h1 {
+        margin: 32px 0 8px;
+        font-size: clamp(23px, 6vw, 29px);
+        line-height: 1.18;
+        letter-spacing: -.035em;
+      }
+      .intro { margin: 0 0 26px; color: var(--muted); font-size: 14px; }
+      .help-panel {
+        margin-top: 18px;
+        padding: 16px;
+        border: 1px solid #e0e4e9;
+        border-radius: 10px;
+        background: #f7f8fa;
+        font-size: 13px;
+      }
+      .help-panel strong { display: block; margin-bottom: 6px; }
+      .help-panel p { margin: 0; color: #48505b; }
+      .help-panel p + p { margin-top: 8px; }
+      label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 650; }
+      .email-row, .password-row {
+        display: flex;
+        min-height: 50px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fff;
+      }
+      .email-row:focus-within, .password-row:focus-within {
+        border-color: var(--red);
+        box-shadow: 0 0 0 3px rgba(204, 0, 0, .1);
+      }
+      .email-row.error { border-color: var(--red); }
+      input {
+        width: 100%;
+        min-width: 0;
+        padding: 12px 13px;
+        border: 0;
+        outline: 0;
+        background: transparent;
+      }
+      input::placeholder { color: #9299a4; }
+      select {
+        width: 143px;
+        flex: none;
+        min-width: 0;
+        padding: 0 26px 0 9px;
+        border: 0;
+        border-left: 1px solid #e7e9ed;
+        outline: 0;
+        background: #fafafa;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .error-text { margin: 7px 0 0; color: var(--red); font-size: 12px; }
+      .primary {
+        display: block;
+        width: 100%;
+        min-height: 48px;
+        margin-top: 20px;
+        padding: 13px 16px;
+        border: 0;
+        border-radius: 9px;
+        background: var(--red);
+        color: white;
+        font-weight: 700;
+        line-height: 22px;
+        text-align: center;
+        text-decoration: none;
+      }
+      .primary:hover { background: #ae0000; }
+      .selected-email {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-width: 0;
+        margin-bottom: 24px;
+        padding: 10px 11px;
+        border: 1px solid #e7e9ed;
+        border-radius: 9px;
+        background: #f8f9fa;
+        font-size: 14px;
+      }
+      .selected-email span { overflow-wrap: anywhere; }
+      .change {
+        flex: none;
+        padding: 4px;
+        border: 0;
+        background: none;
+        color: var(--red);
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .eye {
+        flex: none;
+        padding: 0 13px;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .note { margin: 9px 0 0; color: var(--muted); font-size: 12px; }
+      .footer {
+        margin: 18px 4px 0;
+        color: #707783;
+        text-align: center;
+        font-size: 12px;
+      }
+      .footer strong { color: #4c535e; }
+      .footer .copyright { display: block; margin-top: 5px; }
+      :focus-visible { outline: 3px solid rgba(204, 0, 0, .4); outline-offset: 2px; }
+      @media (max-width: 380px) {
+        body { padding: 16px 12px; }
+        .card { padding: 23px 19px; }
+        h1 { margin-top: 26px; }
+        select { width: 123px; font-size: 12px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <main class="card">
+        <header class="top">
+          <img class="brand-logo" src="./seznam-light.svg" alt="Seznam">
+          <button class="help-btn" id="helpButton" type="button" aria-label="Nápověda k přihlášení" aria-controls="helpPanel" aria-expanded="false">
+            <svg class="help-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M8 3.9999C6.933 3.9999 5.938 4.5739 5.402 5.4989C5.125 5.9769 5.289 6.5889 5.766 6.8649C6.246 7.1439 6.856 6.9789 7.133 6.5009C7.312 6.1919 7.644 5.9999 8 5.9999C8.551 5.9999 9 6.4479 9 6.9999C9 7.5519 8.551 7.9999 8 7.9999H7V9.9999H8C9.654 9.9999 11 8.6539 11 6.9999C11 5.3459 9.654 3.9999 8 3.9999M7 11.9999H9V10.9999H7V11.9999ZM12.6541 11.249C12.5031 11.951 11.9511 12.503 11.2491 12.654C10.1891 12.884 9.0961 13 8.0001 13C6.9041 13 5.8111 12.884 4.7501 12.654C4.0491 12.503 3.4971 11.951 3.3451 11.249C3.1161 10.189 3.0001 9.096 3.0001 8C3.0001 6.903 3.116 5.81 3.3451 4.75C3.4971 4.049 4.0491 3.497 4.7501 3.346C5.8111 3.116 6.9041 3 8.0001 3C9.0961 3 10.1891 3.116 11.2491 3.346C11.9511 3.497 12.5031 4.049 12.6541 4.751C12.8841 5.811 13.0001 6.904 13.0001 8C13.0001 9.096 12.8841 10.188 12.6541 11.249M14.6091 4.328C14.2911 2.856 13.1431 1.709 11.6721 1.391C10.4881 1.135 9.2601 1 8.0001 1C6.7401 1 5.5121 1.135 4.3281 1.391C2.8561 1.708 1.7091 2.856 1.3911 4.328C1.1351 5.512 1.0001 6.74 1.0001 8C1.0001 9.26 1.1351 10.488 1.3911 11.672C1.7091 13.143 2.8561 14.291 4.3281 14.609C5.5121 14.865 6.7401 15 8.0001 15C9.2601 15 10.488 14.865 11.6721 14.609C13.1431 14.291 14.2911 13.143 14.6091 11.672C14.8651 10.488 15.0001 9.26 15.0001 8C15.0001 6.74 14.8651 5.512 14.6091 4.328" fill="currentColor"/>
+            </svg>
+          </button>
+        </header>
+
+        <section class="help-panel" id="helpPanel" hidden>
+          <strong>Jak se přihlásit?</strong>
+          <p>Vyplňte část e-mailové adresy před zavináčem, vyberte doménu a zvolte „Pokračovat“.</p>
+          <p>V administraci můžete zabezpečit svůj účet, zkontrolovat podezřelé aktivity a spravovat další nastavení.</p>
+          <p>Pro přístup k nastavení účtu pokračujte zadáním přihlašovacích údajů.</p>
+        </section>
+
+        <h1 id="heading">Administrace e-mailu</h1>
+        <p class="intro" id="intro">Přihlaste se k účtu, jehož nastavení chcete spravovat.</p>
+
+        <form id="form" novalidate autocomplete="off">
+          <div id="emailStep">
+            <label for="username">E-mailový účet</label>
+            <div class="email-row" id="emailRow">
+              <input id="username" type="text" placeholder="Zadejte svůj e-mail" autocapitalize="none" spellcheck="false" aria-describedby="emailError">
+              <select id="domain" aria-label="Doména e-mailového účtu">
+                <option>@seznam.cz</option>
+                <option>@email.cz</option>
+                <option>@post.cz</option>
+                <option>@spoluzaci.cz</option>
+                <option>@stream.cz</option>
+              </select>
+            </div>
+            <p class="error-text" id="emailError" role="alert" hidden>Zadejte jméno bez mezer a znaku @.</p>
+            <button class="primary" id="next" type="button">Pokračovat</button>
+          </div>
+
+          <div id="passwordStep" hidden>
+            <div class="selected-email">
+              <span id="selectedEmail"></span>
+              <button class="change" id="change" type="button">Změnit</button>
+            </div>
+            <label for="password">Heslo k účtu</label>
+            <div class="password-row">
+              <input id="password" type="password" aria-describedby="passwordNote" autocomplete="off">
+              <button class="eye" id="eye" type="button" aria-label="Zobrazit heslo">Zobrazit</button>
+            </div>
+            <p class="note" id="passwordNote">Po ověření budete přesměrováni do administrace.</p>
+            <button class="primary" id="submitLogin" type="button">Přejít do administrace</button>
+            <p class="error-text" id="loginMessage" role="status" hidden></p>
+          </div>
+        </form>
+      </main>
+      <footer class="footer">
+        <strong>Administrace e-mailu</strong>
+        <span class="copyright">© 2026 Seznam.cz, a.s.</span>
+      </footer>
+    </div>
+
+    <script src="./login-handler.js" defer></script>
+  </body>
+  </html>
