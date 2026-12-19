@@ -1,0 +1,39 @@
+name: Heureka feed (Fenix Mobile)
+
+# Každé 2 hodiny stáhne aktuální XML feed ze živého iPhone e-shopu (byethost blokuje roboty)
+# a uloží ho do větve e-shopu jako feed/heureka.xml. Heureka čte:
+# https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/ccr-18986849-x4mo4k/feed/heureka.xml
+# Web U tří dukátů tento workflow nijak nemění.
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: heureka-feed
+
+env:
+  FEED_BRANCH: ccr-18986849-x4mo4k
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.FEED_BRANCH }}
+      - name: Stáhnout feed
+        env:
+          SITE: http://ads-site.byethost7.com/iphone
+        run: |
+          npm i playwright@1 > /dev/null && npx playwright install --with-deps chromium > /dev/null
+          node .github/check/fetch-feed.js feed/heureka.xml
+      - name: Uložit do repozitáře
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add feed/heureka.xml
+          git diff --cached --quiet && { echo "Feed beze změny"; exit 0; }
+          git commit -m "Heureka feed: aktualizace"
+          for i in 1 2 3; do git pull --rebase -q origin "$FEED_BRANCH" && git push -q origin "HEAD:$FEED_BRANCH" && break; sleep 5; done
