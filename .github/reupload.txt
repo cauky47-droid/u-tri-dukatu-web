@@ -1,2 +1,1 @@
 # fotky k vynucenému přenahrání (jeden název na řádek)
-archiv-02-480.webp
