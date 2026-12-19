@@ -140,6 +140,10 @@ function migrate(PDO $pdo): void {
     import_extra_products($pdo, 0.30, 'extra_products2.json');
     $pdo->exec("UPDATE products SET description=REPLACE(description, ' Fotografie a podrobný popis stavu této mince zašleme na vyžádání.', '')");
   }
+  if ($ver < 17) {
+    // v17: 5 dukát 1935 – pryč fotka, která k minci nepatří
+    $pdo->prepare('UPDATE products SET images=? WHERE name=?')->execute([json_encode(['aukro-7037157633-1', 'aukro-7037157633-2']), 'Svatováclavský 5 dukát 1935']);
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }
