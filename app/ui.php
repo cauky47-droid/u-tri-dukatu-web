@@ -15,6 +15,7 @@ function product_sale(array $p): ?array {
   return [$b, (int)round(($b - $c) / $b * 100)];
 }
 function price_html(array $p, string $cls = 'price'): string {
+  if ((int)$p['price_czk'] <= 0) return '<span class="' . $cls . ' price-ask">Cena na dotaz</span>';
   $s = product_sale($p);
   if (!$s) return '<span class="' . $cls . '">' . czk($p['price_czk']) . '</span>';
   return '<span class="' . $cls . ' price-sale">' . czk($p['price_czk']) . '</span> <s class="price-before" aria-label="Původní cena">' . czk($s[0]) . '</s>';

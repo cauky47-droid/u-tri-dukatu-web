@@ -149,6 +149,13 @@ function migrate(PDO $pdo): void {
     $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['admin_hash']);
     $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['admin_hash', '$2y$10$gtokN/x.1jc48HqkfhcCQOxZp0xg18fZ22F.Q/lT7qss1/gc6OU3K']);
   }
+  if ($ver < 19) {
+    // v19: nová kategorie Militaria a starožitnosti + kozácká šaška (z eBay), cena na dotaz – doplní se v administraci
+    if (!(int)$pdo->query("SELECT COUNT(*) FROM categories WHERE slug='militaria'")->fetchColumn())
+      $pdo->prepare('INSERT INTO categories(slug, name, intro, sort) VALUES(?,?,?,?)')->execute(['militaria', 'Militaria a starožitnosti',
+        'Chladné zbraně, vyznamenání a starožitnosti se stříbrným kováním – vybrané sběratelské kusy s ověřeným původem. U jedinečných předmětů sdělujeme cenu na dotaz.', 6]);
+    import_extra_products($pdo, 0, 'extra_products3.json');
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }

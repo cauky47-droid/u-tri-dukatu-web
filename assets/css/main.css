@@ -78,7 +78,7 @@ p{margin:0 0 1em}
 .price{font:600 1.1rem/1.2 var(--mono);letter-spacing:-.02em;white-space:nowrap}
 .badge{position:absolute;top:10px;left:10px;z-index:2;background:var(--gold);color:#fff;font:700 .68rem/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px}
 .stock{font-size:.82rem;margin:0}.stock::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:currentColor;vertical-align:1px}
-.stock-in{color:var(--ok)}.stock-last{color:hsl(30 70% 38%)}.stock-out{color:var(--muted)}.stock-preorder{color:var(--gold)}
+.stock-in{color:var(--ok)}.stock-last{color:hsl(30 70% 38%)}.stock-out{color:var(--muted)}.stock-preorder{color:var(--gold)}.stock-inquiry{color:var(--ok)}
 .lot-no{position:absolute;top:10px;left:10px;font:600 .8rem/1 var(--mono);background:var(--green);color:#f3ead6;padding:5px 8px;z-index:2}.lot-no.big{font-size:1rem;padding:7px 11px}
 .est{font-size:.82rem;color:var(--muted);margin:0 0 6px}
 .lot-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px dashed var(--line);padding-top:10px}
@@ -232,6 +232,7 @@ fieldset{border:0;padding:0;margin:0 0 22px}legend{font:500 1.2rem var(--serif);
 /* Akce a přeškrtnuté ceny */
 .price-wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
 .price-sale{color:#9b2c1f}
+.price-ask{font-family:var(--serif,Georgia,serif);font-weight:500;letter-spacing:0}.d-price.price-ask{font-size:1.6rem}
 .price-before{color:var(--muted,#6b6b63);font:400 .85rem/1.2 var(--mono);text-decoration-thickness:1px}
 .badge-sale{background:#9b2c1f;color:#fff}
 .d-price-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0 0 6px}

@@ -11,6 +11,7 @@ function product_state(array $p): array {
   if (!empty($p['preorder'])) return ['preorder', 'Připravujeme – rezervace'];
   $s = (int)$p['stock'];
   if ($s <= 0) return ['out', 'Vyprodáno'];
+  if ((int)$p['price_czk'] <= 0) return ['inquiry', 'Jediný kus skladem'];
   if ($s === 1) return ['last', 'Poslední kus skladem'];
   return ['in', 'Skladem ' . ($s > 5 ? '> 5 ks' : "$s ks")];
 }
@@ -25,9 +26,9 @@ function product_search(array $f, int $limit = 0): array {
   }
   if (!empty($f['grade']) && is_array($f['grade'])) { $w[] = 'grade IN (' . implode(',', array_fill(0, count($f['grade']), '?')) . ')'; $p = array_merge($p, array_values($f['grade'])); }
   if (!empty($f['pmin'])) { $w[] = 'price_czk>=?'; $p[] = (int)$f['pmin']; }
-  if (!empty($f['pmax'])) { $w[] = 'price_czk<=?'; $p[] = (int)$f['pmax']; }
+  if (!empty($f['pmax'])) { $w[] = 'price_czk>0 AND price_czk<=?'; $p[] = (int)$f['pmax']; }
   if (!empty($f['stock'])) $w[] = 'stock>0';
-  $sorts = ['doporucene' => 'featured DESC, (stock>0) DESC, id DESC', 'nejlevnejsi' => 'price_czk ASC', 'nejdrazsi' => 'price_czk DESC', 'nejnovejsi' => 'created_at DESC, id DESC', 'nazev' => 'name ASC'];
+  $sorts = ['doporucene' => 'featured DESC, (stock>0) DESC, id DESC', 'nejlevnejsi' => '(price_czk<=0) ASC, price_czk ASC', 'nejdrazsi' => 'price_czk DESC', 'nejnovejsi' => 'created_at DESC, id DESC', 'nazev' => 'name ASC'];
   $order = $sorts[$f['sort'] ?? ''] ?? $sorts['doporucene'];
   // vyprodané vždy na konec
   $sql = 'SELECT * FROM products WHERE ' . implode(' AND ', $w) . " ORDER BY (stock>0 OR preorder=1) DESC, $order" . ($limit ? " LIMIT $limit" : '');
@@ -52,7 +53,7 @@ function cart_lines(): array {
       $p = row('SELECT * FROM products WHERE id=? AND active=1', [(int)$id]);
       if (!$p) { cart_set($key, 0); continue; }
       $max = (int)$p['stock']; $img = product_images($p)[0] ?? null;
-      $err = $p['preorder'] ? 'Položku zatím nelze objednat.' : ($max <= 0 ? 'Vyprodáno – odeberte z košíku.' : ($qty > $max ? "Skladem jen $max ks." : ''));
+      $err = ($p['preorder'] || (int)$p['price_czk'] <= 0) ? 'Položku zatím nelze objednat.' : ($max <= 0 ? 'Vyprodáno – odeberte z košíku.' : ($qty > $max ? "Skladem jen $max ks." : ''));
       $out[] = ['key' => $key, 'kind' => 'product', 'id' => (int)$p['id'], 'name' => $p['name'], 'url' => product_url($p), 'image' => $img, 'meta' => trim($p['grade'] . ' · ' . grams($p['weight_g']), ' ·'),
         'unit' => (int)$p['price_czk'], 'qty' => $qty, 'max' => $max, 'error' => $err];
     } elseif ($kind === 'l') {
