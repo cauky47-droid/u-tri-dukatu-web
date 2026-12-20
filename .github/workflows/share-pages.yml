@@ -10,9 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
@@ -32,15 +30,11 @@ jobs:
         run: |
           echo "<?php define('DB_DSN','sqlite:$RUNNER_TEMP/share.db'); define('DB_USER',''); define('DB_PASS','');" > "$RUNNER_TEMP/cfg.php"
           UTD_CONFIG="$RUNNER_TEMP/cfg.php" php _zdroje/nastroje/sdileci_stranky.php _site
-      - uses: actions/upload-pages-artifact@v3
+      # Push do větve gh-pages: u veřejného repa tím GitHub Pages zapne sám (bez ručního nastavení)
+      - uses: peaceiris/actions-gh-pages@v4
         with:
-          path: _site
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.d.outputs.page_url }}
-    steps:
-      - id: d
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: _site
+          publish_branch: gh-pages
+          force_orphan: true
+          commit_message: 'Sdílecí stránky'
