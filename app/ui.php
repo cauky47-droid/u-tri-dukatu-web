@@ -20,14 +20,16 @@ function price_html(array $p, string $cls = 'price'): string {
   if (!$s) return '<span class="' . $cls . '">' . czk($p['price_czk']) . '</span>';
   return '<span class="' . $cls . ' price-sale">' . czk($p['price_czk']) . '</span> <s class="price-before" aria-label="Původní cena">' . czk($s[0]) . '</s>';
 }
-/* Sdílení: na free hostingu (Byethost apod.) blokuje HTTPS roboty náhledů anti-bot kontrolou, proto odkaz přes http:// */
-function share_url(string $path): string {
+/* Sdílení: free hosting blokuje roboty náhledů (WhatsApp, Facebook) anti-bot kontrolou,
+   proto se sdílí odkaz na sdílecí stránku na GitHub Pages (náhled + okamžité přesměrování sem). */
+function share_url(string $path, string $key = ''): string {
   $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-  $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' && !preg_match('~\.(byethost\d*\.com|epizy\.com|rf\.gd|infinityfreeapp\.com)$~', $host);
+  if ($key !== '' && SHARE_BASE !== '' && preg_match('~\.(byethost\d*\.com|epizy\.com|rf\.gd|infinityfreeapp\.com)$~', $host)) return rtrim(SHARE_BASE, '/') . '/' . $key;
+  $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
   return ($https ? 'https' : 'http') . '://' . $host . $path;
 }
-function share_box(string $path, string $title): string {
-  $u = share_url($path);
+function share_box(string $path, string $title, string $key = ''): string {
+  $u = share_url($path, $key);
   $svg = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>';
   return '<div class="share"><span class="share-label">Sdílet</span>'
     . '<a class="share-btn share-wa" href="https://wa.me/?text=' . rawurlencode($title . "\n" . $u) . '" target="_blank" rel="noopener">' . $svg . 'WhatsApp</a>'

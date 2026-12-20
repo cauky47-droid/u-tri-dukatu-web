@@ -1,0 +1,46 @@
+name: Sdílecí stránky (GitHub Pages)
+
+# Free hosting blokuje roboty náhledů (WhatsApp, Facebook) anti-bot kontrolou.
+# Tady vznikají malé stránky s náhledem, které návštěvníka hned přesměrují na web.
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'images/og/**', 'brand/og-default.jpg', '_zdroje/nastroje/sdileci_stranky.php', '.github/workflows/share-pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_sqlite, mbstring
+          coverage: none
+      - name: Vygenerovat sdílecí stránky
+        run: |
+          echo "<?php define('DB_DSN','sqlite:$RUNNER_TEMP/share.db'); define('DB_USER',''); define('DB_PASS','');" > "$RUNNER_TEMP/cfg.php"
+          UTD_CONFIG="$RUNNER_TEMP/cfg.php" php _zdroje/nastroje/sdileci_stranky.php _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
