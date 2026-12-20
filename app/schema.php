@@ -160,6 +160,12 @@ function migrate(PDO $pdo): void {
     // v20: šavle – původní celková fotka z eBay ve vylepšené kvalitě místo výřezů
     $pdo->prepare("UPDATE products SET images=? WHERE images LIKE '%ebay-205054739016%'")->execute([json_encode(['ebay-205054739016-full'])]);
   }
+  if ($ver < 21) {
+    // v21: šavle – kompletní galerie 22 fotek z inzerátu (celek, pochva, kování, rukojeť, čepel, značka), vylepšené, s vodoznakem
+    $imgs = [];
+    for ($i = 1; $i <= 22; $i++) $imgs[] = sprintf('ebay-205054739016-%02d', $i);
+    $pdo->prepare("UPDATE products SET images=? WHERE images LIKE '%ebay-205054739016%'")->execute([json_encode($imgs)]);
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }

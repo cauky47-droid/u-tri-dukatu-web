@@ -8,7 +8,7 @@ date_default_timezone_set('Europe/Prague');
 mb_internal_encoding('UTF-8');
 
 define('APP_ROOT', dirname(__DIR__));
-define('SCHEMA_VERSION', 20);
+define('SCHEMA_VERSION', 21);
 
 function installed(): bool { return defined('DB_DSN') && DB_DSN !== ''; }
 
