@@ -27,7 +27,7 @@ function product_card(array $p): string {
   $btn = ($sc === 'in' || $sc === 'last')
     ? '<form class="add-form" method="post" action="' . url('ajax/kosik') . '">' . csrf_field() . '<input type="hidden" name="id" value="' . (int)$p['id'] . '"><button class="btn btn-sm">Do košíku</button></form>'
     : '<a class="btn btn-sm btn-ghost" href="' . e(product_url($p)) . '">Detail</a>';
-  return '<article class="card">' . $badge . '<a class="card-img" href="' . e(product_url($p)) . '"><img src="' . e(img_url($img)) . '" alt="' . e($p['name']) . '" loading="lazy" width="480" height="480"></a>'
+  return '<article class="card">' . $badge . '<a class="card-img' . ($img ? '' : ' noimg') . '" href="' . e(product_url($p)) . '"><img src="' . e(img_url($img)) . '" alt="' . e($p['name']) . '" loading="lazy" width="480" height="480"></a>'
     . '<div class="card-body"><p class="card-meta">' . e(trim($p['grade'] . ' · ' . $p['yr'], ' ·')) . '</p><h3 class="card-title"><a href="' . e(product_url($p)) . '">' . e($p['name']) . '</a></h3>'
     . '<p class="stock stock-' . $sc . '">' . e($sl) . '</p><div class="card-foot"><span class="price-wrap">' . price_html($p) . '</span>' . $btn . '</div></div></article>';
 }

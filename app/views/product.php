@@ -8,7 +8,7 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['n
 <nav class="crumbs" aria-label="Drobečková navigace"><a href="<?= url('') ?>">Úvod</a><a href="<?= url('obchod') ?>">Obchod</a><?php if ($c): ?><a href="<?= url('obchod/' . $c['slug']) ?>"><?= e($c['name']) ?></a><?php endif; ?><span><?= e($p['name']) ?></span></nav>
 <div class="detail">
   <div class="gallery" data-gallery>
-    <div class="g-main"><?php if ($p['badge']): ?><span class="badge"><?= e($p['badge']) ?></span><?php endif; ?><a href="<?= img_url($imgs[0] ?? null, 1200) ?>" data-zoom><img src="<?= img_url($imgs[0] ?? null, 1200) ?>" alt="<?= e($p['name']) ?>" width="600" height="600"></a></div>
+    <div class="g-main"><?php if ($p['badge']): ?><span class="badge"><?= e($p['badge']) ?></span><?php endif; ?><?php if ($imgs): ?><a href="<?= img_url($imgs[0], 1200) ?>" data-zoom><img src="<?= img_url($imgs[0], 1200) ?>" alt="<?= e($p['name']) ?>" width="600" height="600"></a><?php else: ?><div class="noimg"><img src="<?= img_url(null) ?>" alt="" width="600" height="600"><p>Fotografie právě doplňujeme. Na vyžádání je pošleme e-mailem.</p></div><?php endif; ?></div>
     <?php if (count($imgs) > 1): ?><div class="g-thumbs"><?php foreach ($imgs as $i => $im): ?><button type="button" data-src="<?= img_url($im, 1200) ?>" aria-label="Fotografie <?= $i + 1 ?>"<?= $i ? '' : ' aria-current="true"' ?>><img src="<?= img_url($im) ?>" alt="" width="80" height="80" loading="lazy"></button><?php endforeach; ?></div><?php endif; ?>
   </div>
   <div class="d-info">

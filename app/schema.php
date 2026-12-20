@@ -166,6 +166,7 @@ function migrate(PDO $pdo): void {
     for ($i = 1; $i <= 22; $i++) $imgs[] = sprintf('ebay-205054739016-%02d', $i);
     $pdo->prepare("UPDATE products SET images=? WHERE images LIKE '%ebay-205054739016%'")->execute([json_encode($imgs)]);
   }
+  if ($ver < 22) import_extra_products($pdo, 0, 'extra_products4.json'); // v22: 3 meče a 3 dýky (cena na dotaz, fotky doplníme)
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }

@@ -254,3 +254,6 @@ fieldset{border:0;padding:0;margin:0 0 22px}legend{font:500 1.2rem var(--serif);
 @media (max-width:720px){.mk-row{grid-template-columns:96px 1fr;gap:12px;padding:12px}.mk-img img{width:96px;height:96px}.mk-price{grid-column:1/-1;flex-direction:row;align-items:baseline;justify-content:space-between;min-width:0;border-top:1px solid var(--line,#e4ddcf);padding-top:8px}}
 .promo-bar{background:var(--green,#1b3229);color:#fff;font-size:.9rem;padding:8px 0;text-align:center}
 .promo-bar strong{color:var(--gold2,#c9a24a)}
+.card-img.noimg img,.g-main .noimg img{opacity:.18;padding:18%}
+.g-main .noimg{display:grid;place-items:center;width:100%;height:100%;position:relative}.g-main .noimg img{cursor:default;max-width:100%}
+.g-main .noimg p{position:absolute;bottom:8%;left:10%;right:10%;margin:0;text-align:center;color:var(--muted,#6b6b6b);font-size:.92rem}
