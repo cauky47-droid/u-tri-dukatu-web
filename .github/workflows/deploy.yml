@@ -55,8 +55,22 @@ jobs:
             n=0; until lftp -u "$U,$P" "$H" -e "$cmd; bye"; do n=$((n+1)); [ $n -ge 3 ] && { echo "Dávka $b selhala"; fail=1; break; }; sleep 20; done
           done
           if [ -s rm.txt ]; then cmd="$L"; for f in $(cat rm.txt); do cmd="$cmd; rm -f $R/$f"; done; lftp -u "$U,$P" "$H" -e "$cmd; bye" || true; fi
-          # Hosting při nahrání přepíše PNG (jiné bajty, stejný obrázek) – u PNG proto porovnáváme rozměry a typ
-          # Ověření: každý nahraný soubor stáhnout zpět a porovnat obsah, vadné nahrát znovu
+          # Hosting při nahrání přepisuje obrázky (PNG, JPG: jiné bajty, stejný obrázek). Obrázky proto
+          # ověřujeme jen výpisem složek (soubor existuje), obsahově porovnáváme jen ostatní soubory.
+          IMG='\.(png|jpe?g|webp|gif)$'
+          grep -Ei "$IMG" up.txt > img.txt || true; grep -Evi "$IMG" up.txt > txt.txt || true; cp txt.txt up.txt
+          if [ -s img.txt ]; then
+            for round in 1 2 3; do
+              cmd="$L; set cmd:fail-exit no"; for d in $(xargs -n1 dirname < img.txt | sort -u); do cmd="$cmd; echo @@$d; cls -1 $R/$d/"; done
+              lftp -u "$U,$P" "$H" -e "$cmd; bye" 2>/dev/null | tr -d '\r' | awk '/^@@/{d=substr($0,3);next} NF {n=$0; sub(/.*\//,"",n); if (n!="") print (d=="."?"":d"/") n}' | sort > have.txt
+              sort img.txt | comm -23 - have.txt > badimg.txt
+              echo "Obrázky kolo $round: chybí $(wc -l < badimg.txt) z $(wc -l < img.txt)"; cat badimg.txt
+              [ -s badimg.txt ] || break
+              cmd="$L"; for f in $(cat badimg.txt); do d=$(dirname "$f"); [ "$d" = . ] && d=""; cmd="$cmd; rm -f $R/$f; put -O $R/$d $f"; done
+              lftp -u "$U,$P" "$H" -e "$cmd; bye" || true
+            done
+            [ -s badimg.txt ] && fail=1
+          fi
           for round in 1 2 3; do
             [ -s up.txt ] || break
             rm -rf chk; mkdir chk; cmd="$L"; for f in $(cat up.txt); do cmd="$cmd; get $R/$f -o chk/$(echo $f | tr / _)"; done
