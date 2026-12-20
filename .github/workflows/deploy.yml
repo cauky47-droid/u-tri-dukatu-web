@@ -10,6 +10,10 @@ on:
         type: boolean
         default: false
 
+concurrency:
+  group: deploy-hosting
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -39,13 +43,16 @@ jobs:
           fi
           grep -Ev "$SKIP" ch.txt > up.txt || true; grep -Ev "$SKIP" del.txt > rm.txt || true
           echo "Nahrát: $(wc -l < up.txt), smazat: $(wc -l < rm.txt)"; cat up.txt rm.txt
-          split -l 5 up.txt cb_ || true
+          # Velké dávky v jednom přihlášení, 3 soubory paralelně (free FTP víc spojení nesnese)
+          split -l 80 up.txt cb_ || true
           fail=0
           for b in cb_*; do
             [ -f "$b" ] || continue
-            cmd="$L"; for f in $(cat "$b"); do d=$(dirname "$f"); [ "$d" = . ] && d=""; cmd="$cmd; mkdir -f -p $R/$d; rm -f $R/$f; put -O $R/$d $f"; done
-            n=0; until lftp -u "$U,$P" "$H" -e "$cmd; bye"; do n=$((n+1)); [ $n -ge 3 ] && { echo "Dávka $b selhala"; fail=1; break; }; sleep 30; done
-            sleep 5
+            cmd="$L; set cmd:fail-exit no"
+            for d in $(xargs -n1 dirname < "$b" | sort -u); do [ "$d" = . ] || cmd="$cmd; mkdir -f -p $R/$d"; done
+            for f in $(cat "$b"); do cmd="$cmd; rm -f $R/$f"; done
+            cmd="$cmd; set cmd:fail-exit yes; mput -d -P 3 -O $R $(tr '\n' ' ' < "$b")"
+            n=0; until lftp -u "$U,$P" "$H" -e "$cmd; bye"; do n=$((n+1)); [ $n -ge 3 ] && { echo "Dávka $b selhala"; fail=1; break; }; sleep 20; done
           done
           if [ -s rm.txt ]; then cmd="$L"; for f in $(cat rm.txt); do cmd="$cmd; rm -f $R/$f"; done; lftp -u "$U,$P" "$H" -e "$cmd; bye" || true; fi
           # Hosting při nahrání přepíše PNG (jiné bajty, stejný obrázek) – u PNG proto porovnáváme rozměry a typ
@@ -83,10 +90,10 @@ jobs:
           cut -d' ' -f1 local.txt | sort > names.txt
           { comm -23 names.txt remote.txt; grep -v '^#' .github/reupload.txt 2>/dev/null || true; } | sort -u | grep . > missing.txt || true
           echo "K nahrání: $(wc -l < missing.txt) (na hostingu $(wc -l < remote.txt))"; cat missing.txt
-          split -l 5 missing.txt batch_ || true
+          split -l 80 missing.txt batch_ || true
           for b in batch_*; do
             [ -f "$b" ] || continue
-            cmd="$L; cd ${D%/}/images/p"; for f in $(cat "$b"); do cmd="$cmd; rm -f $f; put images/p/$f"; done
-            n=0; until lftp -u "$U,$P" "$H" -e "$cmd; bye"; do n=$((n+1)); [ $n -ge 3 ] && { echo "Dávka $b selhala"; break; }; sleep 60; done
-            sleep 10
+            cmd="$L; set cmd:fail-exit no; cd ${D%/}/images/p"; for f in $(cat "$b"); do cmd="$cmd; rm -f $f"; done
+            cmd="$cmd; set cmd:fail-exit yes; mput -P 3 $(sed 's~^~images/p/~' "$b" | tr '\n' ' ')"
+            n=0; until lftp -u "$U,$P" "$H" -e "$cmd; bye"; do n=$((n+1)); [ $n -ge 3 ] && { echo "Dávka $b selhala"; break; }; sleep 30; done
           done
