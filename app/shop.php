@@ -58,16 +58,18 @@ function cart_lines(): array {
       $max = (int)$p['stock']; $img = product_images($p)[0] ?? null;
       $err = ($p['preorder'] || (int)$p['price_czk'] <= 0) ? 'Položku zatím nelze objednat.' : ($max <= 0 ? 'Vyprodáno – odeberte z košíku.' : ($qty > $max ? "Skladem jen $max ks." : ''));
       $out[] = ['key' => $key, 'kind' => 'product', 'id' => (int)$p['id'], 'name' => $p['name'], 'url' => product_url($p), 'image' => $img, 'meta' => trim($p['grade'] . ' · ' . grams($p['weight_g']), ' ·'),
-        'unit' => (int)$p['price_czk'], 'qty' => $qty, 'max' => $max, 'error' => $err];
+        'unit' => (int)$p['price_czk'], 'qty' => $qty, 'max' => $max, 'error' => $err, 'gold' => is_gold_item($p['category'], $p['name'])];
     } elseif ($kind === 'l') {
       $l = row('SELECT l.*, a.no AS auction_no FROM lots l JOIN auctions a ON a.id=l.auction_id WHERE l.id=?', [(int)$id]);
       if (!$l || !$u || (int)$l['winner_id'] !== (int)$u['id'] || $l['order_id']) { cart_set($key, 0); continue; }
       $out[] = ['key' => $key, 'kind' => 'lot', 'id' => (int)$l['id'], 'name' => $l['title'], 'url' => lot_url($l), 'image' => json_decode($l['images'], true)[0] ?? null,
-        'meta' => 'Vydraženo v aukci, položka ' . $l['lot_no'] . ' · vč. aukční přirážky ' . (int)premium_pct() . ' %', 'unit' => lot_total_price($l), 'qty' => 1, 'max' => 1, 'error' => ''];
+        'meta' => 'Vydraženo v aukci, položka ' . $l['lot_no'] . ' · vč. aukční přirážky ' . (int)premium_pct() . ' %', 'unit' => lot_total_price($l), 'qty' => 1, 'max' => 1, 'error' => '', 'gold' => is_gold_item((string)$l['category'], $l['title'])];
     }
   }
   return $out;
 }
+/** Zlatá mince (investiční zlato) – ne militaria ani stříbrné mince; řídí poznámku o osvobození od DPH. */
+function is_gold_item(string $category, string $name): bool { return $category !== 'militaria' && !preg_match('~tolar|groš|stříbr~iu', $name); }
 function lines_total(array $lines): int { $t = 0; foreach ($lines as $l) $t += $l['unit'] * $l['qty']; return $t; }
 function lines_have_lot(array $lines): bool { foreach ($lines as $l) if ($l['kind'] === 'lot') return true; return false; }
 function lines_ok(array $lines): bool { foreach ($lines as $l) if ($l['error']) return false; return (bool)$lines; }

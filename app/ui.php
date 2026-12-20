@@ -61,6 +61,6 @@ function summary_box(array $lines, int $total, ?array $ship = null, ?array $pay 
   $sp = $ship ? shipping_price($ship, $total) : null; $pp = $pay ? (int)$pay['price'] : null;
   $o .= '<dt data-sum="ship-l"' . ($ship ? '' : ' hidden') . '>' . e($ship['name'] ?? '') . '</dt><dd data-sum="ship"' . ($ship ? '' : ' hidden') . '>' . ($sp ? czk($sp) : 'zdarma') . '</dd>';
   $o .= '<dt data-sum="pay-l"' . ($pay ? '' : ' hidden') . '>' . e($pay['name'] ?? '') . '</dt><dd data-sum="pay"' . ($pay ? '' : ' hidden') . '>' . ($pp ? czk($pp) : 'zdarma') . '</dd>';
-  $o .= '<dt class="grand">Celkem k úhradě</dt><dd class="grand" data-grand>' . czk($total + (int)$sp + (int)$pp) . '</dd></dl><p class="muted small">Investiční zlato je osvobozeno od DPH. Uvedené ceny jsou konečné.</p></aside>';
+  $o .= '<dt class="grand">Celkem k úhradě</dt><dd class="grand" data-grand>' . czk($total + (int)$sp + (int)$pp) . '</dd></dl><p class="muted small">' . (array_filter($lines, fn($l) => !empty($l['gold'])) ? 'Investiční zlato je osvobozeno od DPH (§ 101 zákona o DPH). ' : '') . 'Uvedené ceny jsou konečné.</p></aside>';
   return $o;
 }

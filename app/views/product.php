@@ -1,6 +1,6 @@
 <?php $imgs = product_images($p); [$sc, $sl] = product_state($p); $c = categories()[$p['category']] ?? null;
 $coin = $p['category'] !== 'militaria';
-$params = array_filter([($coin ? 'Emitent' : 'Původ') => $p['issuer'], 'Ročník' => $p['yr'], 'Provedení' => $p['grade'], 'Kov' => $p['fineness'] ? 'zlato' : '', 'Ryzost' => $p['fineness'], 'Hmotnost' => grams($p['weight_g']), ($coin ? 'Průměr' : 'Rozměry') => $p['diameter'], 'Náklad' => $p['mintage'], ($coin ? 'Mincovna' : 'Značení') => $p['mint']]);
+$params = array_filter([($coin ? 'Emitent' : 'Původ') => $p['issuer'], 'Ročník' => $p['yr'], 'Provedení' => $p['grade'], 'Kov' => $p['fineness'] ? 'zlato' : '', 'Ryzost' => $p['fineness'], 'Hmotnost' => grams($p['weight_g']), ($coin ? 'Průměr' : 'Rozměry') => $p['diameter'], 'Náklad' => $p['mintage'], ($coin ? 'Mincovna' : 'Značení a materiál') => $p['mint']]);
 $ld = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['name'], 'image' => img_url($imgs[0] ?? null, 1200), 'description' => $p['description'], 'sku' => 'UTD-' . $p['id'],
   'offers' => ['@type' => 'Offer', 'priceCurrency' => 'CZK'] + ((int)$p['price_czk'] > 0 ? ['price' => $p['price_czk']] : []) + ['availability' => 'https://schema.org/' . ($sc === 'in' || $sc === 'last' || $sc === 'inquiry' ? 'InStock' : ($sc === 'preorder' ? 'PreOrder' : 'OutOfStock'))]]; ?>
 <script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
@@ -28,7 +28,7 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['n
       <a class="btn btn-lg btn-gold" href="mailto:<?= e(setting('email')) ?>?subject=<?= rawurlencode('Dotaz na cenu: ' . $p['name'] . ' (UTD-' . $p['id'] . ')') ?>">Poptat cenu e-mailem</a>
       <?php elseif ($sc === 'preorder'): ?><a class="btn btn-lg btn-ghost" href="mailto:<?= e(setting('email')) ?>?subject=<?= rawurlencode('Rezervace: ' . $p['name']) ?>">Nezávazně rezervovat e-mailem</a>
       <?php else: ?><p class="muted">Položka je vyprodaná. Napište nám – podobné kusy často nabízíme v aukci.</p><a class="btn btn-ghost" href="mailto:<?= e(setting('email')) ?>?subject=<?= rawurlencode('Poptávka: ' . $p['name']) ?>">Poptat položku</a><?php endif; ?>
-      <ul class="d-ship"><li>Doprava zdarma od <?= czk(setting('free_shipping_from')) ?></li><li>Výdejní místa Zásilkovny po celé ČR</li><li>Pojištěná zásilka, diskrétní balení</li></ul>
+      <ul class="d-ship"><li>Doprava zdarma od <?= czk(setting('free_shipping_from')) ?></li><?php if ($coin): ?><li>Výdejní místa Zásilkovny po celé ČR</li><li>Pojištěná zásilka, diskrétní balení</li><?php else: ?><li>Pojištěná zásilka v pevném obalu na míru</li><li>Možnost osobního odběru</li><?php endif; ?></ul>
     </div>
   </div>
 </div>

@@ -56,7 +56,7 @@ $canon = $origin . strtok($_SERVER['REQUEST_URI'] ?? '/', '?'); $og = $ogImage ?
   <div><h3>Nakupování</h3><ul><li><a href="<?= url('stranka/doprava-a-platba') ?>">Doprava a platba</a></li><li><a href="<?= url('stranka/obchodni-podminky') ?>">Obchodní podmínky</a></li><li><a href="<?= url('stranka/reklamace') ?>">Reklamace a vrácení</a></li><li><a href="<?= url('stranka/ochrana-osobnich-udaju') ?>">Ochrana osobních údajů</a></li></ul></div>
   <div><h3>Aukce</h3><ul><li><a href="<?= url('aukce') ?>">Kalendář aukcí</a></li><li><a href="<?= url('vysledky-trhu') ?>">Výsledky trhu</a></li><li><a href="<?= url('stranka/aukcni-rad') ?>">Aukční řád</a></li><li><a href="<?= url('stranka/jak-drazit') ?>">Jak dražit</a></li><li><a href="<?= url('stranka/uschova') ?>">Úschova (escrow)</a></li><li><a href="<?= url('stranka/vykup') ?>">Výkup a konsignace</a></li></ul></div>
   <div><h3>Kontakt</h3><p><?= e(setting('hours')) ?><br><?php if (setting('phone')): ?><a href="tel:<?= e(preg_replace('/\s+/', '', setting('phone'))) ?>"><?= e(setting('phone')) ?></a><br><?php endif; ?><a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></p></div>
-</div><div class="wrap foot-bottom">© <?= date('Y') ?> <?= e(setting('company')) ?> · Ceny jsou konečné, investiční zlato je osvobozeno od DPH.</div></footer>
+</div><div class="wrap foot-bottom">© <?= date('Y') ?> <?= e(setting('company')) ?> · Ceny jsou konečné. Investiční zlato je osvobozeno od DPH, u ostatního zboží jsou ceny uvedeny včetně případné DPH.</div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

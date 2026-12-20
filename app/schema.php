@@ -153,7 +153,7 @@ function migrate(PDO $pdo): void {
     // v19: nová kategorie Militaria a starožitnosti + kozácká šaška (z eBay), cena na dotaz – doplní se v administraci
     if (!(int)$pdo->query("SELECT COUNT(*) FROM categories WHERE slug='militaria'")->fetchColumn())
       $pdo->prepare('INSERT INTO categories(slug, name, intro, sort) VALUES(?,?,?,?)')->execute(['militaria', 'Militaria a starožitnosti',
-        'Chladné zbraně, vyznamenání a starožitnosti se stříbrným kováním – vybrané sběratelské kusy s ověřeným původem. U jedinečných předmětů sdělujeme cenu na dotaz.', 6]);
+        'Chladné zbraně a starožitnosti se stříbrným kováním – vybrané sběratelské kusy, každý podrobně nafocený a popsaný. Na vyžádání rádi pošleme další fotografie a doměříme detaily.', 6]);
     import_extra_products($pdo, 0, 'extra_products3.json');
   }
   if ($ver < 20) {
@@ -201,6 +201,14 @@ function migrate(PDO $pdo): void {
   if ($ver < 26) {
     // v26: jezdecká šavle Ames 1864 – zrušena, uživatel nedodal fotografie
     $pdo->prepare("DELETE FROM products WHERE slug='jezdecka-savle-ames-1864-americka-obcanska-valka-s-pochvou'")->execute();
+  }
+  if ($ver < 27) {
+    // v27: militaria – popisy opravené podle fotografií (rozměry, značení, materiály); úvod kategorie bez „ověřeného původu“ a „ceny na dotaz“
+    $u = $pdo->prepare('UPDATE products SET description=?, mint=?, diameter=?, issuer=?, yr=? WHERE slug=? AND category=?');
+    foreach (['extra_products3.json', 'extra_products4.json'] as $f)
+      foreach (json_decode((string)file_get_contents(APP_ROOT . '/app/' . $f), true) ?: [] as $r)
+        if (($r['cat'] ?? '') === 'militaria') $u->execute([$r['desc'], $r['mint'], $r['diam'], $r['issuer'], $r['year'], slugify($r['name']), 'militaria']);
+    $pdo->prepare('UPDATE categories SET intro=? WHERE slug=?')->execute(['Chladné zbraně a starožitnosti se stříbrným kováním – vybrané sběratelské kusy, každý podrobně nafocený a popsaný. Na vyžádání rádi pošleme další fotografie a doměříme detaily.', 'militaria']);
   }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
