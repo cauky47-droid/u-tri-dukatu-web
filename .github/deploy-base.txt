@@ -1,0 +1,3 @@
+# Stav ručně nahraný na hosting (FileZilla). Deploy nahraje jen změny od tohoto commitu,
+# pokud je značka na hostingu starší. Pozdější deploye tento soubor ignorují.
+4cc1a42f8dae2faf5f71ee500cead3a899020799

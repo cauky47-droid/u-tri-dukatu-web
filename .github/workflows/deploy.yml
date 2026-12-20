@@ -33,6 +33,8 @@ jobs:
           R=${D%/}
           prev=$(lftp -u "$U,$P" "$H" -e "$L; cat $R/.deploy-sha; bye" 2>/dev/null | tr -dc '0-9a-f' | head -c 40 || true)
           SKIP='(\.gitkeep$)|^(\.git|\.github/|README\.md$|install\.php$|api/config\.php$|data/|_zdroje/|images/p/)'
+          base=$(grep -v '^#' .github/deploy-base.txt 2>/dev/null | head -1 | tr -dc '0-9a-f')
+          if [ -n "$prev" ] && [ -n "$base" ] && [ "$prev" != "$base" ] && git merge-base --is-ancestor "$prev" "$base" 2>/dev/null; then echo "Ručně nahráno do $base"; prev=$base; fi
           [ "${{ inputs.full }}" = "true" ] && prev=""
           if [ -n "$prev" ] && git cat-file -e "$prev^{commit}" 2>/dev/null; then
             echo "Poslední nasazení: $prev"
