@@ -7,11 +7,17 @@
 <title><?= e($title ?? '') ?> | <?= e(setting('shop_name')) ?></title>
 <meta name="description" content="<?= e($metaDesc ?? 'Zlaté pamětní mince ČNB, dukáty a sběratelské ražby. Online aukce numismatiky a výkup mincí.') ?>">
 <?php if (!empty($noindex)): ?><meta name="robots" content="noindex"><?php endif; ?>
-<meta property="og:site_name" content="<?= e(setting('shop_name')) ?>"><meta property="og:locale" content="cs_CZ"><meta property="og:title" content="<?= e($title ?? '') ?>">
 <?php $origin = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
-$canon = $origin . strtok($_SERVER['REQUEST_URI'] ?? '/', '?'); $og = $ogImage ?? url('brand/u-tri-dukatu-emblem.svg'); if ($og && $og[0] === '/') $og = $origin . $og; ?>
-<link rel="canonical" href="<?= e($canon) ?>"><meta property="og:url" content="<?= e($canon) ?>"><meta property="og:type" content="<?= !empty($ogImage) ? 'product' : 'website' ?>">
-<meta property="og:description" content="<?= e($metaDesc ?? 'Zlaté pamětní mince ČNB, dukáty a sběratelské ražby. Online aukce numismatiky a výkup mincí.') ?>"><meta property="og:image" content="<?= e($og) ?>">
+$canon = $origin . strtok($_SERVER['REQUEST_URI'] ?? '/', '?'); $og = $origin . ($ogImage ?? asset('brand/og-default.jpg'));
+$ogDesc = $metaDesc ?? 'Zlaté pamětní mince ČNB, dukáty a sběratelské ražby. Online aukce numismatiky a výkup mincí.'; ?>
+<link rel="canonical" href="<?= e($canon) ?>">
+<meta property="og:site_name" content="<?= e(setting('shop_name')) ?>"><meta property="og:locale" content="cs_CZ">
+<meta property="og:type" content="<?= e($ogType ?? 'website') ?>"><meta property="og:url" content="<?= e($canon) ?>">
+<meta property="og:title" content="<?= e($title ?? setting('shop_name')) ?>"><meta property="og:description" content="<?= e($ogDesc) ?>">
+<meta property="og:image" content="<?= e($og) ?>">
+<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="<?= e($title ?? setting('shop_name')) ?>">
+<?php if (!empty($ogPrice)): ?><meta property="product:price:amount" content="<?= (int)$ogPrice ?>"><meta property="product:price:currency" content="CZK"><?php endif; ?>
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="<?= e($title ?? setting('shop_name')) ?>"><meta name="twitter:description" content="<?= e($ogDesc) ?>"><meta name="twitter:image" content="<?= e($og) ?>">
 <meta name="theme-color" content="#172c24">
 <link rel="icon" type="image/svg+xml" href="<?= url('brand/favicon.svg') ?>">
 <link rel="stylesheet" href="<?= asset('assets/css/main.css') ?>">

@@ -47,7 +47,7 @@ switch ($s0) {
     $p = row('SELECT * FROM products WHERE slug=? AND active=1', [$seg[1] ?? '']);
     if (!$p) not_found();
     $related = rows('SELECT * FROM products WHERE active=1 AND category=? AND id<>? AND stock>0 ORDER BY featured DESC, id DESC LIMIT 4', [$p['category'], $p['id']]);
-    view('product', ['title' => $p['name'], 'p' => $p, 'related' => $related, 'metaDesc' => mb_substr($p['description'], 0, 155), 'ogImage' => img_url(product_images($p)[0] ?? null, 1200)]);
+    view('product', ['title' => $p['name'], 'p' => $p, 'related' => $related, 'metaDesc' => mb_substr($p['description'], 0, 155), 'ogImage' => og_url(product_images($p)[0] ?? null), 'ogType' => 'product', 'ogPrice' => (int)$p['price_czk']]);
 
   case 'kosik':
     $step = $seg[1] ?? '';
@@ -173,7 +173,7 @@ switch ($s0) {
     $next = row('SELECT lot_no, slug FROM lots WHERE auction_id=? AND lot_no>? ORDER BY lot_no ASC LIMIT 1', [$a['id'], $lot['lot_no']]);
     $watch = $u ? (bool)row('SELECT 1 FROM watchlist WHERE user_id=? AND lot_id=?', [$u['id'], $lot['id']]) : false;
     view('lot', ['title' => 'Položka ' . $lot['lot_no'] . ': ' . $lot['title'], 'a' => $a, 'lot' => $lot, 'st' => lot_state($lot, $u), 'history' => bid_history((int)$lot['id'], $u),
-      'prev' => $prev, 'next' => $next, 'watch' => $watch, 'ogImage' => img_url(lot_images($lot)[0] ?? null, 1200), 'metaDesc' => mb_substr($lot['description'], 0, 155)]);
+      'prev' => $prev, 'next' => $next, 'watch' => $watch, 'ogImage' => og_url(lot_images($lot)[0] ?? null), 'metaDesc' => mb_substr($lot['description'], 0, 155)]);
 
   case 'ajax':
     $what = $seg[1] ?? '';

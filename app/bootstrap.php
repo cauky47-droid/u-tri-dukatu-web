@@ -29,6 +29,7 @@ function base_path(): string {
 function url(string $path = ''): string { return base_path() . '/' . ltrim($path, '/'); }
 function asset(string $path): string { $f = APP_ROOT . '/' . $path; return url($path) . (is_file($f) ? '?v=' . filemtime($f) : ''); }
 function img_url(?string $base, int $size = 480): string { return $base ? asset("images/p/$base-$size.webp") : url('brand/u-tri-dukatu-emblem.svg'); }
+function og_url(?string $base): string { $f = "images/og/$base.jpg"; return asset($base && is_file(APP_ROOT . '/' . $f) ? $f : 'brand/og-default.jpg'); }
 function redirect(string $path, int $code = 303): void { header('Location: ' . (preg_match('~^https?://~', $path) ? $path : url($path)), true, $code); exit; }
 function now_ts(): int { return time(); }
 function dt(string $s, string $fmt = 'j. n. Y H:i'): string { return $s ? date($fmt, strtotime($s)) : ''; }
