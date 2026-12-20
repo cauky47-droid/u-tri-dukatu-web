@@ -30,11 +30,12 @@ jobs:
         run: |
           echo "<?php define('DB_DSN','sqlite:$RUNNER_TEMP/share.db'); define('DB_USER',''); define('DB_PASS','');" > "$RUNNER_TEMP/cfg.php"
           UTD_CONFIG="$RUNNER_TEMP/cfg.php" php _zdroje/nastroje/sdileci_stranky.php _site
-      # Push do větve gh-pages: u veřejného repa tím GitHub Pages zapne sám (bez ručního nastavení)
+      # Publikace do repa organizace utridukatu/utridukatu.github.io → https://utridukatu.github.io/
       - uses: peaceiris/actions-gh-pages@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          personal_token: ${{ secrets.PAGES_TOKEN }}
+          external_repository: utridukatu/utridukatu.github.io
           publish_dir: _site
-          publish_branch: gh-pages
+          publish_branch: main
           force_orphan: true
           commit_message: 'Sdílecí stránky'
