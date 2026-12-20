@@ -15,7 +15,10 @@ function product_state(array $p): array {
   if ($s === 1) return ['last', 'Poslední kus skladem'];
   return ['in', 'Skladem ' . ($s > 5 ? '> 5 ks' : "$s ks")];
 }
-function grades(): array { return array_column(rows("SELECT DISTINCT grade FROM products WHERE active=1 AND grade<>'' ORDER BY grade"), 'grade'); }
+function grades(?string $cat = null): array {
+  return array_column($cat ? rows("SELECT DISTINCT grade FROM products WHERE active=1 AND grade<>'' AND category=? ORDER BY grade", [$cat])
+    : rows("SELECT DISTINCT grade FROM products WHERE active=1 AND grade<>'' ORDER BY grade"), 'grade');
+}
 
 /** Výpis produktů s filtry: cat, q, grade[], pmin, pmax, stock, sort */
 function product_search(array $f, int $limit = 0): array {

@@ -30,8 +30,11 @@
   </div>
 </div>
 <nav id="mainnav" class="nav" aria-label="Hlavní navigace"><div class="wrap"><ul>
-  <li><a href="<?= url('obchod') ?>">Vše v obchodě</a></li>
-  <?php foreach (categories() as $c): ?><li><a href="<?= url('obchod/' . $c['slug']) ?>"><?= e($c['name']) ?></a></li><?php endforeach; ?>
+  <li class="nav-dd"><details><summary>Obchod</summary><ul>
+    <li><a href="<?= url('obchod') ?>">Vše v obchodě</a></li>
+    <?php foreach (categories() as $c): ?><li><a href="<?= url('obchod/' . $c['slug']) ?>"><?= e($c['name']) ?></a></li><?php endforeach; ?>
+  </ul></details></li>
+  <?php foreach (['zlate-mince-cnb', 'svatovaclavske-dukaty', 'historicke-mince', 'militaria'] as $sl): $c = categories()[$sl] ?? null; if ($c): ?><li class="nav-top"><a href="<?= url('obchod/' . $sl) ?>"><?= e(['historicke-mince' => 'Středověk a novověk', 'militaria' => 'Militaria'][$sl] ?? $c['name']) ?></a></li><?php endif; endforeach; ?>
   <li><a class="nav-auction" href="<?= url($live ? 'aukce/' . $live['no'] : 'aukce') ?>">Aukce<?= $live ? ' <span class="live-dot">probíhá</span>' : '' ?></a></li>
   <li><a href="<?= url('vysledky-trhu') ?>">Výsledky trhu</a></li>
   <li><a href="<?= url('stranka/vykup') ?>">Výkup</a></li>

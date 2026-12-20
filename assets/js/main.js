@@ -146,3 +146,7 @@
     for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(off + k * s, off + r * s, s, s);
   }));
 })();
+
+// Rozbalovací menu „Obchod“: zavřít kliknutím mimo nebo klávesou Esc
+document.addEventListener('click', e => { document.querySelectorAll('.nav-dd details[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.nav-dd details[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });

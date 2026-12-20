@@ -168,6 +168,21 @@ function migrate(PDO $pdo): void {
   }
   if ($ver < 22) import_extra_products($pdo, 0, 'extra_products4.json'); // v22: 3 meče a 3 dýky (cena na dotaz, fotky doplníme)
   if ($ver < 23) $pdo->exec("UPDATE products SET price_czk=135000, price_list=135000 WHERE images LIKE '%ebay-205054739016%'"); // v23: šaška – pevná cena
+  if ($ver < 24) {
+    // v24: ceny militarií podle eBay (USD × 22,878 Kč, kurz ČNB 18. 12. 2026, zaokrouhleno nahoru na stovky); šaška – fotky na bílém pozadí
+    $u = $pdo->prepare('UPDATE products SET price_czk=?, price_list=? WHERE slug=?');
+    foreach ([
+      'francouzska-delostrelecka-savle-vz-1829-s-ocelovou-pochvou' => 20900,             // $910
+      'jezdecka-savle-ames-1864-americka-obcanska-valka-s-pochvou' => 46400,             // $2 025
+      'osmansky-samsir-s-wootzovou-cepeli-turecko-19-stoleti' => 57200,                  // $2 500
+      'kavkazsky-kindzal-ve-stribre-s-niellem-carske-rusko-19-stoleti' => 22900,         // $1 000
+      'dagestanska-dyka-se-stribrnym-kovanim-a-niellem-prelom-19-a-20-stoleti' => 74400, // $3 250
+      'osmanska-dyka-kama-s-inkrustovanou-cepeli-19-stoleti' => 10300,                   // $448,50
+    ] as $slug => $price) $u->execute([$price, $price, $slug]);
+    $imgs = [];
+    for ($i = 1; $i <= 22; $i++) $imgs[] = sprintf('ebay-205054739016-w-%02d', $i);
+    $pdo->prepare("UPDATE products SET images=? WHERE images LIKE '%ebay-205054739016%'")->execute([json_encode($imgs)]);
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }
