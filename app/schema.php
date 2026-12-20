@@ -156,6 +156,10 @@ function migrate(PDO $pdo): void {
         'Chladné zbraně, vyznamenání a starožitnosti se stříbrným kováním – vybrané sběratelské kusy s ověřeným původem. U jedinečných předmětů sdělujeme cenu na dotaz.', 6]);
     import_extra_products($pdo, 0, 'extra_products3.json');
   }
+  if ($ver < 20) {
+    // v20: šavle – původní celková fotka z eBay ve vylepšené kvalitě místo výřezů
+    $pdo->prepare("UPDATE products SET images=? WHERE images LIKE '%ebay-205054739016%'")->execute([json_encode(['ebay-205054739016-full'])]);
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }
