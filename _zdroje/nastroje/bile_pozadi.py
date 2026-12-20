@@ -42,6 +42,17 @@ def process(path, sess):
         border = np.concatenate([a[:b].reshape(-1, 3), a[-b:].reshape(-1, 3), a[:, :b].reshape(-1, 3), a[:, -b:].reshape(-1, 3)])
         wp = np.percentile(border, 70, axis=0)
         a = np.clip(a * (float(os.environ.get('WP', 245)) / np.maximum(wp, 60)), 0, 255)
+        if os.environ.get('FLOOD'):  # doběleni světlého podkladu od krajů (předmět a jeho okraje zůstanou)
+            u8 = a.astype(np.uint8); g = cv2.cvtColor(u8, cv2.COLOR_RGB2GRAY)
+            mx = u8.max(2).astype(np.int16); mn = u8.min(2).astype(np.int16)
+            near = ((g > int(os.environ.get('FTHR', 212))) & ((mx - mn) < int(os.environ.get('FSAT', 26)))).astype(np.uint8)
+            n_, lab_ = cv2.connectedComponents(near)
+            edge = set(lab_[0].tolist()) | set(lab_[-1].tolist()) | set(lab_[:, 0].tolist()) | set(lab_[:, -1].tolist())
+            edge.discard(0)
+            bg = np.isin(lab_, list(edge))
+            bg = cv2.morphologyEx(bg.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)).astype(bool)
+            soft = cv2.GaussianBlur(bg.astype(np.float32), (0, 0), 1.2)[..., None]
+            a = a * (1 - soft) + 255 * soft
         cut = np.dstack([a, np.full((h, w), 255, np.float32)])
     else:
         cut = np.array(remove(src, session=sess, post_process_mask=True)).astype(np.float32)
