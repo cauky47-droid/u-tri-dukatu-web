@@ -31,16 +31,43 @@ def clean_mask(m):
     out = np.zeros_like(a)
     for k in keep:
         comp = (lab == k).astype(np.uint8); cs, _ = cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        hull = cv2.contourArea(cv2.convexHull(max(cs, key=cv2.contourArea)))
-        if hull <= 0 or comp.sum() / hull < .93: return None
+        c = max(cs, key=cv2.contourArea); hull = cv2.contourArea(cv2.convexHull(c))
+        if hull <= 0 or cv2.contourArea(c) / hull < .93: return None   # tvar bez ohledu na díry (průhledný slab)
         out = np.where(lab == k, a, out)
     # vyplnit díry uvnitř objektů (lesk na minci model občas vyřízne)
     filled = (out > 127).astype(np.uint8); cs, _ = cv2.findContours(filled, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     cv2.drawContours(filled, cs, -1, 1, -1); out = np.maximum(out, filled * 255)
     return Image.fromarray(out.astype(np.uint8))
 
+def slab_mask(m):
+    """Slab NGC/PCGS je konvexní: maska = konvexní obálka velkých částí výstupu modelu."""
+    import cv2
+    b = (np.asarray(m) > 100).astype(np.uint8); n, lab, st, _ = cv2.connectedComponentsWithStats(b)
+    pts = [np.column_stack(np.nonzero(lab == k)[::-1]) for k in range(1, n) if st[k, cv2.CC_STAT_AREA] > b.size * .01]
+    if not pts: return None
+    hull = cv2.convexHull(np.concatenate(pts).astype(np.int32)); out = np.zeros_like(b)
+    cv2.fillPoly(out, [hull], 255)
+    return Image.fromarray(cv2.erode(out, np.ones((3, 3), np.uint8)))
+
+def slab_geom(src):
+    """Slab na jednobarevném pozadí: odlišné pixely → uzavření obrysu → největší objekt → konvexní obálka."""
+    import cv2
+    a = np.asarray(src).astype(np.float32); h, w = a.shape[:2]; bw = max(4, int(min(h, w) * .02))
+    e = np.concatenate([a[:bw].reshape(-1, 3), a[-bw:].reshape(-1, 3), a[:, :bw].reshape(-1, 3), a[:, -bw:].reshape(-1, 3)])
+    bg = np.median(e, 0); tol = max(14.0, float(np.percentile(np.linalg.norm(e - bg, axis=1), 95)) * 1.6)
+    d = (np.linalg.norm(a - bg, axis=2) > tol).astype(np.uint8)
+    d = cv2.morphologyEx(d, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    d = cv2.morphologyEx(d, cv2.MORPH_CLOSE, np.ones((31, 31), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(d)
+    if n < 2: return None
+    k = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])); pts = np.column_stack(np.nonzero(lab == k)[::-1]).astype(np.int32)
+    out = np.zeros((h, w), np.uint8); cv2.fillPoly(out, [cv2.convexHull(pts)], 255)
+    return Image.fromarray(cv2.erode(out, np.ones((3, 3), np.uint8)))
+
 def cutout(src, sess):
-    m = clean_mask(remove(src, session=sess, only_mask=True, post_process_mask=True))
+    if os.environ.get('SLAB') == 'geom': m = slab_geom(src)
+    elif os.environ.get('SLAB'): m = slab_mask(remove(src, session=sess, only_mask=True, post_process_mask=True))
+    else: m = clean_mask(remove(src, session=sess, only_mask=True, post_process_mask=True))
     if m is None: return None
     al = m.filter(ImageFilter.GaussianBlur(0.7)); obj = src.copy(); obj.putalpha(al)
     bb = al.point(lambda v: 255 if v > 30 else 0).getbbox() or (0, 0, *src.size)
@@ -65,6 +92,11 @@ if __name__ == '__main__':
     for n in names:
         src = load(n)
         if n in keep: finish(src, n); print('PONECHÁNO', n, flush=True); continue
+        if os.environ.get('WHITEN'):   # světlé pozadí (slab na bílém): jen vybělit podklad úrovněmi
+            a = np.asarray(src).astype(np.float32); bw = max(4, int(min(a.shape[:2]) * .03))
+            e = np.concatenate([a[:bw].reshape(-1, 3), a[-bw:].reshape(-1, 3), a[:, :bw].reshape(-1, 3), a[:, -bw:].reshape(-1, 3)])
+            wp = np.percentile(e, 60, axis=0); a = np.clip(a * (255 / np.maximum(wp, 80)), 0, 255)
+            finish(Image.fromarray(a.astype(np.uint8)), n); print('vybělení', n, flush=True); continue
         if white_bg(src): finish(src, n); print('bílé', n, flush=True)
         else:
             c = cutout(src, sess)
