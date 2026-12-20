@@ -183,6 +183,21 @@ function migrate(PDO $pdo): void {
     for ($i = 1; $i <= 22; $i++) $imgs[] = sprintf('ebay-205054739016-w-%02d', $i);
     $pdo->prepare("UPDATE products SET images=? WHERE images LIKE '%ebay-205054739016%'")->execute([json_encode($imgs)]);
   }
+  if ($ver < 25) {
+    // v25: fotky militarií z inzerátů – bílé pozadí, šikmý vodoznak (zdroje v _zdroje/ebay/<id>/)
+    $u = $pdo->prepare('UPDATE products SET images=? WHERE slug=?');
+    foreach ([
+      'francouzska-delostrelecka-savle-vz-1829-s-ocelovou-pochvou' => ['147646417813', 12],
+      'osmansky-samsir-s-wootzovou-cepeli-turecko-19-stoleti' => ['128242511983', 6],
+      'kavkazsky-kindzal-ve-stribre-s-niellem-carske-rusko-19-stoleti' => ['147307403615', 21],
+      'dagestanska-dyka-se-stribrnym-kovanim-a-niellem-prelom-19-a-20-stoleti' => ['174583507305', 12],
+      'osmanska-dyka-kama-s-inkrustovanou-cepeli-19-stoleti' => ['147328691950', 11],
+    ] as $slug => [$id, $n]) {
+      $imgs = [];
+      for ($i = 1; $i <= $n; $i++) $imgs[] = sprintf('ebay-%s-w-%02d', $id, $i);
+      $u->execute([json_encode($imgs), $slug]);
+    }
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }

@@ -35,7 +35,16 @@ def watermark(w, h):
 def process(path, sess):
     src = Image.open(path).convert('RGB')
     if src.width > 1600: src = src.resize((1600, round(src.height * 1600 / src.width)), Image.LANCZOS)
-    cut = np.array(remove(src, session=sess, post_process_mask=True)).astype(np.float32)
+    if os.environ.get('KEEP'):  # makro detail: ponechat původní záběr i podklad, jen vylepšit
+        a = np.array(src, np.float32); cut = np.dstack([a, np.full(a.shape[:2], 255, np.float32)])
+    elif os.environ.get('NOCUT'):  # fotka už je na světlém pozadí: jen vybělit podklad a srovnat barvu
+        a = np.array(src, np.float32); h, w = a.shape[:2]; b = max(4, int(min(h, w) * 0.04))
+        border = np.concatenate([a[:b].reshape(-1, 3), a[-b:].reshape(-1, 3), a[:, :b].reshape(-1, 3), a[:, -b:].reshape(-1, 3)])
+        wp = np.percentile(border, 70, axis=0)
+        a = np.clip(a * (float(os.environ.get('WP', 245)) / np.maximum(wp, 60)), 0, 255)
+        cut = np.dstack([a, np.full((h, w), 255, np.float32)])
+    else:
+        cut = np.array(remove(src, session=sess, post_process_mask=True)).astype(np.float32)
     rgb, al = cut[..., :3], cut[..., 3]
     if os.environ.get('DARK_UNION'):  # doplnit tmavé části (např. kůže) na světlém podkladu, které model vynechal
         g = cv2.cvtColor(np.array(src), cv2.COLOR_RGB2GRAY)
@@ -69,7 +78,7 @@ def process(path, sess):
     touches = bb[0] <= 3 or bb[1] <= 3 or bb[2] >= src.width - 3 or bb[3] >= src.height - 3
     canvas = Image.new('RGB', (W, H), (255, 255, 255))
     if touches:  # předmět přesahuje záběr → zachovat původní kompozici
-        s = max(W / src.width, H / src.height)
+        s = (max if os.environ.get('KEEP') else min)(W / src.width, H / src.height)  # makro: vyplnit; jinak celé na bílé
         obj = obj.resize((round(src.width * s), round(src.height * s)), Image.LANCZOS)
         ox, oy = (W - obj.width) // 2, (H - obj.height) // 2
     else:
@@ -86,7 +95,7 @@ def process(path, sess):
 
 def main():
     prefix, files = sys.argv[1], sys.argv[2:]
-    sess = new_session(os.environ.get('MODEL', 'birefnet-general')); outs = []
+    sess = None if (os.environ.get('NOCUT') or os.environ.get('KEEP')) else new_session(os.environ.get('MODEL', 'birefnet-general')); outs = []
     start = int(os.environ.get('START', '1'))  # pro zpracování po jednom souboru (úspora paměti)
     for i, f in enumerate(files, start):
         c = process(f, sess); base = os.path.join(ROOT, 'images', 'p', f'{prefix}-{i:02d}')
