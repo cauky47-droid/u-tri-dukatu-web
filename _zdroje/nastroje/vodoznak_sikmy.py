@@ -17,7 +17,8 @@ def layer(w, h):
     out = Image.new('L', (w, h), 0); out.paste(l, ((w - l.width) // 2, (h - l.height) // 2))
     return out.point(lambda v: int(v * ALPHA))
 
-for fn in sys.argv[1:]:
-    im = Image.open(fn).convert('RGB')
-    im.paste(Image.new('RGB', im.size, (GRAY,) * 3), (0, 0), layer(*im.size))
-    im.save(fn, quality=88 if '-1200' in fn else 86, method=6)
+if __name__ == '__main__':
+    for fn in sys.argv[1:]:
+        im = Image.open(fn).convert('RGB')
+        im.paste(Image.new('RGB', im.size, (GRAY,) * 3), (0, 0), layer(*im.size))
+        im.save(fn, quality=88 if '-1200' in fn else 86, method=6)
