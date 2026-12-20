@@ -6,6 +6,14 @@
   const tg = $('.nav-toggle');
   tg && tg.addEventListener('click', () => { const o = $('#mainnav').classList.toggle('open'); tg.setAttribute('aria-expanded', o); });
 
+  // Kopírování sdílecího odkazu
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-copy]'); if (!b) return;
+    const u = b.dataset.copy, done = () => { const t = b.textContent; b.textContent = 'Zkopírováno ✓'; setTimeout(() => { b.textContent = t; }, 2000); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(u).then(done, () => prompt('Zkopírujte odkaz:', u));
+    else prompt('Zkopírujte odkaz:', u);
+  });
+
   // Toast
   let tt;
   function toast(html) { const t = $('#toast'); t.innerHTML = html; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, 5000); }

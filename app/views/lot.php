@@ -30,6 +30,7 @@
       </form>
       <?php endif; ?>
       <?php if ($u): ?><form method="post" class="watch"><?= csrf_field() ?><button class="linkbtn" name="watch" value="1"><?= $watch ? '★ Sledujete – zrušit' : '☆ Sledovat položku' ?></button></form><?php endif; ?>
+      <?= share_box(lot_url($lot), 'Aukce · položka ' . $lot['lot_no'] . ': ' . $lot['title']) ?>
     </div>
     <section class="history"><h2>Historie příhozů</h2><ol data-k="history"><?php if (!$history): ?><li class="muted">Zatím bez příhozů – buďte první.</li><?php endif; ?><?php foreach ($history as $h): ?><li><span><?= e($h['who']) ?><?= $h['auto'] ? ' <small>(auto)</small>' : '' ?></span><b><?= czk($h['amount']) ?></b><time><?= e($h['at']) ?></time></li><?php endforeach; ?></ol></section>
   </div>
