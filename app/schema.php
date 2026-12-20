@@ -211,6 +211,10 @@ function migrate(PDO $pdo): void {
     $pdo->prepare('UPDATE categories SET intro=? WHERE slug=?')->execute(['Chladné zbraně a starožitnosti se stříbrným kováním – vybrané sběratelské kusy, každý podrobně nafocený a popsaný. Na vyžádání rádi pošleme další fotografie a doměříme detaily.', 'militaria']);
   }
   if ($ver < 28) $pdo->exec("UPDATE products SET stock=1, active=1, preorder=0 WHERE images LIKE '%ebay-205054739016%'"); // v28: šaška znovu skladem
+  if ($ver < 29) foreach (['sale_until' => '2026-12-21', 'xmas_by' => '21. 12.'] as $k => $v) { // v29: akce a doručení do Vánoc prodlouženy do 21. 12.
+    $pdo->prepare('DELETE FROM settings WHERE k=?')->execute([$k]);
+    $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute([$k, $v]);
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }
