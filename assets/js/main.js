@@ -35,19 +35,62 @@
     const h = document.createElement('input'); h.type = 'hidden'; h.name = 'update'; h.value = 1; i.form.append(h); i.form.submit();
   }));
 
-  // Galerie + lightbox
+  // Galerie + lightbox: miniatury, šipky na obrazovce, klávesy ← →, swipe na mobilu
+  const chev = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
+  const navBtn = (cls, d) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls + (d < 0 ? ' prev' : ' next'); b.setAttribute('aria-label', d < 0 ? 'Předchozí fotografie' : 'Další fotografie'); b.innerHTML = chev(d); return b; };
+  const swipe = (el, fn) => {
+    let x0 = null, y0 = 0;
+    el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    el.addEventListener('touchend', e => {
+      if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) fn(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  };
   $$('[data-gallery]').forEach(g => {
-    const main = $('.g-main img', g), a = $('[data-zoom]', g);
-    $$('.g-thumbs button', g).forEach(b => b.addEventListener('click', () => {
-      main.src = a.href = b.dataset.src;
-      $$('.g-thumbs button', g).forEach(x => x.removeAttribute('aria-current')); b.setAttribute('aria-current', 'true');
-    }));
+    const box = $('.g-main', g), main = $('.g-main img', g), a = $('[data-zoom]', g), thumbs = $$('.g-thumbs button', g), n = thumbs.length;
+    if (!main) return;
+    let idx = Math.max(0, thumbs.findIndex(b => b.hasAttribute('aria-current'))), lbImg = null;
+    const cnt = document.createElement('span'); cnt.className = 'g-count'; cnt.setAttribute('aria-live', 'polite');
+    const show = i => {
+      idx = (i + n) % n; const src = thumbs[idx].dataset.src;
+      main.src = src; if (a) a.href = src; if (lbImg) lbImg.src = src;
+      thumbs.forEach(x => x.removeAttribute('aria-current')); thumbs[idx].setAttribute('aria-current', 'true');
+      cnt.textContent = `${idx + 1} / ${n}`;
+      new Image().src = thumbs[(idx + 1) % n].dataset.src; // přednačíst další
+    };
+    thumbs.forEach((b, i) => b.addEventListener('click', () => show(i)));
+    if (n > 1) {
+      const p = navBtn('g-nav', -1), nx = navBtn('g-nav', 1);
+      p.addEventListener('click', () => show(idx - 1)); nx.addEventListener('click', () => show(idx + 1));
+      box.append(p, nx, cnt); cnt.textContent = `${idx + 1} / ${n}`;
+      swipe(box, d => show(idx + d));
+      document.addEventListener('keydown', e => {
+        if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey) return;
+        const t = document.activeElement;
+        if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+        const r = box.getBoundingClientRect(); if (!lbImg && (r.bottom < 0 || r.top > innerHeight)) return; // galerie mimo obrazovku
+        e.preventDefault(); show(idx + (e.key === 'ArrowLeft' ? -1 : 1));
+      });
+    }
     a && a.addEventListener('click', ev => {
       ev.preventDefault();
-      const lb = document.createElement('div'); lb.className = 'lightbox'; lb.tabIndex = -1; lb.setAttribute('role', 'dialog');
-      lb.innerHTML = `<img src="${a.href}" alt="${main.alt}">`;
-      const close = () => lb.parentNode && lb.parentNode.removeChild(lb);
-      lb.addEventListener('click', close); lb.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+      const lb = document.createElement('div'); lb.className = 'lightbox'; lb.tabIndex = -1;
+      lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', main.alt);
+      lbImg = document.createElement('img'); lbImg.src = a.href; lbImg.alt = main.alt; lb.append(lbImg);
+      const close = () => { if (!lb.parentNode) return; lb.remove(); lbImg = null; a.focus(); };
+      if (n > 1) {
+        const p = navBtn('lb-nav', -1), nx = navBtn('lb-nav', 1), c = cnt.cloneNode(); c.className = 'lb-count';
+        const upd = () => { c.textContent = `${idx + 1} / ${n}`; };
+        p.addEventListener('click', e => { e.stopPropagation(); show(idx - 1); upd(); });
+        nx.addEventListener('click', e => { e.stopPropagation(); show(idx + 1); upd(); });
+        lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); show(idx + (e.key === 'ArrowLeft' ? -1 : 1)); upd(); } });
+        swipe(lb, d => { show(idx + d); upd(); });
+        lb.append(p, nx, c); upd();
+      }
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'lb-close'; x.setAttribute('aria-label', 'Zavřít'); x.textContent = '×';
+      lb.append(x);
+      lb.addEventListener('click', close);
+      lb.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
       document.body.append(lb); lb.focus();
     });
   });

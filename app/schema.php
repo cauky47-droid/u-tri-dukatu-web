@@ -198,6 +198,10 @@ function migrate(PDO $pdo): void {
       $u->execute([json_encode($imgs), $slug]);
     }
   }
+  if ($ver < 26) {
+    // v26: jezdecká šavle Ames 1864 – zrušena, uživatel nedodal fotografie
+    $pdo->prepare("DELETE FROM products WHERE slug='jezdecka-savle-ames-1864-americka-obcanska-valka-s-pochvou'")->execute();
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }
