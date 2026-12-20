@@ -1,5 +1,5 @@
 <?php $imgs = product_images($p); [$sc, $sl] = product_state($p); $c = categories()[$p['category']] ?? null;
-$params = array_filter(['Emitent' => $p['issuer'], 'Ročník' => $p['yr'], 'Provedení' => $p['grade'], 'Kov' => 'zlato', 'Ryzost' => $p['fineness'], 'Hmotnost' => grams($p['weight_g']), 'Průměr' => $p['diameter'], 'Náklad' => $p['mintage'], 'Mincovna' => $p['mint']]);
+$params = array_filter(['Emitent' => $p['issuer'], 'Ročník' => $p['yr'], 'Provedení' => $p['grade'], 'Kov' => $p['fineness'] ? 'zlato' : '', 'Ryzost' => $p['fineness'], 'Hmotnost' => grams($p['weight_g']), 'Průměr' => $p['diameter'], 'Náklad' => $p['mintage'], 'Mincovna' => $p['mint']]);
 $ld = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['name'], 'image' => img_url($imgs[0] ?? null, 1200), 'description' => $p['description'], 'sku' => 'UTD-' . $p['id'],
   'offers' => ['@type' => 'Offer', 'priceCurrency' => 'CZK', 'price' => $p['price_czk'], 'availability' => 'https://schema.org/' . ($sc === 'in' || $sc === 'last' ? 'InStock' : ($sc === 'preorder' ? 'PreOrder' : 'OutOfStock'))]]; ?>
 <script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
