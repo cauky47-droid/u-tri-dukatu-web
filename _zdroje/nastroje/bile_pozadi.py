@@ -3,6 +3,7 @@
 Použití:  python bile_pozadi.py <výstupní-prefix> foto1.png foto2.jpg ...
 Výstup:   images/p/<prefix>-01-480.webp, -01-1200.webp, ... (pořadí podle argumentů)
           + _zdroje/nahledy/<prefix>.jpg (kontaktní arch pro kontrolu)
+Maska: existuje-li vedle fotky soubor <jméno>.mask.png (bílá = předmět), použije se místo rembg.
 Závislosti: rembg (model birefnet-general), opencv-python-headless, pillow, numpy.
 """
 import sys, math, os
@@ -43,6 +44,9 @@ def process(path, sess):
         wp = np.percentile(border, 70, axis=0)
         a = np.clip(a * (float(os.environ.get('WP', 245)) / np.maximum(wp, 60)), 0, 255)
         cut = np.dstack([a, np.full((h, w), 255, np.float32)])
+    elif os.path.exists(os.path.splitext(path)[0] + '.mask.png'):  # ručně připravená maska (foto-NN.mask.png)
+        m = Image.open(os.path.splitext(path)[0] + '.mask.png').convert('L').resize(src.size, Image.LANCZOS)
+        cut = np.dstack([np.array(src, np.float32), np.array(m, np.float32)])
     else:
         cut = np.array(remove(src, session=sess, post_process_mask=True)).astype(np.float32)
     rgb, al = cut[..., :3], cut[..., 3]
@@ -78,7 +82,7 @@ def process(path, sess):
     touches = bb[0] <= 3 or bb[1] <= 3 or bb[2] >= src.width - 3 or bb[3] >= src.height - 3
     canvas = Image.new('RGB', (W, H), (255, 255, 255))
     if touches:  # předmět přesahuje záběr → zachovat původní kompozici
-        s = (max if os.environ.get('KEEP') else min)(W / src.width, H / src.height)  # makro: vyplnit; jinak celé na bílé
+        s = (max if (os.environ.get('KEEP') or os.environ.get('COVER')) else min)(W / src.width, H / src.height)  # makro: vyplnit; jinak celé na bílé
         obj = obj.resize((round(src.width * s), round(src.height * s)), Image.LANCZOS)
         ox, oy = (W - obj.width) // 2, (H - obj.height) // 2
     else:
