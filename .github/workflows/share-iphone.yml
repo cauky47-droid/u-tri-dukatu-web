@@ -1,0 +1,38 @@
+name: Krátké odkazy iPhone (utridukatu.github.io/i/)
+
+# Stránky s náhledem pro Bazoš/WhatsApp, které hned přesměrují do e-shopu.
+# Publikuje jen podsložku i/ v repu utridukatu/utridukatu.github.io (zbytek patří numismatice a zůstává).
+on:
+  push:
+    branches: [ccr-18986849-x4mo4k]
+    paths: ['.github/share-iphone/**', '.github/workflows/share-iphone.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vygenerovat a publikovat i/
+        env:
+          TOKEN: ${{ secrets.PAGES_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${TOKEN}@github.com/utridukatu/utridukatu.github.io.git" pages
+          python3 .github/share-iphone/build.py pages
+          cd pages
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A i
+          git diff --cached --quiet && { echo "Beze změny"; exit 0; }
+          git commit -q -m "Krátké odkazy iPhone (i/)"
+          for n in 1 2 3; do git pull -q --rebase origin HEAD && git push -q origin HEAD && break; sleep 5; done
+      - name: Ověřit odkazy
+        run: |
+          sleep 60
+          for c in "" 18pm 18p 17pm 17p air 17 16; do
+            for n in 1 2 3 4 5; do code=$(curl -s -o /dev/null -w "%{http_code}" "https://utridukatu.github.io/i/$c"); [ "$code" = 200 ] && break; sleep 30; done
+            echo "https://utridukatu.github.io/i/$c → $code"
+          done
