@@ -1,11 +1,12 @@
 // ==UserScript==
-// @name         Bazoš – vyplňovač inzerátů Fenix Mobile
-// @version      1.1
-// @downloadURL  https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/ccr-dcf0205c-b5j0zv/_bazos/rozsireni/bazos-fenix.user.js
-// @updateURL    https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/ccr-dcf0205c-b5j0zv/_bazos/rozsireni/bazos-fenix.user.js
-// @connect      raw.githubusercontent.com
+// @name         Bazos vyplnovac Fenix Mobile
+// @namespace    fenix-bazos
+// @version      1.2
+// @description  Vyplni inzerat na Bazosi. Odeslani a SMS potvrzuje uzivatel.
 // @match        https://*.bazos.cz/*
 // @grant        none
+// @downloadURL  https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/bz/b.user.js
+// @updateURL    https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/bz/b.user.js
 // ==/UserScript==
 // Jen vyplní formulář. Odeslat, opsat kontrolní kód a SMS kód musíte vy – nic se neodesílá samo.
 (function () {
