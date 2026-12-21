@@ -30,6 +30,13 @@ jobs:
         run: |
           echo "<?php define('DB_DSN','sqlite:$RUNNER_TEMP/share.db'); define('DB_USER',''); define('DB_PASS','');" > "$RUNNER_TEMP/cfg.php"
           UTD_CONFIG="$RUNNER_TEMP/cfg.php" php _zdroje/nastroje/sdileci_stranky.php _site
+      # Krátké odkazy iPhone e-shopu (i/) publikuje jiný workflow – při přepisu webu je zachovat
+      - name: Zachovat krátké odkazy iPhone (i/)
+        env:
+          TOKEN: ${{ secrets.PAGES_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${TOKEN}@github.com/utridukatu/utridukatu.github.io.git" "$RUNNER_TEMP/old" || exit 0
+          if [ -d "$RUNNER_TEMP/old/i" ]; then cp -r "$RUNNER_TEMP/old/i" _site/i; echo "i/ zachováno: $(ls _site/i | wc -l) položek"; else echo "i/ zatím neexistuje"; fi
       # Publikace do repa organizace utridukatu/utridukatu.github.io → https://utridukatu.github.io/
       - uses: peaceiris/actions-gh-pages@v4
         with:
