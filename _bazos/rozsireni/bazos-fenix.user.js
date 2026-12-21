@@ -1,9 +1,11 @@
 // ==UserScript==
-// @name         Bazos vyplnovac Fenix Mobile
+// @name         Bazos a Sbazar vyplnovac Fenix Mobile
 // @namespace    fenix-bazos
-// @version      1.6
+// @version      1.7
 // @description  Vyplni inzerat na Bazosi. Odeslani a SMS potvrzuje uzivatel.
 // @match        https://*.bazos.cz/*
+// @match        https://sbazar.cz/*
+// @match        https://*.sbazar.cz/*
 // @grant        none
 // @downloadURL  https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/ccr-dcf0205c-b5j0zv/b.user.js
 // @updateURL    https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/ccr-dcf0205c-b5j0zv/b.user.js
@@ -20,20 +22,29 @@
 
   // formulář inzerátu poznáme podle pole pro nadpis + textarea
   // formulář inzerátu = formulář s textareou na popis; vyhledávání nahoře stránky (hledat, rubriky, PSČ) se nikdy nemění
-  const FORM = () => [...document.querySelectorAll('form')].find(fm => fm.querySelector('textarea') && !fm.querySelector('[name=hledat]') && !fm.closest('#fx-bazos')) || null;
-  const pick = (sel, re) => { const fm = FORM(); return fm ? [...fm.querySelectorAll(sel)].find(el => re.test((el.name || '') + ' ' + (el.id || '')) && el.type !== 'hidden') : null; };
+  const SB = /(^|\.)sbazar\.cz$/.test(location.hostname);
+  // formulář inzerátu = formulář s textareou na popis; vyhledávání (hledat, rubriky, PSČ) se nikdy nemění
+  const FORM = () => [...document.querySelectorAll('form')].find(fm => fm.querySelector('textarea') && !fm.querySelector('[name=hledat],[type=search]') && !fm.closest('#fx-bazos'))
+    || (SB && document.querySelector('textarea') ? (document.querySelector('textarea').closest('main') || document.body) : null);
+  // pole se hledá podle name, id, placeholderu, aria-label i textu popisku (Sbazar má pole bez name)
+  const desc = el => [el.name, el.id, el.placeholder, el.getAttribute('aria-label'), ...[...(el.labels || [])].map(l => l.textContent),
+    (el.closest('label') || {}).textContent, ((el.parentElement || {}).previousElementSibling || {}).textContent].filter(Boolean).join(' ');
+  const pick = (sel, re) => { const fm = FORM(); return fm ? [...fm.querySelectorAll(sel)].find(el => el.type !== 'hidden' && el.type !== 'search' && !el.closest('#fx-bazos') && re.test(desc(el))) : null; };
   const f = () => ({
-    title: pick('input', /nadpis|title/i),
-    text: pick('textarea', /popis|text/i) || document.querySelector('textarea'),
+    title: pick('input', SB ? /nadpis|název|title|^name\b/i : /nadpis|title/i),
+    text: pick('textarea', /popis|text|description/i) || (FORM() && FORM().querySelector('textarea')),
     price: pick('input', /^cena$|cena\b|price/i),
-    psc: pick('input', /lokalita|psc|zip/i),
-    name: pick('input', /jmeno|name/i),
-    phone: pick('input', /telefon|phone/i),
-    email: pick('input', /mail/i),
-    file: document.querySelector('input[type=file]'),
+    psc: SB ? null : pick('input', /lokalita|psc|zip/i),
+    name: SB ? null : pick('input', /jmeno|jméno/i),
+    phone: SB ? null : pick('input', /telefon|phone/i),
+    email: SB ? null : pick('input', /mail/i),
+    file: (FORM() || document).querySelector('input[type=file]'),
     cat: pick('select', /categ|rubrik|kategor/i),
   });
-  if (!f().title || !f().text) return;
+  const ready = () => !!(f().title && f().text);
+  if (ready()) start(); else { let n = 0; const iv = setInterval(() => { if (ready()) { clearInterval(iv); start(); } else if (++n > 120) clearInterval(iv); }, 1000); }
+  function start() {
+  if (document.getElementById('fx-bazos')) return;
 
   function set(el, v) {
     if (!el || v == null || v === '') return false;
@@ -91,7 +102,7 @@
       #fx-bazos .x{position:absolute;right:6px;top:4px;background:none;border:0;color:#aaa;width:auto;margin:0;padding:6px 10px;font-size:20px}#fx-bazos select,#fx-bazos input,#fx-bazos button{font-size:16px}#fx-bazos.min{width:auto;padding:0;background:none;box-shadow:none}#fx-bazos.min>:not(.open):not(style){display:none}#fx-bazos .open{display:none}#fx-bazos.min .open{display:block;width:auto;margin:0;padding:12px 16px;border-radius:24px;background:#141414;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}
     </style>
     <button class="open">📱 Vyplnit inzerát</button><button class="x" title="Sbalit">–</button>
-    <b>Fenix Mobile → Bazoš</b>
+    <b>Fenix Mobile → inzerát</b>
     <label>Model</label><select id="fx-m"></select>
     <label>Barva na fotce</label><select id="fx-c"></select><div class="msg" id="fx-p" style="color:#ccc"></div>
     <label><input type="checkbox" id="fx-all" style="width:auto"> přidat fotky všech barev</label>
@@ -138,9 +149,10 @@
   const RESUME = 'fxBazosPokracovat';
   async function fill(st) {
     const m = DATA[st.m], s = cheapest(m), color = st.c, k = save(), miss = [];
-    if (!categoryIsApple() && st.tried) miss.push('rubrika Apple');
+    if (!SB && !categoryIsApple() && st.tried) miss.push('rubrika Apple');
     // rubrika první: kdyby se po její změně stránka znovu načetla, vyplnění po načtení pokračuje samo
-    if (!categoryIsApple() && !st.tried) {
+    if (SB) miss.push('rubrika (Mobilní telefony → Apple) – vyberte ručně');
+    else if (!categoryIsApple() && !st.tried) {
       sessionStorage.setItem(RESUME, JSON.stringify(Object.assign({}, st, { tried: 1 })));
       setCategory() || miss.push('rubrika Apple');
       await new Promise(r => setTimeout(r, 800));
@@ -156,7 +168,7 @@
     msg('Vyplňuji… stahuji fotky');
     let ph = ''; try { ph = await addPhotos(m, color, st.all); } catch (e) { ph = 'fotky se nepodařilo stáhnout'; }
     sessionStorage.removeItem(RESUME);
-    msg('Hotovo, ' + ph + (miss.length ? '. Ručně doplňte: ' + miss.join(', ') : '') + '. Zkontrolujte, zadejte heslo a odešlete.');
+    msg('Hotovo, ' + ph + (miss.length ? '. Ručně doplňte: ' + miss.join(', ') : '') + (SB ? '. Zkontrolujte a odešlete.' : '. Zkontrolujte, zadejte heslo a odešlete.'));
   }
   $('fx-fill').onclick = () => fill({ m: +$('fx-m').value, c: $('fx-c').value, all: $('fx-all').checked });
   // pokračování po znovunačtení stránky (výběr rubriky)
@@ -170,4 +182,5 @@
     msg('Nadpis a text jsou ve schránce.');
   };
 
+  }
 })();
