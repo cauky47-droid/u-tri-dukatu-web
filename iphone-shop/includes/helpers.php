@@ -157,6 +157,13 @@ function db() {
                 $pdo->exec('PRAGMA user_version = 5');
                 $pdo->commit();
             }
+            // migrace v6: iPhony skladem 2–4 ks u každé varianty
+            if ((int)$pdo->query('PRAGMA user_version')->fetchColumn() < 6) {
+                $pdo->beginTransaction();
+                $pdo->exec(file_get_contents(__DIR__ . '/../update_v6.sql'));
+                $pdo->exec('PRAGMA user_version = 6');
+                $pdo->commit();
+            }
         } else {
             $opts[PDO::ATTR_EMULATE_PREPARES] = false;
             $pdo = new PDO('mysql:host=' . cfg('db_host') . ';dbname=' . cfg('db_name') . ';charset=utf8mb4', cfg('db_user'), cfg('db_pass'), $opts);
