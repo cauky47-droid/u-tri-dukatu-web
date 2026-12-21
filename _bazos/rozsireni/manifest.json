@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Bazoš – vyplňovač inzerátů Fenix Mobile",
+  "version": "1.0",
+  "description": "Na stránce Přidat inzerát na Bazoši vyplní nadpis, text, cenu, kontakt a fotky. Odeslání a SMS kód potvrzujete sami.",
+  "content_scripts": [{ "matches": ["https://*.bazos.cz/*"], "js": ["content.js"], "run_at": "document_idle" }],
+  "host_permissions": ["https://raw.githubusercontent.com/*"]
+}

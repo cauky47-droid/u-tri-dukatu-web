@@ -1,0 +1,127 @@
+// ==UserScript==
+// @name         Bazoš – vyplňovač inzerátů Fenix Mobile
+// @version      1.0
+// @match        https://*.bazos.cz/*
+// @grant        none
+// ==/UserScript==
+// Jen vyplní formulář. Odeslat, opsat kontrolní kód a SMS kód musíte vy – nic se neodesílá samo.
+(function () {
+  'use strict';
+  const DATA = [{"slug": "iphone-18-pro-max", "name": "iPhone 18 Pro Max", "specs": "6,9\" ProMotion 120 Hz, čip A20 Pro (2 nm), trojitý 48 Mpx fotoaparát s variabilní clonou, modem Apple C2, odolnost IP68", "storages": [{"s": "256 GB", "p": 29990}, {"s": "512 GB", "p": 34690}, {"s": "1 TB", "p": 44190}, {"s": "2 TB", "p": 58390}], "colors": {"Černá": "iphone-18-pro-max-cerna.jpg", "Stříbrná": "iphone-18-pro-max-stribrna.jpg", "Burgundsky červená": "iphone-18-pro-max-burgundska.jpg", "Ledovcově modrá": "iphone-18-pro-max-modra.jpg"}}, {"slug": "iphone-18-pro", "name": "iPhone 18 Pro", "specs": "6,3\" ProMotion 120 Hz, čip A20 Pro (2 nm), trojitý 48 Mpx fotoaparát s variabilní clonou, modem Apple C2, odolnost IP68", "storages": [{"s": "256 GB", "p": 27590}, {"s": "512 GB", "p": 32290}, {"s": "1 TB", "p": 41790}, {"s": "2 TB", "p": 55990}], "colors": {"Černá": "iphone-18-pro-cerna.jpg", "Stříbrná": "iphone-18-pro-stribrna.jpg", "Burgundsky červená": "iphone-18-pro-burgundska.jpg", "Ledovcově modrá": "iphone-18-pro-modra.jpg"}}, {"slug": "iphone-17-pro-max", "name": "iPhone 17 Pro Max", "specs": "6,9\" ProMotion 120 Hz, čip A19 Pro, 3× 48 Mpx, zoom až 8×, odolnost IP68", "storages": [{"s": "256 GB", "p": 27590}, {"s": "512 GB", "p": 32290}, {"s": "1 TB", "p": 37090}], "colors": {"Kosmická oranžová": "iphone-17-pro-max-oranzova.jpg", "Tmavě modrá": "iphone-17-pro-max-modra.jpg", "Stříbrná": "iphone-17-pro-stribrna.jpg"}}, {"slug": "iphone-17-pro", "name": "iPhone 17 Pro", "specs": "6,3\" ProMotion 120 Hz, čip A19 Pro, 3× 48 Mpx, zoom až 8×, odolnost IP68", "storages": [{"s": "256 GB", "p": 23690}, {"s": "512 GB", "p": 28390}, {"s": "1 TB", "p": 33090}], "colors": {"Kosmická oranžová": "iphone-17-pro-oranzova.jpg", "Tmavě modrá": "iphone-17-pro-max-modra.jpg", "Stříbrná": "iphone-17-pro-stribrna.jpg"}}, {"slug": "iphone-air", "name": "iPhone Air", "specs": "6,5\" 120 Hz, čip A19 Pro, nejtenčí iPhone, 48 Mpx, odolnost IP68", "storages": [{"s": "256 GB", "p": 17690}, {"s": "512 GB", "p": 22490}, {"s": "1 TB", "p": 27190}], "colors": {"Bílá jako oblak": "iphone-air-bila.jpg", "Nebesky modrá": "iphone-air-modra.jpg", "Světle zlatá": "iphone-air-zlata.jpg", "Vesmírně černá": "iphone-air-cerna.jpg"}}, {"slug": "iphone-17", "name": "iPhone 17", "specs": "6,3\" 120 Hz, čip A19, duální 48 Mpx, odolnost IP68", "storages": [{"s": "256 GB", "p": 20490}, {"s": "512 GB", "p": 22890}], "colors": {"Bílá": "iphone-17-bila.jpg", "Černá": "iphone-17-cerna.jpg", "Levandulová": "iphone-17-levandulova.jpg", "Mlžně modrá": "iphone-17-mlhove-modra.jpg", "Šalvějová": "iphone-17-salvejova.jpg"}}, {"slug": "iphone-16", "name": "iPhone 16", "specs": "6,1\" OLED, čip A18, 48 Mpx Fusion, odolnost IP68", "storages": [{"s": "128 GB", "p": 15790}, {"s": "256 GB", "p": 17690}, {"s": "512 GB", "p": 22490}], "colors": {"Černá": "iphone-16-cerna.jpg", "Bílá": "iphone-16-bila.jpg", "Růžová": "iphone-16-ruzova.jpg", "Modrozelená": "iphone-16-modrozelena.jpg", "Ultramarínová": "iphone-16-ultramarinova.jpg"}}];
+  const IMG = 'https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/ccr-18986849-x4mo4k/iphone-shop/assets/img/products/';
+  const SHOP = 'http://ads-site.byethost7.com/iphone/product.php?p=';
+  const KEY = 'fxBazosKontakt';
+  const fmt = n => n.toLocaleString('cs-CZ').replace(/\u00a0/g, ' ');
+
+  // formulář inzerátu poznáme podle pole pro nadpis + textarea
+  const pick = (sel, re) => [...document.querySelectorAll(sel)].find(el => re.test((el.name || '') + ' ' + (el.id || '')) && el.type !== 'hidden');
+  const f = () => ({
+    title: pick('input', /nadpis|title/i),
+    text: pick('textarea', /popis|text/i) || document.querySelector('textarea'),
+    price: pick('input', /^cena$|cena\b|price/i),
+    psc: pick('input', /lokalita|psc|zip/i),
+    name: pick('input', /jmeno|name/i),
+    phone: pick('input', /telefon|phone/i),
+    email: pick('input', /mail/i),
+    file: document.querySelector('input[type=file]'),
+    cat: pick('select', /categ|rubrik|kategor/i),
+  });
+  if (!f().title || !f().text) return;
+
+  function set(el, v) {
+    if (!el || v == null || v === '') return false;
+    const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : el.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
+    el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  }
+  function adText(m, color) {
+    return [
+      'Prodám nový, nerozbalený ' + m.name + ' s českou zárukou 24 měsíců a dokladem o koupi.', '',
+      'Parametry: ' + m.specs + '.',
+      'Barvy skladem: ' + Object.keys(m.colors).join(', ') + ' (na fotce ' + color.toLowerCase() + ').', '',
+      'Ceny podle kapacity:', ...m.storages.map(s => '- ' + s.s + ': ' + fmt(s.p) + ' Kč'), '',
+      'Osobní předání nebo odeslání (Zásilkovna, PPL).',
+      'Všechny kapacity a barvy: ' + SHOP + m.slug,
+    ].join('\n');
+  }
+
+  // ---------- panel ----------
+  const box = document.createElement('div');
+  box.id = 'fx-bazos';
+  box.innerHTML = `
+    <style>
+      #fx-bazos{position:fixed;right:14px;bottom:14px;z-index:99999;width:300px;background:#141414;color:#eee;font:13px/1.4 system-ui,sans-serif;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:12px 14px}
+      #fx-bazos b{font-size:14px} #fx-bazos label{display:block;margin:7px 0 2px;color:#aaa;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+      #fx-bazos select,#fx-bazos input{width:100%;box-sizing:border-box;padding:6px 7px;border-radius:7px;border:1px solid #333;background:#222;color:#fff;font:inherit}
+      #fx-bazos .row{display:flex;gap:6px} #fx-bazos .row>*{flex:1}
+      #fx-bazos button{margin-top:9px;width:100%;padding:8px;border:0;border-radius:8px;background:#fff;color:#111;font-weight:600;cursor:pointer}
+      #fx-bazos button.sec{background:#2a2a2a;color:#eee} #fx-bazos .msg{margin-top:8px;color:#9fd49f;min-height:1em;font-size:12px}
+      #fx-bazos details{margin-top:6px} #fx-bazos summary{cursor:pointer;color:#aaa}
+      #fx-bazos .x{position:absolute;right:10px;top:8px;background:none;border:0;color:#888;width:auto;margin:0;padding:0;font-size:16px}
+    </style>
+    <button class="x" title="Skrýt">×</button>
+    <b>Fenix Mobile → Bazoš</b>
+    <label>Model</label><select id="fx-m"></select>
+    <div class="row"><div><label>Cena v inzerátu</label><select id="fx-s"></select></div><div><label>Barva na fotce</label><select id="fx-c"></select></div></div>
+    <label><input type="checkbox" id="fx-all" style="width:auto"> přidat fotky všech barev</label>
+    <details><summary>Kontakt (uloží se v prohlížeči)</summary>
+      <label>Jméno</label><input id="fx-name"><label>Telefon</label><input id="fx-phone">
+      <label>E-mail</label><input id="fx-email"><label>PSČ</label><input id="fx-psc">
+    </details>
+    <button id="fx-fill">Vyplnit inzerát</button>
+    <button id="fx-copy" class="sec">Zkopírovat text (záloha)</button>
+    <div class="msg" id="fx-msg"></div>`;
+  document.body.appendChild(box);
+  const $ = id => box.querySelector('#' + id), msg = t => ($('fx-msg').textContent = t);
+  box.querySelector('.x').onclick = () => box.remove();
+
+  DATA.forEach((m, i) => $('fx-m').add(new Option(m.name + ' – od ' + fmt(Math.min(...m.storages.map(s => s.p))) + ' Kč', i)));
+  const cur = () => DATA[$('fx-m').value];
+  function fillSelects() {
+    const m = cur();
+    $('fx-s').innerHTML = ''; m.storages.forEach((s, i) => $('fx-s').add(new Option(s.s + ' – ' + fmt(s.p) + ' Kč', i)));
+    $('fx-c').innerHTML = ''; Object.keys(m.colors).forEach(c => $('fx-c').add(new Option(c, c)));
+  }
+  $('fx-m').onchange = fillSelects; fillSelects();
+
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  ['name', 'phone', 'email', 'psc'].forEach(k => { $('fx-' + k).value = saved[k] || ''; $('fx-' + k).onchange = save; });
+  function save() { const o = {}; ['name', 'phone', 'email', 'psc'].forEach(k => (o[k] = $('fx-' + k).value.trim())); localStorage.setItem(KEY, JSON.stringify(o)); return o; }
+
+  async function addPhotos(m, color, all) {
+    const input = f().file; if (!input) return 'pole pro fotky nenalezeno – nahrajte je ručně';
+    const names = all ? [m.colors[color], ...Object.values(m.colors).filter(x => x !== m.colors[color])] : [m.colors[color]];
+    const dt = new DataTransfer();
+    for (const n of [...new Set(names)]) {
+      const r = await fetch(IMG + n); if (!r.ok) continue;
+      dt.items.add(new File([await r.blob()], n, { type: 'image/jpeg' }));
+    }
+    if (!input.multiple && dt.files.length > 1) { const one = new DataTransfer(); one.items.add(dt.files[0]); input.files = one.files; }
+    else input.files = dt.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    return 'přidané fotky: ' + input.files.length;
+  }
+
+  $('fx-fill').onclick = async () => {
+    const m = cur(), s = m.storages[$('fx-s').value], color = $('fx-c').value, k = save(), F = f(), miss = [];
+    if (F.cat && ![...F.cat.options].some(o => o.selected && /apple/i.test(o.text))) {
+      const o = [...F.cat.options].find(o => /apple/i.test(o.text)); if (o) set(F.cat, o.value);
+    }
+    set(F.title, m.name + ' ' + s.s + ' – nový, nerozbalený, záruka 24 m') || miss.push('nadpis');
+    set(F.text, adText(m, color)) || miss.push('text');
+    set(F.price, String(s.p)) || miss.push('cena');
+    if (k.psc) set(F.psc, k.psc) || miss.push('PSČ');
+    if (k.name) set(F.name, k.name) || miss.push('jméno');
+    if (k.phone) set(F.phone, k.phone) || miss.push('telefon');
+    if (k.email) set(F.email, k.email) || miss.push('e-mail');
+    msg('Vyplňuji… stahuji fotky');
+    let ph = ''; try { ph = await addPhotos(m, color, $('fx-all').checked); } catch (e) { ph = 'fotky se nepodařilo stáhnout'; }
+    msg('Hotovo: ' + ph + (miss.length ? '. Ručně doplňte: ' + miss.join(', ') : '') + '. Zkontrolujte, zadejte heslo a odešlete.');
+  };
+  $('fx-copy').onclick = async () => {
+    const m = cur(), s = m.storages[$('fx-s').value];
+    await navigator.clipboard.writeText(m.name + ' ' + s.s + ' – nový, nerozbalený, záruka 24 m\n\n' + adText(m, $('fx-c').value));
+    msg('Nadpis a text jsou ve schránce.');
+  };
+})();
