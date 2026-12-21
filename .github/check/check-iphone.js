@@ -6,7 +6,7 @@ const fs = require('fs');
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1360, height: 900 } });
   const base = process.env.SITE; let bad = 0; const brokenAll = new Set();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  const pages = ['/', '/?kat=prislusenstvi', '/product.php?p=iphone-17-pro-max', '/product.php?p=iphone-17-pro', '/product.php?p=iphone-air',
+  const pages = ['/', '/?kat=prislusenstvi', '/product.php?p=iphone-18-pro-max', '/product.php?p=iphone-18-pro', '/product.php?p=iphone-17-pro-max', '/product.php?p=iphone-17-pro', '/product.php?p=iphone-air',
     '/product.php?p=iphone-17', '/product.php?p=iphone-16', '/product.php?p=apple-silikonovy-kryt-magsafe-17', '/cart.php', '/info.php', '/admin/login.php'];
   for (const path of pages) {
     try {

@@ -37,3 +37,8 @@ Produkt bez záznamu tam (příslušenství, nový model z adminu) používá po
 ## Použité iPhony (2026-12-18)
 Kategorie `used` (15 kusů z Aukra), data v `install_used.sql` (migrace v3), texty v `update_used_v4.sql` (migrace v4).
 Cena varianty = původní cena; zákazník platí o `used_discount` % méně (config, nyní 30 %, platí i po Vánocích). Ostatní zboží má vánoční `sale`.
+
+## Ceny proti Alze, iPhone 18 (2026-12-21)
+Migrace v5 = `update_v5.sql`: všechny nové zboží o ≥ 21 % levněji než Alza.cz (telefony zaokrouhleno dolů na …90, příslušenství na …9),
+nové produkty `iphone-18-pro-max` (featured) a `iphone-18-pro` (256 GB – 2 TB, 4 barvy, fotky z Datartu + výřezy .webp).
+Základní iPhone 18 zatím není v prodeji (čeká se jaro 2027). Použité kusy (bazar) se nemění. Alza blokuje roboty – ceny zjištěny přes vyhledávání.

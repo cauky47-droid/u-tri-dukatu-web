@@ -294,3 +294,4 @@ UPDATE products SET image = (SELECT v.image FROM variants v WHERE v.product_id =
 INSERT INTO admin_users (username, pass_hash) VALUES ('admin', '$2y$10$1qma1o78fjFM45Z/vd5jce2R7VHkRfBKzzfRE93KujQk7oXxGO/jy');
 
 -- Použité iPhony (pro MySQL spusťte i obsah install_used.sql)
+-- Ceny podle Alzy (−21 %) a iPhone 18 Pro / Pro Max: pro MySQL spusťte nakonec update_v5.sql

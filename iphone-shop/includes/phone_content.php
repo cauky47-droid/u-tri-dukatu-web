@@ -15,7 +15,58 @@ $pro = [
     ],
 ];
 
+$pro18 = [
+    'features' => [
+        ['camera', 'Variabilní clona', 'Hlavní 48Mpx fotoaparát Fusion poprvé u iPhonu mění clonu zhruba od f/1,5 do f/4. Víc světla v noci, větší hloubka ostrosti u skupinových fotek a krajin, clonu lze nastavit i ručně.'],
+        ['chip', 'A20 Pro, 2 nm', 'První iPhone s čipem vyrobeným 2nm procesem: 6jádrové CPU, 7jádrové GPU a dvojitý Neural Engine pro Apple Intelligence. Vyšší výkon při nižší spotřebě.'],
+        ['display', 'Menší Dynamic Island', 'Výřez v displeji je výrazně užší, takže z plochy Super Retina XDR vidíte víc. ProMotion až 120 Hz a Always-On zůstávají.'],
+        ['wifi', 'Modem Apple C2', 'Vlastní 5G modem Apple s nižší spotřebou a stabilnějším signálem, k tomu Wi-Fi 7 a Bluetooth 6 přes čip N1.'],
+        ['zoom', 'Tři 48Mpx fotoaparáty', 'Hlavní, ultraširokoúhlý i periskopový teleobjektiv mají 48 Mpx. Přední 18Mpx Center Stage kamera sama přizpůsobí záběr.'],
+        ['battery', 'Delší výdrž', 'Úspornější čip i modem prodlužují výdrž proti generaci 17. Rychlé nabíjení přes USB-C, MagSafe a Qi2.'],
+    ],
+];
+
 return [
+
+'iphone-18-pro-max' => [
+    'intro' => [
+        'iPhone 18 Pro Max je nejnovější a nejvybavenější iPhone. Velký 6,9" displej ProMotion má menší Dynamic Island, uvnitř pracuje první 2nm čip A20 Pro a vlastní modem Apple C2.',
+        'Největší novinkou je hlavní fotoaparát s variabilní clonou, který se přizpůsobí světlu i scéně jako foťák s výměnnými objektivy. Doplňují ho 48Mpx ultraširokoúhlý a periskopový teleobjektiv.',
+        'Pro ty, kdo chtějí to nejlepší, co Apple v roce 2026 nabízí, největší displej a nejdelší výdrž. K dispozici až s 2 TB úložiště.',
+    ],
+    'keyfacts' => [['6,9"', 'ProMotion 120 Hz'], ['A20 Pro', '2 nm'], ['f/1,5–4', 'variabilní clona'], ['3× 48 Mpx', 'periskopový zoom'], ['až 2 TB', 'úložiště']],
+    'features' => $pro18['features'],
+    'specs' => [
+        'Displej' => [['Úhlopříčka', '6,9" Super Retina XDR (OLED), 2868 × 1320 px, 460 ppi'], ['Obnovovací frekvence', 'ProMotion, až 120 Hz, Always-On'], ['Dynamic Island', 'Ano, menší výřez']],
+        'Čip a výkon' => [['Čip', 'A20 Pro (2 nm), 6jádrové CPU, 7jádrové GPU'], ['Neural Engine', 'dvojitý 16jádrový'], ['Apple Intelligence', 'Ano']],
+        'Fotoaparáty' => [['Hlavní', '48 Mpx Fusion, variabilní clona'], ['Ultraširokoúhlý', '48 Mpx Fusion, makro'], ['Teleobjektiv', '48 Mpx, periskop'], ['Přední', '18 Mpx Center Stage, ƒ/1,9']],
+        'Baterie a nabíjení' => [['Nabíjení', 'USB-C, rychlé nabíjení'], ['Bezdrátové', 'MagSafe a Qi2']],
+        'Konektivita' => [['Síť', '5G, modem Apple C2, eSIM'], ['Bezdrát', 'Wi-Fi 7, Bluetooth 6, Thread (čip N1)'], ['Konektor', 'USB-C'], ['Další', 'NFC, Apple Pay, Ultra Wideband, satelitní SOS']],
+        'Tělo a odolnost' => [['Odolnost', 'IP68 (voda a prach)'], ['Systém', 'iOS 27']],
+        'Úložiště a barvy' => [['Úložiště', '256 GB, 512 GB, 1 TB, 2 TB'], ['Barvy', 'Černá, Stříbrná, Burgundsky červená, Ledovcově modrá']],
+    ],
+    'compare' => ['Displej' => '6,9" OLED, 120 Hz', 'Čip' => 'A20 Pro', 'Fotoaparát' => '3× 48 Mpx, variabilní clona', 'Odolnost' => 'IP68'],
+],
+
+'iphone-18-pro' => [
+    'intro' => [
+        'iPhone 18 Pro má stejný čip A20 Pro, modem C2 a fotoaparáty s variabilní clonou jako Pro Max, ale v kompaktním 6,3" těle do jedné ruky.',
+        'Menší Dynamic Island dává víc prostoru obsahu, 2nm čip je rychlejší a úspornější a hlavní 48Mpx fotoaparát sám mění clonu podle světla a scény.',
+        'Pro fotografy a tvůrce, kteří chtějí nejnovější technologie bez velkého telefonu v kapse.',
+    ],
+    'keyfacts' => [['6,3"', 'ProMotion 120 Hz'], ['A20 Pro', '2 nm'], ['f/1,5–4', 'variabilní clona'], ['3× 48 Mpx', 'periskopový zoom'], ['IP68', 'voda a prach']],
+    'features' => $pro18['features'],
+    'specs' => [
+        'Displej' => [['Úhlopříčka', '6,3" Super Retina XDR (OLED)'], ['Obnovovací frekvence', 'ProMotion, až 120 Hz, Always-On'], ['Dynamic Island', 'Ano, menší výřez']],
+        'Čip a výkon' => [['Čip', 'A20 Pro (2 nm), 6jádrové CPU, 7jádrové GPU'], ['Neural Engine', 'dvojitý 16jádrový'], ['Apple Intelligence', 'Ano']],
+        'Fotoaparáty' => [['Hlavní', '48 Mpx Fusion, variabilní clona'], ['Ultraširokoúhlý', '48 Mpx Fusion, makro'], ['Teleobjektiv', '48 Mpx, periskop'], ['Přední', '18 Mpx Center Stage, ƒ/1,9']],
+        'Baterie a nabíjení' => [['Nabíjení', 'USB-C, rychlé nabíjení'], ['Bezdrátové', 'MagSafe a Qi2']],
+        'Konektivita' => [['Síť', '5G, modem Apple C2, eSIM'], ['Bezdrát', 'Wi-Fi 7, Bluetooth 6, Thread (čip N1)'], ['Konektor', 'USB-C'], ['Další', 'NFC, Apple Pay, Ultra Wideband, satelitní SOS']],
+        'Tělo a odolnost' => [['Odolnost', 'IP68 (voda a prach)'], ['Systém', 'iOS 27']],
+        'Úložiště a barvy' => [['Úložiště', '256 GB, 512 GB, 1 TB, 2 TB'], ['Barvy', 'Černá, Stříbrná, Burgundsky červená, Ledovcově modrá']],
+    ],
+    'compare' => ['Displej' => '6,3" OLED, 120 Hz', 'Čip' => 'A20 Pro', 'Fotoaparát' => '3× 48 Mpx, variabilní clona', 'Odolnost' => 'IP68'],
+],
 
 'iphone-17-pro-max' => [
     'intro' => [
