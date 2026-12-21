@@ -12,7 +12,7 @@ return [
     'db_pass'   => 'HESLO_K_DATABAZI',
 
     'site_name'  => 'Fenix Mobile',
-    'site_email' => 'obchod@example.com',   // odesílatel a příjemce upozornění na nové objednávky
+    'site_email' => 'fenixshop@iphone.cz',   // odesílatel a příjemce upozornění na nové objednávky
     'site_phone' => '',                   // na webu se nezobrazuje
     'company'    => 'NoCo, s.r.o., IČO 28130405, DIČ CZ28130405, Masarykovo náměstí 106, 377 01 Jindřichův Hradec, zapsaná v OR vedeném KS v Českých Budějovicích, oddíl C, vložka 19043',
 
