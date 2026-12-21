@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bazos vyplnovac Fenix Mobile
 // @namespace    fenix-bazos
-// @version      1.2
+// @version      1.3
 // @description  Vyplni inzerat na Bazosi. Odeslani a SMS potvrzuje uzivatel.
 // @match        https://*.bazos.cz/*
 // @grant        none
@@ -11,7 +11,7 @@
 // Jen vyplní formulář. Odeslat, opsat kontrolní kód a SMS kód musíte vy – nic se neodesílá samo.
 (function () {
   'use strict';
-  const DATA = [{"slug": "iphone-18-pro-max", "name": "iPhone 18 Pro Max", "specs": "6,9\" ProMotion 120 Hz, čip A20 Pro (2 nm), trojitý 48 Mpx fotoaparát s variabilní clonou, modem Apple C2, odolnost IP68", "storages": [{"s": "256 GB", "p": 29990}, {"s": "512 GB", "p": 34690}, {"s": "1 TB", "p": 44190}, {"s": "2 TB", "p": 58390}], "colors": {"Černá": "iphone-18-pro-max-cerna.jpg", "Stříbrná": "iphone-18-pro-max-stribrna.jpg", "Burgundsky červená": "iphone-18-pro-max-burgundska.jpg", "Ledovcově modrá": "iphone-18-pro-max-modra.jpg"}}, {"slug": "iphone-18-pro", "name": "iPhone 18 Pro", "specs": "6,3\" ProMotion 120 Hz, čip A20 Pro (2 nm), trojitý 48 Mpx fotoaparát s variabilní clonou, modem Apple C2, odolnost IP68", "storages": [{"s": "256 GB", "p": 27590}, {"s": "512 GB", "p": 32290}, {"s": "1 TB", "p": 41790}, {"s": "2 TB", "p": 55990}], "colors": {"Černá": "iphone-18-pro-cerna.jpg", "Stříbrná": "iphone-18-pro-stribrna.jpg", "Burgundsky červená": "iphone-18-pro-burgundska.jpg", "Ledovcově modrá": "iphone-18-pro-modra.jpg"}}, {"slug": "iphone-17-pro-max", "name": "iPhone 17 Pro Max", "specs": "6,9\" ProMotion 120 Hz, čip A19 Pro, 3× 48 Mpx, zoom až 8×, odolnost IP68", "storages": [{"s": "256 GB", "p": 27590}, {"s": "512 GB", "p": 32290}, {"s": "1 TB", "p": 37090}], "colors": {"Kosmická oranžová": "iphone-17-pro-max-oranzova.jpg", "Tmavě modrá": "iphone-17-pro-max-modra.jpg", "Stříbrná": "iphone-17-pro-stribrna.jpg"}}, {"slug": "iphone-17-pro", "name": "iPhone 17 Pro", "specs": "6,3\" ProMotion 120 Hz, čip A19 Pro, 3× 48 Mpx, zoom až 8×, odolnost IP68", "storages": [{"s": "256 GB", "p": 23690}, {"s": "512 GB", "p": 28390}, {"s": "1 TB", "p": 33090}], "colors": {"Kosmická oranžová": "iphone-17-pro-oranzova.jpg", "Tmavě modrá": "iphone-17-pro-max-modra.jpg", "Stříbrná": "iphone-17-pro-stribrna.jpg"}}, {"slug": "iphone-air", "name": "iPhone Air", "specs": "6,5\" 120 Hz, čip A19 Pro, nejtenčí iPhone, 48 Mpx, odolnost IP68", "storages": [{"s": "256 GB", "p": 17690}, {"s": "512 GB", "p": 22490}, {"s": "1 TB", "p": 27190}], "colors": {"Bílá jako oblak": "iphone-air-bila.jpg", "Nebesky modrá": "iphone-air-modra.jpg", "Světle zlatá": "iphone-air-zlata.jpg", "Vesmírně černá": "iphone-air-cerna.jpg"}}, {"slug": "iphone-17", "name": "iPhone 17", "specs": "6,3\" 120 Hz, čip A19, duální 48 Mpx, odolnost IP68", "storages": [{"s": "256 GB", "p": 20490}, {"s": "512 GB", "p": 22890}], "colors": {"Bílá": "iphone-17-bila.jpg", "Černá": "iphone-17-cerna.jpg", "Levandulová": "iphone-17-levandulova.jpg", "Mlžně modrá": "iphone-17-mlhove-modra.jpg", "Šalvějová": "iphone-17-salvejova.jpg"}}, {"slug": "iphone-16", "name": "iPhone 16", "specs": "6,1\" OLED, čip A18, 48 Mpx Fusion, odolnost IP68", "storages": [{"s": "128 GB", "p": 15790}, {"s": "256 GB", "p": 17690}, {"s": "512 GB", "p": 22490}], "colors": {"Černá": "iphone-16-cerna.jpg", "Bílá": "iphone-16-bila.jpg", "Růžová": "iphone-16-ruzova.jpg", "Modrozelená": "iphone-16-modrozelena.jpg", "Ultramarínová": "iphone-16-ultramarinova.jpg"}}];
+  const DATA = [{"slug": "iphone-18-pro-max", "name": "iPhone 18 Pro Max", "specs": ["Displej 6,9\" Super Retina XDR, ProMotion 120 Hz, Always-On", "Čip A20 Pro (2 nm) s Apple Intelligence", "Tři 48 Mpx fotoaparáty, hlavní s variabilní clonou", "Periskopový teleobjektiv, menší Dynamic Island", "5G modem Apple C2, Wi-Fi 7, USB-C, MagSafe", "Odolnost IP68"], "storages": [{"s": "256 GB", "p": 29990}, {"s": "512 GB", "p": 34690}, {"s": "1 TB", "p": 44190}, {"s": "2 TB", "p": 58390}], "colors": {"Černá": "iphone-18-pro-max-cerna.jpg", "Stříbrná": "iphone-18-pro-max-stribrna.jpg", "Burgundsky červená": "iphone-18-pro-max-burgundska.jpg", "Ledovcově modrá": "iphone-18-pro-max-modra.jpg"}}, {"slug": "iphone-18-pro", "name": "iPhone 18 Pro", "specs": ["Displej 6,3\" Super Retina XDR, ProMotion 120 Hz, Always-On", "Čip A20 Pro (2 nm) s Apple Intelligence", "Tři 48 Mpx fotoaparáty, hlavní s variabilní clonou", "Periskopový teleobjektiv, menší Dynamic Island", "5G modem Apple C2, Wi-Fi 7, USB-C, MagSafe", "Odolnost IP68"], "storages": [{"s": "256 GB", "p": 27590}, {"s": "512 GB", "p": 32290}, {"s": "1 TB", "p": 41790}, {"s": "2 TB", "p": 55990}], "colors": {"Černá": "iphone-18-pro-cerna.jpg", "Stříbrná": "iphone-18-pro-stribrna.jpg", "Burgundsky červená": "iphone-18-pro-burgundska.jpg", "Ledovcově modrá": "iphone-18-pro-modra.jpg"}}, {"slug": "iphone-17-pro-max", "name": "iPhone 17 Pro Max", "specs": ["Displej 6,9\" Super Retina XDR, ProMotion 120 Hz, Always-On", "Čip A19 Pro s parním chlazením", "Tři 48 Mpx fotoaparáty, zoom až 8× v optické kvalitě", "Výdrž až 37 h přehrávání videa", "5G, Wi-Fi 7, USB-C, MagSafe", "Odolnost IP68"], "storages": [{"s": "256 GB", "p": 27590}, {"s": "512 GB", "p": 32290}, {"s": "1 TB", "p": 37090}], "colors": {"Kosmická oranžová": "iphone-17-pro-max-oranzova.jpg", "Tmavě modrá": "iphone-17-pro-max-modra.jpg", "Stříbrná": "iphone-17-pro-stribrna.jpg"}}, {"slug": "iphone-17-pro", "name": "iPhone 17 Pro", "specs": ["Displej 6,3\" Super Retina XDR, ProMotion 120 Hz, Always-On", "Čip A19 Pro s parním chlazením", "Tři 48 Mpx fotoaparáty, zoom až 8× v optické kvalitě", "Výdrž až 31 h přehrávání videa", "5G, Wi-Fi 7, USB-C, MagSafe", "Odolnost IP68"], "storages": [{"s": "256 GB", "p": 23690}, {"s": "512 GB", "p": 28390}, {"s": "1 TB", "p": 33090}], "colors": {"Kosmická oranžová": "iphone-17-pro-oranzova.jpg", "Tmavě modrá": "iphone-17-pro-max-modra.jpg", "Stříbrná": "iphone-17-pro-stribrna.jpg"}}, {"slug": "iphone-air", "name": "iPhone Air", "specs": ["Nejtenčí a nejlehčí iPhone", "Displej 6,5\" Super Retina XDR, ProMotion 120 Hz", "Čip A19 Pro s Apple Intelligence", "48 Mpx fotoaparát Fusion", "5G (eSIM), Wi-Fi 7, USB-C, MagSafe", "Odolnost IP68"], "storages": [{"s": "256 GB", "p": 17690}, {"s": "512 GB", "p": 22490}, {"s": "1 TB", "p": 27190}], "colors": {"Bílá jako oblak": "iphone-air-bila.jpg", "Nebesky modrá": "iphone-air-modra.jpg", "Světle zlatá": "iphone-air-zlata.jpg", "Vesmírně černá": "iphone-air-cerna.jpg"}}, {"slug": "iphone-17", "name": "iPhone 17", "specs": ["Displej 6,3\" Super Retina XDR, ProMotion 120 Hz", "Čip A19 s Apple Intelligence", "Dva 48 Mpx fotoaparáty Fusion", "Přední 18 Mpx Center Stage kamera", "5G, Wi-Fi 7, USB-C, MagSafe", "Odolnost IP68"], "storages": [{"s": "256 GB", "p": 20490}, {"s": "512 GB", "p": 22890}], "colors": {"Bílá": "iphone-17-bila.jpg", "Černá": "iphone-17-cerna.jpg", "Levandulová": "iphone-17-levandulova.jpg", "Mlžně modrá": "iphone-17-mlhove-modra.jpg", "Šalvějová": "iphone-17-salvejova.jpg"}}, {"slug": "iphone-16", "name": "iPhone 16", "specs": ["Displej 6,1\" Super Retina XDR OLED", "Čip A18 s Apple Intelligence", "48 Mpx fotoaparát Fusion, 2× zoom v optické kvalitě", "Tlačítko Ovládání fotoaparátu a tlačítko Akce", "5G, Wi-Fi 7, USB-C, MagSafe", "Odolnost IP68"], "storages": [{"s": "128 GB", "p": 15790}, {"s": "256 GB", "p": 17690}, {"s": "512 GB", "p": 22490}], "colors": {"Černá": "iphone-16-cerna.jpg", "Bílá": "iphone-16-bila.jpg", "Růžová": "iphone-16-ruzova.jpg", "Modrozelená": "iphone-16-modrozelena.jpg", "Ultramarínová": "iphone-16-ultramarinova.jpg"}}];
   const IMG = 'https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/ccr-18986849-x4mo4k/iphone-shop/assets/img/products/';
   const SHOP = 'http://ads-site.byethost7.com/iphone/product.php?p=';
   const KEY = 'fxBazosKontakt';
@@ -39,15 +39,30 @@
     el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
     return true;
   }
+  function adTitle(m, s) { return m.name + ' ' + s.s + ' – NOVÝ, záruka 24 měsíců'; }
   function adText(m, color) {
-    return [
-      'Prodám nový, nerozbalený ' + m.name + ' s českou zárukou 24 měsíců a dokladem o koupi.', '',
-      'Parametry: ' + m.specs + '.',
-      'Barvy skladem: ' + Object.keys(m.colors).join(', ') + ' (na fotce ' + color.toLowerCase() + ').', '',
-      'Ceny podle kapacity:', ...m.storages.map(s => '- ' + s.s + ': ' + fmt(s.p) + ' Kč'), '',
-      'Osobní předání nebo odeslání (Zásilkovna, PPL).',
-      'Všechny kapacity a barvy: ' + SHOP + m.slug,
-    ].join('\n');
+    const L = [];
+    L.push(m.name + ' – nový, nerozbalený kus v originálním balení');
+    L.push('✔ záruka 24 měsíců  ✔ doklad o koupi  ✔ česká distribuce');
+    L.push('', '━━━━━━━━━━━━━━━━━━━━', '', 'CO UMÍ');
+    m.specs.forEach(x => L.push('• ' + x));
+    L.push('', 'BARVY', Object.keys(m.colors).join(' · ') + '   (na fotce ' + color.toLowerCase() + ')');
+    L.push('', 'CENY PODLE KAPACITY');
+    m.storages.forEach(s => L.push('• ' + s.s + ' – ' + fmt(s.p) + ' Kč'));
+    L.push('', '━━━━━━━━━━━━━━━━━━━━', '');
+    L.push('K dispozici na e-shopu Fenix Mobile do vyprodání zásob.');
+    L.push('Objednávka, všechny barvy a kapacity:');
+    L.push(SHOP + m.slug);
+    return L.join('\n');
+  }
+
+  // rubrika Apple: projde všechny výběry (sekce i rubrika), vybere Mobily a pak Apple
+  async function setCategory() {
+    const sels = () => [...document.querySelectorAll('select')].filter(el => !el.closest('#fx-bazos'));
+    const choose = (re) => { for (const el of sels()) { const o = [...el.options].find(o => re.test(o.text.trim())); if (o) { if (el.value !== o.value) set(el, o.value); return true; } } return false; };
+    choose(/^mobil/i);
+    for (let i = 0; i < 10; i++) { if (choose(/^apple\b/i)) return true; await new Promise(r => setTimeout(r, 300)); }
+    return false;
   }
 
   // ---------- panel ----------
@@ -111,11 +126,9 @@
 
   $('fx-fill').onclick = async () => {
     const m = cur(), s = m.storages[$('fx-s').value], color = $('fx-c').value, k = save(), F = f(), miss = [];
-    if (F.cat && ![...F.cat.options].some(o => o.selected && /apple/i.test(o.text))) {
-      const o = [...F.cat.options].find(o => /apple/i.test(o.text)); if (o) set(F.cat, o.value);
-    }
-    set(F.title, m.name + ' ' + s.s + ' – nový, nerozbalený, záruka 24 m') || miss.push('nadpis');
-    set(F.text, adText(m, color)) || miss.push('text');
+    (await setCategory()) || miss.push('rubrika Apple');
+    set(f().title, adTitle(m, s)) || miss.push('nadpis');
+    set(f().text, adText(m, color)) || miss.push('text');
     set(F.price, String(s.p)) || miss.push('cena');
     if (k.psc) set(F.psc, k.psc) || miss.push('PSČ');
     if (k.name) set(F.name, k.name) || miss.push('jméno');
@@ -127,7 +140,7 @@
   };
   $('fx-copy').onclick = async () => {
     const m = cur(), s = m.storages[$('fx-s').value];
-    await navigator.clipboard.writeText(m.name + ' ' + s.s + ' – nový, nerozbalený, záruka 24 m\n\n' + adText(m, $('fx-c').value));
+    await navigator.clipboard.writeText(adTitle(m, s) + '\n\n' + adText(m, $('fx-c').value));
     msg('Nadpis a text jsou ve schránce.');
   };
 })();
