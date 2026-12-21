@@ -220,6 +220,11 @@ function migrate(PDO $pdo): void {
     import_extra_products($pdo, 0, 'extra_products5.json');
     $pdo->prepare('UPDATE products SET badge=? WHERE slug=?')->execute(['Rezervováno', 'kavkazska-saska-guzunov-s-rohovou-rukojeti-a-pochvou-carske-rusko-kolem-1900']);
   }
+  if ($ver < 31) { // v31: šaška Guzunov znovu normálně k nákupu, „Rezervováno“ jen v názvu
+    $slug = 'kavkazska-saska-guzunov-s-rohovou-rukojeti-a-pochvou-carske-rusko-kolem-1900';
+    $name = (string)$pdo->query('SELECT name FROM products WHERE slug=' . $pdo->quote($slug))->fetchColumn();
+    if ($name !== '') $pdo->prepare('UPDATE products SET badge=?, name=? WHERE slug=?')->execute(['', strpos($name, 'REZERVOVÁNO') === false ? $name . ' · REZERVOVÁNO' : $name, $slug]);
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }
