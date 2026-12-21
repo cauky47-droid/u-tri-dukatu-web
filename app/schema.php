@@ -225,6 +225,14 @@ function migrate(PDO $pdo): void {
     $name = (string)$pdo->query('SELECT name FROM products WHERE slug=' . $pdo->quote($slug))->fetchColumn();
     if ($name !== '') $pdo->prepare('UPDATE products SET badge=?, name=? WHERE slug=?')->execute(['', strpos($name, 'REZERVOVÁNO') === false ? $name . ' · REZERVOVÁNO' : $name, $slug]);
   }
+  if ($ver < 32) { // v32: šaška Guzunov – lepší fotky (AI zvětšení, neutrální barva oceli)
+    $imgs = []; for ($i = 1; $i <= 12; $i++) $imgs[] = sprintf('ebay-201883931592-x-%02d', $i);
+    $pdo->prepare('UPDATE products SET images=? WHERE slug=?')->execute([json_encode($imgs), 'kavkazska-saska-guzunov-s-rohovou-rukojeti-a-pochvou-carske-rusko-kolem-1900']);
+  }
+  if ($ver < 33) { // v33: nové heslo do administrace (původní neznámé); dá se změnit v Nastavení
+    $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['admin_hash']);
+    $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['admin_hash', '$2y$10$EdA3YrQLADI/5fitul283e.g7rP/CoUfgAKr6RR4Ud.FIGn.zQ7ZK']);
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }

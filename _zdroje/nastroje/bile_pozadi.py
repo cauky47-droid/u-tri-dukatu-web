@@ -4,6 +4,7 @@ Použití:  python bile_pozadi.py <výstupní-prefix> foto1.png foto2.jpg ...
 Výstup:   images/p/<prefix>-01-480.webp, -01-1200.webp, ... (pořadí podle argumentů)
           + _zdroje/nahledy/<prefix>.jpg (kontaktní arch pro kontrolu)
 Maska: existuje-li vedle fotky soubor <jméno>.mask.png (bílá = předmět), použije se místo rembg.
+Volby (proměnné prostředí): SR=<složka s FSRCNN_x2/3/4.pb> AI zvětšení malých zdrojů, Q=kvalita WebP (výchozí 86), NEUTRAL=0..1 neutralizace barevného nádechu předmětu (ocel, roh).
 Závislosti: rembg (model birefnet-general), opencv-python-headless, pillow, numpy.
 """
 import sys, math, os
@@ -35,7 +36,13 @@ def watermark(w, h):
 
 def process(path, sess):
     src = Image.open(path).convert('RGB')
-    if src.width > 1600: src = src.resize((1600, round(src.height * 1600 / src.width)), Image.LANCZOS)
+    orig = src
+    if os.environ.get('SR'):  # malé zdroje (eBay 1200 px): odstranit JPEG artefakty a AI zvětšit (FSRCNN) → výsledek se jen zmenšuje
+        f = 4 if max(src.size) * 3 < 2400 else (3 if max(src.size) * 2 < 2400 else 2)
+        a = cv2.fastNlMeansDenoisingColored(np.array(src), None, 3, 3, 7, 21)
+        sr = cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(os.path.join(os.environ['SR'], f'FSRCNN_x{f}.pb')); sr.setModel('fsrcnn', f)
+        src = Image.fromarray(cv2.cvtColor(sr.upsample(cv2.cvtColor(a, cv2.COLOR_RGB2BGR)), cv2.COLOR_BGR2RGB))
+    elif src.width > 1600: src = src.resize((1600, round(src.height * 1600 / src.width)), Image.LANCZOS)
     if os.environ.get('KEEP'):  # makro detail: ponechat původní záběr i podklad, jen vylepšit
         a = np.array(src, np.float32); cut = np.dstack([a, np.full(a.shape[:2], 255, np.float32)])
     elif os.environ.get('NOCUT'):  # fotka už je na světlém pozadí: jen vybělit podklad a srovnat barvu
@@ -48,7 +55,11 @@ def process(path, sess):
         m = Image.open(os.path.splitext(path)[0] + '.mask.png').convert('L').resize(src.size, Image.LANCZOS)
         cut = np.dstack([np.array(src, np.float32), np.array(m, np.float32)])
     else:
-        cut = np.array(remove(src, session=sess, post_process_mask=True)).astype(np.float32)
+        if orig is not src:  # maska z originálu (model je na něm spolehlivější), zvětšená na rozměr AI zvětšené fotky
+            m = Image.fromarray(np.array(remove(orig, session=sess, post_process_mask=True))[..., 3]).resize(src.size, Image.LANCZOS)
+            cut = np.dstack([np.array(src, np.float32), np.array(m, np.float32)])
+        else:
+            cut = np.array(remove(src, session=sess, post_process_mask=True)).astype(np.float32)
     rgb, al = cut[..., :3], cut[..., 3]
     if os.environ.get('DARK_UNION'):  # doplnit tmavé části (např. kůže) na světlém podkladu, které model vynechal
         g = cv2.cvtColor(np.array(src), cv2.COLOR_RGB2GRAY)
@@ -70,11 +81,16 @@ def process(path, sess):
         rgb = np.where(band[..., None], rgb - 0.85 * proj[..., None] * u, rgb)
     rgb = np.clip(rgb, 0, 255).astype(np.uint8)
     # vylepšení kvality (jemné)
-    x = cv2.fastNlMeansDenoisingColored(rgb, None, 5, 7, 7, 21)
+    x = rgb if os.environ.get('SR') else cv2.fastNlMeansDenoisingColored(rgb, None, 5, 7, 7, 21)
     lab = cv2.cvtColor(x, cv2.COLOR_RGB2LAB).astype(np.float32); L = lab[..., 0]
     sel = al > 128
     if sel.sum() > 500:
         lo, hi = np.percentile(L[sel], (0.3, 99.8)); lab[..., 0] = np.clip((L - lo) / max(hi - lo, 1), 0, 1) ** 0.95 * 255
+    if os.environ.get('NEUTRAL') and sel.sum() > 500:  # ocel/roh: posunout průměrný odstín předmětu k neutrální šedé (bez modrého nádechu)
+        k = float(os.environ['NEUTRAL'])
+        for c_ in (1, 2): lab[..., c_] -= k * (lab[..., c_][sel].mean() - 128)
+        lab[..., 1:] = 128 + (lab[..., 1:] - 128) * 0.85
+    lab = np.clip(lab, 0, 255)
     x = cv2.cvtColor(lab.astype(np.uint8), cv2.COLOR_LAB2RGB)
     obj = Image.fromarray(x).filter(ImageFilter.UnsharpMask(radius=1.0, percent=35, threshold=4))
     alpha = Image.fromarray(al.astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6)); obj.putalpha(alpha)
@@ -90,6 +106,8 @@ def process(path, sess):
         s = min((W - 2 * mx) / obj.width, (H - 2 * mx) / obj.height)
         obj = obj.resize((round(obj.width * s), round(obj.height * s)), Image.LANCZOS)
         ox, oy = (W - obj.width) // 2, (H - obj.height) // 2 - 10
+    if os.environ.get('SR'):  # doostření až po zmenšení na výslednou velikost
+        a_ = obj.getchannel('A'); obj = obj.convert('RGB').filter(ImageFilter.UnsharpMask(radius=0.9, percent=70, threshold=2)); obj.putalpha(a_)
     sh = Image.new('L', (W, H), 0); sh.paste(obj.getchannel('A'), (ox, oy + 9))
     sh = sh.filter(ImageFilter.GaussianBlur(9)).point(lambda v: int(v * 0.24))
     canvas.paste(Image.new('RGB', (W, H), (60, 52, 44)), (0, 0), sh)
@@ -103,8 +121,9 @@ def main():
     start = int(os.environ.get('START', '1'))  # pro zpracování po jednom souboru (úspora paměti)
     for i, f in enumerate(files, start):
         c = process(f, sess); base = os.path.join(ROOT, 'images', 'p', f'{prefix}-{i:02d}')
-        c.save(base + '-1200.webp', quality=86, method=6)
-        c.resize((480, 360), Image.LANCZOS).save(base + '-480.webp', quality=86, method=6)
+        q = int(os.environ.get('Q', 86))
+        c.save(base + '-1200.webp', quality=q, method=6)
+        c.resize((480, 360), Image.LANCZOS).save(base + '-480.webp', quality=q, method=6)
         outs.append(c.resize((400, 300), Image.LANCZOS)); print(base, flush=True)
     if os.environ.get('START'): return
     cols = 4; rows = math.ceil(len(outs) / cols)
