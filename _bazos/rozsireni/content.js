@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bazos vyplnovac Fenix Mobile
 // @namespace    fenix-bazos
-// @version      1.5
+// @version      1.6
 // @description  Vyplni inzerat na Bazosi. Odeslani a SMS potvrzuje uzivatel.
 // @match        https://*.bazos.cz/*
 // @grant        none
@@ -42,24 +42,30 @@
     el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
     return true;
   }
-  function adTitle(m, s) { return m.name + ' ' + s.s + ' – NOVÝ, záruka 24 měsíců'; }
+  const cheapest = m => m.storages.reduce((a, b) => (b.p < a.p ? b : a));
+  const range = m => m.storages[0].s + (m.storages.length > 1 ? ' – ' + m.storages[m.storages.length - 1].s : '');
+  function adTitle(m) {
+    const t = m.name + ' ' + range(m) + ' | NOVÝ, záruka 24 m';
+    return t.length <= 60 ? t : m.name + ' | NOVÝ, záruka 24 měsíců';
+  }
   function adText(m, color) {
-    const L = [];
-    L.push(m.name + ' – nový, nerozbalený kus v originálním balení');
+    const L = [], url = link(m.slug), lo = cheapest(m);
+    L.push(m.name + ' – nový, nerozbalený, v originálním balení');
     L.push('✔ záruka 24 měsíců  ✔ doklad o koupi  ✔ česká distribuce');
-    L.push('', '━━━━━━━━━━━━━━━━━━━━', '', 'CO UMÍ');
-    m.specs.forEach(x => L.push('• ' + x));
+    L.push('', '➜ Objednávka a detail produktu: ' + url);
+    L.push('', '━━━━━━━━━━━━━━━━━━━━', '');
+    L.push('CENA PODLE PAMĚTI (všechny barvy za stejnou cenu)');
+    m.storages.forEach(s => L.push('▸ ' + s.s + '  →  ' + fmt(s.p) + ' Kč' + (s === lo ? '  (cena v inzerátu)' : '')));
     L.push('', 'BARVY', Object.keys(m.colors).join(' · ') + '   (na fotce ' + color.toLowerCase() + ')');
-    L.push('', 'CENY PODLE KAPACITY');
-    m.storages.forEach(s => L.push('• ' + s.s + ' – ' + fmt(s.p) + ' Kč'));
+    L.push('', 'CO UMÍ');
+    m.specs.forEach(x => L.push('• ' + x));
     L.push('', '━━━━━━━━━━━━━━━━━━━━', '');
     L.push('K dispozici na e-shopu Fenix Mobile do vyprodání zásob.');
-    L.push('Objednávka, všechny barvy a kapacity:');
-    L.push(link(m.slug));
+    L.push('Vyberte paměť a barvu a objednejte zde:');
+    L.push(url);
     return L.join('\n');
   }
 
-  // rubrika Apple: projde všechny výběry (sekce i rubrika), vybere Mobily a pak Apple
   // rubrika Apple jen ve formuláři inzerátu; když už je vybraná, nic se nemění
   function categorySelect() { const fm = FORM(); return fm ? [...fm.querySelectorAll('select')].find(el => [...el.options].some(o => /^apple\b/i.test(o.text.trim()))) : null; }
   function categoryIsApple() { const el = categorySelect(); return !!el && /^apple\b/i.test((el.selectedOptions[0] || {}).text || ''); }
@@ -87,7 +93,7 @@
     <button class="open">📱 Vyplnit inzerát</button><button class="x" title="Sbalit">–</button>
     <b>Fenix Mobile → Bazoš</b>
     <label>Model</label><select id="fx-m"></select>
-    <div class="row"><div><label>Cena v inzerátu</label><select id="fx-s"></select></div><div><label>Barva na fotce</label><select id="fx-c"></select></div></div>
+    <label>Barva na fotce</label><select id="fx-c"></select><div class="msg" id="fx-p" style="color:#ccc"></div>
     <label><input type="checkbox" id="fx-all" style="width:auto"> přidat fotky všech barev</label>
     <details><summary>Kontakt (uloží se v prohlížeči)</summary>
       <label>Jméno</label><input id="fx-name"><label>Telefon</label><input id="fx-phone">
@@ -106,7 +112,7 @@
   const cur = () => DATA[$('fx-m').value];
   function fillSelects() {
     const m = cur();
-    $('fx-s').innerHTML = ''; m.storages.forEach((s, i) => $('fx-s').add(new Option(s.s + ' – ' + fmt(s.p) + ' Kč', i)));
+    $('fx-p').textContent = 'Paměti ' + m.storages.map(s => s.s).join(', ') + ' · cena v inzerátu ' + fmt(cheapest(m).p) + ' Kč';
     $('fx-c').innerHTML = ''; Object.keys(m.colors).forEach(c => $('fx-c').add(new Option(c, c)));
   }
   $('fx-m').onchange = fillSelects; fillSelects();
@@ -131,7 +137,7 @@
 
   const RESUME = 'fxBazosPokracovat';
   async function fill(st) {
-    const m = DATA[st.m], s = m.storages[st.s], color = st.c, k = save(), miss = [];
+    const m = DATA[st.m], s = cheapest(m), color = st.c, k = save(), miss = [];
     if (!categoryIsApple() && st.tried) miss.push('rubrika Apple');
     // rubrika první: kdyby se po její změně stránka znovu načetla, vyplnění po načtení pokračuje samo
     if (!categoryIsApple() && !st.tried) {
@@ -140,7 +146,7 @@
       await new Promise(r => setTimeout(r, 800));
     }
     const F = f();
-    set(F.title, adTitle(m, s)) || miss.push('nadpis');
+    set(F.title, adTitle(m)) || miss.push('nadpis');
     set(F.text, adText(m, color)) || miss.push('text');
     set(F.price, String(s.p)) || miss.push('cena');
     if (k.psc) set(F.psc, k.psc) || miss.push('PSČ');
@@ -152,15 +158,16 @@
     sessionStorage.removeItem(RESUME);
     msg('Hotovo, ' + ph + (miss.length ? '. Ručně doplňte: ' + miss.join(', ') : '') + '. Zkontrolujte, zadejte heslo a odešlete.');
   }
-  $('fx-fill').onclick = () => fill({ m: +$('fx-m').value, s: +$('fx-s').value, c: $('fx-c').value, all: $('fx-all').checked });
+  $('fx-fill').onclick = () => fill({ m: +$('fx-m').value, c: $('fx-c').value, all: $('fx-all').checked });
   // pokračování po znovunačtení stránky (výběr rubriky)
   try {
     const st = JSON.parse(sessionStorage.getItem(RESUME) || 'null');
-    if (st && DATA[st.m]) { sessionStorage.removeItem(RESUME); box.classList.remove('min'); $('fx-m').value = st.m; fillSelects(); $('fx-s').value = st.s; $('fx-c').value = st.c; $('fx-all').checked = !!st.all; fill(st); }
+    if (st && DATA[st.m]) { sessionStorage.removeItem(RESUME); box.classList.remove('min'); $('fx-m').value = st.m; fillSelects(); $('fx-c').value = st.c; $('fx-all').checked = !!st.all; fill(st); }
   } catch (e) { sessionStorage.removeItem(RESUME); }
   $('fx-copy').onclick = async () => {
-    const m = cur(), s = m.storages[$('fx-s').value];
-    await navigator.clipboard.writeText(adTitle(m, s) + '\n\n' + adText(m, $('fx-c').value));
+    const m = cur();
+    await navigator.clipboard.writeText(adTitle(m) + '\n\n' + adText(m, $('fx-c').value));
     msg('Nadpis a text jsou ve schránce.');
   };
+
 })();
