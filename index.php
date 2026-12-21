@@ -189,6 +189,7 @@ switch ($s0) {
       $p = row('SELECT * FROM products WHERE id=? AND active=1', [$id]);
       if (!$p || $p['preorder'] || (int)$p['stock'] < 1) json_out(['ok' => false, 'message' => 'Produkt není skladem.'], 409);
       if ((int)$p['price_czk'] <= 0) json_out(['ok' => false, 'message' => 'Cenu této položky sdělíme na dotaz.'], 409);
+      if (product_state($p)[0] === 'reserved') json_out(['ok' => false, 'message' => 'Položka je rezervovaná.'], 409);
       $key = 'p:' . $id; $had = cart()[$key] ?? 0; $new = min((int)$p['stock'], $had + $qty);
       cart_set($key, $new);
       $limited = $new < $had + $qty;

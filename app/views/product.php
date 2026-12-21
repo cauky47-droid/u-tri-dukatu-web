@@ -34,7 +34,7 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['n
   </div>
 </div>
 <div class="d-tabs">
-  <section><h2>Popis</h2><p><?= nl2br(e($p['description'])) ?></p></section>
+  <section><h2>Popis</h2><p><?= nl2br(e($p['description'])) ?></p><?php if ($sc === 'reserved'): ?><p class="reserved">Rezervováno</p><?php endif; ?></section>
   <section><h2>Parametry</h2><table class="params"><?php foreach ($params as $k => $v): ?><tr><th scope="row"><?= $k ?></th><td><?= e($v) ?></td></tr><?php endforeach; ?></table></section>
 </div>
 <?php if ($related): ?><section class="section"><div class="sec-head"><h2>Mohlo by vás zajímat</h2></div><div class="grid"><?php foreach ($related as $r) echo product_card($r); ?></div></section><?php endif; ?>

@@ -292,3 +292,4 @@ fieldset{border:0;padding:0;margin:0 0 22px}legend{font:500 1.2rem var(--serif);
 .share-btn:hover{border-color:var(--green);color:var(--green)}
 .share-wa svg{color:#1f9d55}
 @media (max-width:480px){.share-label{flex-basis:100%;margin-bottom:2px}}
+.reserved{margin:1.75rem 0 0;padding:.9rem 1rem;border:2px solid #9b2c1f;color:#9b2c1f;font:700 clamp(1.6rem,4vw,2.4rem)/1.1 var(--sans);letter-spacing:.12em;text-transform:uppercase;text-align:center}

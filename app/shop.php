@@ -9,6 +9,7 @@ function product_images(array $p): array { return json_decode((string)($p['image
 function product_url(array $p): string { return url('produkt/' . $p['slug']); }
 function product_state(array $p): array {
   if (!empty($p['preorder'])) return ['preorder', 'Připravujeme – rezervace'];
+  if (mb_strtolower((string)($p['badge'] ?? '')) === 'rezervováno') return ['reserved', 'Rezervováno'];
   $s = (int)$p['stock'];
   if ($s <= 0) return ['out', 'Vyprodáno'];
   if ((int)$p['price_czk'] <= 0) return ['inquiry', 'Jediný kus skladem'];
@@ -56,7 +57,7 @@ function cart_lines(): array {
       $p = row('SELECT * FROM products WHERE id=? AND active=1', [(int)$id]);
       if (!$p) { cart_set($key, 0); continue; }
       $max = (int)$p['stock']; $img = product_images($p)[0] ?? null;
-      $err = ($p['preorder'] || (int)$p['price_czk'] <= 0) ? 'Položku zatím nelze objednat.' : ($max <= 0 ? 'Vyprodáno – odeberte z košíku.' : ($qty > $max ? "Skladem jen $max ks." : ''));
+      $err = ($p['preorder'] || (int)$p['price_czk'] <= 0 || product_state($p)[0] === 'reserved') ? 'Položku zatím nelze objednat.' : ($max <= 0 ? 'Vyprodáno – odeberte z košíku.' : ($qty > $max ? "Skladem jen $max ks." : ''));
       $out[] = ['key' => $key, 'kind' => 'product', 'id' => (int)$p['id'], 'name' => $p['name'], 'url' => product_url($p), 'image' => $img, 'meta' => trim($p['grade'] . ' · ' . grams($p['weight_g']), ' ·'),
         'unit' => (int)$p['price_czk'], 'qty' => $qty, 'max' => $max, 'error' => $err, 'gold' => is_gold_item($p['category'], $p['name'])];
     } elseif ($kind === 'l') {

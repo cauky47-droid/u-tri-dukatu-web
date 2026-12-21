@@ -215,7 +215,11 @@ function migrate(PDO $pdo): void {
     $pdo->prepare('DELETE FROM settings WHERE k=?')->execute([$k]);
     $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute([$k, $v]);
   }
-  if ($ver < 30) import_extra_products($pdo, 0, 'extra_products5.json'); // v30: kavkazská šaška s rohovou rukojetí (eBay 201883931592), 48 000 Kč
+  if ($ver < 30) {
+    // v30: kavkazská šaška s rohovou rukojetí (eBay 201883931592), 48 000 Kč, už rezervovaná
+    import_extra_products($pdo, 0, 'extra_products5.json');
+    $pdo->prepare('UPDATE products SET badge=? WHERE slug=?')->execute(['Rezervováno', 'kavkazska-saska-s-rohovou-rukojeti-a-puvodni-pochvou-carske-rusko-19-stoleti']);
+  }
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }
