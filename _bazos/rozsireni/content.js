@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bazos vyplnovac Fenix Mobile
 // @namespace    fenix-bazos
-// @version      1.3
+// @version      1.4
 // @description  Vyplni inzerat na Bazosi. Odeslani a SMS potvrzuje uzivatel.
 // @match        https://*.bazos.cz/*
 // @grant        none
@@ -13,7 +13,8 @@
   'use strict';
   const DATA = [{"slug": "iphone-18-pro-max", "name": "iPhone 18 Pro Max", "specs": ["Displej 6,9\" Super Retina XDR, ProMotion 120 Hz, Always-On", "Čip A20 Pro (2 nm) s Apple Intelligence", "Tři 48 Mpx fotoaparáty, hlavní s variabilní clonou", "Periskopový teleobjektiv, menší Dynamic Island", "5G modem Apple C2, Wi-Fi 7, USB-C, MagSafe", "Odolnost IP68"], "storages": [{"s": "256 GB", "p": 29990}, {"s": "512 GB", "p": 34690}, {"s": "1 TB", "p": 44190}, {"s": "2 TB", "p": 58390}], "colors": {"Černá": "iphone-18-pro-max-cerna.jpg", "Stříbrná": "iphone-18-pro-max-stribrna.jpg", "Burgundsky červená": "iphone-18-pro-max-burgundska.jpg", "Ledovcově modrá": "iphone-18-pro-max-modra.jpg"}}, {"slug": "iphone-18-pro", "name": "iPhone 18 Pro", "specs": ["Displej 6,3\" Super Retina XDR, ProMotion 120 Hz, Always-On", "Čip A20 Pro (2 nm) s Apple Intelligence", "Tři 48 Mpx fotoaparáty, hlavní s variabilní clonou", "Periskopový teleobjektiv, menší Dynamic Island", "5G modem Apple C2, Wi-Fi 7, USB-C, MagSafe", "Odolnost IP68"], "storages": [{"s": "256 GB", "p": 27590}, {"s": "512 GB", "p": 32290}, {"s": "1 TB", "p": 41790}, {"s": "2 TB", "p": 55990}], "colors": {"Černá": "iphone-18-pro-cerna.jpg", "Stříbrná": "iphone-18-pro-stribrna.jpg", "Burgundsky červená": "iphone-18-pro-burgundska.jpg", "Ledovcově modrá": "iphone-18-pro-modra.jpg"}}, {"slug": "iphone-17-pro-max", "name": "iPhone 17 Pro Max", "specs": ["Displej 6,9\" Super Retina XDR, ProMotion 120 Hz, Always-On", "Čip A19 Pro s parním chlazením", "Tři 48 Mpx fotoaparáty, zoom až 8× v optické kvalitě", "Výdrž až 37 h přehrávání videa", "5G, Wi-Fi 7, USB-C, MagSafe", "Odolnost IP68"], "storages": [{"s": "256 GB", "p": 27590}, {"s": "512 GB", "p": 32290}, {"s": "1 TB", "p": 37090}], "colors": {"Kosmická oranžová": "iphone-17-pro-max-oranzova.jpg", "Tmavě modrá": "iphone-17-pro-max-modra.jpg", "Stříbrná": "iphone-17-pro-stribrna.jpg"}}, {"slug": "iphone-17-pro", "name": "iPhone 17 Pro", "specs": ["Displej 6,3\" Super Retina XDR, ProMotion 120 Hz, Always-On", "Čip A19 Pro s parním chlazením", "Tři 48 Mpx fotoaparáty, zoom až 8× v optické kvalitě", "Výdrž až 31 h přehrávání videa", "5G, Wi-Fi 7, USB-C, MagSafe", "Odolnost IP68"], "storages": [{"s": "256 GB", "p": 23690}, {"s": "512 GB", "p": 28390}, {"s": "1 TB", "p": 33090}], "colors": {"Kosmická oranžová": "iphone-17-pro-oranzova.jpg", "Tmavě modrá": "iphone-17-pro-max-modra.jpg", "Stříbrná": "iphone-17-pro-stribrna.jpg"}}, {"slug": "iphone-air", "name": "iPhone Air", "specs": ["Nejtenčí a nejlehčí iPhone", "Displej 6,5\" Super Retina XDR, ProMotion 120 Hz", "Čip A19 Pro s Apple Intelligence", "48 Mpx fotoaparát Fusion", "5G (eSIM), Wi-Fi 7, USB-C, MagSafe", "Odolnost IP68"], "storages": [{"s": "256 GB", "p": 17690}, {"s": "512 GB", "p": 22490}, {"s": "1 TB", "p": 27190}], "colors": {"Bílá jako oblak": "iphone-air-bila.jpg", "Nebesky modrá": "iphone-air-modra.jpg", "Světle zlatá": "iphone-air-zlata.jpg", "Vesmírně černá": "iphone-air-cerna.jpg"}}, {"slug": "iphone-17", "name": "iPhone 17", "specs": ["Displej 6,3\" Super Retina XDR, ProMotion 120 Hz", "Čip A19 s Apple Intelligence", "Dva 48 Mpx fotoaparáty Fusion", "Přední 18 Mpx Center Stage kamera", "5G, Wi-Fi 7, USB-C, MagSafe", "Odolnost IP68"], "storages": [{"s": "256 GB", "p": 20490}, {"s": "512 GB", "p": 22890}], "colors": {"Bílá": "iphone-17-bila.jpg", "Černá": "iphone-17-cerna.jpg", "Levandulová": "iphone-17-levandulova.jpg", "Mlžně modrá": "iphone-17-mlhove-modra.jpg", "Šalvějová": "iphone-17-salvejova.jpg"}}, {"slug": "iphone-16", "name": "iPhone 16", "specs": ["Displej 6,1\" Super Retina XDR OLED", "Čip A18 s Apple Intelligence", "48 Mpx fotoaparát Fusion, 2× zoom v optické kvalitě", "Tlačítko Ovládání fotoaparátu a tlačítko Akce", "5G, Wi-Fi 7, USB-C, MagSafe", "Odolnost IP68"], "storages": [{"s": "128 GB", "p": 15790}, {"s": "256 GB", "p": 17690}, {"s": "512 GB", "p": 22490}], "colors": {"Černá": "iphone-16-cerna.jpg", "Bílá": "iphone-16-bila.jpg", "Růžová": "iphone-16-ruzova.jpg", "Modrozelená": "iphone-16-modrozelena.jpg", "Ultramarínová": "iphone-16-ultramarinova.jpg"}}];
   const IMG = 'https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/ccr-18986849-x4mo4k/iphone-shop/assets/img/products/';
-  const SHOP = 'http://ads-site.byethost7.com/iphone/product.php?p=';
+  const SHORT = { 'iphone-18-pro-max': '18pm', 'iphone-18-pro': '18p', 'iphone-17-pro-max': '17pm', 'iphone-17-pro': '17p', 'iphone-air': 'air', 'iphone-17': '17', 'iphone-16': '16' };
+  const link = slug => 'https://utridukatu.github.io/i/' + (SHORT[slug] || '');
   const KEY = 'fxBazosKontakt';
   const fmt = n => n.toLocaleString('cs-CZ').replace(/\u00a0/g, ' ');
 
@@ -52,7 +53,7 @@
     L.push('', '━━━━━━━━━━━━━━━━━━━━', '');
     L.push('K dispozici na e-shopu Fenix Mobile do vyprodání zásob.');
     L.push('Objednávka, všechny barvy a kapacity:');
-    L.push(SHOP + m.slug);
+    L.push(link(m.slug));
     return L.join('\n');
   }
 

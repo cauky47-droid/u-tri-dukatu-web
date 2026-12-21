@@ -19,7 +19,7 @@ Ceny podle kapacity:
 
 K dispozici na e-shopu Fenix Mobile do vyprodání zásob.
 Objednávka, všechny barvy a kapacity:
-http://ads-site.byethost7.com/iphone/product.php?p=iphone-18-pro-max
+https://utridukatu.github.io/i/18pm
 ```
 
 ## iPhone 18 Pro – nový, nerozbalený, záruka 24 měsíců
@@ -39,7 +39,7 @@ Ceny podle kapacity:
 
 K dispozici na e-shopu Fenix Mobile do vyprodání zásob.
 Objednávka, všechny barvy a kapacity:
-http://ads-site.byethost7.com/iphone/product.php?p=iphone-18-pro
+https://utridukatu.github.io/i/18p
 ```
 
 ## iPhone 17 Pro Max – nový, nerozbalený, záruka 24 měsíců
@@ -58,7 +58,7 @@ Ceny podle kapacity:
 
 K dispozici na e-shopu Fenix Mobile do vyprodání zásob.
 Objednávka, všechny barvy a kapacity:
-http://ads-site.byethost7.com/iphone/product.php?p=iphone-17-pro-max
+https://utridukatu.github.io/i/17pm
 ```
 
 ## iPhone 17 Pro – nový, nerozbalený, záruka 24 měsíců
@@ -77,7 +77,7 @@ Ceny podle kapacity:
 
 K dispozici na e-shopu Fenix Mobile do vyprodání zásob.
 Objednávka, všechny barvy a kapacity:
-http://ads-site.byethost7.com/iphone/product.php?p=iphone-17-pro
+https://utridukatu.github.io/i/17p
 ```
 
 ## iPhone Air – nový, nerozbalený, záruka 24 měsíců
@@ -96,7 +96,7 @@ Ceny podle kapacity:
 
 K dispozici na e-shopu Fenix Mobile do vyprodání zásob.
 Objednávka, všechny barvy a kapacity:
-http://ads-site.byethost7.com/iphone/product.php?p=iphone-air
+https://utridukatu.github.io/i/air
 ```
 
 ## iPhone 17 – nový, nerozbalený, záruka 24 měsíců
@@ -114,7 +114,7 @@ Ceny podle kapacity:
 
 K dispozici na e-shopu Fenix Mobile do vyprodání zásob.
 Objednávka, všechny barvy a kapacity:
-http://ads-site.byethost7.com/iphone/product.php?p=iphone-17
+https://utridukatu.github.io/i/17
 ```
 
 ## iPhone 16 – nový, nerozbalený, záruka 24 měsíců
@@ -133,5 +133,5 @@ Ceny podle kapacity:
 
 K dispozici na e-shopu Fenix Mobile do vyprodání zásob.
 Objednávka, všechny barvy a kapacity:
-http://ads-site.byethost7.com/iphone/product.php?p=iphone-16
+https://utridukatu.github.io/i/16
 ```
