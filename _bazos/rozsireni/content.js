@@ -5,8 +5,8 @@
 // @description  Vyplni inzerat na Bazosi. Odeslani a SMS potvrzuje uzivatel.
 // @match        https://*.bazos.cz/*
 // @grant        none
-// @downloadURL  https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/bz/b.user.js
-// @updateURL    https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/bz/b.user.js
+// @downloadURL  https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/ccr-dcf0205c-b5j0zv/b.user.js
+// @updateURL    https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/ccr-dcf0205c-b5j0zv/b.user.js
 // ==/UserScript==
 // Jen vyplní formulář. Odeslat, opsat kontrolní kód a SMS kód musíte vy – nic se neodesílá samo.
 (function () {

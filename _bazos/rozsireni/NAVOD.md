@@ -6,7 +6,7 @@ Inzerát vyplní za vás: nadpis, text, cenu, kontakt, rubriku Apple a fotky. **
 1. Z Google Play nainstalujte **Firefox**.
 2. Ve Firefoxu: menu ⋮ → **Doplňky** → najděte **Tampermonkey** → **Přidat**.
 3. Ve Firefoxu otevřete tento odkaz a klepněte na **Instalovat**:
-   https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/bz/b.user.js
+   https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/ccr-dcf0205c-b5j0zv/b.user.js
    Aktualizace se pak stahují samy.
 
 ## Instalace na počítači (jednou)
