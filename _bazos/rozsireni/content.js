@@ -1,6 +1,9 @@
 // ==UserScript==
 // @name         Bazoš – vyplňovač inzerátů Fenix Mobile
-// @version      1.0
+// @version      1.1
+// @downloadURL  https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/ccr-dcf0205c-b5j0zv/_bazos/rozsireni/bazos-fenix.user.js
+// @updateURL    https://raw.githubusercontent.com/cauky47-droid/u-tri-dukatu-web/ccr-dcf0205c-b5j0zv/_bazos/rozsireni/bazos-fenix.user.js
+// @connect      raw.githubusercontent.com
 // @match        https://*.bazos.cz/*
 // @grant        none
 // ==/UserScript==
@@ -51,16 +54,16 @@
   box.id = 'fx-bazos';
   box.innerHTML = `
     <style>
-      #fx-bazos{position:fixed;right:14px;bottom:14px;z-index:99999;width:300px;background:#141414;color:#eee;font:13px/1.4 system-ui,sans-serif;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:12px 14px}
+      #fx-bazos{position:fixed;right:10px;bottom:10px;z-index:99999;width:min(320px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;box-sizing:border-box;background:#141414;color:#eee;font:13px/1.4 system-ui,sans-serif;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:12px 14px}
       #fx-bazos b{font-size:14px} #fx-bazos label{display:block;margin:7px 0 2px;color:#aaa;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
       #fx-bazos select,#fx-bazos input{width:100%;box-sizing:border-box;padding:6px 7px;border-radius:7px;border:1px solid #333;background:#222;color:#fff;font:inherit}
       #fx-bazos .row{display:flex;gap:6px} #fx-bazos .row>*{flex:1}
       #fx-bazos button{margin-top:9px;width:100%;padding:8px;border:0;border-radius:8px;background:#fff;color:#111;font-weight:600;cursor:pointer}
       #fx-bazos button.sec{background:#2a2a2a;color:#eee} #fx-bazos .msg{margin-top:8px;color:#9fd49f;min-height:1em;font-size:12px}
       #fx-bazos details{margin-top:6px} #fx-bazos summary{cursor:pointer;color:#aaa}
-      #fx-bazos .x{position:absolute;right:10px;top:8px;background:none;border:0;color:#888;width:auto;margin:0;padding:0;font-size:16px}
+      #fx-bazos .x{position:absolute;right:6px;top:4px;background:none;border:0;color:#aaa;width:auto;margin:0;padding:6px 10px;font-size:20px}#fx-bazos select,#fx-bazos input,#fx-bazos button{font-size:16px}#fx-bazos.min{width:auto;padding:0;background:none;box-shadow:none}#fx-bazos.min>:not(.open):not(style){display:none}#fx-bazos .open{display:none}#fx-bazos.min .open{display:block;width:auto;margin:0;padding:12px 16px;border-radius:24px;background:#141414;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}
     </style>
-    <button class="x" title="Skrýt">×</button>
+    <button class="open">📱 Vyplnit inzerát</button><button class="x" title="Sbalit">–</button>
     <b>Fenix Mobile → Bazoš</b>
     <label>Model</label><select id="fx-m"></select>
     <div class="row"><div><label>Cena v inzerátu</label><select id="fx-s"></select></div><div><label>Barva na fotce</label><select id="fx-c"></select></div></div>
@@ -74,7 +77,9 @@
     <div class="msg" id="fx-msg"></div>`;
   document.body.appendChild(box);
   const $ = id => box.querySelector('#' + id), msg = t => ($('fx-msg').textContent = t);
-  box.querySelector('.x').onclick = () => box.remove();
+  box.classList.add('min');
+  box.querySelector('.x').onclick = () => box.classList.add('min');
+  box.querySelector('.open').onclick = () => box.classList.remove('min');
 
   DATA.forEach((m, i) => $('fx-m').add(new Option(m.name + ' – od ' + fmt(Math.min(...m.storages.map(s => s.p))) + ' Kč', i)));
   const cur = () => DATA[$('fx-m').value];
@@ -117,7 +122,7 @@
     if (k.email) set(F.email, k.email) || miss.push('e-mail');
     msg('Vyplňuji… stahuji fotky');
     let ph = ''; try { ph = await addPhotos(m, color, $('fx-all').checked); } catch (e) { ph = 'fotky se nepodařilo stáhnout'; }
-    msg('Hotovo: ' + ph + (miss.length ? '. Ručně doplňte: ' + miss.join(', ') : '') + '. Zkontrolujte, zadejte heslo a odešlete.');
+    msg('Hotovo, ' + ph + (miss.length ? '. Ručně doplňte: ' + miss.join(', ') : '') + '. Zkontrolujte, zadejte heslo a odešlete.');
   };
   $('fx-copy').onclick = async () => {
     const m = cur(), s = m.storages[$('fx-s').value];
