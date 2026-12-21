@@ -7,6 +7,7 @@ $fields = [
     'site_name'          => ['Název obchodu', 'text', 80],
     'company'            => ['Provozovatel (firma, IČO, sídlo)', 'text', 200],
     'site_email'         => ['E-mail obchodu', 'email', 120],
+    'notify_email'       => ['E-mail pro upozornění na nové objednávky', 'email', 120],
     'site_phone'         => ['Telefon', 'text', 30],
     'bank_account'       => ['Číslo účtu', 'text', 40],
     'iban'               => ['IBAN', 'text', 40],
@@ -59,6 +60,10 @@ admin_header('Nastavení', 'settings.php');
     <?php foreach ($fields as $k => [$l, $t, $max]): ?>
     <label class="f"><span><?= e($l) ?></span><input type="<?= $t ?>" name="<?= $k ?>" value="<?= e($val($k)) ?>" maxlength="<?= $max ?>"<?= isset($err[$k]) ? ' aria-invalid="true"' : '' ?>><?= $fe($k) ?></label>
     <?php endforeach; ?>
+    <?php $nt = notify_target(); ?>
+    <p class="<?= $nt ? 'muted' : 'ferr' ?>"><?= $nt
+      ? 'Upozornění na každou objednávku chodí na <strong>' . e($nt) . '</strong> (přes FormSubmit.co). Po první objednávce přijde z FormSubmit aktivační e-mail – klikněte v něm na <em>Activate Form</em>, jinak další upozornění nedorazí.'
+      : 'Upozornění na objednávky se neodesílají – vyplňte e-mail pro upozornění.' ?></p>
   </section>
   <section class="panel narrow">
     <h2>Akce</h2>

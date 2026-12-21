@@ -16,6 +16,7 @@ $latest = q('SELECT * FROM orders ORDER BY id DESC LIMIT 8')->fetchAll();
 admin_header('Přehled', 'index.php');
 ?>
 <h1>Přehled</h1>
+<?php if (notify_target() === ''): ?><p class="ferr" style="padding:12px 14px;border:1px solid currentColor;border-radius:8px"><strong>Upozornění na nové objednávky se neodesílají.</strong> Doplňte e-mail v <a href="<?= e(url('admin/settings.php')) ?>">Nastavení obchodu</a>.</p><?php endif; ?>
 <div class="kpis">
   <a class="kpi" href="<?= e(url('admin/orders.php?stav=new')) ?>"><span>Nové objednávky</span><strong><?= (int)$stats['n_new'] ?></strong></a>
   <a class="kpi" href="<?= e(url('admin/orders.php?stav=paid')) ?>"><span>Zaplacené k odeslání</span><strong><?= (int)$stats['n_paid'] ?></strong></a>

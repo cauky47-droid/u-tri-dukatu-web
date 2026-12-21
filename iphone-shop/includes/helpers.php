@@ -19,6 +19,14 @@ function cfg($k, $d = null) {
     }
     return array_key_exists($k, $c) ? $c[$k] : $d;
 }
+// kam chodí upozornění na objednávky: e-mail z Nastavení (nebo secret NOTIFY_EMAIL), jinak e-mail obchodu, pokud není ukázkový
+function notify_target() {
+    foreach ([cfg('notify_email'), cfg('site_email')] as $m) {
+        $m = trim((string)$m);
+        if (filter_var($m, FILTER_VALIDATE_EMAIL) && !preg_match('~@example\.(com|cz|org)$~i', $m)) return $m;
+    }
+    return '';
+}
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 // ---------- akce / sleva ----------
 function sale_cfg() { $s = cfg('sale'); return is_array($s) ? $s : []; }

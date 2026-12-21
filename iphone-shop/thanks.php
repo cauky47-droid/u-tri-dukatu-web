@@ -12,16 +12,17 @@ $fresh = !empty($_GET['nova']);
 
 // upozornění majiteli: jen jednou, hned po odeslání objednávky (odesílá prohlížeč, hosting nesmí ven)
 $notify = null;
-if (!empty($_SESSION['notify_order']) && hash_equals($_SESSION['notify_order'], $t) && filter_var(cfg('notify_email'), FILTER_VALIDATE_EMAIL)) {
+if (!empty($_SESSION['notify_order']) && hash_equals($_SESSION['notify_order'], $t) && notify_target() !== '') {
     unset($_SESSION['notify_order']);
     $lines = [];
     foreach ($items as $i) $lines[] = $i['name'] . ' (' . $i['variant_label'] . ') × ' . (int)$i['qty'] . ' – ' . money($i['price'] * $i['qty']);
     $notify = [
-        'url'  => 'https://formsubmit.co/ajax/' . rawurlencode(cfg('notify_email')),
+        'url'  => 'https://formsubmit.co/ajax/' . rawurlencode(notify_target()),
         'data' => [
             '_subject'  => '[' . cfg('site_name') . '] Nová objednávka č. ' . $o['number'] . ' – ' . money($o['total']),
-            '_template' => 'table', '_captcha' => 'false',
-            'Objednávka' => $o['number'], 'Celkem' => money($o['total']),
+            '_template' => 'table', '_captcha' => 'false', '_replyto' => $o['email'],
+            'Objednávka' => $o['number'], 'Celkem' => money($o['total']), 'Variabilní symbol' => $o['number'],
+            'Co udělat' => ($o['payment_method'] === 'prevod' ? 'Pošlete zákazníkovi e-mailem číslo účtu, VS ' . $o['number'] . ' a částku ' . money($o['total']) . '.' : 'Potvrďte zákazníkovi objednávku e-mailem.'),
             'Zboží' => implode("\n", $lines),
             'Zákazník' => $o['name'], 'Telefon' => $o['phone'], 'E-mail' => $o['email'],
             'Adresa' => trim($o['street'] . ', ' . $o['zip'] . ' ' . $o['city'], ' ,'),
