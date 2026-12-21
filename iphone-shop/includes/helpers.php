@@ -164,6 +164,13 @@ function db() {
                 $pdo->exec('PRAGMA user_version = 6');
                 $pdo->commit();
             }
+            // migrace v7: návštěvnost (IP, stránka, odkud, prohlížeč)
+            if ((int)$pdo->query('PRAGMA user_version')->fetchColumn() < 7) {
+                $pdo->exec('CREATE TABLE IF NOT EXISTS visits (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, ip TEXT NOT NULL, path TEXT NOT NULL, ref TEXT, ua TEXT, sid TEXT)');
+                $pdo->exec('CREATE INDEX IF NOT EXISTS visits_ts ON visits(ts)');
+                $pdo->exec('CREATE INDEX IF NOT EXISTS visits_ip ON visits(ip)');
+                $pdo->exec('PRAGMA user_version = 7');
+            }
         } else {
             $opts[PDO::ATTR_EMULATE_PREPARES] = false;
             $pdo = new PDO('mysql:host=' . cfg('db_host') . ';dbname=' . cfg('db_name') . ';charset=utf8mb4', cfg('db_user'), cfg('db_pass'), $opts);
@@ -371,3 +378,37 @@ set_exception_handler(function ($ex) {
     if (cfg('debug')) { echo '<pre>' . e($ex) . '</pre>'; exit; }
     fail(500, 'Omlouváme se, došlo k chybě. Zkuste to prosím znovu.');
 });
+
+// ---------- návštěvnost ----------
+function client_ip() {
+    foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'REMOTE_ADDR'] as $k) {
+        if (empty($_SERVER[$k])) continue;
+        $ip = trim(explode(',', $_SERVER[$k])[0]);
+        if (filter_var($ip, FILTER_VALIDATE_IP)) return $ip;
+    }
+    return '?';
+}
+function is_bot_ua($ua) {
+    return $ua === '' || (bool)preg_match('~bot|crawl|spider|slurp|headless|preview|facebookexternalhit|whatsapp|curl|wget|python|monitor|lighthouse~i', $ua);
+}
+// Zapíše zobrazení stránky. Chyba nikdy nesmí shodit web.
+function track_visit() {
+    try {
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') return;
+        $ua = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 300);
+        if (is_bot_ua($ua) || !empty($_SESSION['admin'])) return;
+        $ref = (string)($_SERVER['HTTP_REFERER'] ?? '');
+        $host = (string)($_SERVER['HTTP_HOST'] ?? '');
+        if ($ref !== '' && $host !== '' && parse_url($ref, PHP_URL_HOST) === $host) $ref = '';  // interní prokliky neukládat jako zdroj
+        q('INSERT INTO visits (ts, ip, path, ref, ua, sid) VALUES (?, ?, ?, ?, ?, ?)', [
+            now(), client_ip(), substr((string)($_SERVER['REQUEST_URI'] ?? '/'), 0, 300),
+            substr($ref, 0, 300), $ua, substr(session_id(), 0, 12),
+        ]);
+        if (mt_rand(1, 300) === 1) q('DELETE FROM visits WHERE ts < ?', [ago(180 * 86400)]);  // držet 180 dní
+    } catch (Throwable $e) { /* tabulka chybí (MySQL bez update_v7) apod. – ignorovat */ }
+}
+function ua_label($ua) {
+    $os = preg_match('~iPhone|iPad~', $ua) ? 'iOS' : (preg_match('~Android~', $ua) ? 'Android' : (preg_match('~Windows~', $ua) ? 'Windows' : (preg_match('~Mac OS X~', $ua) ? 'Mac' : (preg_match('~Linux~', $ua) ? 'Linux' : '?'))));
+    $br = preg_match('~Edg/~', $ua) ? 'Edge' : (preg_match('~SamsungBrowser~', $ua) ? 'Samsung' : (preg_match('~Firefox|FxiOS~', $ua) ? 'Firefox' : (preg_match('~OPR/|Opera~', $ua) ? 'Opera' : (preg_match('~Chrome|CriOS~', $ua) ? 'Chrome' : (preg_match('~Safari~', $ua) ? 'Safari' : '?')))));
+    return $os . ' · ' . $br;
+}

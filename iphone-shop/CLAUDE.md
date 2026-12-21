@@ -42,3 +42,8 @@ Cena varianty = původní cena; zákazník platí o `used_discount` % méně (co
 Migrace v5 = `update_v5.sql`: všechny nové zboží o ≥ 21 % levněji než Alza.cz (telefony zaokrouhleno dolů na …90, příslušenství na …9),
 nové produkty `iphone-18-pro-max` (featured) a `iphone-18-pro` (256 GB – 2 TB, 4 barvy, fotky z Datartu + výřezy .webp).
 Základní iPhone 18 zatím není v prodeji (čeká se jaro 2027). Použité kusy (bazar) se nemění. Alza blokuje roboty – ceny zjištěny přes vyhledávání.
+
+## Návštěvnost (v7)
+- `track_visit()` v `includes/helpers.php`, volá se z `render_header()`; tabulka `visits` (SQLite migrace v7, MySQL: `update_v7_mysql.sql`).
+- Admin → Návštěvnost (`admin/visits.php`): IP, stránky, zdroje, zařízení; roboti a přihlášený admin se nepočítají; drží se 180 dní.
+- Deploy nahrává jen soubory změněné v pushi; celý web jen ručně (Run workflow → „Nahrát celý web“).

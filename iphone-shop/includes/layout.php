@@ -8,6 +8,7 @@ function render_header($title = '', $desc = '', $opts = []) {
     $full = $title === '' ? $site . ' – nové iPhony a příslušenství skladem' : $title . ' | ' . $site;
     $desc = $desc !== '' ? $desc : 'Nové iPhony a originální příslušenství skladem. Doručení po celé ČR, záruka 24 měsíců, vrácení do 14 dnů.';
     $canon = $opts['canonical'] ?? null;
+    track_visit();
     $css = @filemtime(__DIR__ . '/../assets/css/style.css') ?: 1;
     $count = cart_count();
     $path = basename($_SERVER['SCRIPT_NAME'] ?? '');
