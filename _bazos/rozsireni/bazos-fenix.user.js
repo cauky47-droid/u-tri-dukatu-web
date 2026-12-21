@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bazos vyplnovac Fenix Mobile
 // @namespace    fenix-bazos
-// @version      1.4
+// @version      1.5
 // @description  Vyplni inzerat na Bazosi. Odeslani a SMS potvrzuje uzivatel.
 // @match        https://*.bazos.cz/*
 // @grant        none
@@ -19,7 +19,9 @@
   const fmt = n => n.toLocaleString('cs-CZ').replace(/\u00a0/g, ' ');
 
   // formulář inzerátu poznáme podle pole pro nadpis + textarea
-  const pick = (sel, re) => [...document.querySelectorAll(sel)].find(el => re.test((el.name || '') + ' ' + (el.id || '')) && el.type !== 'hidden');
+  // formulář inzerátu = formulář s textareou na popis; vyhledávání nahoře stránky (hledat, rubriky, PSČ) se nikdy nemění
+  const FORM = () => [...document.querySelectorAll('form')].find(fm => fm.querySelector('textarea') && !fm.querySelector('[name=hledat]') && !fm.closest('#fx-bazos')) || null;
+  const pick = (sel, re) => { const fm = FORM(); return fm ? [...fm.querySelectorAll(sel)].find(el => re.test((el.name || '') + ' ' + (el.id || '')) && el.type !== 'hidden') : null; };
   const f = () => ({
     title: pick('input', /nadpis|title/i),
     text: pick('textarea', /popis|text/i) || document.querySelector('textarea'),
@@ -58,12 +60,14 @@
   }
 
   // rubrika Apple: projde všechny výběry (sekce i rubrika), vybere Mobily a pak Apple
-  async function setCategory() {
-    const sels = () => [...document.querySelectorAll('select')].filter(el => !el.closest('#fx-bazos'));
-    const choose = (re) => { for (const el of sels()) { const o = [...el.options].find(o => re.test(o.text.trim())); if (o) { if (el.value !== o.value) set(el, o.value); return true; } } return false; };
-    choose(/^mobil/i);
-    for (let i = 0; i < 10; i++) { if (choose(/^apple\b/i)) return true; await new Promise(r => setTimeout(r, 300)); }
-    return false;
+  // rubrika Apple jen ve formuláři inzerátu; když už je vybraná, nic se nemění
+  function categorySelect() { const fm = FORM(); return fm ? [...fm.querySelectorAll('select')].find(el => [...el.options].some(o => /^apple\b/i.test(o.text.trim()))) : null; }
+  function categoryIsApple() { const el = categorySelect(); return !!el && /^apple\b/i.test((el.selectedOptions[0] || {}).text || ''); }
+  function setCategory() {
+    const el = categorySelect(); if (!el) return false;
+    if (categoryIsApple()) return true;
+    const o = [...el.options].find(o => /^apple\b/i.test(o.text.trim()));
+    set(el, o.value); return true;
   }
 
   // ---------- panel ----------
@@ -125,20 +129,35 @@
     return 'přidané fotky: ' + input.files.length;
   }
 
-  $('fx-fill').onclick = async () => {
-    const m = cur(), s = m.storages[$('fx-s').value], color = $('fx-c').value, k = save(), F = f(), miss = [];
-    (await setCategory()) || miss.push('rubrika Apple');
-    set(f().title, adTitle(m, s)) || miss.push('nadpis');
-    set(f().text, adText(m, color)) || miss.push('text');
+  const RESUME = 'fxBazosPokracovat';
+  async function fill(st) {
+    const m = DATA[st.m], s = m.storages[st.s], color = st.c, k = save(), miss = [];
+    if (!categoryIsApple() && st.tried) miss.push('rubrika Apple');
+    // rubrika první: kdyby se po její změně stránka znovu načetla, vyplnění po načtení pokračuje samo
+    if (!categoryIsApple() && !st.tried) {
+      sessionStorage.setItem(RESUME, JSON.stringify(Object.assign({}, st, { tried: 1 })));
+      setCategory() || miss.push('rubrika Apple');
+      await new Promise(r => setTimeout(r, 800));
+    }
+    const F = f();
+    set(F.title, adTitle(m, s)) || miss.push('nadpis');
+    set(F.text, adText(m, color)) || miss.push('text');
     set(F.price, String(s.p)) || miss.push('cena');
     if (k.psc) set(F.psc, k.psc) || miss.push('PSČ');
     if (k.name) set(F.name, k.name) || miss.push('jméno');
     if (k.phone) set(F.phone, k.phone) || miss.push('telefon');
     if (k.email) set(F.email, k.email) || miss.push('e-mail');
     msg('Vyplňuji… stahuji fotky');
-    let ph = ''; try { ph = await addPhotos(m, color, $('fx-all').checked); } catch (e) { ph = 'fotky se nepodařilo stáhnout'; }
+    let ph = ''; try { ph = await addPhotos(m, color, st.all); } catch (e) { ph = 'fotky se nepodařilo stáhnout'; }
+    sessionStorage.removeItem(RESUME);
     msg('Hotovo, ' + ph + (miss.length ? '. Ručně doplňte: ' + miss.join(', ') : '') + '. Zkontrolujte, zadejte heslo a odešlete.');
-  };
+  }
+  $('fx-fill').onclick = () => fill({ m: +$('fx-m').value, s: +$('fx-s').value, c: $('fx-c').value, all: $('fx-all').checked });
+  // pokračování po znovunačtení stránky (výběr rubriky)
+  try {
+    const st = JSON.parse(sessionStorage.getItem(RESUME) || 'null');
+    if (st && DATA[st.m]) { sessionStorage.removeItem(RESUME); box.classList.remove('min'); $('fx-m').value = st.m; fillSelects(); $('fx-s').value = st.s; $('fx-c').value = st.c; $('fx-all').checked = !!st.all; fill(st); }
+  } catch (e) { sessionStorage.removeItem(RESUME); }
   $('fx-copy').onclick = async () => {
     const m = cur(), s = m.storages[$('fx-s').value];
     await navigator.clipboard.writeText(adTitle(m, s) + '\n\n' + adText(m, $('fx-c').value));
