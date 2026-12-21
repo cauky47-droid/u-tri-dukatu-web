@@ -17,10 +17,30 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      SUB: utridukatu   # web běží na ads-site.byethost7.com/utridukatu
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Jednorázový přesun webu z kořene do podsložky
+        env:
+          H: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+          D: ${{ secrets.FTP_DIR }}
+        run: |
+          sudo apt-get install -y -qq lftp > /dev/null
+          L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set ftp:passive-mode on; set ftp:prefer-epsv no; set ftp:ignore-pasv-address yes"
+          R=${D%/}; T=$R/$SUB
+          done_sha=$(lftp -u "$U,$P" "$H" -e "$L; cat $T/.deploy-sha; bye" 2>/dev/null | tr -dc '0-9a-f' || true)
+          root_sha=$(lftp -u "$U,$P" "$H" -e "$L; cat $R/.deploy-sha; bye" 2>/dev/null | tr -dc '0-9a-f' || true)
+          if [ -n "$done_sha" ] || [ -z "$root_sha" ]; then echo "Přesun není potřeba"; exit 0; fi
+          # Jen soubory a složky tohoto webu (iphone ani nic jiného se nepřesouvá). Značka nasazení až nakonec.
+          cmd="$L; set cmd:fail-exit no; mkdir -f -p $T"
+          for f in .htaccess Szn admin api app assets brand data email.html images index.php install.php robots.txt .deploy-sha; do cmd="$cmd; mv $R/$f $T/$f"; done
+          lftp -u "$U,$P" "$H" -e "$cmd; bye" || true
+          lftp -u "$U,$P" "$H" -e "$L; cls -1a $R/; echo ---; cls -1a $T/; bye" || true
       - name: Nahrání kódu po dávkách (jen změny od posledního nasazení)
         env:
           H: ${{ secrets.FTP_SERVER }}
@@ -30,7 +50,7 @@ jobs:
         run: |
           sudo apt-get install -y -qq lftp > /dev/null
           L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set ftp:passive-mode on; set ftp:prefer-epsv no; set ftp:ignore-pasv-address yes"
-          R=${D%/}
+          R=${D%/}/$SUB
           prev=$(lftp -u "$U,$P" "$H" -e "$L; cat $R/.deploy-sha; bye" 2>/dev/null | tr -dc '0-9a-f' | head -c 40 || true)
           SKIP='(\.gitkeep$)|^(\.git|\.github/|README\.md$|install\.php$|api/config\.php$|data/|_zdroje/|images/p/)'
           base=$(grep -v '^#' .github/deploy-base.txt 2>/dev/null | head -1 | tr -dc '0-9a-f')
@@ -77,7 +97,7 @@ jobs:
             [ -s up.txt ] || break
             rm -rf chk; mkdir chk; cmd="$L"; for f in $(cat up.txt); do cmd="$cmd; get $R/$f -o chk/$(echo $f | tr / _)"; done
             lftp -u "$U,$P" "$H" -e "$cmd; bye" > /dev/null 2>&1 || true
-            for f in $(cat up.txt); do c="chk/$(echo $f | tr / _)"; [ -s "$c" ] || curl -fsS -m 40 -o "$c" "https://ads-site.byethost7.com/$f" 2>/dev/null || true; done
+            for f in $(cat up.txt); do c="chk/$(echo $f | tr / _)"; [ -s "$c" ] || curl -fsS -m 40 -o "$c" "https://ads-site.byethost7.com/$SUB/$f" 2>/dev/null || true; done
             : > bad.txt; for f in $(cat up.txt); do c="chk/$(echo $f | tr / _)"; cmp -s "$f" "$c" || { case "$f" in *.png) [ -s "$c" ] && [ "$(file -b "$f")" = "$(file -b "$c")" ] && continue;; esac; echo "$f" >> bad.txt; }; done
             echo "Ověření kolo $round: vadných $(wc -l < bad.txt)"; cat bad.txt
             [ -s bad.txt ] || break
@@ -99,9 +119,9 @@ jobs:
           D: ${{ secrets.FTP_DIR }}
         run: |
           L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set ftp:passive-mode on; set ftp:prefer-epsv no; set ftp:ignore-pasv-address yes"
-          lftp -u "$U,$P" "$H" -e "$L; mkdir -f -p ${D%/}/images/p; bye" || true
+          lftp -u "$U,$P" "$H" -e "$L; mkdir -f -p ${D%/}/$SUB/images/p; bye" || true
           (cd images/p && for f in *; do echo "$f $(stat -c %s "$f")"; done) | sort > local.txt
-          lftp -u "$U,$P" "$H" -e "$L; cd ${D%/}/images/p; ls; bye" > raw.txt || true
+          lftp -u "$U,$P" "$H" -e "$L; cd ${D%/}/$SUB/images/p; ls; bye" > raw.txt || true
           tr -d '\r' < raw.txt | awk 'NF>=9 && $1 ~ /^-/ {print $9}' | sort > remote.txt
           cut -d' ' -f1 local.txt | sort > names.txt
           { comm -23 names.txt remote.txt; grep -v '^#' .github/reupload.txt 2>/dev/null || true; } | sort -u | grep . > missing.txt || true
@@ -109,7 +129,7 @@ jobs:
           split -l 80 missing.txt batch_ || true
           for b in batch_*; do
             [ -f "$b" ] || continue
-            cmd="$L; set cmd:fail-exit no; cd ${D%/}/images/p"; for f in $(cat "$b"); do cmd="$cmd; rm -f $f"; done
+            cmd="$L; set cmd:fail-exit no; cd ${D%/}/$SUB/images/p"; for f in $(cat "$b"); do cmd="$cmd; rm -f $f"; done
             cmd="$cmd; set cmd:fail-exit yes; mput -P 3 $(sed 's~^~images/p/~' "$b" | tr '\n' ' ')"
             n=0; until lftp -u "$U,$P" "$H" -e "$cmd; bye"; do n=$((n+1)); [ $n -ge 3 ] && { echo "Dávka $b selhala"; break; }; sleep 30; done
           done

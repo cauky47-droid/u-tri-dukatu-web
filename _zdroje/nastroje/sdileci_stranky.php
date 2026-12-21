@@ -47,5 +47,29 @@ foreach (rows('SELECT l.*, a.no AS auction_no FROM lots l JOIN auctions a ON a.i
   $n++;
 }
 share_page('index.html', "$pages/", "$web/", 'Zlaté mince, dukáty a numismatické aukce', 'Zlaté pamětní mince ČNB, dukáty a sběratelské ražby. Online aukce numismatiky a výkup mincí.', '', null);
+/* Feed pro Zboží.cz: https://utridukatu.github.io/zbozi.xml (hosting robota Zboží nepustí, GitHub Pages ano) */
+$x = fn($s) => htmlspecialchars(trim(preg_replace('/\s+/u', ' ', strip_tags((string)$s))), ENT_XML1 | ENT_QUOTES, 'UTF-8');
+$cats = categories(); $free = (int)setting('free_shipping_from'); $ids = ['zasilkovna' => 'ZASILKOVNA', 'ppl' => 'PPL', 'cenne' => 'CESKA_POSTA'];
+$xml = '<?xml version="1.0" encoding="utf-8"?>' . "\n" . '<SHOP xmlns="http://www.zbozi.cz/ns/offer/1.0">' . "\n"; $m = 0;
+foreach (rows('SELECT * FROM products WHERE active=1') as $p) {
+  $price = (int)$p['price_czk']; if ($price <= 0 || ((int)$p['stock'] <= 0 && !(int)$p['preorder'])) continue;
+  $img = product_images($p)[0] ?? '';
+  $xml .= '<SHOPITEM><ITEM_ID>' . $x($p['id']) . '</ITEM_ID><PRODUCTNAME>' . $x($p['name']) . '</PRODUCTNAME><PRODUCT>' . $x($p['name']) . '</PRODUCT>'
+    . '<DESCRIPTION>' . $x(mb_substr(strip_tags((string)$p['description']), 0, 3000)) . '</DESCRIPTION><URL>' . $x("$web/produkt/{$p['slug']}") . '</URL>'
+    . ($img && is_file("$out/og/$img.jpg") ? '<IMGURL>' . $x("$pages/og/$img.jpg") . '</IMGURL>' : '')
+    . '<PRICE_VAT>' . $price . '</PRICE_VAT><DELIVERY_DATE>' . ((int)$p['stock'] > 0 ? 0 : 14) . '</DELIVERY_DATE>'
+    . '<CATEGORYTEXT>' . $x('Sběratelství | Numismatika | ' . ($cats[$p['category']]['name'] ?? 'Mince')) . '</CATEGORYTEXT>';
+  foreach (shipping_methods() as $d) {
+    if (!isset($ids[$d['code']])) continue;
+    $dp = (!empty($d['free']) && $free > 0 && $price >= $free) ? 0 : (int)$d['price'];
+    $xml .= '<DELIVERY><DELIVERY_ID>' . $ids[$d['code']] . '</DELIVERY_ID><DELIVERY_PRICE>' . $dp . '</DELIVERY_PRICE>'
+      . ($d['code'] !== 'cenne' && $price <= 50000 ? '<DELIVERY_PRICE_COD>' . ($dp + 49) . '</DELIVERY_PRICE_COD>' : '') . '</DELIVERY>';
+  }
+  foreach (['Rok' => 'yr', 'Ryzost' => 'fineness', 'Stav' => 'grade', 'Mincovna' => 'mint'] as $k => $c)
+    if (trim((string)$p[$c]) !== '') $xml .= '<PARAM><PARAM_NAME>' . $k . '</PARAM_NAME><VAL>' . $x($p[$c]) . '</VAL></PARAM>';
+  $xml .= "</SHOPITEM>\n"; $m++;
+}
+file_put_contents("$out/zbozi.xml", $xml . '</SHOP>');
+echo "Zboží.cz feed: $m položek\n";
 file_put_contents("$out/.nojekyll", '');
 echo "Sdílecích stránek: $n\n";
