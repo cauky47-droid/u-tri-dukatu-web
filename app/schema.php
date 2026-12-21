@@ -215,6 +215,7 @@ function migrate(PDO $pdo): void {
     $pdo->prepare('DELETE FROM settings WHERE k=?')->execute([$k]);
     $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute([$k, $v]);
   }
+  if ($ver < 30) import_extra_products($pdo, 0, 'extra_products5.json'); // v30: kavkazská šaška s rohovou rukojetí (eBay 201883931592), 48 000 Kč
   $pdo->prepare('DELETE FROM settings WHERE k=?')->execute(['schema_version']);
   $pdo->prepare('INSERT INTO settings(k, v) VALUES(?, ?)')->execute(['schema_version', (string)SCHEMA_VERSION]);
 }
