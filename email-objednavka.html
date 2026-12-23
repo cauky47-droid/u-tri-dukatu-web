@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="cs" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>Potvrzení objednávky {{ORDER_CODE}} – U Tří dukátů</title>
+<!--[if mso]>
+<xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml>
+<![endif]-->
+<style>
+  /* Klienty, které podporují <style> (Apple Mail, iOS Mail, většina webmailů). Inline styly níže
+     jsou záchrana pro Gmail/Outlook, kde se tyto pravidla nemusí uplatnit. */
+  body { margin:0 !important; padding:0 !important; width:100% !important; background:#eef0ec; }
+  table { border-collapse:collapse; }
+  img { border:0; outline:none; line-height:100%; -ms-interpolation-mode:bicubic; }
+  a { color:#8a6a2f; }
+  .px { font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif; }
+  .sans { font-family:-apple-system,'Helvetica Neue',Arial,sans-serif; }
+
+  @media only screen and (max-width:620px) {
+    .container { width:100% !important; }
+    .pad { padding-left:22px !important; padding-right:22px !important; }
+    .pad-sm { padding-left:18px !important; padding-right:18px !important; }
+    .stack { display:block !important; width:100% !important; box-sizing:border-box; }
+    .stack-gap { height:14px !important; line-height:14px !important; }
+    .h1 { font-size:24px !important; }
+    .qrwrap { text-align:center !important; }
+    .hide-sm { display:none !important; }
+  }
+</style>
+</head>
+<body style="margin:0; padding:0; background:#eef0ec;">
+
+<!-- Preheader: text v náhledu schránky, ve zprávě skrytý -->
+<div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#eef0ec; opacity:0;">
+  Objednávka {{ORDER_CODE}} přijata. Částka {{TOTAL}}, variabilní symbol {{ORDER_CODE}}. Platební údaje uvnitř.
+  &#8203;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;&#847;
+</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef0ec;">
+<tr>
+<td align="center" style="padding:24px 12px;">
+
+  <!-- ====== KARTA ====== -->
+  <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" style="width:600px; max-width:600px; background:#fbf8f1; border-radius:4px; overflow:hidden; box-shadow:0 1px 4px rgba(34,56,46,.14);">
+
+    <!-- Horní zlatý proužek -->
+    <tr><td style="height:4px; line-height:4px; font-size:0; background:#b89960;">&nbsp;</td></tr>
+
+    <!-- ====== HLAVIČKA (tmavě zelená + pečeť) ====== -->
+    <tr>
+    <td class="pad" style="background:#22382e; padding:30px 40px 26px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      <tr>
+        <td width="62" valign="middle" style="width:62px;">
+          <!-- Grafika: zlatá mincovní pečeť. SVG se zobrazí v Apple Mail/iOS; {{LOGO_URL}} je fallback PNG. -->
+          <!--[if !mso]><!-->
+          <img src="{{LOGO_URL}}" width="54" height="54" alt=""
+               style="display:block; width:54px; height:54px; border-radius:50%;">
+          <!--<![endif]-->
+          <!--[if mso]>
+          <img src="{{LOGO_URL}}" width="54" height="54" alt="" style="display:block;border-radius:50%;">
+          <![endif]-->
+        </td>
+        <td valign="middle" style="padding-left:16px;">
+          <div class="px" style="color:#f4ecd7; font-size:22px; font-weight:700; letter-spacing:.3px; line-height:1.1;">U Tří dukátů</div>
+          <div class="sans" style="color:#bd9b5b; font-size:11px; letter-spacing:2.5px; text-transform:uppercase; padding-top:4px;">Numismatika &amp; aukční síň</div>
+        </td>
+        <td class="hide-sm" valign="middle" align="right" style="text-align:right;">
+          <div class="sans" style="color:#9fb0a4; font-size:11px; letter-spacing:1px; text-transform:uppercase;">Objednávka</div>
+          <div class="px" style="color:#f4ecd7; font-size:17px; font-weight:700; padding-top:2px;">č. {{ORDER_CODE}}</div>
+        </td>
+      </tr>
+      </table>
+    </td>
+    </tr>
+
+    <!-- ====== POTVRZENÍ ====== -->
+    <tr>
+    <td class="pad" style="padding:34px 40px 8px;">
+      <div class="px h1" style="color:#22382e; font-size:27px; font-weight:700; line-height:1.2;">Děkujeme za objednávku</div>
+      <p class="sans" style="margin:14px 0 0; color:#43514a; font-size:15px; line-height:1.65;">
+        Dobrý den{{SALUTATION}},<br>
+        objednávku <b style="color:#22382e;">č. {{ORDER_CODE}}</b> jsme přijali a rezervovali pro Vás zboží.
+        Níže najdete rekapitulaci a platební údaje. Po připsání platby zásilku odešleme
+        pojištěně a v diskrétním obalu bez označení obsahu.
+      </p>
+    </td>
+    </tr>
+
+    <!-- ====== PLATEBNÍ BOX (převod + QR) ======
+         Pro platbu DOBÍRKOU / NA PRODEJNĚ celý tento <tr> vynechte.
+         Pro ÚSCHOVU (escrow) použijte texty v komentářích „ESCROW“. -->
+    <tr>
+    <td class="pad" style="padding:22px 40px 4px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff; border:1px solid #e6dfcc; border-radius:4px;">
+      <tr><td style="height:3px; line-height:3px; font-size:0; background:#b89960;">&nbsp;</td></tr>
+      <tr>
+      <td class="pad-sm" style="padding:22px 26px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+          <!-- Platební údaje -->
+          <td class="stack" valign="top" width="300" style="width:300px;">
+            <div class="sans" style="color:#8a6a2f; font-size:11px; letter-spacing:2px; text-transform:uppercase; font-weight:700;">Platba převodem</div>
+            <!-- ESCROW: nadpis „Platba do úschovy“ a před tabulku vložte větu:
+                 „Peníze posíláte na oddělený účet úschovy, který vede {{ESCROW_NAME}}.“ -->
+            <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:12px;">
+              <tr>
+                <td class="sans" style="color:#6b7670; font-size:13px; padding:5px 0;">Číslo účtu</td>
+                <td class="px" style="color:#22382e; font-size:15px; font-weight:700; padding:5px 0 5px 18px;">{{BANK_ACCOUNT}}</td>
+              </tr>
+              <tr><td colspan="2" style="border-top:1px solid #efe9da; font-size:0; line-height:0;">&nbsp;</td></tr>
+              <tr>
+                <td class="sans" style="color:#6b7670; font-size:13px; padding:5px 0;">Variabilní symbol</td>
+                <td class="px" style="color:#22382e; font-size:15px; font-weight:700; padding:5px 0 5px 18px;">{{ORDER_CODE}}</td>
+              </tr>
+              <tr><td colspan="2" style="border-top:1px solid #efe9da; font-size:0; line-height:0;">&nbsp;</td></tr>
+              <tr>
+                <td class="sans" style="color:#6b7670; font-size:13px; padding:5px 0;">Částka</td>
+                <td class="px" style="color:#8a6a2f; font-size:18px; font-weight:700; padding:5px 0 5px 18px;">{{TOTAL}}</td>
+              </tr>
+              <tr><td colspan="2" style="border-top:1px solid #efe9da; font-size:0; line-height:0;">&nbsp;</td></tr>
+              <tr>
+                <td class="sans" style="color:#6b7670; font-size:13px; padding:5px 0;">Splatnost do</td>
+                <td class="px" style="color:#22382e; font-size:15px; font-weight:700; padding:5px 0 5px 18px;">{{DUE_DATE}}</td>
+              </tr>
+            </table>
+          </td>
+
+          <!-- QR platba -->
+          <td class="stack stack-gap hide-sm" style="font-size:0; line-height:0; width:14px;">&nbsp;</td>
+          <td class="stack qrwrap" valign="top" align="center" style="text-align:center;">
+            <!-- {{QR_SRC}} = cid: příloha / https URL / data:image PNG s obsahem SPD řetězce (spd_string) -->
+            <img src="{{QR_SRC}}" width="150" height="150" alt="QR platba – objednávka {{ORDER_CODE}}"
+                 style="display:inline-block; width:150px; height:150px; border:1px solid #e6dfcc; border-radius:4px; background:#fff; padding:6px;">
+            <div class="sans" style="color:#8a8f8a; font-size:11px; line-height:1.5; padding-top:8px;">
+              Naskenujte v&nbsp;bankovní aplikaci<br>— částka i VS se vyplní samy
+            </div>
+          </td>
+        </tr>
+        </table>
+      </td>
+      </tr>
+      </table>
+      <p class="sans" style="margin:12px 2px 0; color:#8a8f8a; font-size:12px; line-height:1.6;">
+        Zboží rezervujeme do data splatnosti a odešleme ihned po připsání platby, zpravidla do 24&nbsp;hodin.
+        <!-- ESCROW: „Prodávajícímu se peníze uvolní až po potvrzení převzetí zásilky.“ -->
+      </p>
+    </td>
+    </tr>
+
+    <!-- ====== POLOŽKY OBJEDNÁVKY ====== -->
+    <tr>
+    <td class="pad" style="padding:28px 40px 0;">
+      <div class="sans" style="color:#8a6a2f; font-size:11px; letter-spacing:2px; text-transform:uppercase; font-weight:700; padding-bottom:8px;">Rekapitulace</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+
+        <!-- OPAKUJTE tento blok pro každou položku ({{ITEM_*}}) -->
+        <tr>
+          <td valign="top" style="padding:12px 0; border-bottom:1px solid #ece6d6;">
+            <div class="px" style="color:#22382e; font-size:15px; font-weight:600; line-height:1.4;">{{ITEM_NAME}}</div>
+            <div class="sans" style="color:#8a8f8a; font-size:12px; padding-top:3px;">{{ITEM_QTY}}&nbsp;ks × {{ITEM_UNIT}}</div>
+          </td>
+          <td valign="top" align="right" class="px" style="padding:12px 0; border-bottom:1px solid #ece6d6; color:#22382e; font-size:15px; font-weight:600; white-space:nowrap;">{{ITEM_SUM}}</td>
+        </tr>
+        <!-- /konec bloku položky -->
+
+        <tr>
+          <td class="sans" style="padding:11px 0 4px; color:#43514a; font-size:14px;">Doprava — {{SHIPPING_NAME}}</td>
+          <td class="sans" align="right" style="padding:11px 0 4px; color:#43514a; font-size:14px; white-space:nowrap;">{{SHIPPING_PRICE}}</td>
+        </tr>
+        <tr>
+          <td class="sans" style="padding:4px 0 12px; color:#43514a; font-size:14px; border-bottom:2px solid #22382e;">Platba — {{PAYMENT_NAME}}</td>
+          <td class="sans" align="right" style="padding:4px 0 12px; color:#43514a; font-size:14px; white-space:nowrap; border-bottom:2px solid #22382e;">{{PAYMENT_PRICE}}</td>
+        </tr>
+        <tr>
+          <td class="px" style="padding:14px 0 0; color:#22382e; font-size:17px; font-weight:700;">Celkem</td>
+          <td class="px" align="right" style="padding:14px 0 0; color:#8a6a2f; font-size:22px; font-weight:700; white-space:nowrap;">{{TOTAL}}</td>
+        </tr>
+      </table>
+      <p class="sans" style="margin:10px 0 0; color:#9aa09a; font-size:11px; line-height:1.5;">{{VAT_NOTE}}</p>
+    </td>
+    </tr>
+
+    <!-- ====== CTA – stav objednávky ====== -->
+    <tr>
+    <td class="pad" align="center" style="padding:30px 40px 6px;">
+      <!--[if mso]>
+      <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
+        href="{{ORDER_URL}}" style="height:48px;v-text-anchor:middle;width:280px;" arcsize="8%" strokecolor="#22382e" fillcolor="#22382e">
+        <w:anchorlock/><center style="color:#f4ecd7;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;">Sledovat stav objednávky</center>
+      </v:roundrect>
+      <![endif]-->
+      <!--[if !mso]><!-->
+      <a href="{{ORDER_URL}}" class="sans"
+         style="display:inline-block; background:#22382e; color:#f4ecd7; font-size:15px; font-weight:700; text-decoration:none; padding:15px 38px; border-radius:4px; letter-spacing:.3px;">
+        Sledovat stav objednávky →
+      </a>
+      <!--<![endif]-->
+    </td>
+    </tr>
+    <tr>
+    <td class="pad" align="center" style="padding:10px 40px 0;">
+      <div class="sans" style="color:#9aa09a; font-size:11px; line-height:1.6; word-break:break-all;">{{ORDER_URL}}</div>
+    </td>
+    </tr>
+
+    <!-- ====== ADRESY ====== -->
+    <tr>
+    <td class="pad" style="padding:30px 40px 6px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      <tr>
+        <td class="stack" valign="top" width="270" style="width:270px;">
+          <div class="sans" style="color:#8a6a2f; font-size:11px; letter-spacing:2px; text-transform:uppercase; font-weight:700;">Fakturační údaje</div>
+          <p class="sans" style="margin:8px 0 0; color:#43514a; font-size:13px; line-height:1.6;">
+            {{BILL_NAME}}<br>
+            {{BILL_COMPANY}}
+            {{BILL_STREET}}<br>
+            {{BILL_ZIP}} {{BILL_CITY}}<br>
+            {{BILL_EMAIL}} · {{BILL_PHONE}}
+          </p>
+        </td>
+        <td class="stack stack-gap" style="font-size:0; line-height:0; width:20px;">&nbsp;</td>
+        <!-- Doručovací adresu vynechte, pokud je shodná s fakturační nebo jde o výdejní místo -->
+        <td class="stack" valign="top">
+          <div class="sans" style="color:#8a6a2f; font-size:11px; letter-spacing:2px; text-transform:uppercase; font-weight:700;">Doručení</div>
+          <p class="sans" style="margin:8px 0 0; color:#43514a; font-size:13px; line-height:1.6;">
+            {{SHIP_NAME}}<br>
+            {{SHIP_STREET}}<br>
+            {{SHIP_ZIP}} {{SHIP_CITY}}
+            {{PICKUP_POINT}}
+          </p>
+        </td>
+      </tr>
+      </table>
+    </td>
+    </tr>
+
+    <!-- ====== Oddělovač ====== -->
+    <tr><td class="pad" style="padding:24px 40px 0;"><div style="height:1px; background:#e6dfcc; font-size:0; line-height:0;">&nbsp;</div></td></tr>
+
+    <!-- ====== PATIČKA ====== -->
+    <tr>
+    <td class="pad" style="padding:22px 40px 34px;">
+      <div class="px" style="color:#22382e; font-size:15px; font-weight:700;">U Tří dukátů</div>
+      <p class="sans" style="margin:6px 0 0; color:#6b7670; font-size:12px; line-height:1.7;">
+        {{COMPANY}}, IČO {{ICO}}<br>
+        {{ADDRESS}}<br>
+        E-mail: <a href="mailto:{{SHOP_EMAIL}}" style="color:#8a6a2f;">{{SHOP_EMAIL}}</a>{{PHONE_LINE}}
+      </p>
+      <p class="sans" style="margin:14px 0 0; color:#9aa09a; font-size:11px; line-height:1.6;">
+        Tento e-mail jsme Vám poslali jako potvrzení objednávky č.&nbsp;{{ORDER_CODE}}.
+        Číslo účtu k platbě najdete <b>pouze</b> v&nbsp;tomto e-mailu a v&nbsp;rekapitulaci objednávky na našem webu.
+        Pokud by Vás kdokoli vyzýval k&nbsp;platbě na jiný účet nebo přes jiný web, neplaťte a ozvěte se nám.
+      </p>
+    </td>
+    </tr>
+
+    <tr><td style="height:4px; line-height:4px; font-size:0; background:#b89960;">&nbsp;</td></tr>
+  </table>
+  <!-- ====== /KARTA ====== -->
+
+  <div class="sans" style="color:#9aa09a; font-size:11px; padding:16px 10px 4px;">© {{YEAR}} U Tří dukátů · {{COMPANY}}</div>
+
+</td>
+</tr>
+</table>
+
+</body>
+</html>
