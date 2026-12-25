@@ -92,6 +92,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     else zpet();
 }
 $cast = cast();
+// po přesunu na jinou doménu se adresa pro vyhledávače srovná při první návštěvě správce
+if ($prihlasen && jeHttps() && ($n = nastaveni())['ostry'] && $n['adresa'] !== adresaWebu()) zmenNastaveni(function ($n) { $n['adresa'] = adresaWebu(); return $n; });
 if ($prihlasen && !$rozepsane && ($_SESSION['koncept'][0] ?? '') === kdeJsem()) { $rozepsane = $_SESSION['koncept'][1]; unset($_SESSION['koncept']); $_SESSION['hlaska'] = ['Tyhle změny ještě nejsou uložené, přihlášení mezitím vypršelo. Zkontrolujte je a uložte.', true]; }
 unset($_SESSION['nahled']);   // návrat do správy náhled ukončí
 $hlaska = $_SESSION['hlaska'] ?? null; unset($_SESSION['hlaska']);

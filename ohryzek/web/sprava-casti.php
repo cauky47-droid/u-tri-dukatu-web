@@ -184,6 +184,7 @@ function holyNazev(string $s): string { return preg_replace('/[^\p{L}\p{N}]+/u',
 /* ---------- ostrý provoz ---------- */
 function domena(): string { return getenv('OHRYZEK_DOMENA') ?: strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? ''))); }
 function jeHttps(): bool { return getenv('OHRYZEK_DOMENA') || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https'; }
+function adresaWebu(): string { return 'https://' . domena() . preg_replace('~[^/]*$~', '', (string) ($_SERVER['SCRIPT_NAME'] ?? '/')); }
 /** @return array<int,array{0:string,1:string,2:string}> [ok|brani|pozor, co, vysvětlení] */
 function overeni(): array {
     $f = firma(); $n = nastaveni(); $o = []; $d = domena();
@@ -193,23 +194,21 @@ function overeni(): array {
         $x = overFirmu($f); if ($x[0] === 'nejde') $GLOBALS['aresNejde'] = true;
         $o[] = [['ok' => 'ok', 'zle' => 'brani', 'nejde' => 'pozor'][$x[0]], 'Kontrola v rejstříku', $x[1]];
     }
-    $zdarma = !strpos($d, '.') || preg_match('/^[\d.]+$/', $d) || preg_match('/(^|\.)(byethost\d*|epizy|rf\.gd|infinityfreeapp|000webhostapp|wz|webzdarma|free\.nf|42web\.io|great-site\.net|kesug\.com|wuaze\.com|lovestoblog\.com|infy\.uk|ct\.ws|fast-page\.org|hstn\.me|page\.gd|unaux\.com|github|netlify|vercel)(\.|$)/', $d);
-    $o[] = $zdarma ? ['brani', 'Vlastní doména', "Web teď běží na zkušební adrese $d. Spustit půjde až na doméně obchodu."] : ['ok', 'Vlastní doména', $d];
-    if (!$zdarma) {
-        $o[] = jeHttps() ? ['ok', 'Zabezpečené spojení', 'Web běží přes https.'] : ['brani', 'Zabezpečené spojení', 'Otevřete správu přes https. Certifikát zapnete u poskytovatele hostingu.'];
-        if (preg_match('/([a-z0-9-]+\.cz)$/', $d, $m)) {
-            $r = rejstrik('https://rdap.nic.cz/domain/' . $m[1])[1]; $drz = '';
-            foreach ($r['entities'] ?? [] as $x) if (in_array('registrant', $x['roles'] ?? [], true)) {
-                $x = isset($x['vcardArray']) ? $x : rejstrik('https://rdap.nic.cz/entity/' . rawurlencode((string) ($x['handle'] ?? '')))[1];
-                $kdo = []; foreach ($x['vcardArray'][1] ?? [] as $y) if (is_string($y[3] ?? null)) $kdo[$y[0]] = trim($y[3]);
-                $drz = ($kdo['org'] ?? '') ?: ($kdo['fn'] ?? '');   // fn bývá jméno kontaktní osoby
-            }
-            if ($drz !== '' && $f['firma'] !== '') $o[] = holyNazev($drz) === holyNazev($f['firma']) ? ['ok', 'Držitel domény', $drz] : ['pozor', 'Držitel domény', "V registru domén je jako držitel $drz a prodávat má {$f['firma']}. Ověřte, že je to v pořádku."];
+    $o[] = ['ok', 'Adresa webu', "$d. Když web později přesunete na jinou doménu, stačí se tam přihlásit do správy a adresa pro vyhledávače se přepíše sama."];
+    $o[] = jeHttps() ? ['ok', 'Zabezpečené spojení', 'Web běží přes https.'] : ['brani', 'Zabezpečené spojení', 'Otevřete správu přes https. Certifikát zapnete u poskytovatele hostingu.'];
+    if (preg_match('/([a-z0-9-]+\.cz)$/', $d, $m)) {
+        $r = rejstrik('https://rdap.nic.cz/domain/' . $m[1])[1]; $drz = '';
+        foreach ($r['entities'] ?? [] as $x) if (in_array('registrant', $x['roles'] ?? [], true)) {
+            $x = isset($x['vcardArray']) ? $x : rejstrik('https://rdap.nic.cz/entity/' . rawurlencode((string) ($x['handle'] ?? '')))[1];
+            $kdo = []; foreach ($x['vcardArray'][1] ?? [] as $y) if (is_string($y[3] ?? null)) $kdo[$y[0]] = trim($y[3]);
+            $drz = ($kdo['org'] ?? '') ?: ($kdo['fn'] ?? '');   // fn bývá jméno kontaktní osoby
         }
+        if ($drz !== '' && $f['firma'] !== '') $o[] = holyNazev($drz) === holyNazev($f['firma']) ? ['ok', 'Držitel domény', $drz] : ['pozor', 'Držitel domény', "V registru domén je jako držitel $drz a prodávat má " . rtrim($f['firma'], '.') . ". Ověřte, že je to v pořádku."];
     }
     $videt = count(array_diff(array_column(katalogPuvodni(), 'slug'), $n['skryte']));
     $o[] = ['pozor', 'Oznámení o záruce', 'Na stránce Reklamace zatím není jednotné evropské oznámení o zákonné záruce (nařízení EU 2025/1960), jen odkaz na něj. Proberte ho s právníkem.'];
-    $o[] = $videt ? ['ok', 'Zboží', "Zákazníci uvidí produkty: $videt."] : ['brani', 'Zboží', 'Všechny produkty jsou skryté.'];
+    if ($n['ostry'] && !$n['nabidka']) $o[] = ['pozor', 'Zboží', 'Nabídka je skrytá, zákazníci nevidí žádné zboží. Zobrazíte ji v Přehledu.'];
+    else $o[] = $videt ? ['ok', 'Zboží', "Zákazníci uvidí produkty: $videt."] : ['brani', 'Zboží', 'Všechny produkty jsou skryté.'];
     return $o;
 }
 /** @return string hláška o chybě, prázdná při úspěchu */
@@ -217,7 +216,7 @@ function spust(): string {
     if (empty($_POST['firma-vi']) || empty($_POST['udaje-sedi'])) return 'Nejdřív potvrďte obě věty nad tlačítkem.';
     foreach (overeni() as $x) if ($x[0] === 'brani') return $x[1] . ': ' . $x[2];
     if ($GLOBALS['aresNejde'] && vstup('rucne') !== '1') return 'ARES neodpovídá, firma není ověřená. Zkuste to za chvíli, nebo potvrďte, že jste ji zkontrolovali sami.';
-    $adresa = 'https://' . domena() . preg_replace('~[^/]*$~', '', (string) ($_SERVER['SCRIPT_NAME'] ?? '/'));
+    $adresa = adresaWebu();
     return zmenNastaveni(function ($n) use ($adresa) { if (!$n['ostry']) $n['pred'] = $n['nabidka']; $n['ostry'] = true; $n['nabidka'] = true; $n['adresa'] = $adresa; return $n; }) ? '' : 'Uložení se nepovedlo.';
 }
 function seznamOvereni(array $o, string $brani): string {

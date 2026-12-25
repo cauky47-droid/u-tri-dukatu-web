@@ -20,7 +20,7 @@ Ceny jsou orientační podle výsledků hledání z 25. 12. 2026, položky s `"o
 - **Zboží**: běžná a výprodejová cena podle úložiště, sklad po variantách, krátký popis i texty v detailu. Jedním tlačítkem se vrátí původní hodnoty.
 - **Firma**: prodávající, kontakty a otevírací doba, název a sídlo se doplní z ARES podle IČO. Dokud běží ukázka, vidí je jen správce v náhledu.
   Za ostrého provozu projde změna názvu nebo IČO jen tehdy, když souhlasí s ARES.
-- **Ostrý provoz**: náhled webu bez zmínek o ukázce a tlačítko, které web přepne. Server předtím ověří úplné údaje, IČO v ARES, vlastní doménu a https. Zpátky na ukázku se vrátí stejně snadno.
+- **Ostrý provoz**: náhled webu bez zmínek o ukázce a tlačítko, které web přepne. Jde to na jakékoli doméně. Server předtím ověří úplné údaje, IČO v ARES a https. Zpátky na ukázku se vrátí stejně snadno.
 - V ostrém provozu se objednává e-mailem, který web předvyplní. Karta, splátky a zákaznické účty se neukážou, dokud nejsou napojené.
 - Web se sestavuje dvakrát: ukázka do `web/`, ostrá podoba do `web/ostre/` (přímo nedostupná). Rozdíly v textech řídí `ukazka` v `src/config.mjs`, sestavení skončí chybou, když v ostré podobě zbude zmínka o ukázce.
 - `src/server/brana.php` vydává stránky a skryté zboží z nich vynechá. Na lokálním disku (bez PHP) je vidět vše.
