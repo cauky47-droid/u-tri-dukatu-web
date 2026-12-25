@@ -14,7 +14,7 @@ for (const d of ['css', 'js', 'img', 'fonts']) cpSync(new URL(d + '/', src), new
 writeFileSync(new URL('assets/img/znacka.svg', out), logo.replace('<svg class="logo-zn"', '<svg xmlns="http://www.w3.org/2000/svg"').replace('class="l-telo"', 'fill="#5c0f22"').replace('class="l-stopka"', 'fill="none" stroke="#5c0f22" stroke-width="2.600" stroke-linecap="round"').replace('class="l-jadro"', 'fill="#d3ec4c"'));
 }
 const lite = produkty.map(({ slug, nazev, znacka, kat, l1, l2, claim, foto, sleva, url, varianty, hledat, srovnani }) => ({ slug, nazev, znacka, kat, l1, l2, claim, foto, sleva, url, varianty, hledat, srovnani }));
-const obchod = `window.OBCHOD=${JSON.stringify({ ...(OSTRE ? { ostry: true } : { kod: cfg.slevovyKod }), akce: OSTRE ? undefined : cfg.akce, doprava: cfg.doprava, platba: cfg.platba.map(({ zapnuto, ostre, ikona, kratce, veta, popis, skupina, ...p }) => p), dopravaZdarmaOd: cfg.dopravaZdarmaOd })};\n`;
+const obchod = `window.OBCHOD=${JSON.stringify({ ...(OSTRE ? { ostry: true } : { kod: cfg.slevovyKod }), akce: OSTRE ? undefined : cfg.akce, doprava: cfg.doprava, platba: cfg.platba.map(({ zapnuto, ostre, ikona, kratce, veta, popis, skupina, potom, ...p }) => (OSTRE ? p : { ...p, potom, brana: !ostre })), dopravaZdarmaOd: cfg.dopravaZdarmaOd, otevreni: cfg.vykup.od })};\n`;
 if (OSTRE) {
   writeFileSync(new URL('ostre/obchod.js', out), obchod);
   // původní texty pro formulář ve správě

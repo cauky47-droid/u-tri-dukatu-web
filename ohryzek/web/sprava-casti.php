@@ -12,7 +12,7 @@ function pole(string $id, string $popis, string $hodnota, string $napoveda = '',
 }
 function oblast(string $jmeno, string $popis, string $hodnota, int $radku): string {
     $id = 't-' . preg_replace('/\W+/', '-', $jmeno);
-    return "<div class=\"pole\"><label for=\"$id\">" . e($popis) . "</label><textarea id=\"$id\" name=\"" . e($jmeno) . "\" rows=\"$radku\" maxlength=\"4000\">" . e($hodnota) . '</textarea></div>';
+    return "<div class=\"pole\"><label for=\"$id\">" . e($popis) . "</label><textarea id=\"$id\" name=\"" . e($jmeno) . "\" rows=\"$radku\" maxlength=\"4000\"" . oznac($id) . '>' . e($hodnota) . '</textarea>' . chyba($id) . '</div>';
 }
 /** Tlačítko, které se nejdřív zeptá. Funguje i bez JavaScriptu. */
 function sPotvrzenim(string $csrf, string $co, string $popis, string $dusledek, string $ano): string {
@@ -20,8 +20,6 @@ function sPotvrzenim(string $csrf, string $co, string $popis, string $dusledek, 
 }
 function chyba(string $id): string { $x = $GLOBALS['chyby'][$id] ?? ''; return $x === '' ? '' : "<p class=\"sp-chyba\" id=\"$id-ch\">" . e($x) . '</p>'; }
 function oznac(string $id): string { return isset($GLOBALS['chyby'][$id]) ? " aria-invalid=\"true\" aria-describedby=\"$id-ch\"" : ''; }
-function radekTextu($s, int $max): string { return mb_substr(trim(preg_replace('/[\p{Cc}\s\x{27E6}\x{27E7}]+/u', ' ', (string) (is_string($s) ? $s : '')) ?? ''), 0, $max); }
-function vicRadku($s, int $max): string { $s = str_replace(["\r\n", "\r", "\u{a0}"], ["\n", "\n", ' '], is_string($s) ? $s : ''); return mb_substr(trim(preg_replace('/[^\P{Cc}\n]|[\x{27E6}\x{27E7}]/u', '', $s) ?? ''), 0, $max); }
 
 /* ---------- zboží ---------- */
 function popisy(): array { return json_decode((string) @file_get_contents(__DIR__ . '/ostre/popisy.json'), true) ?: []; }
@@ -97,11 +95,6 @@ $n = 0; foreach ($t['odstavce'] as $i => $x) { if (!$x) continue; $x = $m[(strin
 
 /* ---------- firma ---------- */
 const PLNE_DNY = ['Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota', 'Neděle'];
-function platneIco(string $i): bool {
-    if (!preg_match('/^\d{8}$/D', $i) || $i === '00000000') return false;
-    $s = 0; for ($n = 0; $n < 7; $n++) $s += (int) $i[$n] * (8 - $n);
-    return (int) $i[7] === (11 - $s % 11) % 10;
-}
 /** @return array{0:array,1:array} očištěné údaje a chyby podle polí */
 function ctiFirmu(): array {
     $f = firma(); $ch = [];
@@ -135,7 +128,7 @@ function castFirma(string $csrf): void {
 <h2>Kdo prodává</h2><div class="sp-dva"><?= pole('ico', 'IČO', $f['ico'], '', 'inputmode="numeric" autocomplete="off"') ?><div class="pole sp-ares"><button class="tl tl-obrys" name="ares" value="1" formnovalidate>Doplnit podle IČO</button><p class="nic">Název, sídlo a DIČ z rejstříku ARES.</p></div>
 <?= pole('firma', 'Název firmy', $f['firma'], '', 'autocomplete="organization"') ?><?= pole('dic', 'DIČ', $f['dic'], 'Kdo není plátce DPH, nechá prázdné.') ?>
 <?= pole('ulice', 'Ulice a číslo sídla', $f['ulice']) ?><?= pole('mesto', 'Město', $f['mesto']) ?><?= pole('psc', 'PSČ', $f['psc'], '', 'inputmode="numeric"') ?><?= pole('zapis', 'Zápis v rejstříku', $f['zapis'], 'Celá věta, třeba: Zapsaná u Krajského soudu v Brně, oddíl C, vložka 12345. Živnostník: Fyzická osoba zapsaná v živnostenském rejstříku.') ?></div>
-<h2>Kontakt</h2><div class="sp-dva"><?= pole('email', 'E-mail pro zákazníky', $f['email'], 'Chodí sem i objednávky.', 'type="email"') ?><?= pole('telefon', 'Telefon', $f['telefon'], '', 'type="tel"') ?><?= pole('prodejna', 'Adresa prodejny', $f['prodejna'], 'Prázdné znamená stejnou adresu jako sídlo.') ?></div>
+<h2>Kontakt</h2><div class="sp-dva"><?= pole('email', 'E-mail pro zákazníky', $f['email'], 'Chodí sem objednávky a zákazníkům z něj přijde potvrzení. Nejlíp na stejné doméně, jakou má web, jinak e-maily padají do spamu.', 'type="email"') ?><?= pole('telefon', 'Telefon', $f['telefon'], '', 'type="tel"') ?><?= pole('prodejna', 'Adresa prodejny', $f['prodejna'], 'Prázdné znamená stejnou adresu jako sídlo.') ?></div>
 <h2>Otevírací doba</h2><p class="nic">Prázdný den znamená zavřeno.</p><div class="sp-hod"><?php foreach (PLNE_DNY as $i => $d) echo pole("hod$i", $d, $f['hod'][$i], '', 'placeholder="zavřeno" autocomplete="off"') ?></div>
 <?php if ($GLOBALS['aresNejde']) echo rucne() ?><div class="sp-tl"><button class="tl">Uložit údaje</button></div></form>
 <?php }
@@ -195,6 +188,10 @@ function overeni(): array {
         $x = overFirmu($f); if ($x[0] === 'nejde') $GLOBALS['aresNejde'] = true;
         $o[] = [['ok' => 'ok', 'zle' => 'brani', 'nejde' => 'pozor'][$x[0]], 'Kontrola v rejstříku', $x[1]];
     }
+    $p = posta(); $prevod = podleId(obchod()['platba'], 'prevod');
+    if ($prevod) $o[] = $p['ucet'] !== '' ? ['ok', 'Účet pro převod', $p['ucet'] . ", IBAN " . iban($p['ucet'])] : ['brani', 'Účet pro převod', 'Zákazník by nevěděl, kam poslat peníze. Číslo účtu doplníte v části E-maily a účet.'];
+    if (!array_filter(obchod()['doprava'], function ($x) { return !isset($x['stoji']); })) $o[] = ['brani', 'Doprava', 'Zapnuté je jen vyzvednutí na prodejně a ta se rekonstruuje. V části Doprava a platba zapněte i doručení.'];
+    $o[] = $p['zkouska'] !== '' ? ['ok', 'E-maily zákazníkům', 'Zkušební e-mail server odeslal ' . $p['zkouska'] . '.'] : ['pozor', 'E-maily zákazníkům', 'Pošlete si v části E-maily a účet zkušební e-mail. Některé hostingy, hlavně ty zdarma, e-maily neposílají.'];
     $o[] = ['ok', 'Adresa webu', "$d. Když web později přesunete na jinou doménu, stačí se tam přihlásit do správy a adresa pro vyhledávače se přepíše sama."];
     $o[] = jeHttps() ? ['ok', 'Zabezpečené spojení', 'Web běží přes https.'] : ['brani', 'Zabezpečené spojení', 'Otevřete správu přes https. Certifikát zapnete u poskytovatele hostingu.'];
     if (preg_match('/([a-z0-9-]+\.cz)$/', $d, $m)) {
@@ -233,7 +230,7 @@ function seznamOvereni(array $o, string $brani): string {
 function castProvoz(string $csrf): void {
     $n = nastaveni(); $o = overeni(); $brani = count(array_filter($o, function ($x) { return $x[0] === 'brani'; }));
     if ($n['ostry']): ?>
-<section class="sp-stav plocha"><div><h1>Web běží v ostrém provozu</h1><p>Zmínky o ukázce jsou pryč a web smí do vyhledávačů. Objednávky chodí na adresu <?= e(firma()['email']) ?>.</p></div>
+<section class="sp-stav plocha"><div><h1>Web běží v ostrém provozu</h1><p>Zmínky o ukázce jsou pryč a web smí do vyhledávačů. Objednávky najdete v části Objednávky a chodí i na adresu <?= e(firma()['email']) ?>.</p></div>
 </section>
 <h2 class="sp-velky sp-mez">Kontrola</h2><?= seznamOvereni($o, 'opravte') ?>
 <?= sPotvrzenim($csrf, 'ukazka', 'Vrátit web na ukázku', 'Obchod se okamžitě zavře: vrátí se horní lišta a smyšlená firma a nepůjde objednat.', 'Ano, vrátit na ukázku') ?>
@@ -242,7 +239,7 @@ function castProvoz(string $csrf): void {
 <form method="post"><?= $csrf ?><input type="hidden" name="co" value="nahled"><button class="tl tl-lim">Otevřít náhled</button></form></section>
 <h2 class="sp-velky sp-mez">Před spuštěním</h2>
 <?= seznamOvereni($o, 'brání spuštění') ?>
-<h2>Co se spuštěním změní</h2><ul class="sp-seznam"><li>Zmizí horní lišta, ukázkové texty, slevový kód a vzorový účet.</li><li>Na webu bude skutečná firma, kontakty a obchodní podmínky na její jméno.</li><li>Nabídka se zobrazí a web najdou vyhledávače.</li><li>Zákazník objedná e-mailem, který mu web předvyplní. Zaplatí převodem, dobírkou nebo na prodejně, firma i na fakturu.</li><li>Platba kartou, splátky a zákaznické účty se neukážou, dokud nebudou napojené.</li></ul>
+<h2>Co se spuštěním změní</h2><ul class="sp-seznam"><li>Zmizí horní lišta, ukázkové texty, slevový kód a vzorový účet.</li><li>Na webu bude skutečná firma, kontakty a obchodní podmínky na její jméno.</li><li>Nabídka se zobrazí a web najdou vyhledávače.</li><li>Zákazník objedná přímo na webu a e-mailem dostane shrnutí s platebními údaji. Zaplatí převodem, dobírkou nebo na prodejně, firma i na fakturu.</li><li>Platba kartou, splátky a zákaznické účty se neukážou, dokud nebudou napojené.</li></ul>
 <form method="post" class="sp-form"><?= $csrf ?><input type="hidden" name="co" value="spustit">
 <label class="sp-ano"><input type="checkbox" name="firma-vi" value="1" required<?= $brani ? ' disabled' : '' ?>><span>Firma uvedená ve správě o obchodu ví a zboží prodává ona.</span></label>
 <label class="sp-ano"><input type="checkbox" name="udaje-sedi" value="1" required<?= $brani ? ' disabled' : '' ?>><span>Ceny, sklad, doprava, výkup, vracení a podmínky odpovídají tomu, jak obchod opravdu funguje. Podmínky viděl právník.</span></label>

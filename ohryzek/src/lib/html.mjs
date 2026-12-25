@@ -20,6 +20,14 @@ export const sZbozim = (slug, html) => `<!--z:${slug}-->${html}<!--/z-->`;
 export const sKategorii = (kat, html) => `<!--k:${kat}-->${html}<!--/k-->`;
 /** Text podle toho, jestli výkup zrovna stojí, nebo běží. Vybírá server podle data. */
 export const sVykup = (stoji, bezi) => `<!--v:do:${vykup.od}-->${stoji}<!--/v--><!--v:od:${vykup.od}-->${bezi}<!--/v-->`;
+/** Kus stránky, který server nechá, jen když je zapnutá aspoň jedna z doprav nebo plateb (id oddělená čárkou). */
+export const m = (id, html) => `<!--m:${id}-->${html}<!--/m-->`;
+/** Částka ze správy: id dopravy nebo platby, limit (od kolika je doprava zdarma), podlimit, dobirkado, nejmin (nejlevnější doručení). */
+export const mc = (id, n, nula = 'zdarma') => `<data data-m="${id}|${nula}">${n ? kc(n) : nula}</data>`;
+/** Výčet, ze kterého server vynechá vypnuté způsoby a znovu ho spojí. polozky = [[id, html]] */
+export const mVycet = (polozky, spojka = ' a ') => `<!--s:${spojka}-->${polozky.map(([id, h], i) => `${i ? (i === polozky.length - 1 ? spojka : ', ') : ''}<!--i:${id}-->${h}<!--/i-->`).join('')}<!--/s-->`;
+/** Popis dopravy nebo platby. Co čeká na otevření prodejny, má do té doby vlastní text. */
+export const popisZpusobu = x => (x.stoji ? sVykup(tx(x.stoji), tx(x.popis)) : tx(x.popis));
 /** Cena, kterou CSS přepíná podle html[data-akce]. od=true přidá „od“, min=true drží nejnižší cenu výrobku, nebo variant v kde (id oddělená čárkou). */
 export function cena(v, { od = false, velka = false, min = false, kde = min ? v.id.split('~')[0] : v.id } = {}) {
   const p = m => (min ? `<small data-od="${kde}|${m}">${od ? 'od ' : ''}</small>` : od ? '<small>od</small> ' : '');
@@ -119,9 +127,9 @@ ${ukazka ? `<a class="ib ib-ucet" href="ucet.html" aria-label="Můj účet">${ik
 ${s.crumbs ? drobky(s.crumbs) : ''}${s.html}
 </main>
 <footer class="pata"><div class="obal pata-in">
-<div class="pata-zn"><p class="logo logo-pata">${logo}<span>${znacka.nazev}</span></p><p>${znacka.podtitul}. Doprava zdarma od ${kc(dopravaZdarmaOd)}, vrácení do ${vraceniDnu} dnů.</p><p><a href="tel:${znacka.telefon.replace(/\s/g, '')}">${znacka.telefon}</a><br><a href="mailto:${znacka.email}">${znacka.email}</a><br>${znacka.hodiny}</p></div>
+<div class="pata-zn"><p class="logo logo-pata">${logo}<span>${znacka.nazev}</span></p><p>${znacka.podtitul}. Doprava zdarma od ${mc('limit', dopravaZdarmaOd)}, vrácení do ${vraceniDnu} dnů.</p><p><a href="tel:${znacka.telefon.replace(/\s/g, '')}">${znacka.telefon}</a><br><a href="mailto:${znacka.email}">${znacka.email}</a><br>${sVykup(`Prodejnu otevřeme ${vykup.odSlovy}`, znacka.hodiny)}</p></div>
 ${pata.map(([h, l]) => `<nav aria-label="${h}"><h2>${h}</h2><ul>${l.map(([u, t]) => `<li${jenAkce(u)}><a href="${u}">${t}</a></li>`).join('')}</ul></nav>`).join('\n')}
-</div><div class="obal pata-dole"><ul class="pata-platby" aria-label="Způsoby platby">${platba.map(p => `<li>${ikona(p.ikona)}${esc(p.kratce)}</li>`).join('')}</ul><p>${znacka.firma}, ${znacka.ulice}, ${znacka.psc} ${znacka.mesto}, IČO ${znacka.ico}${ukazka ? '. Firma, adresa i kontakty jsou smyšlené, ceny orientační' : '⟦, dic⟧. ⟦zapis⟧'}.</p><p>iPhone, MagSafe a AirTag jsou ochranné známky Apple Inc. Ohryzek s firmou Apple nijak nesouvisí.</p></div></footer>
+</div><div class="obal pata-dole"><ul class="pata-platby" aria-label="Způsoby platby">${platba.map(p => m(p.id, `<li>${ikona(p.ikona)}${esc(p.kratce)}</li>`)).join('')}</ul><p>${znacka.firma}, ${znacka.ulice}, ${znacka.psc} ${znacka.mesto}, IČO ${znacka.ico}${ukazka ? '. Firma, adresa i kontakty jsou smyšlené, ceny orientační' : '⟦, dic⟧. ⟦zapis⟧'}.</p><p>iPhone, MagSafe a AirTag jsou ochranné známky Apple Inc. Ohryzek s firmou Apple nijak nesouvisí.</p></div></footer>
 <div class="hlaska" id="hlaska"></div><p class="vh" id="hlaska-hlas" role="status"></p>
 <script src="assets/js/katalog.js"></script>
 <script src="assets/js/app.js"></script>

@@ -101,3 +101,86 @@ function doplnFirmu(string $html, array $f): string {
     foreach ($t as $k => $x) $html = str_replace("⟦{$k}⟧", $h($x), $html);
     return $html;
 }
+/** Ostrá podoba stránky se vším, co se doplňuje ze správy a podle data. */
+function doplnOstre(string $html): string {
+    $n = nastaveni(); $d = (int) cti('posta', ['splatnost' => 7])['splatnost'];
+    return str_replace(['⟦platiod⟧', '⟦splatnost⟧'], [datumSlovy($n['ostry'] && $n['od'] ? $n['od'] : date('Y-m-d')), $d === 1 ? "1\u{a0}dne" : "$d\u{a0}dnů"], doplnFirmu(doplnObchod($html, true), firma()));
+}
+
+/* ---------- doprava, platby a prodejna ---------- */
+/** Doprava, platby a limity tak, jak jsou sestavené. */
+function obchodPuvodni(bool $ostry): array {
+    $s = (string) file_get_contents(__DIR__ . ($ostry ? '/ostre/obchod.js' : '/assets/js/katalog.js')); $z = 'window.OBCHOD=';
+    return json_decode(rtrim(substr($s, (int) strrpos($s, $z) + strlen($z)), ";\n"), true) ?: ['doprava' => [], 'platba' => [], 'dopravaZdarmaOd' => 0, 'otevreni' => ''];
+}
+/** Nastavení ze správy. vyp = vypnuté způsoby, cena = {id: koruny}, otevreni = kdy skončí rekonstrukce prodejny, prázdné = prodejna je otevřená. */
+function zpusoby(): array { $o = obchodPuvodni(true); return cti('zpusoby', ['vyp' => [], 'cena' => [], 'zdarmaOd' => $o['dopravaZdarmaOd'], 'dobirkaDo' => 50000, 'splatnost' => 14, 'otevreni' => $o['otevreni']]); }
+function prodejnaStoji(): bool { return date('Y-m-d') < zpusoby()['otevreni']; }
+/** Totéž s úpravami ze správy. Počítá s tím pokladna v prohlížeči i server. */
+function obchod(bool $ostry = true): array {
+    $o = obchodPuvodni($ostry); $z = zpusoby(); $stoji = prodejnaStoji();
+    foreach (['doprava', 'platba'] as $co) {
+        $o[$co] = array_values(array_filter($o[$co], function ($x) use ($z) { return !in_array($x['id'], $z['vyp'], true) && (!isset($x['jen']) || array_diff($x['jen'], $z['vyp'])); }));
+        foreach ($o[$co] as &$x) {
+            $x['cena'] = $z['cena'][$x['id']] ?? $x['cena'];
+            if ($x['id'] === 'dobirka') $x['do'] = $z['dobirkaDo'];
+            if ($x['id'] === 'faktura') $x['splatnost'] = $z['splatnost'];
+            if (isset($x['potom'])) $x['potom'] = lhutaFaktury($x['potom']);
+            if (isset($x['stoji'])) { if ($stoji) $x['stoji'] = datumOtevreni($x['stoji']); else unset($x['stoji']); }
+        }
+        unset($x);
+    }
+    $o['dopravaZdarmaOd'] = $z['zdarmaOd']; $o['splatnostFaktury'] = $z['splatnost'];
+    return $o;
+}
+/** Datum otevření prodejny je v textech napsané slovy, server ho přepíše podle správy. */
+function datumOtevreni(string $s): string { $d = zpusoby()['otevreni']; return $d === '' ? $s : (preg_replace('~(?<!\d)1\.(?:\x{a0}|&nbsp;| )února(?:\x{a0}|&nbsp;| )2027~u', datumSlovy($d), $s) ?? $s); }
+function lhutaFaktury(string $s): string { return preg_replace('~(splatnost(?:í)?|splatná(?:\x{a0}| )do)(\x{a0}| )14(?=(?:\x{a0}| )dnů)~u', '${1}${2}' . zpusoby()['splatnost'], $s) ?? $s; }
+/**
+ * Texty podle správy. Značky: <!--v:do|od--> před otevřením prodejny a po něm, <!--m:id,id--> jen se zapnutým způsobem,
+ * <!--s:spojka--> výčet s položkami <!--i:id-->, <data data-m> částka. Vnořené se řeší zevnitř.
+ */
+function doplnObchod(string $html, bool $ostry): string {
+    $o = obchod($ostry); $stoji = prodejnaStoji(); $dop = array_column($o['doprava'], null, 'id'); $je = $dop + array_column($o['platba'], null, 'id'); $limit = $o['dopravaZdarmaOd'];
+    $ceny = null; $cenik = function () use (&$ceny, $ostry): array { if ($ceny === null) { $ceny = []; foreach (katalog($ostry) as $p) foreach ($p['varianty'] as $v) $ceny[$v['id']] = $v + ['slug' => $p['slug']]; } return $ceny; };
+    $plati = function (string $id) use ($je, $dop, $limit, $cenik): bool {
+        if ($id === 'priplatek') return !empty($je['dobirka']['cena']);
+        if (!strpos($id, '@')) return isset($je[$id]);
+        [$co, $slug] = explode('@', $id); $zdarma = true;
+        if (array_sum(array_column($dop, 'cena'))) foreach ($cenik() as $v) if ($v['slug'] === $slug && min($v['cena'], $v['akce']) < $limit) $zdarma = false;
+        return $zdarma === ($co === 'zdarma');
+    };
+    $uvnitr = function (string $z, string $konec, callable $f) use (&$html): void { do $html = preg_replace_callback("~<!--$z-->((?:(?!<!--" . $z[0] . ":).)*?)<!--/$konec-->~s", $f, $html, -1, $n) ?? $html; while ($n); };
+    $uvnitr('v:(do|od):[\d-]+', 'v', function ($m) use ($stoji) { return $stoji === ($m[1] === 'do') ? $m[2] : ''; });
+    $html = preg_replace_callback('~<!--s:([^>]*)-->(.*?)<!--/s-->~s', function ($m) use ($je) {
+        preg_match_all('~<!--i:(\w+)-->(.*?)<!--/i-->~s', $m[2], $p, PREG_SET_ORDER); $a = [];
+        foreach ($p as $x) if (isset($je[$x[1]])) $a[] = $x[2];
+        $k = array_pop($a); return $a ? implode(', ', $a) . $m[1] . $k : (string) $k;
+    }, $html) ?? $html;
+    $uvnitr('m:([\w,@-]+)', 'm', function ($m) use ($plati) { return array_filter(explode(',', $m[1]), $plati) ? $m[2] : ''; });
+    $html = preg_replace_callback('~<data data-m="([^"|]+)\|([^"]*)">.*?</data>~s', function ($m) use ($je, $dop, $limit, $o, $cenik) {
+        $a = explode('@', $m[1]); $c = $je[$a[0]]['cena'] ?? 0;
+        if (isset($a[2]) && ($cenik()[$a[1]][$a[2]] ?? 0) >= $limit) $c = 0;
+        if ($a[0] === 'limit') $c = $limit; elseif ($a[0] === 'podlimit') $c = $limit - 1; elseif ($a[0] === 'dobirkado') $c = zpusoby()['dobirkaDo'];
+        elseif ($a[0] === 'nejmin') { unset($dop['prodejna']); $c = $dop ? min(array_column($dop, 'cena')) : 0; }
+        return $c ? koruny($c) : $m[2];
+    }, $html) ?? $html;
+    return lhutaFaktury(datumOtevreni($html));
+}
+function podleId(array $a, $id): ?array { foreach ($a as $x) if ($x['id'] === $id) return $x; return null; }
+function koruny($c): string { return number_format((float) $c, 0, ',', "\u{a0}") . "\u{a0}Kč"; }
+
+/* ---------- drobnosti pro správu i objednávky ---------- */
+function radekTextu($s, int $max): string { return mb_substr(trim(preg_replace('/[\p{Cc}\s\x{27E6}\x{27E7}]+/u', ' ', (string) (is_string($s) ? $s : '')) ?? ''), 0, $max); }
+function vicRadku($s, int $max): string { $s = str_replace(["\r\n", "\r", "\u{a0}"], ["\n", "\n", ' '], is_string($s) ? $s : ''); return mb_substr(trim(preg_replace('/[^\P{Cc}\n]|[\x{27E6}\x{27E7}]/u', '', $s) ?? ''), 0, $max); }
+function platneIco(string $i): bool {
+    if (!preg_match('/^\d{8}$/D', $i) || $i === '00000000') return false;
+    $s = 0; for ($n = 0; $n < 7; $n++) $s += (int) $i[$n] * (8 - $n);
+    return (int) $i[7] === (11 - $s % 11) % 10;
+}
+function otiskAdresy(string $klic): string {
+    $a = (string) ($_SERVER['REMOTE_ADDR'] ?? ''); $b = @inet_pton($a);
+    if ($b !== false && strlen($b) === 16) $a = bin2hex(substr($b, 0, 8));   // u IPv6 má jeden člověk celou síť /64
+    return substr(hash_hmac('sha256', $a, $klic), 0, 16);
+}
+function datumSlovy(string $d): string { $t = (int) strtotime($d); return date('j', $t) . ".\u{a0}" . ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'][(int) date('n', $t) - 1] . ' ' . date('Y', $t); }

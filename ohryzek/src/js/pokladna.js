@@ -21,7 +21,8 @@
   function uloz(zmena) { var v = O.cti('pokladna', null) || {}, n = { doprava: v.doprava || null, platba: v.platba || null, splatky: v.splatky || null, firma: v.firma === true }; for (var k in zmena) n[k] = zmena[k]; O.pis('pokladna', n); }
   function vyber() {
     var v = O.cti('pokladna', null) || {}, d = najdi(DOP, v.doprava), p = najdi(PLA, v.platba);
-    if (p && proc(p, d, kPlatbe(d))) p = null;
+    if (d && d.stoji) d = null;
+    if (p && (p.stoji || proc(p, d, kPlatbe(d)))) p = null;
     var po = p && p.pocty; return { d: d, p: p, n: po ? (po.indexOf(v.splatky) > -1 ? v.splatky : Math.max.apply(0, po)) : 0, firma: v.firma === true || !!(p && p.firma) };
   }
   function zHashe() { var h = location.hash.slice(1); return KROKY.indexOf(h) > -1 || h === 'konec' ? h : null; }
@@ -54,11 +55,11 @@
       var jde = n <= i || (v.d && v.p); if (jde) a.removeAttribute('aria-disabled'); else a.setAttribute('aria-disabled', 'true');
     });
     /* doprava a platba */
-    $$('#f-doprava input').forEach(function (r) { var o = najdi(DOP, r.value); r.checked = !!v.d && v.d.id === o.id; r.closest('label').querySelector('[data-cena]').textContent = o.cena && !s.zdarma ? kc(o.cena) : 'zdarma'; });
+    $$('#f-doprava input').forEach(function (r) { var o = najdi(DOP, r.value); r.checked = !!v.d && v.d.id === o.id; r.closest('label').querySelector('[data-cena]').textContent = o.cena && !s.zdarma ? kc(o.cena) : 'zdarma'; r.disabled = !!o.stoji; });
     var castka = kPlatbe(v.d);
     $$('#f-platba input[name=platba]').forEach(function (r) {
-      var o = najdi(PLA, r.value), t = proc(o, v.d, castka), em = $('[data-proc]', r.closest('label'));
-      r.checked = !!v.p && v.p.id === o.id; r.disabled = !!t; em.hidden = !t; em.textContent = t;
+      var o = najdi(PLA, r.value), t = o.stoji ? '' : proc(o, v.d, castka), em = $('[data-proc]', r.closest('label'));
+      r.checked = !!v.p && v.p.id === o.id; r.disabled = !!(t || o.stoji); em.hidden = !t; em.textContent = t;
     });
     var spl = $('#spl');
     if (spl) {

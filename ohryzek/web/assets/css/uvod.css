@@ -105,3 +105,4 @@
 .vykup-pas .obal{display:block}.vykup-text{padding-block:40px 250px}.vykup-pas img{width:330px;right:-40px;top:auto;bottom:-190px}
 .vyp-konec ul{grid-template-columns:1fr}.vyp-ovl label{width:100%}.vyp-ovl select{flex:1}
 }
+.prvni-velke{display:block}.prvni-velke::first-letter{text-transform:uppercase}

@@ -11,7 +11,7 @@
   }
 
   /* dnešní řádek v otevírací době */
-  var d = document.querySelector('[data-hodiny] [data-den="' + new Date().getDay() + '"]');
+  var d = document.querySelector('.inf-zavreno') ? null : document.querySelector('[data-hodiny] [data-den="' + new Date().getDay() + '"]');
   if (d) { d.className = 'dnes'; d.querySelector('th').insertAdjacentHTML('beforeend', ' <small>(dnes)</small>'); }
 
   /* obsah na mobilu se po výběru zavře */

@@ -1,6 +1,6 @@
 // Detail každého produktu. Telefony (i zánovní) mají plochu v barvě přístroje a vínový nákupní panel,
 // příslušenství jednodušší bílé rozvržení. Texty z texty-*.mjs jsou nepovinné, chybějící části se vynechají.
-import { esc, kc, pc, sZbozim, obr, cena, karta, ikona, tx, splatka } from '../lib/html.mjs';
+import { esc, kc, pc, sZbozim, m, mc, popisZpusobu, obr, cena, karta, ikona, tx, splatka } from '../lib/html.mjs';
 
 const N = '\u00a0';
 const pole = x => (Array.isArray(x) ? x : []);
@@ -66,8 +66,8 @@ function vyhrady(p) {
 // ---------- Kousky stránky ----------
 const dvojiCena = (v, n = 1) => { const [c, a] = [v.cena, v.akce].map(x => splatka(x, n)), d = n > 1 ? ':' + n : ''; return `<span class="v-akci">${pc(v.id, 'akce' + d, a)}</span><span class="bez-akce">${pc(v.id, 'cena' + d, c)}</span>`; };
 function dopravaRadky(v, cfg) {
-  const kolik = (d, castka) => (!d.cena || castka >= cfg.dopravaZdarmaOd ? 'zdarma' : kc(d.cena));
-  return cfg.doprava.map(d => { const a = kolik(d, v.akce), b = kolik(d, v.cena); return `<li><span>${tx(d.nazev)}<small>${tx(d.popis)}</small></span><b data-doprava="${d.id}">${a === b ? a : `<span class="v-akci">${a}</span><span class="bez-akce">${b}</span>`}</b></li>`; }).join('');
+  const kolik = (d, co) => `<data data-m="${d.id}@${v.id}@${co}|zdarma">${!d.cena || v[co] >= cfg.dopravaZdarmaOd ? 'zdarma' : kc(d.cena)}</data>`;
+  return cfg.doprava.map(d => m(d.id, `<li><span>${tx(d.nazev)}<small>${popisZpusobu(d)}</small></span><b data-doprava="${d.id}"><span class="v-akci">${kolik(d, 'akce')}</span><span class="bez-akce">${kolik(d, 'cena')}</span></b></li>`)).join('');
 }
 function volby(p, v0) {
   const o1 = [...new Set(p.varianty.map(v => v.o1))], o2 = [...new Set(p.varianty.map(v => v.o2))];
@@ -85,7 +85,7 @@ const naSplatky = (p, v0, cfg) => {
   const s = cfg.platba.find(x => x.id === 'splatky');
   if (!s || !jeTelefon(p) || p.varianty.some(v => v.akce < s.od)) return '';
   const n = Math.max(...s.pocty);
-  return `<p class="n-splatky" data-splatky="${n}">nebo ${n}${N}×${N}<b>${dvojiCena(v0, n)}</b> bez${N}navýšení, RPSN${N}0${N}%</p>`;
+  return m('splatky', `<p class="n-splatky" data-splatky="${n}">nebo ${n}${N}×${N}<b>${dvojiCena(v0, n)}</b> bez${N}navýšení, RPSN${N}0${N}%</p>`);
 };
 function nakup(p, v0, cfg) {
   const tel = jeTelefon(p);
@@ -102,12 +102,15 @@ ${naSplatky(p, v0, cfg)}<p class="n-30 v-akci" data-n30>Sleva se počítá z${N}
 /** U telefonů samostatný pruh pod úvodem, u příslušenství pod tlačítkem. */
 function doruceni(p, v0, cfg) {
   const tel = jeTelefon(p);
-  // telefon je nad limitem v každé variantě i ve slevě: stačí názvy a lhůty, cena dopravy je vždy nula
-  if (tel && Math.min(...p.varianty.map(v => Math.min(v.akce, v.cena))) >= cfg.dopravaZdarmaOd) return `<div class="n-info obal n-pruh"><h2>Doprava zdarma, ${cfg.vraceniDnu}${N}dní na vrácení</h2>
-<ul class="n-doprava">${cfg.doprava.map(x => `<li><b>${tx(x.nazev)}</b><span>${tx(x.popis)}</span></li>`).join('')}</ul>
+  const obaly = (id, html) => `<!--m:${id}@${p.slug}-->${html}<!--/m-->`;
+  const bezne = `<div class="n-info${tel ? ' obal n-pruh' : ''}"><h2>Doručení a${N}vrácení</h2><ul class="n-doprava">${dopravaRadky(v0, cfg)}</ul>
+<div><p>Od ${mc('limit', cfg.dopravaZdarmaOd)} vozíme zdarma. Na rozmyšlenou máte <a href="vraceni.html">${cfg.vraceniDnu}${N}dnů</a>, záruku a${N}opravy popisuje <a href="reklamace.html">reklamační stránka</a>.</p></div></div>`;
+  if (!tel) return bezne;
+  // telefon nad limitem v každé variantě: stačí názvy a lhůty, cena dopravy je vždy nula. Která podoba platí, vybere server podle cen ze správy.
+  const zdarma = `<div class="n-info obal n-pruh"><h2>Doprava zdarma, ${cfg.vraceniDnu}${N}dní na vrácení</h2>
+<ul class="n-doprava">${cfg.doprava.map(x => m(x.id, `<li><b>${tx(x.nazev)}</b><span>${popisZpusobu(x)}</span></li>`)).join('')}</ul>
 <p class="n-odkazy"><a href="vraceni.html">Jak zboží vrátit</a><a href="${p.kat === 'zanovni' ? 'reklamace.html#doba' : 'reklamace.html'}">Záruka ${p.kat === 'zanovni' ? `12${N}měsíců` : `2${N}roky`}</a><a href="vykup.html">Výkup starého telefonu</a></p></div>`;
-  return `<div class="n-info${tel ? ' obal n-pruh' : ''}"><h2>Doručení a${N}vrácení</h2><ul class="n-doprava">${dopravaRadky(v0, cfg)}</ul>
-<div><p>Od ${kc(cfg.dopravaZdarmaOd)} vozíme zdarma. Na rozmyšlenou máte <a href="vraceni.html">${cfg.vraceniDnu}${N}dnů</a>, záruku a${N}opravy popisuje <a href="reklamace.html">reklamační stránka</a>.</p></div></div>`;
+  return obaly('zdarma', zdarma) + obaly('placena', bezne);
 }
 const foto = (p, v0) => `<button type="button" class="f-zvetsit" data-zvetsit aria-haspopup="dialog" aria-label="Zvětšit fotku"><img data-foto src="${obr(v0.img, 800)}" width="800" height="${jeTelefon(p) ? 970 : 800}" alt="${esc(p.nazev)}, ${esc(v0.o2.toLowerCase())}" fetchpriority="high"><span class="f-lupa">${ikona('lupa')}Zvětšit</span></button>`;
 

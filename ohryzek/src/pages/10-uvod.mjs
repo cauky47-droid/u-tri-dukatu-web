@@ -1,6 +1,6 @@
 // Úvodní stránka (plakát) a výprodej.
 import { readdirSync, readFileSync } from 'node:fs';
-import { esc, kc, pc, sZbozim, sKategorii, sVykup, obr, cena, karta, ikona, tx } from '../lib/html.mjs';
+import { esc, kc, pc, sZbozim, sKategorii, sVykup, m, mc, mVycet, popisZpusobu, obr, cena, karta, ikona, tx } from '../lib/html.mjs';
 import { sediVarianty } from './30-produkt.mjs';
 
 /* ---------- pomocné ---------- */
@@ -60,7 +60,6 @@ async function clanky(ctx) {
 export default async ({ produkty, cfg }) => {
   const podle = s => produkty.find(p => p.slug === s);
   const iphony = produkty.filter(p => p.kat === 'iphony'), zan = produkty.filter(p => p.kat === 'zanovni'), pris = produkty.filter(p => p.kat === 'prislusenstvi');
-  const velke = t => t[0].toUpperCase() + t.slice(1);
   const { akce, doprava, platba, dopravaZdarmaOd, vraceniDnu, znacka } = cfg;
   const pr = podle('iphone-18-pro'), prMax = podle('iphone-18-pro-max'), air = podle('iphone-air');
   const levny = a => a.reduce((x, y) => (nej(y).cena < nej(x).cena ? y : x));
@@ -143,12 +142,12 @@ ${sZbozim(air.slug, `<a class="po po-kapsa" href="${air.url}"><div><h3>Musí zmi
 
   /* 7. praktické věci */
   const prakt = `<section class="sekce obal prakt" aria-labelledby="prakt-h"><h2 id="prakt-h">Doprava, platba, vrácení</h2>
-<div class="prakt-in"><div class="tab"><table><caption class="vh">Způsoby dopravy a jejich cena</caption><thead><tr><th scope="col">Jak to dostanete</th><th scope="col">Cena</th></tr></thead><tbody>${doprava.map(d => `<tr><th scope="row">${esc(d.nazev)}<span>${tx(d.popis)}</span></th><td>${d.cena ? kc(d.cena) : 'zdarma'}</td></tr>`).join('')}</tbody></table>
-<p class="prakt-zdarma">Od ${kc(dopravaZdarmaOd)} neplatíte dopravu žádnou. <a href="doprava-a-platba.html">Podrobnosti k${nb}dopravě a${nb}platbě</a></p></div>
-<dl><div><dt>Čím zaplatíte</dt><dd>${tx(velke(platba.map(p => p.veta + (p.cena ? ` (${kc(p.cena)})` : '')).join(', ')))}.</dd></div>
+<div class="prakt-in"><div class="tab"><table><caption class="vh">Způsoby dopravy a jejich cena</caption><thead><tr><th scope="col">Jak to dostanete</th><th scope="col">Cena</th></tr></thead><tbody>${doprava.map(d => m(d.id, `<tr><th scope="row">${esc(d.nazev)}<span>${popisZpusobu(d)}</span></th><td>${mc(d.id, d.cena)}</td></tr>`)).join('')}</tbody></table>
+<p class="prakt-zdarma">Od ${mc('limit', dopravaZdarmaOd)} neplatíte dopravu žádnou. <a href="doprava-a-platba.html">Podrobnosti k${nb}dopravě a${nb}platbě</a></p></div>
+<dl><div><dt>Čím zaplatíte</dt><dd><span class="prvni-velke">${mVycet(platba.map(p => [p.id, tx(p.veta) + (p.cena ? ` (${mc(p.id, p.cena)})` : '')]), ', ')}.</span></dd></div>
 <div><dt>Když si to rozmyslíte</dt><dd>Na vrácení máte ${vraceniDnu}${nb}dní. <a href="vraceni.html">Jak vrátit zboží</a></dd></div>
 <div><dt>Když se to rozbije</dt><dd>Na nové zboží máte dva roky, na zánovní 12${nb}měsíců. Reklamaci vyřídíme do 30${nb}dnů. <a href="reklamace.html">Jak reklamovat</a></dd></div>
-<div><dt>Prodejna</dt><dd>${cfg.ukazka ? `${esc(znacka.mesto)}, ${esc(znacka.ulice)}` : esc(znacka.prodejna)}. Otevřeno ${esc(znacka.hodiny).replace(/–/g, '–\u2060').replace(/ (?=\d)/g, nb)}. <a href="kontakt.html">Kontakt</a></dd></div></dl></div></section>`;
+<div><dt>Prodejna</dt><dd>${cfg.ukazka ? `${esc(znacka.mesto)}, ${esc(znacka.ulice)}` : esc(znacka.prodejna)}. ${sVykup(`Rekonstruujeme, otevřeme ${cfg.vykup.odSlovy}.`, `Otevřeno ${esc(znacka.hodiny).replace(/–/g, '–\u2060').replace(/ (?=\d)/g, nb)}.`)} <a href="kontakt.html">Kontakt</a></dd></div></dl></div></section>`;
 
   /* 8. poradna */
   const cl = (await clanky({ produkty, cfg })).slice(0, 4);
@@ -185,7 +184,7 @@ ${sKategorii('zanovni', `<li><a href="zanovni.html">Zánovní telefony</a><p>${z
 ${sKategorii('prislusenstvi', `<li><a href="prislusenstvi.html">Příslušenství</a><p>Kryty, skla a${nb}nabíječky od ${pc('@prislusenstvi', 'cena', nej(levny(pris)).cena)}.</p></li>`)}</ul></div>`;
 
   return [
-    { file: 'index.html', title: 'Ohryzek | iPhony a příslušenství', desc: `Nové a zánovní iPhony, kryty, skla a nabíječky, které na ně sedí. Doprava zdarma od ${kc(dopravaZdarmaOd)}, vrácení do ${vraceniDnu} dnů.${cfg.ukazka ? ' Ukázkový obchod.' : ''}`,
+    { file: 'index.html', title: 'Ohryzek | iPhony a příslušenství', desc: `Nové a zánovní iPhony, kryty, skla a nabíječky, které na ně sedí. Vrácení do ${vraceniDnu} dnů.${cfg.ukazka ? ' Ukázkový obchod.' : ''}`,
       html: plakat + rada + potreba + prisl + zanovni + vykup + prakt + poradna, css: ['uvod'], js: ['uvod'], body: 'uvod' },
     { file: 'vyprodej.html', title: 'Výprodej | Ohryzek', desc: 'Zlevněné iPhony, zánovní telefony a příslušenství na jednom místě. Podle druhu, slevy nebo ceny.',
       html: vyprodej, css: ['uvod'], js: ['uvod'], nav: 'vyprodej.html', body: 'vyprodej' },

@@ -73,7 +73,6 @@
 .volba label:has(input:disabled){cursor:not-allowed;background:none;color:var(--tlum)}.volba label:has(input:disabled) .volba-text strong{font-weight:500}
 .pok-ucet{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;margin-bottom:22px;padding:12px 18px;background:var(--duzina);border-radius:var(--r)}.pok-ucet p{margin:0;max-width:52ch}
 .kos-bezuctu{margin:12px 0 0;font-size:15px;color:#ecd5da;text-align:center}.konec-ucet{margin:18px 0 0}
-.obj-mail{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,420px);gap:40px clamp(32px,5vw,80px);padding-block:clamp(28px,4vw,56px) var(--mezera);align-items:start}.obj-mail[hidden]{display:none}.obj-mail>div>p{max-width:60ch}.obj-mail .pole{max-width:460px}.obj-mail .kos-panel{grid-area:auto;margin:0;padding:clamp(20px,4vw,32px);border-radius:var(--r2)}.om-zbozi{list-style:none;margin:0 0 14px;padding:0}.om-zbozi li{display:flex;justify-content:space-between;gap:16px;padding:10px 0}.om-zbozi small{display:block;font-size:14px;color:#ecd5da}.om-zbozi b{white-space:nowrap}.obj-mail-nic{padding-block:48px var(--mezera)}@media(max-width:860px){.obj-mail{grid-template-columns:minmax(0,1fr)}}
 /* platby: ikona, skupiny, splátky, nákup na firmu */
 .volba-ik label{grid-template-columns:24px 26px minmax(0,1fr) auto}.volba-ik .ik{width:26px;height:26px;color:var(--slupka)}.volba-ik label:has(input:disabled) .ik{color:inherit;opacity:.55}
 .sk-h{margin:24px 0 10px;font-size:18px}.volby legend+.chyba+.sk-h{margin-top:0}
@@ -96,3 +95,11 @@
 @media(max-width:560px){.spl{padding-inline:8px}.spl-volby{grid-template-columns:1fr}.spl-volby label>span{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}.volba-ik label{grid-template-columns:22px 22px minmax(0,1fr) auto}.volba-ik .ik{width:22px;height:22px}}
 @media(max-width:480px){.rad{grid-template-columns:72px minmax(0,1fr) auto;gap:8px 12px}.rad .rad-foto{width:72px;height:72px;grid-row:1}.rad-ks{grid-column:1/span 2}.rad-cena{white-space:normal}.rad-text h2{font-size:18px}.rad-cena strong{font-size:19px}
 .kos-hodi li{grid-template-columns:72px minmax(0,1fr);gap:8px 14px}.hodi-tl{grid-column:2;justify-self:start}.rad-zpet{align-items:flex-start;flex-direction:column}.kroky{gap:0 18px}.kroky a{font-size:15px}.kos-tl .tl{flex:1 1 100%}.rek li{gap:12px}.volba label{gap:12px;padding-inline:4px 8px}}
+/* ostrá pokladna na jedné stránce */
+.nezalom{white-space:nowrap}
+.om fieldset{min-width:0;margin:0 0 36px;padding:0;border:0}.om legend{padding:0;margin-bottom:14px;font:700 clamp(22px,2.2vw,28px)/1.2 var(--nadpis)}
+.om-dva{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.om-dva .cela{grid-column:1/-1}.om-dva [hidden],.om-dva[hidden]{display:none}.om .na-firmu{margin:8px 0 18px}
+.om .chyba{margin:0}.om .chyba:empty,.om-chyba:empty{display:none}.om .volby .chyba{margin-bottom:12px}.om input[aria-invalid=true]{border-color:var(--chyba);box-shadow:0 0 0 1px var(--chyba)}
+.kos-panel .om-chyba{margin:0 0 14px;color:#ffc2b8;font-weight:600}.om-souhlas{margin:14px 0 0;font-size:15px;color:#ecd5da}.om-souhlas a{color:#fff}
+.om-konec{padding-block:clamp(32px,6vw,72px) var(--mezera)}.om-konec h1:focus{outline:0}.om-konec>p,.om-konec>div>p{max-width:62ch}.om-konec h2{margin:32px 0 10px;font-size:24px}.om-konec dl{display:flex;flex-wrap:wrap;gap:16px 56px;margin:0 0 24px;padding:18px 0;border-block:1px solid var(--linka)}.om-konec dt{font-size:15px;color:var(--tlum)}.om-konec dd{margin:0;font:700 28px/1.3 var(--nadpis);font-variant-numeric:tabular-nums}
+@media(max-width:560px){.om-dva{grid-template-columns:minmax(0,1fr)}}

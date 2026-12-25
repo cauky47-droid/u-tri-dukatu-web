@@ -1,8 +1,10 @@
 <?php
 /* Správa: návštěvnost, zboží, údaje o firmě a ostrý provoz. Heslo si správce nastaví sám po zadání zakládacího kódu. */
-define('SPRAVA', 1);
+define('SPRAVA', 1); define('OBJEDNAVKY', 1);
 require __DIR__ . '/spolecne.php';
 require __DIR__ . '/sprava-casti.php';
+require __DIR__ . '/objednavky.php';
+require __DIR__ . '/sprava-objednavky.php';
 const KOD = 'b7bbb4e138a6c69b32e3d51802fdce2c8de538a051c6c72086a2d2c0b743db97';
 const POKUSU = 6; const POKUSU_VSECH = 200; const ZAMEK = 900;   // z jedné adresy, dohromady, sekund
 relace();
@@ -12,7 +14,7 @@ header("Content-Security-Policy: default-src 'none'; style-src 'self'; img-src '
 function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
 function cislo($n): string { return number_format((float) $n, 0, ',', "\u{a0}"); }
 function zpet(string $hlaska = '', bool $chyba = false): void { if ($hlaska) $_SESSION['hlaska'] = [$hlaska, $chyba]; $q = http_build_query(array_filter(['s' => cast(), 'p' => preg_replace('/[^a-z0-9-]/', '', is_string($_GET['p'] ?? null) ? $_GET['p'] : ''), 'dnu' => (int) ($_GET['dnu'] ?? 0)])); header('Location: sprava.php' . ($q ? "?$q" : ''), true, 303); exit; }
-const CASTI = ['' => 'Přehled', 'zbozi' => 'Zboží', 'firma' => 'Firma', 'provoz' => 'Ostrý provoz'];
+const CASTI = ['' => 'Přehled', 'objednavky' => 'Objednávky', 'zbozi' => 'Zboží', 'firma' => 'Firma', 'zpusoby' => 'Doprava a platba', 'posta' => 'E-maily a účet', 'provoz' => 'Ostrý provoz'];
 function cast(): string { $s = $_GET['s'] ?? ''; return is_string($s) && isset(CASTI[$s]) ? $s : ''; }
 /** Text z formuláře. Podstrčené pole místo textu bere jako prázdné. */
 function vstup(string $k): string { return is_string($_POST[$k] ?? null) ? $_POST[$k] : ''; }
@@ -35,11 +37,6 @@ function smiZkusit(bool $znamy): bool {
     });
     return $ok;
 }
-function otiskAdresy(string $klic): string {
-    $a = (string) ($_SERVER['REMOTE_ADDR'] ?? ''); $b = @inet_pton($a);
-    if ($b !== false && strlen($b) === 16) $a = bin2hex(substr($b, 0, 8));   // u IPv6 má jeden člověk celou síť /64
-    return substr(hash_hmac('sha256', $a, $klic), 0, 16);
-}
 function kdeJsem(): string { return cast() . '|' . (is_string($_GET['p'] ?? null) ? $_GET['p'] : ''); }
 $rozepsane = []; $chyby = []; $aresNejde = false;
 $_SESSION['csrf'] = $_SESSION['csrf'] ?? bin2hex(random_bytes(16));
@@ -51,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($_SESSION['csrf'], vstup('csrf'))) {
         // rozepsaný formulář přežije vypršené přihlášení, bere se ale jen z téhle správy
         $odtud = parse_url((string) ($_SERVER['HTTP_ORIGIN'] ?? ''), PHP_URL_HOST) === strtok((string) ($_SERVER['HTTP_HOST'] ?? ''), ':');
-        $k = $odtud && znamy($ucet) && in_array($co, ['zbozi', 'firma'], true) ? odeslane() : null;
+        $k = $odtud && znamy($ucet) && in_array($co, ['zbozi', 'firma', 'posta', 'zpusoby'], true) ? odeslane() : null;
         if ($k && strlen(serialize($k)) < 100000) { $_SESSION['koncept'] = [kdeJsem(), $k]; zpet($prihlasen ? '' : 'Přihlášení vypršelo a změny se neuložily. Po přihlášení je najdete ve formuláři.', true); }
         zpet('Stránka byla otevřená moc dlouho, nic se neuložilo. Zkuste to znovu.', true);
     }
@@ -99,6 +96,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $ok ? zpet($n['ostry'] ? 'Údaje o firmě jsou uložené a na webu.' : 'Údaje o firmě jsou uložené.') : zpet('Uložení se nepovedlo, zkuste to znovu.', true);
         }
     }
+    elseif ($co === 'posta') {
+        [$p, $chyby] = ctiPostu();
+        if (!$chyby && nastaveni()['ostry'] && $p['ucet'] === '') $chyby['ucet'] = 'Web běží naostro a bez čísla účtu by zákazník převodem nezaplatil.';
+        if ($chyby) { $rozepsane = odeslane(); $_SESSION['hlaska'] = ['Nic se neuložilo. Opravte označená pole.', true]; }
+        else zmen('posta', [], function ($x) use ($p) { return $p + $x; }) ? zpet('Účet a texty e-mailů jsou uložené.') : zpet('Uložení se nepovedlo.', true);
+    }
+    elseif ($co === 'zpusoby') {
+        [$z, $chyby] = ctiZpusoby();
+        if ($chyby) { $rozepsane = odeslane(); $_SESSION['hlaska'] = ['Nic se neuložilo. Opravte označená pole.', true]; }
+        else zmen('zpusoby', [], function () use ($z) { return $z; }) ? zpet('Doprava a platba jsou uložené, na webu to platí hned.') : zpet('Uložení se nepovedlo.', true);
+    }
+    elseif ($co === 'zkouska') zpet(...zkusMail(vstup('druh'), vstup('zpusob'), trim(vstup('komu'))));
+    elseif (in_array($co, ['prijata', 'odeslana', 'zrusena', 'zaplaceno', 'znovu', 'smazat'], true)) zpet(...zmenStav(is_string($_GET['p'] ?? null) ? $_GET['p'] : '', $co));
     elseif ($co === 'nahled') { $_SESSION['nahled'] = 1; header('Location: index.html', true, 303); exit; }
     elseif ($co === 'spustit') { $ch = spust(); unset($_SESSION['nahled']); $ch ? zpet($ch, true) : zpet('Web běží v ostrém provozu.'); }
     elseif ($co === 'ukazka') { zmenNastaveni(function ($n) { $n['ostry'] = false; $n['nabidka'] = $n['pred'] ?? $n['nabidka']; unset($n['pred']); return $n; }) ? zpet('Web je zase označený jako ukázka. ' . (nastaveni()['nabidka'] ? 'Nabídka zůstává vidět, skryjete ji v Přehledu.' : 'Nabídka je zase skrytá, jako před spuštěním.')) : zpet('Uložení se nepovedlo.', true); }
@@ -160,7 +170,7 @@ function tabulka(string $nadpis, string $a, string $b, array $d, string $prazdno
 <div class="pole"><label for="heslo"><?= $zakladam ? 'Nové heslo, aspoň 12 znaků' : 'Heslo' ?></label><input id="heslo" name="heslo" type="password" required<?= $zakladam ? ' minlength="12"' : '' ?> autocomplete="<?= $zakladam ? 'new-password' : 'current-password' ?>"></div>
 <button class="tl"><?= $zakladam ? 'Uložit heslo' : 'Přihlásit se' ?></button></form><p><a href="index.html">Zpět na web</a></p></main>
 <?php else:
-    $n = nastaveni(); $k = katalog(); $dnu = in_array((int) ($_GET['dnu'] ?? 7), [1, 7, 30], true) ? (int) ($_GET['dnu'] ?? 7) : 7; $s = navstevnost($dnu);
+    $n = nastaveni(); $novych = count(array_filter(objednavky(), function ($o) { return $o['stav'] === 'nova'; })); $k = katalog(); $dnu = in_array((int) ($_GET['dnu'] ?? 7), [1, 7, 30], true) ? (int) ($_GET['dnu'] ?? 7) : 7; $s = navstevnost($dnu);
     $nazvy = []; foreach ($k as $p) $nazvy[$p['slug'] . '.html'] = $p['nazev'];
     $nazev = function (string $f) use ($nazvy): string { if (isset($nazvy[$f])) return $nazvy[$f]; if ($f === 'index.html') return 'Úvodní stránka'; $h = (string) @file_get_contents(__DIR__ . "/$f", false, null, 0, 4000); return preg_match('~<title>(.*?)(?: \||</title>)~', $h, $m) ? html_entity_decode($m[1], ENT_QUOTES, 'UTF-8') : $f; };
     $prod = $str = []; foreach ($s['stranky'] as $f => $x) { $r = ['<a href="' . e($f) . '">' . e($nazev($f)) . '</a>', $x]; if (isset($nazvy[$f])) $prod[] = $r; else $str[] = $r; }
@@ -169,10 +179,10 @@ function tabulka(string $nadpis, string $a, string $b, array $d, string $prazdno
     $videt = count($k) - count(array_intersect(array_column($k, 'slug'), $n['skryte']));
 ?>
 <header class="sp-hlava"><div class="obal"><strong>Ohryzek, správa</strong><a href="index.html">Prohlédnout web</a><form method="post"><?= $csrf ?><input type="hidden" name="co" value="odhlasit"><button class="sp-text">Odhlásit se</button></form></div>
-<nav class="obal sp-zal" aria-label="Části správy"><?php foreach (CASTI as $id => $t): ?><a href="sprava.php<?= $id ? "?s=$id" : '' ?>"<?= $id === $cast ? ' aria-current="page"' : '' ?>><?= $t ?></a><?php endforeach ?></nav></header>
+<nav class="obal sp-zal" aria-label="Části správy"><?php foreach (CASTI as $id => $t): ?><a href="sprava.php<?= $id ? "?s=$id" : '' ?>"<?= $id === $cast ? ' aria-current="page"' : '' ?>><?= $t ?><?= $id === 'objednavky' && $novych ? '<b>' . $novych . '<span class="vh"> čeká na potvrzení</span></b>' : '' ?></a><?php endforeach ?></nav></header>
 <main class="obal sp">
 <?php if ($hlaska): ?><p class="sp-hl<?= $hlaska[1] ? ' zle' : '' ?>" role="status"><?= e($hlaska[0]) ?></p><?php endif ?>
-<?php if ($cast === 'zbozi'): castZbozi($csrf); elseif ($cast === 'firma'): castFirma($csrf); elseif ($cast === 'provoz'): castProvoz($csrf); else: ?>
+<?php if ($cast === 'zbozi'): castZbozi($csrf); elseif ($cast === 'firma'): castFirma($csrf); elseif ($cast === 'provoz'): castProvoz($csrf); elseif ($cast === 'objednavky'): castObjednavky($csrf); elseif ($cast === 'posta'): castPosta($csrf); elseif ($cast === 'zpusoby'): castZpusoby($csrf); else: ?>
 <section class="sp-stav plocha"><div><h1><?= $n['nabidka'] ? 'Nabídka je na webu vidět' : 'Nabídka je skrytá' ?></h1><p><?= $n['nabidka'] ? "Návštěvníci vidí $videt z " . count($k) . ' produktů.' : 'Návštěvníci místo produktů vidí stránku, že se nabídka připravuje. Vy po přihlášení vidíte celý obchod.' ?></p></div>
 <form method="post"><?= $csrf ?><input type="hidden" name="co" value="nabidka"><input type="hidden" name="stav" value="<?= $n['nabidka'] ? 'ne' : 'ano' ?>"><button class="tl tl-lim"><?= $n['nabidka'] ? 'Skrýt nabídku' : 'Zobrazit nabídku' ?></button></form></section>
 <div class="sp-nadpis"><h2 class="sp-velky">Návštěvnost</h2><nav aria-label="Období"><?php foreach ([1 => 'Dnes', 7 => '7 dní', 30 => '30 dní'] as $d => $t): ?><a href="?dnu=<?= $d ?>"<?= $d === $dnu ? ' aria-current="true"' : '' ?>><?= $t ?></a><?php endforeach ?></nav></div>
