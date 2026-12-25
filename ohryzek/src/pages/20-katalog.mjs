@@ -1,6 +1,6 @@
 // Katalog: iPhony, zánovní, příslušenství, hledání, oblíbené a porovnání.
 // Karty i filtry se píší už při sestavení; bez JavaScriptu zůstane vidět celý seznam.
-import { sZbozim, esc, obr, karta, ikona } from '../lib/html.mjs';
+import { sZbozim, sVykup, esc, obr, karta, ikona } from '../lib/html.mjs';
 
 const klic = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /** pevná mezera za jednopísmennou předložkou a mezi číslem a jednotkou */
@@ -8,7 +8,6 @@ const nb = s => s.replace(/(?<=^|[\s(>])([kKsSvVzZoOuUaAiI]) /g, '$1\u00a0').rep
 const jednotky = { telefon: ['telefon', 'telefony', 'telefonů'], produkt: ['produkt', 'produkty', 'produktů'] };
 const tvar = (n, t) => jednotky[t][n === 1 ? 0 : n > 1 && n < 5 ? 1 : 2];
 const pocet = (n, t) => `${n}\u00a0${tvar(n, t)}`;
-const slovy = ['žádný', 'jeden', 'dva', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět', 'deset', 'jedenáct', 'dvanáct'];
 const velke = s => s[0].toUpperCase() + s.slice(1);
 
 /* ---- z čeho se skládají filtry ---- */
@@ -114,7 +113,8 @@ ${polozky.map(p => sZbozim(p.slug, `<li data-slug="${p.slug}">${karta(p, { h: 'h
 <div class="kat-nic" id="kat-nic" hidden></div>
 </section></div>
 <dialog class="filtr-dialog" id="filtr-dialog" aria-label="Filtr"></dialog>
-<script type="application/json" id="kat-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+<script type="application/json" id="kat-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+<template id="kat-prazdno"><div class="obal kat"><div class="prazdno"><h2>${prazdno[0]}</h2><p>${prazdno[1]}</p></div></div></template>`;
 }
 
 const hlavaKat = ({ trida, h1, text, foto, pod = '' }) => `<div class="kat-hlava ${trida}"><div class="obal kat-hlava-in"><div class="kat-hlava-text"><h1>${h1}</h1><p>${nb(text)}</p>${pod}</div>${foto ? `<img class="kat-hlava-foto" src="${obr(foto, 800)}" width="660" height="800" alt="" fetchpriority="high">` : ''}</div></div>`;
@@ -128,10 +128,10 @@ export default ({ produkty, cfg }) => {
 
   const strIphony = {
     file: 'iphony.html', title: 'iPhony | Ohryzek', css, js, crumbs: [['iPhony']], nav: 'iphony.html', body: 'str-katalog',
-    desc: 'Nové iPhony od iPhonu 16 po iPhone 18 Pro Max. Vyberte řadu, úložiště, barvu a cenu.',
+    desc: 'Nové iPhony v obchodě Ohryzek. Vyberte řadu, úložiště, barvu a cenu.',
     html: katalog({
       kat: 'iphony', polozky: iphony, telefony, jed: 'telefon',
-      hlava: () => hlavaKat({ trida: 'plocha', h1: 'Nové iPhony', text: `${velke(slovy[iphony.length] || String(iphony.length))} modelů od iPhonu 16 po 18 Pro Max. Všechny mají <span class="nezlom">USB-C</span> a MagSafe, takže nabíječka i magnetická peněženka vám vydrží déle než jeden telefon.`, foto: fotka('iphone-17', 'levandulova') }),
+      hlava: () => hlavaKat({ trida: 'plocha', h1: 'Nové iPhony', text: 'Všechny mají <span class="nezlom">USB-C</span> a MagSafe, takže nabíječka i magnetická peněženka vám vydrží déle než jeden telefon.', foto: fotka('iphone-17', 'levandulova') }),
       dlazdice: `<div class="dl-text"><h2>${nb('Čtyři telefony v jedné tabulce')}</h2><p>${nb('Displej, čip, foťák, výdrž i váha vedle sebe. U karty zaškrtněte Porovnat.')}</p><a class="tl tl-lim" href="porovnani.html">Otevřít porovnání</a></div><img src="${obr(fotka('iphone-air', 'modra'), 800)}" width="645" height="800" alt="" loading="lazy">`,
       prazdno: ['Regál je prázdný', 'Nové telefony tu teď nemáme.'],
     }),
@@ -142,8 +142,8 @@ export default ({ produkty, cfg }) => {
     html: katalog({
       kat: 'zanovni', polozky: zanovni, telefony, jed: 'telefon',
       hlava: () => hlavaKat({ trida: 'plocha-sv', h1: 'Zánovní iPhony', text: '„Jako nový“ nemá stopy, které byste při běžném držení viděli. „Běžné stopy“ mají vlasové škrábance a nižší cenu, fungují stejně. Fotky ukazují model a barvu, ne konkrétní kus.', foto: zanovni[0]?.foto }),
-      dlazdice: `<div class="dl-text"><h2>${nb('Starý iPhone od vás vykoupíme')}</h2><p>${nb('Kolik za něj dáme, zjistíte podle modelu, úložiště a stavu.')}</p><a class="tl tl-lim" href="vykup.html">Spočítat výkup</a></div><img src="${obr(fotka('iphone-16', 'ultramarinova'), 800)}" width="656" height="800" alt="" loading="lazy">`,
-      prazdno: ['Zánovní telefony došly', 'Další doplníme, až nějaké vykoupíme. Mezitím se podívejte na <a href="iphony.html">nové iPhony</a>.'],
+      dlazdice: `<div class="dl-text"><h2>${sVykup(`Výkup spustíme znovu ${cfg.vykup.odSlovy}`, nb('Starý iPhone od vás vykoupíme'))}</h2><p>${sVykup(nb('Rekonstruujeme kamennou prodejnu. Orientační cenu svého telefonu si můžete spočítat předem.'), nb('Kolik za něj dáme, zjistíte podle modelu, úložiště a stavu.'))}</p><a class="tl tl-lim" href="vykup.html">Spočítat výkup</a></div><img src="${obr(fotka('iphone-16', 'ultramarinova'), 800)}" width="656" height="800" alt="" loading="lazy">`,
+      prazdno: ['Zánovní telefony došly', 'Až nějaké doplníme, najdete je tady. Mezitím se podívejte na <a href="iphony.html">nové iPhony</a>.'],
     }),
   };
   const strPrisl = {

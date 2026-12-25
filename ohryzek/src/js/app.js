@@ -64,7 +64,7 @@
   var sel = document.getElementById('nahled-cen') || { value: 'auto', addEventListener: function () {} };
   function stavAkce() { var r = 'auto'; try { r = sessionStorage.getItem('ohryzek.akce') || 'auto'; } catch (e) {} return r; }
   function pouzijAkci(r) {
-    var t = Date.now(), ma = O.ostry ? 'off' : r === 'auto' ? (t >= Date.parse(O.akce.od) && t <= Date.parse(O.akce.do) ? 'on' : 'off') : r;
+    var t = Date.now(), ma = O.ostry || O.bezAkce ? 'off' : r === 'auto' ? (t >= Date.parse(O.akce.od) && t <= Date.parse(O.akce.do) ? 'on' : 'off') : r;
     if (html.dataset.akce === ma) return;
     html.dataset.akce = ma; document.dispatchEvent(new CustomEvent('ohryzek:akce'));
   }
@@ -114,7 +114,7 @@
   }
   /* stránky obchodu, které mají na dotaz odpověď */
   var INFO = [['ucet.html', 'Můj účet', 'ucet prihlaseni prihlasit registrace registrovat objednavky heslo login'], ['doprava-a-platba.html', 'Doprava a platba', 'doprava platba dobirka kuryr postovne doruceni vydejni box karta prevod splatky faktura firma apple google pay qr'], ['vraceni.html', 'Vrácení zboží', 'vraceni vratit odstoupeni vymena'], ['reklamace.html', 'Reklamace a záruka', 'reklamace zaruka oprava servis vada'], ['vykup.html', 'Výkup starého iPhonu', 'vykup prodat stary bazar protiucet'], ['kontakt.html', 'Prodejna a kontakt', 'kontakt prodejna adresa oteviraci otevreno brno'], ['caste-dotazy.html', 'Časté dotazy', 'dotazy otazky faq pomoc'], ['poradna.html', 'Poradna', 'poradna clanky navod rada'], ['obchodni-podminky.html', 'Obchodní podmínky', 'obchodni podminky smlouva'], ['osobni-udaje.html', 'Osobní údaje a cookies', 'osobni udaje cookies soukromi gdpr'], ['vyprodej.html', 'Výprodej', 'vyprodej sleva akce']];
-  function stranky(t) { var s = bezVaty(t); return s.length ? INFO.filter(function (i) { if (O.ostry && i[0] === 'ucet.html') return false; if (i[0] === 'vyprodej.html' && !akceBezi()) return false; var k = i[2].split(' '); return s.every(function (w) { var z = w.slice(0, Math.max(4, w.length - 2)); return k.some(function (x) { return w.length > 3 ? x.indexOf(z) === 0 : x === w; }); }); }) : []; }
+  function stranky(t) { var s = bezVaty(t); return s.length ? INFO.filter(function (i) { if (O.ostry && i[0] === 'ucet.html') return false; if (i[0] === 'vyprodej.html' && !akceBezi()) return false; var k = i[2].split(' '); if (O.ostry) k = k.filter(function (w) { return !/^(splatky|apple|google|pay|qr|brno)$/.test(w); }); return s.every(function (w) { var z = w.slice(0, Math.max(4, w.length - 2)); return k.some(function (x) { return w.length > 3 ? x.indexOf(z) === 0 : x === w; }); }); }) : []; }
 
   var dlg = document.getElementById('hledani'), q = document.getElementById('hledani-q'), hv = document.getElementById('hledani-v');
   var hs = document.getElementById('hledani-stav'), hsT;
@@ -139,12 +139,18 @@
 
   window.addEventListener('storage', function (e) { if (e.key && e.key.indexOf('ohryzek.') === 0) { obnovPocty(); document.dispatchEvent(new CustomEvent(e.key.replace('.', ':'))); } });
   window.Ohryzek = { katalog: K, obchod: O, varianty: varianty, kosik: kosik, oblibene: oblibene, srovnani: srovnani, kc: kc, esc: esc, bezDia: bezDia, hledej: hledej, najdi: najdi, podleKoncovek: podleKoncovek, bezVaty: bezVaty, slova: slova, preklep: preklep, stranky: stranky, hlaska: hlaska, NEUKLADA: NEUKLADA, neuklada: function () { return neuklada; }, akceBezi: akceBezi, cenaV: cenaV, cti: cti, pis: pis, obnov: obnovPocty };
+  /* výkup se od ceny neodečítá, starší odhad z košíku proto zahodit */
+  try { localStorage.removeItem('ohryzek.vykup'); } catch (e) {}
+  /* po spuštění naostro nemá smysl držet, co si prohlížeč pamatuje z ukázky */
+  if (O.ostry) try { ['kod', 'pokladna', 'ucet'].forEach(function (k) { localStorage.removeItem('ohryzek.' + k); }); } catch (e) {}
   obnovPocty();
 
   /* počítadlo návštěv: jen na serveru, bez cookies, respektuje Do Not Track */
   if (/^http/.test(location.protocol) && navigator.sendBeacon && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl) {
     var stranka = location.pathname.split('/').pop() || 'index.html', odkud = '';
     try { var r = new URL(document.referrer); if (r.host !== location.host) odkud = r.hostname; } catch (e) {}
+    /* označený odkaz, třeba z letáku nebo inzerátu: ?utm_source=letak */
+    var kampan = new URLSearchParams(location.search).get('utm_source'); if (kampan) odkud = 'kampan.' + bezDia(kampan).replace(/[^a-z0-9.-]+/g, '-').slice(0, 60);
     var zapis = function (u) { navigator.sendBeacon('pocitadlo.php', JSON.stringify({ s: stranka, u: u, o: u === 'zobrazeni' ? odkud : '' })); };
     zapis('zobrazeni');
     document.addEventListener('ohryzek:pridano', function () { zapis('do-kosiku'); });

@@ -248,6 +248,7 @@
       rozd.disabled = stej.disabled = n < 2; rozd.closest('label').hidden = stej.closest('label').hidden = n < 2;
       uvod.textContent = !n ? 'Vedle sebe se vejdou až čtyři.' : n === 1 ? 'Máte tu jeden. Přidejte k\u00a0němu aspoň druhý, ať je co srovnávat.' : n === 4 ? 'Čtyři telefony, víc se jich vedle sebe nevejde.' : pocet(n, 'telefon') + ' vedle sebe, ' + (n === 3 ? 'jeden se ještě vejde.' : 'dva se ještě vejdou.');
       if (!n) {
+        if (!PARY.some(function (d) { return d.every(podle); })) { box.innerHTML = '<div class="po-nic plocha-sv"><h2>Vyberte si telefony</h2><p>Model přidáte nahoře v\u00a0seznamu.</p></div>'; return; }
         box.innerHTML = '<div class="po-nic plocha-sv"><h2>Začněte třeba touhle dvojicí</h2><p>Nebo si nahoře vyberte vlastní.</p><ul>' + PARY.filter(function (d) { return d.every(podle); }).map(function (d) { var x = d.map(podle); return '<li><button type="button" data-par="' + d.join() + '"><span class="po-par">' + x.map(function (p) { return '<img src="' + obr(p.foto) + '" width="400" height="485" alt="">'; }).join('') + '</span><strong>' + esc(x[0].nazev) + '<br>a\u00a0' + esc(x[1].nazev) + '</strong></button></li>'; }).join('') + '</ul></div>'; return;
       }
       var r = radky(a), skryt = n > 1 && stej.checked, vid = r.filter(function (x) { return !skryt || x.jine || x.vzdy; });

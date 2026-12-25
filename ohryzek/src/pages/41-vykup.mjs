@@ -1,5 +1,5 @@
 // Výkup: kalkulačka orientační ceny. Sazby jsou jen tady, skript i tabulka na stránce čtou stejná data.
-import { esc, kc, obr, ikona } from '../lib/html.mjs';
+import { esc, kc, obr, ikona, sVykup } from '../lib/html.mjs';
 import { nb } from './40-poradna.mjs';
 
 // [model, { úložiště: cena za telefon bez vad v Kč }]
@@ -30,7 +30,7 @@ export const cenik = [
   ['iPhone 12', { '64 GB': 2900, '128 GB': 3400, '256 GB': 3900 }],
   ['iPhone 12 mini', { '64 GB': 2400, '128 GB': 2800, '256 GB': 3200 }],
 ];
-// [id, popisek, vysvětlivka, srážka v %, text do košíku]
+// [id, popisek, vysvětlivka, srážka v %, text do rozpisu]
 export const otazky = [
   { id: 'displej', nazev: 'Displej', h: [
     ['bez', 'Bez škrábanců', 'Čistý i proti světlu.', 0, 'displej bez škrábanců'],
@@ -55,7 +55,7 @@ export const minimum = 10; // níž než na 10 % plné ceny se kalkulačka nedos
 
 export default ({ cfg }) => {
   const data = JSON.stringify({ cenik, otazky, minimum }).replace(/</g, '\\u003c');
-  const html = `<section class="vy-uvod"><div class="obal vy-uvod-in"><div class="vy-uvod-text"><h1>Za starý iPhone slevíme z nového</h1><p>Odpovězte na pět otázek a uvidíte, kolik bychom za telefon dali a co cenu srazilo. Jméno ani číslo telefonu po vás nechceme.</p></div><div class="vy-uvod-foto"><img src="${obr('iphone-16-ultramarinova', 800)}" width="800" height="800" alt="" fetchpriority="high"></div></div></section>
+  const html = `<section class="vy-uvod"><div class="obal vy-uvod-in"><div class="vy-uvod-text">${sVykup(`<h1>Výkup spustíme znovu ${cfg.vykup.odSlovy}</h1><p>Rekonstruujeme kamennou prodejnu a do té doby telefony nevykupujeme. Kalkulačka funguje dál, orientační cenu si můžete zjistit předem.</p>`, '<h1>Kolik dáme za váš starý iPhone</h1><p>Odpovězte na pět otázek a uvidíte, kolik bychom za telefon dali a co cenu srazilo. Jméno ani číslo telefonu po vás nechceme.</p>')}</div><div class="vy-uvod-foto"><img src="${obr('iphone-16-ultramarinova', 800)}" width="800" height="800" alt="" fetchpriority="high"></div></div></section>
 <section class="obal vy-kalk" aria-labelledby="kalk-h"><h2 class="vh" id="kalk-h">Kalkulačka výkupu</h2>
 <noscript><p class="prazdno">Kalkulačka potřebuje JavaScript. Ceny a srážky najdete v tabulkách níž, dají se spočítat i na papíře.</p></noscript>
 <form id="vy-form" class="vy-form" autocomplete="off">
@@ -68,12 +68,10 @@ ${otazky.map(o => `<fieldset class="vy-ot vy-ot-${o.id}"><legend>${o.nazev}</leg
 <div id="vy-radky"><p class="vy-prazdno">Začněte modelem telefonu. Rozpis se bude plnit podle toho, co vyberete.</p></div>
 <div class="vy-celkem" aria-live="polite"><span id="vy-celkem-t">Orientační cena</span><strong id="vy-celkem">–</strong></div>
 <p class="vy-chybi" id="vy-chybi" role="status"></p>
-<button class="tl vy-pouzit" id="vy-pouzit" type="button" aria-describedby="vy-chybi">Použít jako slevu v košíku</button>
-<div class="vy-ulozeno" id="vy-ulozeno" hidden></div>
-<p class="poznamka">${cfg.ukazka ? 'Orientační částka ukázkového obchodu. Není to nabídka, telefon nikdo skutečně nevykoupí a peníze nejde vyplatit.' : 'Nezávazný odhad. Konečnou cenu dostanete, až telefon zkontrolujeme.'} Výběr zůstává jen ve vašem prohlížeči.</p></aside></section>
+<p class="poznamka">${cfg.ukazka ? 'Orientační částka ukázkového obchodu. Není to nabídka, telefon nikdo skutečně nevykoupí a peníze nejde vyplatit.' : 'Nezávazný odhad. Konečnou cenu dostanete, až telefon zkontrolujeme.'}${sVykup(` Než výkup ${cfg.vykup.odSlovy} spustíme, ceny se můžou změnit.`, '')} Z nákupu v e-shopu se výkup neodečítá.</p></aside></section>
 <section class="plocha-sv vy-jak"><div class="obal vy-jak-in"><h2>${cfg.ukazka ? 'Jak by to šlo ve skutečném obchodě' : 'Jak výkup probíhá'}</h2><div class="proza">
-${cfg.ukazka ? '<p>V demu se částka odečte v košíku a tím to končí. Kdyby Ohryzek existoval, pokračovalo by se takhle:</p>' : '<p>Odhad si odečtete rovnou v košíku. Pak už zbývají tři kroky:</p>'}
-<ol><li>Telefon přinesete na prodejnu, nebo ho pošlete po převzetí nového.</li><li>Technik ho před vámi zapne a porovná s tím, co jste zaškrtli. Trvá to asi čtvrt hodiny.</li><li>Když stav sedí, cena platí. Když ne, dostanete nové číslo a můžete si telefon vzít zpátky.</li></ol>
+${cfg.ukazka ? '<p>Kdyby Ohryzek existoval, měl by výkup tři kroky:</p>' : '<p>Odhad z kalkulačky máte hned. Pak zbývají tři kroky:</p>'}
+<ol><li>Telefon přinesete na prodejnu, nebo ho pošlete.</li><li>Technik ho před vámi zapne a porovná s tím, co jste zaškrtli. Trvá to asi čtvrt hodiny.</li><li>Když stav sedí, cena platí. Když ne, dostanete nové číslo a můžete si telefon vzít zpátky.</li></ol>
 <p>Než telefon dáte z ruky, zálohujte ho, odhlaste se z účtu Apple a vymažte ho. Celý postup je v ${'<a href="clanek-prodej-a-baterie.html">článku o prodeji a baterii</a>'}. Telefon se zámkem aktivace vykoupit nejde, ani kdyby byl nový.</p></div></div></section>
 <section class="obal sekce vy-cenik" aria-labelledby="cenik-h"><div><h2 id="cenik-h">Z čeho cenu počítáme</h2><p>Od ceny za bezvadný kus odečteme srážky za displej, tělo a baterii. Všechny se počítají z plné ceny a výsledek zaokrouhlíme dolů na stovky. Pod ${minimum} % plné ceny nejdeme, i rozbitý telefon má díly, které se dají použít.</p>
 <div class="tab"><table class="vy-srazky"><thead><tr><th scope="col">Závada</th><th scope="col">Srážka</th></tr></thead><tbody>${otazky.flatMap(o => o.h.filter(x => x[3]).map(x => `<tr><td>${x[4][0].toUpperCase() + x[4].slice(1)}</td><td>${x[3]} %</td></tr>`)).join('')}</tbody></table></div></div>
@@ -82,5 +80,5 @@ ${cfg.ukazka ? '<p>V demu se částka odečte v košíku a tím to končí. Kdyb
 <section class="obal vy-nevezmeme"><h2>Co nevykupujeme</h2><ul><li>iPhone 11 a starší. Poslouží líp jako náhradní telefon nebo přehrávač pro děti.</li><li>Telefony po vodě a s nafouklou baterií. Ty patří do servisu nebo do sběrného dvora, ne do balíku.</li><li>Kusy se zámkem aktivace nebo nahlášené jako ukradené.</li></ul><a class="odkaz" href="iphony.html">Vybrat nový iPhone ${ikona('sipka')}</a></section>
 <script type="application/json" id="vy-data">`;
   // JSON nesmí projít úpravou mezer
-  return [{ file: 'vykup.html', title: 'Výkup starého iPhonu s kalkulačkou ceny | Ohryzek', desc: 'Spočítejte si orientační cenu starého iPhonu podle modelu, úložiště, displeje, těla a baterie. Částku můžete použít jako slevu v košíku.', css: ['vykup'], js: ['vykup'], body: 'vykup', crumbs: [['Výkup']], html: nb(html) + data + '</script>' }];
+  return [{ file: 'vykup.html', title: 'Výkup starého iPhonu s kalkulačkou ceny | Ohryzek', desc: 'Spočítejte si orientační cenu starého iPhonu podle modelu, úložiště, displeje, těla a baterie. A podívejte se, co ji sráží.', css: ['vykup'], js: ['vykup'], body: 'vykup', crumbs: [['Výkup']], html: nb(html) + data + '</script>' }];
 };

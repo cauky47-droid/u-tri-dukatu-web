@@ -18,21 +18,28 @@ function cast(): string { $s = $_GET['s'] ?? ''; return is_string($s) && isset(C
 function vstup(string $k): string { return is_string($_POST[$k] ?? null) ? $_POST[$k] : ''; }
 /** Odeslaný formulář jen s texty a jednoúrovňovými poli textů, aby šel bezpečně vrátit do stránky. */
 function odeslane(): array {
-    $o = []; foreach ($_POST as $k => $x) if (is_string($x)) $o[$k] = $x; elseif (is_array($x)) $o[$k] = array_filter($x, 'is_string');
+    $o = []; foreach ($_POST as $k => $x) if (is_string($x)) $o[$k] = $x; elseif (is_array($x) && in_array($k, ['cena', 'akce', 'sklad', 'nadpis', 'text'], true)) $o[$k] = array_filter($x, 'is_string');
     unset($o['csrf'], $o['heslo'], $o['kod'], $o['ares']); return $o;
 }
+/** Prohlížeč, ze kterého se už správce jednou přihlásil. Společný zámek se ho netýká a přežije v něm rozepsaný formulář. */
+function znamka(array $u): string { return hash_hmac('sha256', 'znamy', $u['heslo'] . $u['verze']); }
+function znamy(array $u): bool { return $u['heslo'] !== '' && is_string($_COOKIE['ohryzek_znam'] ?? null) && hash_equals(znamka($u), $_COOKIE['ohryzek_znam']); }
 /** Započítá pokus o přihlášení. Adresu ukládá jen jako otisk, zámek pro jednoho nezavře správu ostatním. */
-function smiZkusit(): bool {
+function smiZkusit(bool $znamy): bool {
     $ok = false;
-    zmen('pokusy', ['klic' => bin2hex(random_bytes(16)), 'kdo' => [], 'vse' => [0, 0]], function ($z) use (&$ok) {
+    zmen('pokusy', ['klic' => bin2hex(random_bytes(16)), 'kdo' => [], 'vse' => [0, 0]], function ($z) use (&$ok, $znamy) {
         $ted = time(); $z['kdo'] = array_filter($z['kdo'], function ($x) use ($ted) { return $x[1] > $ted; }); if ($z['vse'][1] <= $ted) $z['vse'] = [0, $ted + ZAMEK];
         $k = otiskAdresy($z['klic']); $x = $z['kdo'][$k] ?? [0, $ted + ZAMEK];
-        $ok = $x[0] < POKUSU && $z['vse'][0] < POKUSU_VSECH;
+        $ok = $x[0] < POKUSU && ($znamy || $z['vse'][0] < POKUSU_VSECH);
         if ($ok) { $x[0]++; $z['vse'][0]++; $z['kdo'][$k] = $x; } return $z;
     });
     return $ok;
 }
-function otiskAdresy(string $klic): string { return substr(hash_hmac('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''), $klic), 0, 16); }
+function otiskAdresy(string $klic): string {
+    $a = (string) ($_SERVER['REMOTE_ADDR'] ?? ''); $b = @inet_pton($a);
+    if ($b !== false && strlen($b) === 16) $a = bin2hex(substr($b, 0, 8));   // u IPv6 má jeden člověk celou síť /64
+    return substr(hash_hmac('sha256', $a, $klic), 0, 16);
+}
 function kdeJsem(): string { return cast() . '|' . (is_string($_GET['p'] ?? null) ? $_GET['p'] : ''); }
 $rozepsane = []; $chyby = []; $aresNejde = false;
 $_SESSION['csrf'] = $_SESSION['csrf'] ?? bin2hex(random_bytes(16));
@@ -44,11 +51,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($_SESSION['csrf'], vstup('csrf'))) {
         // rozepsaný formulář přežije vypršené přihlášení, bere se ale jen z téhle správy
         $odtud = parse_url((string) ($_SERVER['HTTP_ORIGIN'] ?? ''), PHP_URL_HOST) === strtok((string) ($_SERVER['HTTP_HOST'] ?? ''), ':');
-        if ($odtud && in_array($co, ['zbozi', 'firma'], true)) { $_SESSION['koncept'] = [kdeJsem(), odeslane()]; zpet($prihlasen ? '' : 'Přihlášení vypršelo a změny se neuložily. Po přihlášení je najdete ve formuláři.', true); }
+        $k = $odtud && znamy($ucet) && in_array($co, ['zbozi', 'firma'], true) ? odeslane() : null;
+        if ($k && strlen(serialize($k)) < 100000) { $_SESSION['koncept'] = [kdeJsem(), $k]; zpet($prihlasen ? '' : 'Přihlášení vypršelo a změny se neuložily. Po přihlášení je najdete ve formuláři.', true); }
         zpet('Stránka byla otevřená moc dlouho, nic se neuložilo. Zkuste to znovu.', true);
     }
     if ($co === 'zalozit' || $co === 'prihlasit') {
-        if (!smiZkusit()) zpet('Příliš mnoho pokusů. Zkuste to za 15 minut.', true);
+        if (!smiZkusit(znamy($ucet))) zpet('Příliš mnoho pokusů. Zkuste to za 15 minut.', true);
         $heslo = vstup('heslo');
         if ($co === 'zalozit') {
             if ($ucet['heslo']) zpet('Heslo už je nastavené.', true);
@@ -57,7 +65,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $ucet = ['heslo' => password_hash($heslo, PASSWORD_DEFAULT), 'verze' => bin2hex(random_bytes(8))];
             if (!pis('spravce', $ucet)) zpet('Heslo se nepodařilo uložit. Složka data/ musí jít zapisovat.', true);
         } elseif (!$ucet['heslo'] || !password_verify($heslo, $ucet['heslo'])) zpet('Heslo nesouhlasí.', true);
-        zmen('pokusy', ['klic' => '', 'kdo' => [], 'vse' => [0, 0]], function ($z) { unset($z['kdo'][otiskAdresy($z['klic'])]); return $z; }); session_regenerate_id(true); $_SESSION['verze'] = $ucet['verze']; $_SESSION['csrf'] = bin2hex(random_bytes(16)); zpet();
+        zmen('pokusy', ['klic' => '', 'kdo' => [], 'vse' => [0, 0]], function ($z) { unset($z['kdo'][otiskAdresy($z['klic'])]); return $z; }); session_regenerate_id(true); $_SESSION['verze'] = $ucet['verze']; $_SESSION['csrf'] = bin2hex(random_bytes(16));
+        setcookie('ohryzek_znam', znamka($ucet), ['expires' => time() + 90 * 86400, 'path' => '/', 'secure' => jeHttps() && !getenv('OHRYZEK_DOMENA'), 'httponly' => true, 'samesite' => 'Strict']); zpet();
     }
     if (!$prihlasen) zpet('Nejdřív se přihlaste.', true);
     if ($co === 'odhlasit') { $_SESSION = []; session_regenerate_id(true); zpet('Jste odhlášení.'); }
@@ -84,7 +93,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // v běžícím obchodě nesmí být firma, kterou rejstřík nezná
             $rozepsane = odeslane(); if ($x[0] === 'nejde') $aresNejde = true; else $chyby[$x[2]] = $x[1]; $_SESSION['hlaska'] = ['Nic se neuložilo. ' . $x[1], true];
         }
-        else pis('firma', $f) ? zpet($n['ostry'] ? 'Údaje o firmě jsou uložené a na webu.' : 'Údaje o firmě jsou uložené.') : zpet('Uložení se nepovedlo.', true);
+        else {
+            // pod zámkem nastavení, aby se firma nedala prohodit ve chvíli, kdy se web spouští
+            $ok = false; zmenNastaveni(function ($ted) use ($n, $f, &$ok) { $ok = $ted['ostry'] === $n['ostry'] && pis('firma', $f); return $ted; });
+            $ok ? zpet($n['ostry'] ? 'Údaje o firmě jsou uložené a na webu.' : 'Údaje o firmě jsou uložené.') : zpet('Uložení se nepovedlo, zkuste to znovu.', true);
+        }
     }
     elseif ($co === 'nahled') { $_SESSION['nahled'] = 1; header('Location: index.html', true, 303); exit; }
     elseif ($co === 'spustit') { $ch = spust(); unset($_SESSION['nahled']); $ch ? zpet($ch, true) : zpet('Web běží v ostrém provozu.'); }
@@ -100,24 +113,35 @@ $hlaska = $_SESSION['hlaska'] ?? null; unset($_SESSION['hlaska']);
 $csrf = '<input type="hidden" name="csrf" value="' . e($_SESSION['csrf']) . '">';
 
 function navstevnost(int $dnu): array {
-    $r = ['dny' => [], 'zobrazeni' => 0, 'lide' => 0, 'stranky' => [], 'odkud' => [], 'zarizeni' => [], 'kroky' => []];
+    $r = ['dny' => [], 'zobrazeni' => 0, 'lide' => 0, 'stranky' => [], 'odkud' => [], 'zarizeni' => [], 'kroky' => [], 'navstevy' => []];
     for ($i = 0; $i < $dnu; $i++) {
         $den = date('Y-m-d', strtotime("-$i days")); $l = []; $zob = 0;
         $h = @fopen(DATA . "/navstevy-$den.php", 'r');
         if ($h) { fgets($h);
             while (($x = fgets($h)) !== false) {
                 $p = explode("\t", rtrim($x, "\n")); if (count($p) !== 6) continue;
-                [, $kdo, $s, $u, $o, $z] = $p;
+                [$cas, $kdo, $s, $u, $o, $z] = $p;
+                $n = &$r['navstevy']["$den $kdo"]; $n = $n ?? ['den' => $den, 'od' => $cas, 'odkud' => '', 'zarizeni' => $z, 'stranky' => [], 'kroky' => []];
+                $n['do'] = $cas; if ($n['odkud'] === '') $n['odkud'] = $o; if ($u === 'zobrazeni') $n['stranky'][$s] = 1; else $n['kroky'][$u] = 1; unset($n);
                 if ($u === 'zobrazeni') {
-                    $zob++; $r['stranky'][$s] = ($r['stranky'][$s] ?? 0) + 1; if ($o) $r['odkud'][$o] = ($r['odkud'][$o] ?? 0) + 1;
+                    $zob++; $r['stranky'][$s] = ($r['stranky'][$s] ?? 0) + 1;
                     if (!isset($l[$kdo])) { $l[$kdo] = 1; $r['zarizeni'][$z] = ($r['zarizeni'][$z] ?? 0) + 1; }
                     if ($s === 'kosik.html') $r['kroky']['kosik']["$den$kdo"] = 1; if ($s === 'pokladna.html') $r['kroky']['pokladna']["$den$kdo"] = 1;
                 } else $r['kroky'][$u]["$den$kdo"] = 1;
             } fclose($h); }
         $r['dny'][$den] = [count($l), $zob]; $r['lide'] += count($l); $r['zobrazeni'] += $zob;
     }
+    foreach ($r['navstevy'] as $n) { $z = zdroj($n['odkud']); $x = $r['odkud'][$z] ?? [0, 0]; $r['odkud'][$z] = [$x[0] + 1, $x[1] + (isset($n['kroky']['do-kosiku']) ? 1 : 0)]; }
     foreach (['stranky', 'odkud', 'zarizeni'] as $k) arsort($r[$k]);
+    usort($r['navstevy'], function ($a, $b) { return [$b['den'], $b['do']] <=> [$a['den'], $a['do']]; });
     return $r;
+}
+/** Srozumitelné jméno zdroje návštěvy. */
+function zdroj(string $h): string {
+    if ($h === '') return 'Přímo nebo neznámý zdroj';
+    if (strncmp($h, 'kampan.', 7) === 0) return 'Označený odkaz: ' . substr($h, 7);
+    foreach (['google' => 'Google', 'seznam' => 'Seznam', 'bing' => 'Bing', 'duckduckgo' => 'DuckDuckGo', 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'heureka' => 'Heureka', 'zbozi' => 'Zboží.cz', 'chatgpt' => 'ChatGPT', 'aukro' => 'Aukro'] as $k => $n) if (preg_match("/(^|\\.)$k\\.[a-z.]{2,6}$/D", $h)) return $n;
+    return $h === 't.co' || $h === 'x.com' ? 'X (Twitter)' : (string) preg_replace('/^(www|m)\\./', '', $h);
 }
 function tabulka(string $nadpis, string $a, string $b, array $d, string $prazdno): string {
     $o = '<section><h2>' . e($nadpis) . '</h2>'; if (!$d) return $o . '<p class="nic">' . e($prazdno) . '</p></section>';
@@ -157,9 +181,15 @@ function tabulka(string $nadpis, string $a, string $b, array $d, string $prazdno
 <div class="sp-mriz">
 <?= tabulka('Na jaké produkty se dívají', 'Produkt', 'Zobrazení', array_slice($prod, 0, 15), 'Zatím si nikdo žádný produkt neotevřel.') ?>
 <?= tabulka('Ostatní stránky', 'Stránka', 'Zobrazení', array_slice($str, 0, 15), 'Zatím žádná návštěva.') ?>
-<?= tabulka('Odkud přišli', 'Web', 'Příchody', array_slice($dvojice($s['odkud']), 0, 10), 'Zatím nikdo nepřišel z jiného webu.') ?>
+<section><h2>Odkud přišli</h2><?php if (!$s['odkud']): ?><p class="nic">Zatím žádná návštěva.</p><?php else: ?><table class="sp-odkud"><thead><tr><th scope="col">Zdroj</th><th scope="col">Návštěvníci</th><th scope="col">Do košíku</th></tr></thead><tbody><?php foreach (array_slice($s['odkud'], 0, 12) as $z => $x): ?><tr><td><?= e($z) ?></td><td><?= cislo($x[0]) ?></td><td><?= cislo($x[1]) ?></td></tr><?php endforeach ?></tbody></table><?php endif ?></section>
 <?= tabulka('Na čem si web prohlížejí', 'Zařízení', 'Návštěvníci', $dvojice($s['zarizeni']), 'Zatím žádná návštěva.') ?>
 </div>
+<section class="sp-nav"><h2>Poslední návštěvy</h2><?php if (!$s['navstevy']): ?><p class="nic">Zatím žádná návštěva.</p><?php else: ?><ol><?php foreach (array_slice($s['navstevy'], 0, 30) as $x):
+    $den = $x['den'] === date('Y-m-d') ? 'dnes' : ($x['den'] === date('Y-m-d', strtotime('-1 day')) ? 'včera' : date('j. n.', strtotime($x['den'])));
+    $kam = array_map($nazev, array_slice(array_keys($x['stranky']), 0, 8)); $dal = count($x['stranky']) - count($kam);
+    $krok = isset($x['kroky']['pokladna-konec']) ? 'došli na konec pokladny' : (isset($x['stranky']['pokladna.html']) ? 'otevřeli pokladnu' : (isset($x['kroky']['do-kosiku']) ? 'přidali do košíku' : '')); ?>
+<li><p><strong><?= e(zdroj($x['odkud'])) ?></strong><span><?= e($den . ' ' . $x['od'] . ($x['do'] === $x['od'] ? '' : '–' . $x['do']) . ', ' . $x['zarizeni']) ?></span></p><p><?= e(implode(', ', $kam)) . ($dal > 0 ? " a další ($dal)" : '') ?><?= $krok ? ' <b>' . e($krok) . '</b>' : '' ?></p></li><?php endforeach ?></ol>
+<p class="nic">Kdo webu zdroj neprozradí nebo adresu napíše ručně, je jako „Přímo“. Odkaz na leták nebo inzerát si označíte tak, že za adresu přidáte <code>?utm_source=letak</code>.</p><?php endif ?></section>
 <?php if ($dnu > 1): ?><section><h2>Po dnech</h2><table class="sp-dny"><thead><tr><th scope="col">Den</th><th scope="col">Návštěvníci</th><th scope="col">Stránky</th></tr></thead><tbody><?php foreach ($s['dny'] as $d => $x): ?><tr><td><?= date('j. n. Y', strtotime($d)) ?></td><td><?= cislo($x[0]) ?></td><td><?= cislo($x[1]) ?></td></tr><?php endforeach ?></tbody></table></section><?php endif ?>
 <?php endif ?>
 </main><?php endif ?></body></html>

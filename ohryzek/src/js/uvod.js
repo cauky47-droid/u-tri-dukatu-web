@@ -4,7 +4,7 @@
   var O = window.Ohryzek, ramec = document.getElementById('prisl-stav');
   function zbozi(n) { return n === 1 ? 'položka' : n > 1 && n < 5 ? 'položky' : 'položek'; }
 
-  if (ramec) {
+  if (ramec && document.querySelector('.prisl input[name=model]')) {
     var sekce = ramec.closest('.prisl'), volby = [].slice.call(sekce.querySelectorAll('input[name=model]')), foto = document.getElementById('prisl-foto');
     var ukaz = function (i) {
       var n = 0, kryt = false;

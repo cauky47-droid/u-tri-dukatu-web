@@ -49,6 +49,8 @@ export const platba = vsechnyPlatby.filter(p => p.zapnuto && (ukazka || p.ostre)
 export const skupinyPlateb = { hned: 'Zaplatit hned', pozdeji: 'Zaplatit později', prevzeti: 'Zaplatit při převzetí' };
 export const dopravaZdarmaOd = 2000;
 export const vraceniDnu = 30;                    // dobrovolná lhůta, zákonná je 14 dní
+/** Výkup stojí kvůli rekonstrukci prodejny. Od tohoto dne server sám ukáže texty pro běžící výkup, viz sVykup() v html.mjs. */
+export const vykup = { od: '2027-02-01', odSlovy: '1.\u00a0února 2027' };
 export const kategorie = {
   iphony: { nazev: 'iPhony', url: 'iphony.html' },
   zanovni: { nazev: 'Zánovní', url: 'zanovni.html' },

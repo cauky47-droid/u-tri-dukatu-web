@@ -157,7 +157,7 @@ ${jistoty}
 ${data('pok-data', { zakaznik, prodejna: { nazev: 'Prodejna ' + znacka.nazev, ulice: znacka.ulice, psc: znacka.psc, mesto: znacka.mesto, hodiny: znacka.hodiny } })}`;
 
   return [
-    { file: 'kosik.html', title: 'Košík | Ohryzek', desc: 'Obsah košíku v obchodě Ohryzek: počty kusů, výkup starého telefonu a cena celkem.', html: kosik, css: ['kosik'], js: ['kosik'], body: 's-kosik' },
+    { file: 'kosik.html', title: 'Košík | Ohryzek', desc: 'Obsah košíku v obchodě Ohryzek: počty kusů a cena celkem.', html: kosik, css: ['kosik'], js: ['kosik'], body: 's-kosik' },
     ukazka ? { file: 'pokladna.html', title: 'Pokladna | Ohryzek', desc: 'Pokladna ukázkového obchodu Ohryzek: doprava, platba a rekapitulace. Objednávka se neodesílá.', html: pokladna, css: ['kosik'], js: ['kosik', 'pokladna'], body: 's-kosik s-pokladna' }
       : { file: 'pokladna.html', title: 'Objednávka | Ohryzek', desc: 'Vyberte dopravu a platbu a pošlete nám objednávku e-mailem.', html: objednavka(cfg), css: ['kosik'], js: ['kosik', 'objednavka'], body: 's-kosik s-pokladna' },
   ];

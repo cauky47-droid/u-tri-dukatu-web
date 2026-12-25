@@ -1,6 +1,6 @@
 // Úvodní stránka (plakát) a výprodej.
 import { readdirSync, readFileSync } from 'node:fs';
-import { esc, kc, pc, sZbozim, obr, cena, karta, ikona, tx } from '../lib/html.mjs';
+import { esc, kc, pc, sZbozim, sKategorii, sVykup, obr, cena, karta, ikona, tx } from '../lib/html.mjs';
 import { sediVarianty } from './30-produkt.mjs';
 
 /* ---------- pomocné ---------- */
@@ -75,7 +75,7 @@ export default async ({ produkty, cfg }) => {
 <h1 id="hlavni"><span class="v-akci">Ukousli <br>jsme <br>z${nb}cen</span><span class="bez-akce">iPhony <br>posíláme <br>celé</span></h1>
 <div class="plakat-text">
 <p class="v-akci"><strong>Povánoční výprodej ${esc(akce.termin.replace(/ /g, nb))}</strong> Zlevnili jsme <data data-r="*|o">nové iPhony ${slevy(iphony)}, ${zan.length ? `zánovní ${slevy(zan)} a${nb}` : ''}příslušenství ${slevy(pris)}</data>.</p>
-<p class="bez-akce">Nové od ${pc('@iphony', 'cena', nej(nejNovy).cena)}${zan.length ? `, zánovní od ${pc('@zanovni', 'cena', nej(levny(zan)).cena)}` : ''}. A${nb}k${nb}nim kryty, skla a${nb}nabíječky, které opravdu sedí.</p>
+<p class="bez-akce">${sKategorii('iphony', `Nové od ${pc('@iphony', 'cena', nej(nejNovy).cena)}. `)}${zan.length ? sKategorii('zanovni', `Zánovní od ${pc('@zanovni', 'cena', nej(levny(zan)).cena)}. `) : ''}${sKategorii('prislusenstvi', `Kryty, skla a${nb}nabíječky, které na ně opravdu sedí.`)}</p>
 <p class="plakat-tl"><a class="tl tl-lim v-akci" href="vyprodej.html">Co je ve výprodeji</a><a class="tl tl-lim bez-akce" href="iphony.html">Vybrat iPhone</a><a class="tl tl-obrys v-akci" href="iphony.html">Všechny iPhony</a><a class="tl tl-obrys bez-akce" href="prislusenstvi.html">Příslušenství</a></p>
 <p class="plakat-pozn">Kousnutý je jen ten na plakátu.</p>
 </div>
@@ -102,7 +102,7 @@ ${r.uh ? `<p>${r.uh}″, ${cz(r.mm)}${nb}mm</p>` : ''}${sCena(p)}</li>`);
 ${sZbozim(pr.slug, `<a class="po po-foto plocha" href="${pr.url}"><div><h3>Hlavně fotím</h3><p>${esc(pr.nazev)}. Hlavní fotoaparát má clonu nastavitelnou od ƒ/1,48 do ƒ/4, takže rozmazané pozadí si řídíte sami.</p><p class="po-cena">${sCena(pr)}</p></div><img src="${obr('iphone-18-pro-cerna', 800)}" width="676" height="800" alt="" loading="lazy"></a>`)}
 ${sZbozim(prMax.slug, `<a class="po po-vydrz" href="${prMax.url}"><div><h3>Nechci pořád nabíjet</h3><p>${esc(prMax.nazev)}. Apple mu u${nb}verze s${nb}nanoSIM udává až 43${nb}hodin videa. Zaplatíte za to i${nb}váhou, má 249${nb}g.</p><p class="po-cena">${sCena(prMax)}</p></div><img src="${obr('iphone-18-pro-max-stribrna', 800)}" width="661" height="800" alt="" loading="lazy"></a>`)}
 <!--n:${nejVse.slug}-->${cenova(nejVse)}<!--/n-->
-${sZbozim(air.slug, `<a class="po po-kapsa" href="${air.url}"><div><h3>Musí zmizet v${nb}kapse</h3><p>${esc(air.nazev)}. Tenký 5,64${nb}mm a${nb}váží 165${nb}g. Do výšky ale není malý, na to je lepší iPhone${nb}16.</p><p class="po-cena">${sCena(air)}</p></div><span class="kapsa" aria-hidden="true"><img src="${obr('iphone-air-modra', 800)}" width="645" height="800" alt="" loading="lazy"><i></i></span></a>`)}
+${sZbozim(air.slug, `<a class="po po-kapsa" href="${air.url}"><div><h3>Musí zmizet v${nb}kapse</h3><p>${esc(air.nazev)}. Tenký 5,64${nb}mm a${nb}váží 165${nb}g. Do výšky ale malý není, měří 156${nb}mm.</p><p class="po-cena">${sCena(air)}</p></div><span class="kapsa" aria-hidden="true"><img src="${obr('iphone-air-modra', 800)}" width="645" height="800" alt="" loading="lazy"><i></i></span></a>`)}
 </div>${[...iphony, ...zan].filter(p => p !== nejVse).map(p => `<template data-n="${p.slug}">${cenova(p)}</template>`).join('')}</section>`;
 
   /* 4. příslušenství podle modelu */
@@ -120,7 +120,8 @@ ${sZbozim(air.slug, `<a class="po po-kapsa" href="${air.url}"><div><h3>Musí zmi
     const m = v.reduce((a, b) => (b.cena < a.cena ? b : a));
     const tl = v.length === 1 ? `<button class="tl tl-obrys" type="button" data-do-kosiku="${esc(v[0].id)}">Do košíku<span class="vh">: ${esc(p.nazev)}</span></button>`
       : `<a class="tl tl-obrys" href="${p.url}">Vybrat<span class="vh">: ${esc(p.nazev)}</span></a>`;
-    return sZbozim(p.slug, `<li data-sedi="${t.join(' ')}"${t.includes(vychozi.slug) ? '' : ' hidden'}><img src="${obr(m.img)}" width="72" height="72" alt="" loading="lazy"><div><a href="${p.url}">${esc(p.nazev).replace(/(\d) (?=\d{3}|mAh|ks)/g, `$1${nb}`)}${pro ? ` pro ${pro}` : ''}</a>${cena(m, { od: new Set(v.map(x => x.cena)).size > 1 })}</div>${tl}</li>`);
+    const vse = v.length === p.varianty.length, kde = vse ? p.slug : v.map(x => x.id).join();
+    return sZbozim(p.slug, `<li data-sedi="${t.join(' ')}"${t.includes(vychozi.slug) ? '' : ' hidden'}><img src="${obr(m.img)}" width="72" height="72" alt="" loading="lazy"><div><a href="${p.url}">${esc(p.nazev).replace(/(\d) (?=\d{3}|mAh|ks)/g, `$1${nb}`)}${pro ? ` pro ${pro}` : ''}</a>${cena(m, { od: new Set(v.map(x => x.cena)).size > 1, min: true, kde })}</div>${tl}</li>`);
   };
   const prisl = `<section class="sekce obal prisl" aria-labelledby="prisl-h">
 <div class="sekce-hl"><h2 id="prisl-h">Co pasuje na váš iPhone</h2><a class="odkaz" href="prislusenstvi.html">Celé příslušenství ${ikona('sipka')}</a></div>
@@ -131,13 +132,13 @@ ${sZbozim(air.slug, `<a class="po po-kapsa" href="${air.url}"><div><h3>Musí zmi
 <p class="prisl-vse"><a class="tl tl-obrys" id="prisl-vse" href="prislusenstvi.html#sedi=${vychozi.slug}">Všechno pro ${tx(vychozi.nazev)}</a></p></div></div></section>`;
 
   /* 5. zánovní */
-  const zanovni = `<section class="sekce obal zan" aria-labelledby="zan-h"><div class="zan-text"><h2 id="zan-h">Zánovní, tedy po někom</h2>
+  const zanovni = !zan.length ? '' : sKategorii('zanovni', `<section class="sekce obal zan" aria-labelledby="zan-h"><div class="zan-text"><h2 id="zan-h">Zánovní, tedy po někom</h2>
 <p>Telefony, které už někdo měl. Prohlédli jsme je, vymazali a${nb}popsali i${nb}s${nb}oděrkami. Stav si vyberete sami a${nb}podle něj je i${nb}cena.</p>
-<a class="tl tl-obrys" href="zanovni.html">Všechny zánovní</a></div>${zan.length ? `<div class="mrizka zan-karty">${[...zan].sort((a, b) => nej(a).cena - nej(b).cena).slice(0, 3).map(p => karta(p)).join('')}</div>` : ''}</section>`;
+<a class="tl tl-obrys" href="zanovni.html">Všechny zánovní</a></div><div class="mrizka zan-karty">${[...zan].sort((a, b) => nej(a).cena - nej(b).cena).slice(0, 3).map(p => karta(p)).join('')}</div></section>`);
 
   /* 6. výkup */
-  const vykup = `<section class="vykup-pas plocha" aria-labelledby="vyk-h"><div class="obal"><div class="vykup-text"><h2 id="vyk-h">Starý iPhone nemusí do šuplíku</h2>
-<p>Odpovíte na pět otázek a${nb}uvidíte orientační výkupní cenu i${nb}to, co ji srazilo. Prasklé sklo přiznejte rovnou, stejně na něj přijdeme.</p>
+  const vykup = `<section class="vykup-pas plocha" aria-labelledby="vyk-h"><div class="obal"><div class="vykup-text"><h2 id="vyk-h">${sVykup(`Výkup spustíme znovu ${cfg.vykup.odSlovy}`, 'Starý iPhone nemusí do šuplíku')}</h2>
+<p>${sVykup('Rekonstruujeme kamennou prodejnu a do té doby telefony nevykupujeme. ', '')}Odpovíte na pět otázek a${nb}uvidíte orientační výkupní cenu i${nb}to, co ji srazilo. Prasklé sklo přiznejte rovnou, stejně na něj přijdeme.</p>
 <a class="tl tl-obrys" href="vykup.html">Spočítat výkupní cenu</a></div><img src="${obr('iphone-16-ruzova', 800)}" width="657" height="800" alt="" loading="lazy"></div></section>`;
 
   /* 7. praktické věci */
@@ -158,11 +159,11 @@ ${cl.length ? `<ul>${cl.map(c => `<li><a href="${c.url}">${esc(c.t)}</a><p>${tx(
   // skla a drobnosti mají po pár kusech, na široké obrazovce stojí vedle sebe
   const poradi = [...DRUHY].sort((a, b) => (a[0] === 'skla') - (b[0] === 'skla') || 0).sort((a, b) => (a[0] === 'ostatni') - (b[0] === 'ostatni')).map(([k, n]) => [k, n, produkty.filter(p => druh(p) === k && p.sleva > 0)]).filter(x => x[2].length);
   const vse = poradi.flatMap(x => x[2]);
-  const usetri = p => nej(p).cena - nej(p).akce;
+  const usetri = p => Math.max(...p.varianty.map(v => v.cena - v.akce));
   // ze skupiny o sedmi kusech dostane nejvyšší sleva v korunách dvojitou kartu, čtyři sloupce pak vyjdou beze zbytku
   const kartyVyp = (k, a) => {
     const hl = a.length % 4 === 3 ? a.reduce((x, y) => (usetri(y) > usetri(x) ? y : x)) : null;
-    return (hl ? [hl, ...a.filter(p => p !== hl)] : a).map(p => { const v = nej(p); return `<li${p === hl ? ' class="vyp-velka"' : ''} data-vyp="${p.slug}" data-druh="${k}" data-sleva="${p.sleva}" data-koruny="${v.cena - v.akce}" data-cena="${v.akce}">${karta(p)}<p class="usetri">Ušetříte ${pc(p.slug, 'uspora', v.cena - v.akce)}</p></li>`; }).join('');
+    return (hl ? [hl, ...a.filter(p => p !== hl)] : a).map(p => { const v = nej(p); return `<li${p === hl ? ' class="vyp-velka"' : ''} data-vyp="${p.slug}" data-druh="${k}" data-sleva="${p.sleva}" data-koruny="${usetri(p)}" data-cena="${v.akce}">${karta(p)}<p class="usetri">Ušetříte ${pc(p.slug, 'uspora', usetri(p))}</p></li>`; }).join('');
   };
   const vyprodej = `<section class="vyp-hl plocha"><div class="obal"><div><h1><span class="v-akci">Povánoční výprodej</span><span class="bez-akce">Výprodej teď neběží</span></h1>
 <p class="v-akci">Platí ${esc(akce.termin.replace(/ /g, nb))} Zlevněné zboží je níže po druzích, seřadit ho můžete i podle ceny nebo slevy.</p>
@@ -178,10 +179,10 @@ ${cl.length ? `<ul>${cl.map(c => `<li><a href="${c.url}">${esc(c.t)}</a><p>${tx(
 ${cfg.ukazka ? `<p>Ohryzek je ukázkový obchod, takže se tu nic neprodávalo ani za 30${nb}dní, ani nikdy. Běžné ceny jsou orientační a${nb}jejich historie je smyšlená.</p>` : ''}</div></section>
 </div>
 <div class="bez-akce obal vyp-konec"><h2>Kam dál</h2><ul>
-<li><a href="iphony.html">Nové iPhony</a><p>Od ${pc('@iphony', 'cena', nej(nejNovy).cena)}.</p></li>
-<li><a href="zanovni.html">Zánovní telefony</a><p>${zan.length ? `Od ${pc('@zanovni', 'cena', nej(levny(zan)).cena)}. ` : ''}Levnější cesta k${nb}iPhonu, která platí celý rok.</p></li>
-<li><a href="vykup.html">Výkup starého iPhonu</a><p>Slevu si můžete udělat sami tím, co vám leží v${nb}šuplíku.</p></li>
-<li><a href="prislusenstvi.html">Příslušenství</a><p>Kryty, skla a${nb}nabíječky od ${pc('@prislusenstvi', 'cena', nej(levny(pris)).cena)}.</p></li></ul></div>`;
+${sKategorii('iphony', `<li><a href="iphony.html">Nové iPhony</a><p>Od ${pc('@iphony', 'cena', nej(nejNovy).cena)}.</p></li>`)}
+${sKategorii('zanovni', `<li><a href="zanovni.html">Zánovní telefony</a><p>${zan.length ? `Od ${pc('@zanovni', 'cena', nej(levny(zan)).cena)}. ` : ''}Levnější cesta k${nb}iPhonu, která platí celý rok.</p></li>`)}
+<li><a href="vykup.html">Výkup starého iPhonu</a><p>${sVykup(`Spustíme ho znovu ${cfg.vykup.odSlovy}. Orientační cenu si spočítáte už teď.`, `Zjistěte, kolik bychom dali za telefon, co vám leží v${nb}šuplíku.`)}</p></li>
+${sKategorii('prislusenstvi', `<li><a href="prislusenstvi.html">Příslušenství</a><p>Kryty, skla a${nb}nabíječky od ${pc('@prislusenstvi', 'cena', nej(levny(pris)).cena)}.</p></li>`)}</ul></div>`;
 
   return [
     { file: 'index.html', title: 'Ohryzek | iPhony a příslušenství', desc: `Nové a zánovní iPhony, kryty, skla a nabíječky, které na ně sedí. Doprava zdarma od ${kc(dopravaZdarmaOd)}, vrácení do ${vraceniDnu} dnů.${cfg.ukazka ? ' Ukázkový obchod.' : ''}`,

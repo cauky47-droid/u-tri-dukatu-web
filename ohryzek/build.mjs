@@ -18,7 +18,7 @@ const obchod = `window.OBCHOD=${JSON.stringify({ ...(OSTRE ? { ostry: true } : {
 if (OSTRE) {
   writeFileSync(new URL('ostre/obchod.js', out), obchod);
   // původní texty pro formulář ve správě
-  writeFileSync(new URL('ostre/popisy.json', out), JSON.stringify(Object.fromEntries(produkty.map(p => [p.slug, { perex: p.perex || '', proKoho: p.proKoho || '', odstavce: (p.odstavce || []).map(o => [o.h || '', o.t || '']) }]))));
+  writeFileSync(new URL('ostre/popisy.json', out), JSON.stringify(Object.fromEntries(produkty.map(p => [p.slug, { perex: p.perex || '', proKoho: p.proKoho || '', odstavce: (p.odstavce || []).map(o => (p.kat === 'zanovni' && /prodáváme\s+dva\s+stupně/i.test(o.t) ? null : [o.h || '', o.t || ''])) }]))));
 }
 else writeFileSync(new URL('assets/js/katalog.js', out), `window.KATALOG=${JSON.stringify(lite)};\n${obchod}`);
 const soubory = new Map(); let chyby = 0;

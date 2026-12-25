@@ -1,15 +1,11 @@
 /* Výpočet košíku (sdílí ho i pokladna) a stránka kosik.html. */
 (function () {
   'use strict';
-  var O = window.Ohryzek, KOD = (O.obchod.kod || {}).kod || '', KOD_PCT = (O.obchod.kod || {}).pct || 0, OSTRY = !!O.obchod.ostry, NB = '\u00a0';
+  var O = window.Ohryzek, KOD = (O.obchod.kod || {}).kod || '', KOD_PCT = (O.obchod.kod || {}).pct || 0, NB = '\u00a0';
   var $ = function (s, e) { return (e || document).querySelector(s); };
   var esc = O.esc, kc = O.kc;
   function minus(n) { return '−' + NB + kc(n); }
 
-  function vykup() {
-    var v = O.cti('vykup', null), c = v && Math.round(Number(v.cena));
-    return v && typeof v.nazev === 'string' && v.nazev && isFinite(c) && c > 0 ? { nazev: String(v.nazev), popis: typeof v.popis === 'string' ? v.popis : '', cena: c } : null;
-  }
   function maKod() { return !!KOD && O.cti('kod', null) === KOD; }
 
   /* Jediný výpočet ceny v obchodě. doprava a platba jsou položky z configu, nebo null. */
@@ -21,9 +17,7 @@
     s.poSleve = s.zbozi - s.kodSleva;
     s.zdarma = s.poSleve >= O.obchod.dopravaZdarmaOd; s.chybi = Math.max(0, O.obchod.dopravaZdarmaOd - s.poSleve);
     s.doprava = doprava ? (s.zdarma ? 0 : doprava.cena) : 0; s.platba = platba ? platba.cena : 0;
-    s.vykup = vykup();
-    var pred = s.poSleve + s.doprava + s.platba, v = s.vykup ? s.vykup.cena : 0;
-    s.celkem = Math.max(0, pred - v); s.preplatek = Math.max(0, v - pred);
+    s.celkem = s.poSleve + s.doprava + s.platba;
     return s;
   }
   /* splátky bez navýšení: poslední dorovná zaokrouhlení */
@@ -35,18 +29,17 @@
     return dl('Zboží, ' + kusu(s.ks), kc(s.zbozi)) +
       (s.kodSleva ? dl('Kód ' + KOD + ' na příslušenství', minus(s.kodSleva)) : '') +
       (doprava ? dl(esc(doprava.nazev), s.doprava ? kc(s.doprava) : 'zdarma') : '') +
-      (platba && s.platba ? dl(esc(platba.nazev), kc(s.platba)) : '') +
-      (s.vykup ? dl('Výkup, ' + esc(s.vykup.nazev.replace(/ (?=GB|TB)/, '\u00a0')), minus(s.vykup.cena)) : '');
+      (platba && s.platba ? dl(esc(platba.nazev), kc(s.platba)) : '');
   }
   /* HTML: čísla a pevné texty, nic z uložených dat */
   function pozn(s) { return (s.vyprodej ? '<strong>Ve výprodeji ušetříte ' + kc(s.vyprodej) + '.</strong> ' : '') + poznText(s); }
   function poznText(s) {
-    return s.preplatek ? 'Výkup je o ' + kc(s.preplatek) + ' vyšší než nákup. Rozdíl vám ' + (OSTRY ? 'vyplatíme.' : 'by skutečný obchod vyplatil.') : (O.obchod.dph === false ? 'Cena je konečná.' : 'Včetně DPH.') + (s.vykup ? (OSTRY ? ' Cenu výkupu potvrdíme, až telefon uvidíme.' : ' Cenu výkupu by obchod potvrdil, až by telefon viděl.') : '') + (s.radky.some(function (r) { return r.p.kat === 'zanovni'; }) ? ' U zánovního telefonu můžete vadu vytknout do 12' + NB + 'měsíců od převzetí.' : '');
+    return (O.obchod.dph === false ? 'Cena je konečná.' : 'Včetně DPH.') + (s.radky.some(function (r) { return r.p.kat === 'zanovni'; }) ? ' U zánovního telefonu můžete vadu vytknout do 12' + NB + 'měsíců od převzetí.' : '');
   }
   function nazev(p) { return p.nazev.replace(/(\d) (?=ks|mAh|\d)/g, '$1' + NB); }
   function varianta(p, v) { return [v.o1 === 'Standard' ? '' : (p.l1 === 'Pro model' ? 'pro ' : '') + v.o1, v.o2 ? String(v.o2).toLowerCase() : ''].filter(Boolean).join(', '); }
   function naZmenu(fn) {
-    ['kosik', 'akce', 'vykup', 'kod'].forEach(function (u) { document.addEventListener('ohryzek:' + u, function () { fn(u); }); });
+    ['kosik', 'akce', 'kod'].forEach(function (u) { document.addEventListener('ohryzek:' + u, function () { fn(u); }); });
     /* návrat tlačítkem zpět může ukázat stránku z paměti prohlížeče */
     window.addEventListener('pageshow', function (e) { if (e.persisted) { O.obnov(); fn('kosik'); } });
   }
@@ -57,7 +50,7 @@
   /* ---------- kosik.html ---------- */
   var prazdny = $('#kos-prazdny'), ul = $('#kos-radky'), vraceni = $('#kos-vraceni'), hlas = $('#kos-hlas'), h1 = $('h1', box), h1Doma = h1.parentNode;
   var SEDI = {}, PODLE = {}; try { var x0 = JSON.parse($('#kosik-sedi').textContent); SEDI = x0.sedi; PODLE = x0.podle; } catch (e) {}
-  var poradi = [], pryc = {}, vykupPryc = null, plno = {};
+  var poradi = [], pryc = {}, plno = {};
   var ik = {
     minus: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
     plus: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
@@ -76,11 +69,6 @@
       (plno[r.id] ? '<p class="rad-plno">Skladem máme ' + kusu(r.v.sklad) + ', víc jich přidat nejde.</p>' : '') + '</li>';
   }
   function pruh(id) { var x = O.varianty[id]; return '<li class="rad-zpet" data-id="' + esc(id) + '"><p>' + esc(jmeno(x.p, x.v)) + ' už v' + NB + 'košíku není.</p><button type="button" data-vratit>Vrátit zpět</button></li>'; }
-  function radekVykup(v) {
-    return '<li class="rad rad-vykup" data-id="vykup"><div class="rad-text"><h2><a href="vykup.html">Výkup: ' + esc(v.nazev) + '</a></h2>' + (v.popis ? '<p>' + esc(v.popis) + '</p>' : '') + '</div>' +
-      '<div class="rad-ks"><button type="button" class="rad-pryc" data-odebrat aria-label="Odebrat výkup ' + esc(v.nazev) + '">Odebrat</button></div><p class="rad-cena"><strong>' + minus(v.cena) + '</strong></p></li>';
-  }
-  var pruhVykup = '<li class="rad-zpet" data-id="vykup"><p>Výkup už od ceny neodečítáme.</p><button type="button" data-vratit>Vrátit zpět</button></li>';
 
   function kde() { /* zapamatuje, na čem je focus, aby ho překreslení neztratilo */
     var a = document.activeElement, li = a && a.closest && a.closest('[data-id]'); if (!li || !(ul.contains(li) || vraceni.contains(li))) return null;
@@ -92,11 +80,10 @@
   }
 
   function vykresli() {
-    var f = kde(), s = spocitej(), v = s.vykup, mam = {};
+    var f = kde(), s = spocitej(), mam = {};
     s.radky.forEach(function (r) { mam[r.id] = r; delete pryc[r.id]; if (poradi.indexOf(r.id) < 0) poradi.push(r.id); });
     poradi = poradi.filter(function (id) { return mam[id] || pryc[id]; });
-    if (v) vykupPryc = null;
-    var html = poradi.map(function (id) { return mam[id] ? radek(mam[id]) : pruh(id); }).join('') + (v ? radekVykup(v) : vykupPryc ? pruhVykup : '');
+    var html = poradi.map(function (id) { return mam[id] ? radek(mam[id]) : pruh(id); }).join('');
     var je = s.radky.length > 0;
     box.hidden = !je; prazdny.hidden = je;
     if (je) { h1.textContent = 'Košík'; h1Doma.insertBefore(h1, h1Doma.firstChild); ul.innerHTML = html; vraceni.innerHTML = ''; panel(s); hodi(s); }
@@ -135,12 +122,10 @@
   function ohlas() { var s = spocitej(); hlas.textContent = s.radky.length ? 'V košíku ' + kusu(s.ks) + ', celkem ' + kc(s.celkem) + '.' : 'Košík je prázdný.'; }
   function nastav(id, ks) { var sklad = O.varianty[id].v.sklad; plno = {}; if (ks > sklad) plno[id] = 1; O.kosik.nastav(id, ks); ohlas(); }
   function odeber(id) {
-    if (id === 'vykup') { vykupPryc = O.cti('vykup', null); O.pis('vykup', null); ohlas(); return; }
     var r = O.kosik.vse().find(function (x) { return x.id === id; }); if (!r) return;
     pryc[id] = r.ks; O.kosik.odeber(id); ohlas();
   }
   function vrat(id) {
-    if (id === 'vykup') { O.pis('vykup', vykupPryc); ohlas(); return; }
     var ks = pryc[id], k = O.kosik.vse(); k.push({ id: id, ks: Math.min(ks, O.varianty[id].v.sklad) });
     k.sort(function (a, b) { return poradi.indexOf(a.id) - poradi.indexOf(b.id); }); O.pis('kosik', k); ohlas();
   }

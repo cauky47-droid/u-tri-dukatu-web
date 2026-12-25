@@ -12,7 +12,7 @@
 
   function pocet(n, a, b, c) { return n ? n + '\u00a0' + (n === 1 ? a : n < 5 ? b : c) : 'nic'; }
   function cisla() {
-    var v = O.cti('vykup', null), x = { kosik: pocet(O.kosik.pocet(), 'kus', 'kusy', 'kusů'), oblibene: pocet(O.oblibene.vse().length, 'věc', 'věci', 'věcí'), srovnani: pocet(O.srovnani.vse().length, 'telefon', 'telefony', 'telefonů'), vykup: v && Number(v.cena) > 0 ? O.kc(v.cena) : 'nic' };
+    var x = { kosik: pocet(O.kosik.pocet(), 'kus', 'kusy', 'kusů'), oblibene: pocet(O.oblibene.vse().length, 'věc', 'věci', 'věcí'), srovnani: pocet(O.srovnani.vse().length, 'telefon', 'telefony', 'telefonů') };
     document.querySelectorAll('[data-uc]').forEach(function (b) { b.textContent = x[b.dataset.uc]; });
   }
   function vykresli() {
@@ -42,7 +42,7 @@
     var n = JSON.parse(b.dataset.znovu).reduce(function (a, x) { return a + O.kosik.pridej(x[0], x[1]); }, 0);
     O.hlaska(n ? 'Zboží z objednávky je v košíku.' : 'Víc kusů už skladem nemáme.', ['Přejít do košíku', 'kosik.html']);
   });
-  ['kosik', 'oblibene', 'srovnani', 'vykup'].forEach(function (x) { document.addEventListener('ohryzek:' + x, cisla); });
+  ['kosik', 'oblibene', 'srovnani'].forEach(function (x) { document.addEventListener('ohryzek:' + x, cisla); });
   document.addEventListener('ohryzek:ucet', function () { if (!!stav() === ucet.hidden) vykresli(); });
   vykresli();
 })();

@@ -1,4 +1,4 @@
-import { ukazka, platba, znacka, akce, dopravaZdarmaOd, vraceniDnu } from '../config.mjs';
+import { ukazka, platba, znacka, akce, dopravaZdarmaOd, vraceniDnu, vykup } from '../config.mjs';
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const kc = n => Number(n).toLocaleString('cs-CZ').replace(/\s/g, '\u00a0') + '\u00a0Kč';
 /** Pevné mezery: jednopísmenné předložky, číslo s jednotkou, „iPhone 17“. */
@@ -16,10 +16,13 @@ export const obr = (img, v = 400) => `assets/img/${img}-${v}.webp`;
 export const pc = (kde, co, n) => `<data data-c="${kde}|${co}">${co === 'sleva' ? n : kc(n)}</data>`;
 /** Kus stránky, který server vynechá, když je zboží ve správě skryté. Víc slugů se spojuje plusem a stačí, aby bylo skryté jedno. */
 export const sZbozim = (slug, html) => `<!--z:${slug}-->${html}<!--/z-->`;
-/** Cena, kterou CSS přepíná podle html[data-akce]. od=true přidá „od“, min=true drží nejnižší cenu výrobku. */
-export function cena(v, { od = false, velka = false, min = false } = {}) {
-  const slug = v.id.split('~')[0], kde = min ? slug : v.id;
-  const p = m => (min ? `<small data-od="${slug}|${m}">${od ? 'od ' : ''}</small>` : od ? '<small>od</small> ' : '');
+/** Kus stránky, který server vynechá, když v kategorii nic na prodej není. */
+export const sKategorii = (kat, html) => `<!--k:${kat}-->${html}<!--/k-->`;
+/** Text podle toho, jestli výkup zrovna stojí, nebo běží. Vybírá server podle data. */
+export const sVykup = (stoji, bezi) => `<!--v:do:${vykup.od}-->${stoji}<!--/v--><!--v:od:${vykup.od}-->${bezi}<!--/v-->`;
+/** Cena, kterou CSS přepíná podle html[data-akce]. od=true přidá „od“, min=true drží nejnižší cenu výrobku, nebo variant v kde (id oddělená čárkou). */
+export function cena(v, { od = false, velka = false, min = false, kde = min ? v.id.split('~')[0] : v.id } = {}) {
+  const p = m => (min ? `<small data-od="${kde}|${m}">${od ? 'od ' : ''}</small>` : od ? '<small>od</small> ' : '');
   return `<span class="cena${velka ? ' cena-velka' : ''}"><span class="v-akci"><strong>${p('akce')}${pc(kde, 'akce', v.akce)}</strong> <s><span class="vh">běžná cena </span>${pc(kde, 'puvodni', v.cena)}</s></span><span class="bez-akce"><strong>${p('cena')}${pc(kde, 'cena', v.cena)}</strong></span></span>`;
 }
 const I = {

@@ -83,7 +83,7 @@
       $('#rek').innerHTML = s.radky.map(function (r) {
         var sl = r.v.cena > r.cena;
         return '<li><span class="rad-foto"><img src="assets/img/' + r.v.img + '-400.webp" width="72" height="72" alt=""></span><div><h3>' + esc(K.nazev(r.p)) + '</h3><p>' + esc(K.varianta(r.p, r.v)) + '</p><p>' + r.ks + '\u00a0ks po ' + kc(r.cena) + '</p>' + (r.p.kat === 'zanovni' ? '<p class="rek-pouzite">Použité zboží. Vadu můžete vytknout do 12\u00a0měsíců od převzetí.</p>' : '') + '</div><p class="rad-cena' + (sl ? ' je-sleva' : '') + '"><strong>' + kc(r.celkem) + '</strong>' + (sl ? '<s><span class="vh">běžná cena </span>' + kc(r.v.cena * r.ks) + '</s>' : '') + '</p></li>';
-      }).join('') + (s.vykup ? '<li class="rek-vykup"><div><h3>Výkup: ' + esc(s.vykup.nazev) + '</h3>' + (s.vykup.popis ? '<p>' + esc(s.vykup.popis) + '</p>' : '') + '</div><p class="rad-cena"><strong>' + K.minus(s.vykup.cena) + '</strong></p></li>' : '');
+      }).join('');
       $('#rek-doprava').innerHTML = esc(v.d.nazev) + '<br>' + (s.doprava ? kc(s.doprava) : 'zdarma');
       $('#rek-platba').innerHTML = esc(v.p.nazev) + '<br>' + (v.n ? popisSplatek(s.celkem, v.n) : s.platba ? kc(s.platba) : 'bez příplatku');
     }
@@ -139,14 +139,14 @@
   function vykresliKonec() {
     var r = O.kosik.radky(); if (!r.length) return; /* po vyprázdnění zůstává, co tu bylo */
     var u = O.cti('ucet', null), jeU = !!(u && u.prihlasen === true); $('#konec-ucet').hidden = jeU;
-    var v = vyber(), t = ['Poslal by vám e-mail se shrnutím objednávky.', v.p && v.p.potom, podle.doprava[v.d && v.d.id], K.spocitej().vykup ? 'Domluvil by se s vámi, jak mu předáte telefon k\u00a0výkupu.' : '', jeU ? 'Stav zásilky byste sledovali v\u00a0účtu.' : ''].filter(Boolean);
+    var v = vyber(), t = ['Poslal by vám e-mail se shrnutím objednávky.', v.p && v.p.potom, podle.doprava[v.d && v.d.id], jeU ? 'Stav zásilky byste sledovali v\u00a0účtu.' : ''].filter(Boolean);
     $('#konec-dal').innerHTML = t.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     var tel = r.find(function (x) { return x.p.kat !== 'prislusenstvi'; }) || r[0], f = $('#konec-foto');
     f.src = 'assets/img/' + tel.v.img + '-800.webp'; f.classList.toggle('je-prisl', tel.p.kat === 'prislusenstvi');
     $('#konec-vyprazdnit').hidden = false; $('#konec-stav').textContent = '';
   }
   $('#konec-vyprazdnit').addEventListener('click', function () {
-    O.kosik.vyprazdni(); O.pis('vykup', null); O.pis('kod', null); O.pis('pokladna', null); souhlas.checked = false;
+    O.kosik.vyprazdni(); O.pis('kod', null); O.pis('pokladna', null); souhlas.checked = false;
     this.hidden = true; $('#konec-stav').textContent = 'Košík je prázdný a můžete začít znovu.'; $('.tl-lim', konec).focus();
   });
 

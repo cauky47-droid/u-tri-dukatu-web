@@ -70,7 +70,7 @@ ${tab('Jaké úložiště zvolit podle obsazeného místa', ['Teď máte plno', 
   ['130 až 300 GB', '512 GB', 'Hodně videa ve 4K, malé děti, žádná chuť něco mazat.'],
   ['nad 300 GB', '1 TB a víc', 'Natáčení za peníze. Tady už se ptejte i po externím disku.'],
 ])}
-<p>128 GB má z nových telefonů v nabídce jen ${z('iphone-16', 'iPhone 16')}. Sedmnáctky, Air i osmnáctky začínají na 256 GB, takže u nich se rozhodujete až o dalším stupni.</p>
+<p>${sZbozim('iphone-16', `128 GB má z nových telefonů v nabídce jen ${z('iphone-16', 'iPhone 16')}. `)}Sedmnáctky, Air i osmnáctky začínají na 256 GB, takže u nich se rozhodujete až o dalším stupni.</p>
 <h2>Video zabere nejvíc</h2>
 <p>Fotka má jednotky megabajtů a tisíc jich nikoho nepoloží. Video ano. Odhad pro svůj telefon najdete v ${cesta('Nastavení', 'Fotoaparát', 'Záznam videa')}. V úsporném formátu, který iPhony používají samy od sebe, to vychází přibližně takto:</p>
 ${tab('Velikost videa podle kvality', ['Kvalita', 'Minuta', 'Hodina', 'Do 100 GB se vejde'], [

@@ -4,7 +4,7 @@ if (!defined('SPRAVA')) { http_response_code(404); exit; }
 
 /* ---------- společné prvky formulářů ---------- */
 /** Po neúspěšném uložení vrátí to, co správce napsal, ne poslední uložený stav. */
-function bylo(string $klic, $jinak) { return $GLOBALS['rozepsane'][$klic] ?? $jinak; }
+function bylo(string $klic, $jinak) { $x = $GLOBALS['rozepsane'][$klic] ?? $jinak; return is_string($x) ? $x : $jinak; }
 function pole(string $id, string $popis, string $hodnota, string $napoveda = '', string $dalsi = ''): string {
     $chyba = $GLOBALS['chyby'][$id] ?? ''; $k = array_filter([$napoveda ? "$id-n" : '', $chyba ? "$id-ch" : '']);
     return '<div class="pole' . ($chyba ? ' zle' : '') . "\"><label for=\"$id\">" . e($popis) . "</label><input id=\"$id\" name=\"$id\" value=\"" . e(bylo($id, $hodnota)) . '"' . ($k ? ' aria-describedby="' . implode(' ', $k) . '"' : '') . ($chyba ? ' aria-invalid="true"' : '') . " $dalsi>"
@@ -32,7 +32,7 @@ function ulozZbozi(string $slug): string {
     $p = najdiZbozi($slug, katalogPuvodni()); if (!$p) return 'Produkt neexistuje.';
     $m = []; $chyby = [];
     // bere i 23 990, 23.990, 23 990 Kč, 23990,- a 23 990,00
-    $cislo = function ($s, int $max) { $s = preg_replace('/[\s\x{a0}]/u', '', is_string($s) ? $s : ''); $s = preg_replace('/(,(-+|–|00))?(Kč)?$/ui', '', $s); if (preg_match('/^\d{1,3}(\.\d{3})+$/D', $s)) $s = str_replace('.', '', $s); return preg_match('/^\d{1,7}$/D', $s) && (int) $s <= $max ? (int) $s : null; };
+    $cislo = function ($s, int $max) { $s = preg_replace('/[\s\x{a0}]/u', '', is_string($s) ? $s : '') ?? ''; $s = preg_replace('/(,(-+|–|00))?(Kč)?$/ui', '', $s) ?? ''; if (preg_match('/^\d{1,3}(\.\d{3})+$/D', $s)) $s = str_replace('.', '', $s); return preg_match('/^\d{1,7}$/D', $s) && (int) $s <= $max ? (int) $s : null; };
     $o1 = array_values(array_unique(array_column($p['varianty'], 'o1')));
     foreach ($p['varianty'] as $v) {
         $i = array_search($v['o1'], $o1, true); $j = substr($v['id'], strlen($slug) + 1);
@@ -49,7 +49,8 @@ function ulozZbozi(string $slug): string {
     if ($claim !== radekTextu($p['claim'], 160)) $m['claim'] = $claim;
     $t = popisy()[$slug] ?? ['perex' => '', 'proKoho' => '', 'odstavce' => []];
     foreach (['perex', 'proKoho'] as $x) if ($t[$x] !== '') { $n = vicRadku($_POST[$x] ?? '', 4000); if ($n !== vicRadku($t[$x], 4000)) $m['texty'][$x] = $n; }
-    foreach ($t['odstavce'] as $i => [$h, $x]) {
+    foreach ($t['odstavce'] as $i => $puv) {
+        if (!$puv) continue; [$h, $x] = $puv;   // odstavec, který stránka nezobrazuje
         $n = [radekTextu($_POST['nadpis'][$i] ?? '', 120), vicRadku($_POST['text'][$i] ?? '', 4000)];
         if ($n !== [radekTextu($h, 120), vicRadku($x, 4000)]) $m['texty'][(string) $i] = $n;
     }
@@ -86,7 +87,7 @@ function detailZbozi(array $p, string $csrf, bool $upraveno): void {
 <h2>Sklad</h2><table class="sp-sklad"><thead><tr><th scope="col">Varianta</th><th scope="col">Kusů</th></tr></thead><tbody><?php foreach ($p['varianty'] as $v): $j = substr($v['id'], strlen($p['slug']) + 1); $nz = implode(', ', array_filter([$v['o1'] === 'Standard' ? '' : $v['o1'], $v['o2'] ?? ''])) ?: 'Jediná varianta'; ?><tr><td><label for="s<?= e($j) ?>"><?= e($nz) ?></label></td><td><input id="s<?= e($j) ?>" name="sklad[<?= e($j) ?>]" type="number" min="0" max="9999" required value="<?= e($r['sklad'][$j] ?? $v['sklad']) ?>"<?= oznac("s$j") ?>><?= chyba("s$j") ?></td></tr><?php endforeach ?></tbody></table>
 <h2>Popis</h2><?= pole('claim', 'Krátký popis pod názvem', $p['claim'], 'Je vidět na kartě i v detailu, nejvýš 160 znaků.', 'required maxlength="160"') ?>
 <?php if ($t['perex'] !== '') echo oblast('perex', 'Úvodní věta v detailu', $r['perex'] ?? $m['perex'] ?? $t['perex'], 4);
-foreach ($t['odstavce'] as $i => $x) { $x = $m[(string) $i] ?? $x; $n = $i + 1; ?>
+$n = 0; foreach ($t['odstavce'] as $i => $x) { if (!$x) continue; $x = $m[(string) $i] ?? $x; $n++; ?>
 <fieldset class="sp-odst"><legend>Odstavec <?= $n ?></legend><div class="pole"><label for="n<?= $i ?>">Nadpis<span class="vh"> odstavce <?= $n ?></span></label><input id="n<?= $i ?>" name="nadpis[<?= $i ?>]" maxlength="120" value="<?= e($r['nadpis'][$i] ?? $x[0]) ?>"></div><?= oblast("text[$i]", 'Text', $r['text'][$i] ?? $x[1], 5) ?></fieldset>
 <?php } if ($t['proKoho'] !== '') echo oblast('proKoho', 'Komu sedne', $r['proKoho'] ?? $m['proKoho'] ?? $t['proKoho'], 3); ?>
 <p class="nic">Prázdný text se na webu neukáže. Nový odstavec začnete prázdným řádkem.</p>
@@ -214,10 +215,16 @@ function overeni(): array {
 /** @return string hláška o chybě, prázdná při úspěchu */
 function spust(): string {
     if (empty($_POST['firma-vi']) || empty($_POST['udaje-sedi'])) return 'Nejdřív potvrďte obě věty nad tlačítkem.';
-    foreach (overeni() as $x) if ($x[0] === 'brani') return $x[1] . ': ' . $x[2];
+    $overena = firma(); foreach (overeni() as $x) if ($x[0] === 'brani') return $x[1] . ': ' . $x[2];
     if ($GLOBALS['aresNejde'] && vstup('rucne') !== '1') return 'ARES neodpovídá, firma není ověřená. Zkuste to za chvíli, nebo potvrďte, že jste ji zkontrolovali sami.';
     $adresa = adresaWebu();
-    return zmenNastaveni(function ($n) use ($adresa) { if (!$n['ostry']) $n['pred'] = $n['nabidka']; $n['ostry'] = true; $n['nabidka'] = true; $n['adresa'] = $adresa; return $n; }) ? '' : 'Uložení se nepovedlo.';
+    $stejna = true;
+    $ok = zmenNastaveni(function ($n) use ($adresa, $overena, &$stejna) {
+        if (!($stejna = firma() === $overena)) return $n;   // firmu mezitím někdo přepsal, ověřená byla jiná
+        if (!$n['ostry']) { $n['pred'] = $n['nabidka']; $n['od'] = date('Y-m-d'); }
+        $n['ostry'] = true; $n['nabidka'] = true; $n['adresa'] = $adresa; return $n;
+    });
+    return !$stejna ? 'Údaje o firmě se během kontroly změnily. Zkontrolujte je a spusťte web znovu.' : ($ok ? '' : 'Uložení se nepovedlo.');
 }
 function seznamOvereni(array $o, string $brani): string {
     $h = ''; foreach ($o as [$stav, $co, $proc]) $h .= "<li class=\"$stav\"><strong>" . e($co) . '</strong><span>' . ['ok' => 'v pořádku', 'brani' => $brani, 'pozor' => 'zkontrolujte'][$stav] . '</span><p>' . e($proc) . '</p></li>';

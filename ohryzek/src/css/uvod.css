@@ -29,7 +29,7 @@
 .po-foto{grid-column:span 7}.po-foto>img{width:118%;left:45%;top:-3%}
 .po-vydrz{grid-column:span 5}.po-vydrz>img{width:300px;right:-90px;bottom:-190px;rotate:-24deg}
 .po-cenova{grid-column:span 5}.po-cenova>img{width:270px;right:-34px;bottom:-120px}
-.po-kapsa{grid-column:span 7}.potreba-in>:nth-child(3):last-child{grid-column:1/-1}.kapsa{position:absolute;right:clamp(20px,5vw,70px);bottom:0;width:300px;height:100%}.kapsa img{position:absolute;width:230px;left:35px;top:44px;transition:translate .5s cubic-bezier(.2,.7,.3,1)}/* našitá kapsa: špička dole a šev nahoře */
+.po-kapsa{grid-column:span 7}.potreba-in>:is(:only-child,:nth-child(3):last-child){grid-column:1/-1}.kapsa{position:absolute;right:clamp(20px,5vw,70px);bottom:0;width:300px;height:100%}.kapsa img{position:absolute;width:230px;left:35px;top:44px;transition:translate .5s cubic-bezier(.2,.7,.3,1)}/* našitá kapsa: špička dole a šev nahoře */
 .kapsa i{position:absolute;inset:auto 0 34px;height:50%;background:var(--slupka);clip-path:polygon(0 0,100% 0,100% 74%,50% 100%,0 74%)}.kapsa i::after{content:"";position:absolute;inset:12px 0 auto;border-top:2px dashed #d9a9b4}
 .po .kapsa img{clip-path:inset(.9% 1.3% 32% round 11% 11% 0 0/9% 9% 0 0)}.po-kapsa:hover .kapsa img{translate:0 60px}
 

@@ -120,8 +120,8 @@ function doplnky(p, vse) {
     const l = new Set(v.map(x => x.o2)).size > 1 ? 'o2' : 'o1', vic = v.length > 1;
     const idc = `dop-${d.slug}`, jiny = naModel(d) && v[0].o1 !== model(p);
     const pozn = jiny ? `Prodává se jako sklo pro ${v[0].o1}, podle výrobce sedí i sem.` : proc[d.slug] || '';
-    return `<li><input type="checkbox" id="${idc}" data-doplnek="${esc(v[0].id)}"><label class="dop-foto" for="${idc}" aria-hidden="true"><img src="${obr(v[0].img)}" width="72" height="72" alt="" loading="lazy"></label><label class="dop-nazev" for="${idc}">${tx(d.nazev)}</label><p class="dop-cena" data-dop-cena>${cena(v[0])}</p>
-<div class="dop-pod">${vic ? `<label class="dop-sel"><span class="vh">${esc(l === 'o2' ? d.l2 : d.l1)}, ${esc(d.nazev)}</span><select>${v.map(x => `<option value="${esc(x.id)}">${tx(x[l])}</option>`).join('')}</select></label>` : ''}${pozn ? `<span class="dop-pozn">${tx(pozn)}</span>` : ''}<a href="${d.url}#${klic(v[0])}">Detail<span class="vh">, ${esc(d.nazev)}</span></a></div></li>`;
+    return sZbozim(d.slug, `<li><input type="checkbox" id="${idc}" data-doplnek="${esc(v[0].id)}"><label class="dop-foto" for="${idc}" aria-hidden="true"><img src="${obr(v[0].img)}" width="72" height="72" alt="" loading="lazy"></label><label class="dop-nazev" for="${idc}">${tx(d.nazev)}</label><p class="dop-cena" data-dop-cena>${cena(v[0])}</p>
+<div class="dop-pod">${vic ? `<label class="dop-sel"><span class="vh">${esc(l === 'o2' ? d.l2 : d.l1)}, ${esc(d.nazev)}</span><select>${v.map(x => `<option value="${esc(x.id)}">${tx(x[l])}</option>`).join('')}</select></label>` : ''}${pozn ? `<span class="dop-pozn">${tx(pozn)}</span>` : ''}<a href="${d.url}#${klic(v[0])}">Detail<span class="vh">, ${esc(d.nazev)}</span></a></div></li>`);
   }).join('')}</ul></div></section>`;
 }
 const odst = t => pole(Array.isArray(t) ? t : String(t ?? '').split(/\n{2,}/)).filter(Boolean).map(x => `<p>${tx(x)}</p>`).join('');
@@ -154,7 +154,7 @@ function sediNa(p, vse) {
   if (!t.length) return '';
   const nove = t.filter(x => x.kat === 'iphony'), zan = t.filter(x => x.kat === 'zanovni');
   return `<section class="sedi plocha-sv" aria-labelledby="sedi-h"><div class="obal"><h2 id="sedi-h">${naModel(p) ? 'Na který telefon sedí' : 'S čím funguje'}</h2>
-${nove.length ? `<ul class="sedi-s">${nove.map(x => sZbozim(x.slug, `<li><a href="${x.url}"><img src="${obr(x.foto)}" width="96" height="116" alt="" loading="lazy">${tx(x.nazev)}</a></li>`)).join('')}</ul>` : ''}
+${nove.length ? `<ul class="sedi-s">${nove.map(x => `<li><a href="${x.url}"><img src="${obr(x.foto)}" width="96" height="116" alt="" loading="lazy">${tx(x.nazev)}</a></li>`).join('')}</ul>` : ''}
 ${zan.length ? `<p>Ze zánovních: ${zan.map(x => `<a href="${x.url}">${tx(model(x))}</a>`).filter((x, i, a) => a.indexOf(x) === i).join(', ')}.</p>` : ''}
 ${naModel(p) ? '<p class="poznamka">Na telefony mimo tenhle seznam nesedí, liší se výřezem fotoaparátu nebo velikostí displeje. Svůj model najdete v Nastavení pod Obecné a Informace.</p>' : ''}</div></section>`;
 }

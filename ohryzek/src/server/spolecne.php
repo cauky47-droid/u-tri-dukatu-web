@@ -1,7 +1,7 @@
 <?php
 /* Společné pro bránu, počítadlo a správu. Data leží v data/, jako .php, aby je nešlo stáhnout ani bez .htaccess. */
 declare(strict_types=1);
-date_default_timezone_set('Europe/Prague');
+date_default_timezone_set('Europe/Prague'); ini_set('display_errors', '0'); ini_set('log_errors', '1');
 define('DATA', getenv('OHRYZEK_DATA') ?: __DIR__ . '/data');
 const ZAVORA = "<?php exit; ?>\n";
 const UCHOVAT_DNU = 90;
@@ -24,18 +24,19 @@ function zmen(string $nazev, array $vychozi, callable $uprav): bool {
 }
 function zmenNastaveni(callable $uprav): bool { return zmen('nastaveni', nastaveni(), $uprav); }
 /** Bez uloženého nastavení je nabídka skrytá a web je ukázka. */
-function nastaveni(): array { return cti('nastaveni', ['nabidka' => false, 'skryte' => [], 'ostry' => false, 'adresa' => '']); }
+function nastaveni(): array { return cti('nastaveni', ['nabidka' => false, 'skryte' => [], 'ostry' => false, 'adresa' => '', 'od' => '']); }
 
 function relace(): void {
     ini_set('session.gc_maxlifetime', '28800'); session_name('ohryzek_sprava');
     session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']) || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https', 'httponly' => true, 'samesite' => 'Strict']);
+    if (!is_string($_COOKIE['ohryzek_sprava'] ?? '') || !preg_match('/^[A-Za-z0-9,-]{0,128}$/D', $_COOKIE['ohryzek_sprava'] ?? '')) { unset($_COOKIE['ohryzek_sprava']); session_id(bin2hex(random_bytes(16))); }
     session_start();
 }
 /** Je to přihlášený správce? Návštěvníkovi se relace nezakládá, žádné cookie nedostane. */
 function jeSpravce(): bool { return stavSpravce()[0]; }
 /** @return array{0:bool,1:bool} přihlášený správce, prohlíží si náhled ostrého webu */
 function stavSpravce(): array {
-    if (empty($_COOKIE['ohryzek_sprava'])) return [false, false];
+    if (!is_string($_COOKIE['ohryzek_sprava'] ?? null) || !preg_match('/^[A-Za-z0-9,-]{1,128}$/D', $_COOKIE['ohryzek_sprava'])) return [false, false];
     relace(); $ano = ($_SESSION['verze'] ?? '') !== '' && $_SESSION['verze'] === (cti('spravce', ['verze' => ''])['verze']);
     $nahled = $ano && !empty($_SESSION['nahled']);
     session_write_close();

@@ -54,7 +54,7 @@ ${pole('r-heslo', 'Heslo', 'v ukázce se nezadává')}
 <div class="prazdno" id="uc-prazdno" hidden><h3>Zatím žádná objednávka</h3><p>Účet je nový. Až něco koupíte, uvidíte tu stav zásilky i${N}doklad.</p><a class="tl" href="iphony.html">Vybrat iPhone</a></div></section>
 <aside class="uc-bok" aria-label="Údaje a uložené věci">
 <section><h2>Údaje</h2><dl><div><dt>Jméno</dt><dd>${esc(z.jmeno)}</dd></div><div><dt>E-mail</dt><dd>${esc(z.email)}</dd></div><div><dt>Doručovací adresa</dt><dd>${esc(z.ulice)}<br>${esc(z.psc).replace(' ', N)} ${esc(z.mesto)}</dd></div><div><dt>Firma</dt><dd>${esc(firma.nazev)}<br>IČO ${esc(firma.ico)}</dd></div></dl></section>
-<section><h2>Rozdělané</h2><ul class="uc-odkazy"><li><a href="kosik.html">Košík<b data-uc="kosik"></b></a></li><li><a href="oblibene.html">Oblíbené<b data-uc="oblibene"></b></a></li><li><a href="porovnani.html">Porovnání<b data-uc="srovnani"></b></a></li><li><a href="vykup.html">Výkup telefonu<b data-uc="vykup"></b></a></li></ul></section>
+<section><h2>Rozdělané</h2><ul class="uc-odkazy"><li><a href="kosik.html">Košík<b data-uc="kosik"></b></a></li><li><a href="oblibene.html">Oblíbené<b data-uc="oblibene"></b></a></li><li><a href="porovnani.html">Porovnání<b data-uc="srovnani"></b></a></li><li><a href="vykup.html">Kalkulačka výkupu</a></li></ul></section>
 <section><h2>Nastavení</h2><label class="uc-ch"><input type="checkbox" id="uc-novinky"><span>Posílat novinky a${N}slevy</span></label></section>
 </aside></div></div>
 <p class="vh" id="uc-hlas" role="status"></p>`;

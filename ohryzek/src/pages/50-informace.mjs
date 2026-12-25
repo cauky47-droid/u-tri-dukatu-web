@@ -1,7 +1,7 @@
 // Informační stránky: doprava, vrácení, reklamace, dotazy, o obchodu, kontakt, podmínky, údaje.
 // Právní stav ověřen 25. 12. 2026. Údaje o firmě, dopravě, platbě a akci se berou jen z configu.
-import { kc, esc, obr, splatka } from '../lib/html.mjs';
-import { vraceniDnu as DNU, ukazka as U } from '../config.mjs';
+import { kc, esc, obr, splatka, sVykup } from '../lib/html.mjs';
+import { vraceniDnu as DNU, ukazka as U, vykup as VYKUP } from '../config.mjs';
 
 const PLATNOST = '27. prosince 2026';   // od kdy platí texty podmínek
 const ZANOVNI = '12 měsíců';            // ujednaná doba u zánovních telefonů (zákonné minimum je rok)
@@ -58,7 +58,7 @@ export default ({ produkty, cfg }) => {
       ['doprava', 'Způsoby dopravy', `<table class="inf-tab"><thead><tr><th scope="col">Způsob</th><th scope="col">Do ${podLimit}</th><th scope="col">Od ${limit}</th></tr></thead><tbody>
 ${doprava.map(d => `<tr><th scope="row">${esc(d.nazev)}<span>${esc(d.popis)}</span></th><td data-l="Do ${podLimit}">${d.cena ? kc(d.cena) : 'zdarma'}</td><td data-l="Od ${limit}">zdarma</td></tr>`).join('\n')}
 </tbody></table>
-<p>Do limitu se počítá cena zboží${U ? ' po slevě a po uplatnění kódu' : ''}, bez dopravy a bez příplatku za platbu. Výkup starého telefonu limit nesnižuje. Když vám chybí pár korun, košík ukáže kolik.</p>`],
+<p>Do limitu se počítá cena zboží${U ? ' po slevě a po uplatnění kódu' : ''}, bez dopravy a bez příplatku za platbu. Když vám chybí pár korun, košík ukáže kolik.</p>`],
       ['terminy', 'Kdy to dorazí', `<p>Doručujeme po celé České republice. Dny se počítají od potvrzení objednávky, u převodu od chvíle, kdy peníze dorazí na účet. Pracovní den je pondělí až pátek kromě svátků.</p>
 <p>Příklad: objednávku z nedělního večera potvrdíme v pondělí a kurýr ji přiveze v úterý. Box a pobočka mají na doručení nejvýš dva pracovní dny, tedy do středy.</p>
 <p>Na prodejně bývá zboží připravené do 2 hodin v otevírací době. Počkejte prosím na zprávu, že je připraveno. Když přijdete dřív, zboží vám dáme, jen u toho možná budete stát.</p>`],
@@ -206,7 +206,7 @@ ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme 
       fd('Můžu vrátit rozbalený telefon?', `<p>Ano, do ${DNU} dnů od převzetí. Vyzkoušet ho smíte jako v obchodě. Škrábance nebo delší používání ale snižují hodnotu a o tu část můžeme vrácené peníze zkrátit. Předtím vypněte Najít a telefon smažte, <a href="vraceni.html#telefon">návod je tady</a>. Peníze pošleme do 14 dnů od odstoupení stejným způsobem, jakým jste platili.</p>`),
       fd('Jak dlouho trvá reklamace?', '<p>Nejvýš 30 dnů včetně opravy. Když lhůtu bez dohody nedodržíme, můžete chtít slevu nebo peníze zpátky.</p>'),
       fd('Vztahuje se reklamace i na baterii?', '<p>Na vadnou ano, na obyčejné stárnutí ne. Apple u iPhonu 15 a novějších uvádí, že baterie má při běžných podmínkách po 1 000 nabíjecích cyklech udržet 80 % původní kapacity. Když ta vaše klesá výrazně rychleji, ozvěte se.</p>'),
-      fd('Kam se starým telefonem?', `<p>Funkční zkuste nabídnout do <a href="vykup.html">výkupu</a>. Nefunkční od vás při nákupu nového vezmeme zdarma, kus za kus, a předáme k recyklaci. Víc je v <a href="obchodni-podminky.html#elektroodpad">podmínkách</a>.</p>`),
+      fd('Kam se starým telefonem?', `<p>${sVykup(`Funkční budeme znovu vykupovat od ${VYKUP.odSlovy}, teď rekonstruujeme prodejnu. <a href="vykup.html">Orientační cenu</a> si můžete spočítat předem.`, 'Funkční zkuste nabídnout do <a href="vykup.html">výkupu</a>.')} Nefunkční od vás při nákupu nového vezmeme zdarma, kus za kus, a předáme k recyklaci. Víc je v <a href="obchodni-podminky.html#elektroodpad">podmínkách</a>.</p>`),
     ]],
   ];
   const dotazyHtml = text({
@@ -252,13 +252,13 @@ ${U ? `<section class="plocha-sv inf-priznani"><div class="obal"><h2>Co je na to
 <tr><th scope="row">Objednávka na cestě</th><td>Zavolejte v otevírací době a mějte po ruce číslo objednávky.</td></tr>
 <tr><th scope="row">Vrácení zboží</th><td>E-mail s číslem objednávky. Postup a formulář jsou na stránce <a href="vraceni.html">Vrácení zboží</a>.</td></tr>
 <tr><th scope="row">Reklamace</th><td>E-mail s popisem závady, ideálně s fotkou nebo videem. Další kroky popisuje <a href="reklamace.html#postup">Reklamace a záruka</a>.</td></tr>
-<tr><th scope="row">Výkup</th><td>Cenu si odhadnete na stránce <a href="vykup.html">Výkup</a>, telefon pak přinesete na prodejnu nebo pošlete.</td></tr>
+<tr><th scope="row">Výkup</th><td>${sVykup(`Kvůli rekonstrukci prodejny ho spustíme znovu ${VYKUP.odSlovy}. Cenu si můžete odhadnout předem na stránce <a href="vykup.html">Výkup</a>.`, 'Cenu si odhadnete na stránce <a href="vykup.html">Výkup</a>, telefon pak přinesete na prodejnu nebo pošlete.')}</td></tr>
 </tbody></table>
 <p>Na e-maily odpovídáme do příštího pracovního dne. Heslo k Apple účtu, kód telefonu ani číslo karty po vás nikdy chtít nebudeme.</p></div></section>
 <section class="inf-dva"><h2>Než dorazíte na prodejnu</h2><div>${seznam([
     'Když jdete pro objednávku, počkejte na zprávu, že je připravená.',
     'K reklamaci vezměte telefon a doklad. Krabici můžete nechat doma.',
-    'Starý telefon na výkup nebo k vrácení předem zálohujte a vypněte na něm Najít. U pultu to jde taky, jen déle.',
+    `Telefon ${sVykup('', 'na výkup nebo ')}k vrácení předem zálohujte a vypněte na něm Najít. U pultu to jde taky, jen déle.`,
     'Zaplatit můžete hotově i kartou.',
   ])}
 ${U ? '<p>Mapu tu nenajdete schválně. Dům, který neexistuje, by na ní vypadal přesvědčivěji, než je zdrávo.</p>' : ''}</div></section>
@@ -326,7 +326,7 @@ ${U ? '<p class="poznamka">Čísla jsou záměrně neplatná. V obchodním rejst
         'Když při objednávce uvedete IČO, máme za to, že nakupujete jako podnikatel. Nepoužijí se pak ustanovení pro spotřebitele, hlavně články o odstoupení do 14 dnů, o našich 30 dnech, o dvouleté době pro vytknutí vad a o mimosoudním řešení sporů.',
         'Práva z vad se řídí § 2099 a následujícími občanského zákoníku. Vady oznamte bez zbytečného odkladu poté, co jste je mohli při včasné prohlídce zjistit.')],
       ['vykup', 'Výkup telefonů', p(
-        'Cena na stránce <a href="vykup.html">Výkup</a> je nezávazný odhad. Jeho částku můžete odečíst v košíku. Konečnou nabídku dostanete po kontrole telefonu. Když bude nižší, můžete ji odmítnout, telefon vám vrátíme a nákup doplatíte v plné výši, nebo ho zrušíte. O výkupu uzavíráme samostatnou smlouvu, ve které jste prodávajícím vy.')],
+        `${sVykup(`Kvůli rekonstrukci kamenné prodejny telefony nevykupujeme, výkup spustíme znovu ${VYKUP.odSlovy}. `, '')}Cena na stránce <a href="vykup.html">Výkup</a> je nezávazný odhad a z ceny nákupu ji odečíst nejde. Konečnou nabídku dostanete po kontrole telefonu. Když ji odmítnete, telefon vám vrátíme. O výkupu uzavíráme samostatnou smlouvu, ve které jste prodávajícím vy.`)],
       ['spory', 'Mimosoudní řešení sporů a dohled', p(
         'Stížnost nám pošlete na e-mail uvedený v prvním článku, odpovíme do příštího pracovního dne. Když se nedohodneme, může spotřebitel podat návrh na mimosoudní řešení sporu u České obchodní inspekce. Musí to stihnout do 1 roku ode dne, kdy u nás svůj nárok uplatnil poprvé.')
         + coiAdr + p(
@@ -340,7 +340,7 @@ ${U ? '<p class="poznamka">Čísla jsou záměrně neplatná. V obchodním rejst
       ['zaver', 'Závěrečná ustanovení', p(
         'Smlouva se řídí českým právem. Pokud bydlíte v jiném státě Unie, neztrácíte tím ochranu, kterou vám dávají jeho předpisy a od které se nelze smluvně odchýlit.',
         'Podmínky můžeme měnit, pro vaši objednávku ale vždy platí znění účinné v den jejího odeslání. Když se některé ustanovení ukáže jako neplatné, ostatní platí dál.',
-        `Toto znění platí od ${PLATNOST}.`)],
+        `Toto znění platí od ${U ? PLATNOST : '⟦platiod⟧'}.`)],
     ],
     dale: [['reklamace.html', 'reklamace a záruka'], ['vraceni.html', 'vrácení zboží'], ['doprava-a-platba.html', 'doprava a platba']],
   });
@@ -354,11 +354,11 @@ ${U ? '<p class="poznamka">Čísla jsou záměrně neplatná. V obchodním rejst
 <tr><th scope="row"><code>ohryzek.kosik</code></th><td data-l="Co v něm je">označení variant a počty kusů</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
 <tr><th scope="row"><code>ohryzek.oblibene</code></th><td data-l="Co v něm je">označení oblíbených výrobků</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
 <tr><th scope="row"><code>ohryzek.srovnani</code></th><td data-l="Co v něm je">nejvýš čtyři telefony k porovnání</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
-${[['vykup', 'model, úložiště, stav a odhad ceny z kalkulačky výkupu'], ...(U ? [['kod', 'slevový kód použitý v košíku']] : []), ...(U ? [['pokladna', 'zvolená doprava a platba, počet splátek a volba nákupu na firmu']] : []), ['model', 'telefon vybraný u příslušenství na úvodní stránce'], ...(U ? [['ucet', 'jestli jste v ukázkovém účtu přihlášení a jestli jste zaškrtli novinky']] : [])].map(([k, t]) => `<tr><th scope="row"><code>ohryzek.${k}</code></th><td data-l="Co v něm je">${t}</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>`).join('\n')}
+${[...(U ? [['kod', 'slevový kód použitý v košíku']] : []), ...(U ? [['pokladna', 'zvolená doprava a platba, počet splátek a volba nákupu na firmu']] : []), ['model', 'telefon vybraný u příslušenství na úvodní stránce'], ...(U ? [['ucet', 'jestli jste v ukázkovém účtu přihlášení a jestli jste zaškrtli novinky']] : [])].map(([k, t]) => `<tr><th scope="row"><code>ohryzek.${k}</code></th><td data-l="Co v něm je">${t}</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>`).join('\n')}
 ${U ? `<tr><th scope="row"><code>ohryzek.akce</code></th><td data-l="Co v něm je">volba náhledu cen z horní lišty</td><td data-l="Jak dlouho">do zavření panelu</td></tr>` : ''}
 </tbody></table>
 <p>Souhlas k tomu nepotřebujeme. Podle § 89 odst. 3 zákona č. 127/2005 Sb., o elektronických komunikacích, se neptáme na uložení, které je nutné pro službu, o kterou jste si sami řekli. Košík je přesně ten případ. Proto tu nevyskakuje žádná lišta.</p>`, 'Co si ukládá prohlížeč'],
-      ['navstevnost', 'Jak počítáme návštěvnost', '<p>U každé návštěvy si zapíšeme, která stránka se otevřela, čas, z jakého webu jste přišli a jestli šlo o telefon, tablet nebo počítač. Také jestli někdo něco přidal do košíku a kam v pokladně došel. Zajímá nás, co lidé hledají, ne kdo jsou.</p><p>Abychom jednoho člověka nepočítali víckrát, spočítáme z IP adresy a údajů o prohlížeči otisk s náhodným klíčem. Klíč platí jeden den a pak ho přepíšeme, takže návštěvy z různých dnů spojit nejde. Samotnou IP adresu neukládáme. Záznamy mažeme po 90 dnech a nikomu je nepředáváme.</p><p>Když máte v prohlížeči zapnuté Do Not Track nebo Global Privacy Control, nepočítáme vás vůbec. Přihlášení správce obchodu používá jednu nezbytnou cookie, návštěvníků se netýká.</p>'],
+      ['navstevnost', 'Jak počítáme návštěvnost', '<p>U každé návštěvy si zapíšeme, která stránka se otevřela, čas, z jakého webu nebo přes jaký označený odkaz jste přišli a jestli šlo o telefon, tablet nebo počítač. Také jestli někdo něco přidal do košíku a kam v pokladně došel. Vidíme tak i průběh jedné návštěvy během dne, ale ne to, čí byla. Zajímá nás, co lidé hledají, ne kdo jsou.</p><p>Abychom jednoho člověka nepočítali víckrát, spočítáme z IP adresy a údajů o prohlížeči otisk s náhodným klíčem. Klíč platí jeden den a pak ho přepíšeme, takže návštěvy z různých dnů spojit nejde. Samotnou IP adresu neukládáme. Záznamy mažeme po 90 dnech a nikomu je nepředáváme.</p><p>Když máte v prohlížeči zapnuté Do Not Track nebo Global Privacy Control, nepočítáme vás vůbec. Přihlášení správce obchodu používá jednu nezbytnou cookie, návštěvníků se netýká.</p>'],
       ['smazat', 'Smazat uložená data', `<div class="inf-ulozeno" data-ulozeno><p data-ulozeno-stav>Uložená data smažete v nastavení prohlížeče, když vymažete data tohoto webu.</p><button type="button" class="tl tl-obrys" data-smazat hidden>Smazat vše z tohoto prohlížeče</button></div>`],
       ['nedela', U ? 'Co ukázka nedělá' : 'Co web nedělá', seznam([
         U ? 'Nechce po vás jméno, adresu, e-mail, heslo ani číslo karty. Pole v registraci a přihlášení jsou zamčená a vyplněná smyšleným zákazníkem, se kterým počítá i pokladna. Ta skončí dřív, než by něco odeslala.' : 'Neodesílá objednávku sám. Připraví e-mail, který si zkontrolujete a pošlete ze své schránky.',
