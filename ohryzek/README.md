@@ -6,6 +6,7 @@ Ukázkový e-shop s iPhony a příslušenstvím. Obchod, firma i kontakty jsou s
 - Na hosting patří **obsah složky `web/`**. Stačí obyčejný webový prostor, PHP ani databáze nejsou potřeba.
 - Hosting: push do pracovní větve nahraje `web/` do `/ohryzek/` (`.github/workflows/deploy-ohryzek.yml`).
 - Značka, termín a výše slev, doprava a platby: `src/config.mjs`
+- Platby: každý způsob má v `src/config.mjs` přepínač `zapnuto`, limity a příplatek. Vypnutý zmizí i z textů.
 - Běžné ceny a jejich zdroj: `src/data/ceny.json`
 - Produkty a varianty: `src/data/zaklad.json`, `src/data/zanovni.json`
 - Texty: `src/data/texty-*.mjs`, stránky `src/pages/`

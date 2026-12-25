@@ -8,7 +8,7 @@ rmSync(out, { recursive: true, force: true }); mkdirSync(new URL('assets/', out)
 for (const d of ['css', 'js', 'img', 'fonts']) cpSync(new URL(d + '/', src), new URL(`assets/${d}/`, out), { recursive: true });
 writeFileSync(new URL('assets/img/znacka.svg', out), logo.replace('<svg class="logo-zn"', '<svg xmlns="http://www.w3.org/2000/svg"').replace('class="l-telo"', 'fill="#5c0f22"').replace('class="l-stopka"', 'fill="none" stroke="#5c0f22" stroke-width="2.600" stroke-linecap="round"').replace('class="l-jadro"', 'fill="#d3ec4c"'));
 const lite = produkty.map(({ slug, nazev, znacka, kat, l1, l2, claim, foto, sleva, url, varianty, hledat, srovnani }) => ({ slug, nazev, znacka, kat, l1, l2, claim, foto, sleva, url, varianty, hledat, srovnani }));
-writeFileSync(new URL('assets/js/katalog.js', out), `window.KATALOG=${JSON.stringify(lite)};\nwindow.OBCHOD=${JSON.stringify({ akce: cfg.akce, doprava: cfg.doprava, platba: cfg.platba, dopravaZdarmaOd: cfg.dopravaZdarmaOd })};\n`);
+writeFileSync(new URL('assets/js/katalog.js', out), `window.KATALOG=${JSON.stringify(lite)};\nwindow.OBCHOD=${JSON.stringify({ akce: cfg.akce, doprava: cfg.doprava, platba: cfg.platba.map(({ zapnuto, ikona, kratce, veta, popis, skupina, ...p }) => p), dopravaZdarmaOd: cfg.dopravaZdarmaOd })};\n`);
 const soubory = new Map(); let chyby = 0;
 for (const f of readdirSync(new URL('pages/', src)).filter(f => f.endsWith('.mjs')).sort()) {
   const stranky = await (await import(new URL('pages/' + f, src))).default({ produkty, cfg });

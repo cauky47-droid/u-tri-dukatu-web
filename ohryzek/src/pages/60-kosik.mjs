@@ -1,8 +1,9 @@
 // Košík a pokladna. Obsah košíku kreslí src/js/kosik.js, kroky pokladny src/js/pokladna.js.
-import { esc, kc, tx } from '../lib/html.mjs';
+import { esc, kc, tx, ikona } from '../lib/html.mjs';
 
 /** Smyšlený zákazník: pokladna nic nesbírá, jen ukazuje, co by v ní bylo. */
 const zakaznik = { jmeno: 'Jan Ukázka', email: 'jan@ohryzek.example', ulice: 'Ukázková 1', psc: '602 00', mesto: 'Brno' };
+const firma = { nazev: 'Ukázka a syn s.r.o.', ico: '00000000', dic: 'CZ00000000' };
 
 const bezSkriptu = '<noscript><p class="obal kos-bezjs">Košík se skládá přímo v prohlížeči a potřebuje k tomu zapnutý JavaScript.</p></noscript>';
 
@@ -13,12 +14,16 @@ const kod = `<form class="kod" id="kod" novalidate>
 <p class="kod-napoveda" id="kod-napoveda">Tohle je ukázkový obchod, takže kód najdete rovnou tady: <button type="button" class="kod-vyplnit" data-kod="UKAZKA5">UKAZKA5</button> sníží cenu příslušenství o&nbsp;5&nbsp;%.</p>
 </form>`;
 
-const volba = (skupina, o, cena, extra = '') => `<li class="volba"><label><input type="radio" name="${skupina}" value="${o.id}"${extra}>
+const volba = (skupina, o, cena, dal = '') => `<li class="volba${o.ikona ? ' volba-ik' : ''}"><label><input type="radio" name="${skupina}" value="${o.id}">${o.ikona ? ikona(o.ikona) : ''}
 <span class="volba-text"><strong>${esc(o.nazev)}</strong><span>${tx(o.popis)}</span><em data-proc hidden></em></span>
-<span class="volba-cena" data-cena>${cena}</span></label></li>`;
+<span class="volba-cena" data-cena>${cena}</span></label>${dal}</li>`;
+
+/** Výběr počtu splátek, rozbalí se pod zvolenou platbou. */
+const splatky = o => `<div class="spl" id="spl" hidden><fieldset><legend>Počet splátek</legend><div class="spl-volby">${o.pocty.map(n => `<label><input type="radio" name="splatky" value="${n}"><span><b>${n}&nbsp;splátek</b><span data-spl="${n}"></span></span></label>`).join('').replace('3&nbsp;splátek', '3&nbsp;splátky')}</div></fieldset>
+<p id="spl-text" aria-live="polite"></p></div>`;
 
 export default ({ produkty, cfg }) => {
-  const { doprava, platba, znacka, dopravaZdarmaOd, vraceniDnu } = cfg;
+  const { doprava, platba, skupinyPlateb, znacka, dopravaZdarmaOd, vraceniDnu } = cfg;
   const prisl = produkty.filter(p => p.kat === 'prislusenstvi'), mapa = klic => Object.fromEntries(prisl.filter(p => p[klic]).map(p => [p.slug, p[klic]]));
   const sedi = { sedi: mapa('sedi'), podle: mapa('sediPodle') };
   const jistoty = `<ul class="kos-jistoty"><li>Na vrácení máte ${vraceniDnu}&nbsp;dní.</li><li>Na prodejně v&nbsp;Brně připravíme zboží do 2&nbsp;hodin.</li><li><a href="doprava-a-platba.html">Všechno o&nbsp;dopravě a&nbsp;platbě</a></li></ul>`;
@@ -72,16 +77,17 @@ ${data('kosik-sedi', sedi)}`;
 <p class="poznamka" id="pok-zdarma">Od ${kc(dopravaZdarmaOd)} za zboží neplatíte za dopravu nic.</p>
 <fieldset class="volby" id="f-platba" aria-describedby="ch-platba"><legend>Jak zaplatíte</legend>
 <p class="chyba" id="ch-platba" role="alert"></p>
-<ul>${platba.map(o => volba('platba', o, o.cena ? '+&nbsp;' + kc(o.cena) : 'zdarma')).join('\n')}</ul></fieldset>
+${Object.entries(skupinyPlateb).map(([id, t]) => [id, t, platba.filter(o => o.skupina === id)]).filter(x => x[2].length).map(([id, t, a]) => `<h3 class="sk-h" id="sk-${id}">${t}</h3><ul aria-labelledby="sk-${id}">${a.map(o => volba('platba', o, o.cena ? '+&nbsp;' + kc(o.cena) : '', o.id === 'splatky' ? splatky(o) : '')).join('\n')}</ul>`).join('\n')}</fieldset>
 <p><a class="odkaz" href="kosik.html">Zpět do košíku</a></p>
 </section>
 
 <section data-krok="udaje" hidden>
 <h2 tabindex="-1">Údaje</h2>
 <p class="pok-uvod">Sem byste psali jméno a adresu. Ukázka osobní údaje nesbírá, proto za vás nakupuje Jan Ukázka. Neexistuje a&nbsp;nikam ho neposíláme. Vyplňovat nemusíte nic.</p>
+<label class="na-firmu"><input type="checkbox" id="na-firmu" aria-describedby="na-firmu-p"><span><strong>Nakupuju na firmu</strong><span id="na-firmu-p">Doklad vystavíme na IČO.</span></span></label>
 <div class="zakaznik">
 <div><h3>Kdo nakupuje</h3><dl><dt>Jméno</dt><dd>${zakaznik.jmeno}</dd><dt>E-mail</dt><dd>${zakaznik.email}</dd></dl></div>
-<div><h3>Fakturační adresa</h3><p>${zakaznik.jmeno}<br>${zakaznik.ulice}<br>${zakaznik.psc.replace(' ', '&nbsp;')} ${zakaznik.mesto}</p></div>
+<div><h3>Fakturační adresa</h3><p><span data-bez-firmy>${zakaznik.jmeno}</span><span data-firma hidden>${firma.nazev}<br>IČO ${firma.ico}<br>DIČ ${firma.dic}</span><br>${zakaznik.ulice}<br>${zakaznik.psc.replace(' ', '&nbsp;')} ${zakaznik.mesto}</p></div>
 <div><h3 id="pok-kam-h"></h3><p id="pok-kam"></p></div>
 </div>
 <p><a class="odkaz" href="#doprava">Zpět k dopravě a platbě</a></p>
@@ -94,7 +100,7 @@ ${data('kosik-sedi', sedi)}`;
 <div class="rek-volby">
 <div><h3>Doprava</h3><p id="rek-doprava"></p><a class="odkaz" href="#doprava" aria-label="Změnit dopravu">Změnit</a></div>
 <div><h3>Platba</h3><p id="rek-platba"></p><a class="odkaz" href="#doprava" aria-label="Změnit platbu">Změnit</a></div>
-<div><h3>Zákazník</h3><p>${zakaznik.jmeno}<br>${zakaznik.email}<br>${zakaznik.ulice}, ${zakaznik.psc.replace(' ', '&nbsp;')}&nbsp;${zakaznik.mesto}</p><a class="odkaz" href="#udaje" aria-label="Zobrazit údaje zákazníka">Zobrazit údaje</a></div>
+<div><h3>Zákazník</h3><p>${zakaznik.jmeno}<br><span data-firma hidden>${firma.nazev}, IČO ${firma.ico}<br></span>${zakaznik.email}<br>${zakaznik.ulice}, ${zakaznik.psc.replace(' ', '&nbsp;')}&nbsp;${zakaznik.mesto}</p><a class="odkaz" href="#udaje" aria-label="Zobrazit údaje zákazníka">Zobrazit údaje</a></div>
 </div>
 </section>
 </div>

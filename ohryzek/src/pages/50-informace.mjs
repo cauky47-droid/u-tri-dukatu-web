@@ -1,6 +1,6 @@
 // Informační stránky: doprava, vrácení, reklamace, dotazy, o obchodu, kontakt, podmínky, údaje.
 // Právní stav ověřen 25. 12. 2026. Údaje o firmě, dopravě, platbě a akci se berou jen z configu.
-import { kc, esc, obr } from '../lib/html.mjs';
+import { kc, esc, obr, splatka } from '../lib/html.mjs';
 import { vraceniDnu as DNU } from '../config.mjs';
 
 const PLATNOST = '27. prosince 2026';   // od kdy platí texty podmínek
@@ -39,31 +39,36 @@ const hlavaCisla = (h1, perex, cisla) => `<header class="plocha inf-plna"><div c
 export default ({ produkty, cfg }) => {
   const { znacka: z, akce, doprava, platba, dopravaZdarmaOd: LIMIT } = cfg;
   const box = doprava.find(d => d.id === 'box'), kuryr = doprava.find(d => d.id === 'kuryr'), prod = doprava.find(d => d.id === 'prodejna');
-  const dob = platba.find(p => p.id === 'dobirka');
+  const ma = id => platba.find(p => p.id === id), dob = ma('dobirka'), spl = ma('splatky'), fak = ma('faktura');
+  const skup = s => platba.filter(p => p.skupina === s).map(p => p.veta + (p.cena ? ` za ${kc(p.cena)}` : ''));
+  const nebo = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' nebo ' + a[a.length - 1]);
+  const vyctySkupin = [['Předem', 'hned'], ['Později', 'pozdeji'], ['Při převzetí', 'prevzeti']].map(([t, s]) => [t, skup(s)]).filter(x => x[1].length).map(([t, a]) => `${t} ${nebo(a)}.`).join(' ');
   const adresa = `${z.ulice}, ${z.psc} ${z.mesto}`;
   const limit = kc(LIMIT), podLimit = kc(LIMIT - 1);
   const adapter = produkty.find(p => /20\s*W/.test(p.nazev));
-  const malaPismena = s => s[0].toLowerCase() + s.slice(1);
 
   const coiAdr = `<address>Česká obchodní inspekce, Ústřední inspektorát, oddělení ADR<br>Gorazdova 1969/24, 120 00 Praha 2<br>${ven('https://adr.coi.cz/', 'adr.coi.cz')}, adr@coi.gov.cz</address>`;
 
   /* ───────── doprava a platba ───────── */
-  const kdeplati = p => !p.jen ? 'u všech způsobů dopravy' : p.jen.map(id => ({ box: 'u boxu a pobočky', kuryr: 'u kurýra', prodejna: 'u vyzvednutí na prodejně' }[id])).join(' a ');
+  const kdeplati = p => [kdeDoprava(p), p.od && `od ${kc(p.od)}`, p.do && `do ${kc(p.do)}`, p.firma && 'jen s IČO'].filter(Boolean).join(', ');
+  const kdeDoprava = p => !p.jen ? 'u všech způsobů dopravy' : p.jen.map(id => ({ box: 'u boxu a pobočky', kuryr: 'u kurýra', prodejna: 'u vyzvednutí na prodejně' }[id])).join(' a ');
   const dopravaHtml = text({
     hlava: hlavaCisla('Doprava a platba', 'Balík k vám jede jeden až dva pracovní dny. Na prodejně v Brně bývá zboží připravené do dvou hodin.', [['Box nebo pobočka', kc(box.cena)], ['Kurýr', kc(kuryr.cena)], ['Prodejna v Brně', 'zdarma'], [`Nákup od ${limit}`, 'zdarma']]),
     sekce: [
       ['doprava', 'Způsoby dopravy', `<table class="inf-tab"><thead><tr><th scope="col">Způsob</th><th scope="col">Do ${podLimit}</th><th scope="col">Od ${limit}</th></tr></thead><tbody>
 ${doprava.map(d => `<tr><th scope="row">${esc(d.nazev)}<span>${esc(d.popis)}</span></th><td data-l="Do ${podLimit}">${d.cena ? kc(d.cena) : 'zdarma'}</td><td data-l="Od ${limit}">zdarma</td></tr>`).join('\n')}
 </tbody></table>
-<p>Do limitu se počítá cena zboží po slevě a po uplatnění kódu, bez dopravy a bez příplatku za dobírku. Výkup starého telefonu limit nesnižuje. Když vám chybí pár korun, košík ukáže kolik.</p>`],
+<p>Do limitu se počítá cena zboží po slevě a po uplatnění kódu, bez dopravy a bez příplatku za platbu. Výkup starého telefonu limit nesnižuje. Když vám chybí pár korun, košík ukáže kolik.</p>`],
       ['terminy', 'Kdy to dorazí', `<p>Doručujeme po celé České republice. Dny se počítají od potvrzení objednávky, u převodu od chvíle, kdy peníze dorazí na účet. Pracovní den je pondělí až pátek kromě svátků.</p>
 <p>Příklad: objednávku z nedělního večera potvrdíme v pondělí a kurýr ji přiveze v úterý. Box a pobočka mají na doručení nejvýš dva pracovní dny, tedy do středy.</p>
 <p>Na prodejně bývá zboží připravené do 2 hodin v otevírací době. Počkejte prosím na zprávu, že je připraveno. Když přijdete dřív, zboží vám dáme, jen u toho možná budete stát.</p>`],
       ['platba', 'Způsoby platby', `<table class="inf-tab"><thead><tr><th scope="col">Způsob</th><th scope="col">Příplatek</th><th scope="col">Kdy jde vybrat</th></tr></thead><tbody>
 ${platba.map(p => `<tr><th scope="row">${esc(p.nazev)}<span>${esc(p.popis)}</span></th><td data-l="Příplatek">${p.cena ? kc(p.cena) : 'žádný'}</td><td data-l="Kdy jde vybrat">${kdeplati(p)}</td></tr>`).join('\n')}
 </tbody></table>
-<p>Příplatek za dobírku ${kc(dob.cena)} se platí i u objednávek nad ${limit}. Zdarma je doprava, ne počítání hotovosti.</p>
-<p>U převodu zboží rezervujeme na 5 pracovních dnů. Když platba do té doby nepřijde, rezervaci zrušíme a dáme vám vědět.</p>`],
+${dob ? `<p>Příplatek za dobírku ${kc(dob.cena)} se platí i u objednávek nad ${limit}. Zdarma je doprava, ne počítání hotovosti.</p>` : ''}
+${ma('prevod') ? '<p>U převodu zboží rezervujeme na 5 pracovních dnů. Když platba do té doby nepřijde, rezervaci zrušíme a dáme vám vědět.</p>' : ''}
+${spl ? `<h3>Splátky</h3><p>Rozložit jde nákup od ${kc(spl.od)} na ${nebo(spl.pocty.map(String))} měsíčních splátek. Nic se nenavyšuje, RPSN je 0 %. Příklad: nákup za 30 000 Kč rozložený na ${Math.max(...spl.pocty)} splátek vyjde na ${kc(splatka(30000, Math.max(...spl.pocty)))} měsíčně a celkem zaplatíte 30 000 Kč.</p><p>Úvěr poskytuje splátková společnost, ne my. Posoudí vaši žádost a může ji zamítnout. Podmínky jsou tady jen ukázkové.</p>` : ''}
+${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme zboží na fakturu se splatností ${fak.splatnost} dnů. Před prvním nákupem firmu ověříme, u větší částky si můžeme říct o platbu předem.</p>` : ''}`],
       ['prevzeti', 'Převzetí balíku', `<p>Podívejte se na krabici, než ji převezmete. Protržená páska nebo promáčknutý roh stojí za to vyfotit a říct řidiči, ať to zapíše. Balík s vážným poškozením můžete odmítnout.</p>
 <p>Když poškození najdete až doma, ozvěte se co nejdřív a obal nevyhazujte. Pozdější nahlášení vaše práva neruší, jen se hůř dohledává, kde se to stalo.</p>
 <p>Za zboží odpovídáme do chvíle, kdy ho převezmete. Balík ztracený cestou je naše starost.</p>`],
@@ -192,7 +197,9 @@ ${platba.map(p => `<tr><th scope="row">${esc(p.nazev)}<span>${esc(p.popis)}</spa
     ['doruceni', 'Doprava a platba', [
       fd('Kdy telefon dorazí?', `<p>Kurýrem příští pracovní den po potvrzení objednávky, do boxu nebo na pobočku do 2 pracovních dnů. Na prodejně v Brně je zboží připravené do 2 hodin v otevírací době.</p>`),
       fd('Od kolika korun je doprava zdarma?', `<p>Od ${limit} za zboží po slevě. Pod touto částkou stojí box ${kc(box.cena)} a kurýr ${kc(kuryr.cena)}. Vyzvednutí na prodejně je zdarma vždycky.</p>`),
-      fd('Jak můžu zaplatit?', `<p>Předem kartou online včetně Apple Pay nebo převodem. Až při převzetí taky: u boxu, pobočky a kurýra dobírkou za ${kc(dob.cena)}, na prodejně hotově nebo kartou bez příplatku. Dobírka se platí i u objednávek s dopravou zdarma.</p>`),
+      fd('Jak můžu zaplatit?', `<p>${vyctySkupin}${dob ? ' Příplatek za dobírku se platí i u objednávek s dopravou zdarma.' : ''} Která platba jde ke které dopravě, ukazuje <a href="doprava-a-platba.html#platba">přehled plateb</a>.</p>`),
+      ...(spl ? [fd('Jak fungují splátky?', `<p>U nákupu od ${kc(spl.od)} si v pokladně vyberete ${nebo(spl.pocty.map(String))} splátek a hned vidíte, kolik budete měsíčně platit. Bez navýšení a s RPSN 0 %. O schválení rozhoduje splátková společnost.</p>`)] : []),
+      ...(fak ? [fd('Můžu nakoupit na firmu?', `<p>Ano. V pokladně zaškrtnete nákup na firmu a doklad vystavíme na IČO. Zaplatit pak jde i na fakturu se splatností ${fak.splatnost} dnů. Na nákup na IČO se ale nevztahuje spotřebitelské právo na vrácení bez udání důvodu.</p>`)] : []),
     ]],
     ['potom', 'Vrácení a reklamace', [
       fd('Můžu vrátit rozbalený telefon?', `<p>Ano, do ${DNU} dnů od převzetí. Vyzkoušet ho smíte jako v obchodě. Škrábance nebo delší používání ale snižují hodnotu a o tu část můžeme vrácené peníze zkrátit. Předtím vypněte Najít a telefon smažte, <a href="vraceni.html#telefon">návod je tady</a>. Peníze pošleme do 14 dnů od odstoupení stejným způsobem, jakým jste platili.</p>`),
@@ -277,8 +284,10 @@ ${platba.map(p => `<tr><th scope="row">${esc(p.nazev)}<span>${esc(p.popis)}</spa
         'Slevový kód se počítá z ceny po případné slevě a platí jen na zboží, u kterého je to uvedeno. Kódy se mezi sebou nesčítají.')
         + `\n<p class="v-akci">${esc(akce.nazev)} trvá od ${list(akce.od)} do ${list(akce.do)} včetně, nebo do vyprodání zásob daného výrobku.</p>`],
       ['platba', 'Platba', p(
-        `Platit můžete těmito způsoby: ${platba.map(x => `${malaPismena(esc(x.nazev))}${x.cena ? ` (příplatek ${kc(x.cena)})` : ''}`).join(', ')}. Které z nich jdou vybrat ke které dopravě, ukazuje stránka <a href="doprava-a-platba.html#platba">Doprava a platba</a>.`,
-        'U platby převodem je cena splatná do 5 pracovních dnů od potvrzení objednávky. Když peníze nepřijdou, můžeme od smlouvy odstoupit a zboží uvolnit. Předem vás na to upozorníme.',
+        `Platit můžete těmito způsoby: ${platba.map(x => `${esc(x.veta)}${x.cena ? ` (příplatek ${kc(x.cena)})` : ''}`).join(', ')}. Které z nich jdou vybrat ke které dopravě, ukazuje stránka <a href="doprava-a-platba.html#platba">Doprava a platba</a>.`,
+        ...(ma('prevod') ? ['U platby převodem je cena splatná do 5 pracovních dnů od potvrzení objednávky. Když peníze nepřijdou, můžeme od smlouvy odstoupit a zboží uvolnit. Předem vás na to upozorníme.'] : []),
+        ...(spl ? ['Splátky poskytuje splátková společnost na základě samostatné smlouvy, kterou uzavíráte přímo s ní. Když žádost zamítne, můžete zvolit jiný způsob platby, nebo objednávku bez následků zrušit.'] : []),
+        ...(fak ? [`Platba na fakturu je určená podnikatelům s IČO. Faktura je splatná do ${fak.splatnost} dnů od vystavení.`] : []),
         'Daňový doklad posíláme elektronicky. Vlastníkem zboží se stáváte zaplacením celé ceny.')],
       ['dodani', 'Doprava a převzetí', p(
         `Doručujeme po České republice. Box nebo pobočka stojí ${kc(box.cena)}, kurýr ${kc(kuryr.cena)}, vyzvednutí na prodejně je zdarma. Od ${limit} za zboží je zdarma každý způsob dopravy.`,
@@ -342,7 +351,7 @@ ${platba.map(p => `<tr><th scope="row">${esc(p.nazev)}<span>${esc(p.popis)}</spa
 <tr><th scope="row"><code>ohryzek.kosik</code></th><td data-l="Co v něm je">označení variant a počty kusů</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
 <tr><th scope="row"><code>ohryzek.oblibene</code></th><td data-l="Co v něm je">označení oblíbených výrobků</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
 <tr><th scope="row"><code>ohryzek.srovnani</code></th><td data-l="Co v něm je">nejvýš čtyři telefony k porovnání</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
-${[['vykup', 'model, úložiště, stav a odhad ceny z kalkulačky výkupu'], ['kod', 'slevový kód použitý v košíku'], ['pokladna', 'zvolená doprava a platba'], ['model', 'telefon vybraný u příslušenství na úvodní stránce']].map(([k, t]) => `<tr><th scope="row"><code>ohryzek.${k}</code></th><td data-l="Co v něm je">${t}</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>`).join('\n')}
+${[['vykup', 'model, úložiště, stav a odhad ceny z kalkulačky výkupu'], ['kod', 'slevový kód použitý v košíku'], ['pokladna', 'zvolená doprava a platba, počet splátek a volba nákupu na firmu'], ['model', 'telefon vybraný u příslušenství na úvodní stránce']].map(([k, t]) => `<tr><th scope="row"><code>ohryzek.${k}</code></th><td data-l="Co v něm je">${t}</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>`).join('\n')}
 <tr><th scope="row"><code>ohryzek.akce</code></th><td data-l="Co v něm je">volba náhledu cen z horní lišty</td><td data-l="Jak dlouho">do zavření panelu</td></tr>
 </tbody></table>
 <p>Souhlas k tomu nepotřebujeme. Podle § 89 odst. 3 zákona č. 127/2005 Sb., o elektronických komunikacích, se neptáme na uložení, které je nutné pro službu, o kterou jste si sami řekli. Košík je přesně ten případ. Proto tu nevyskakuje žádná lišta.</p>`, 'Co si ukládá ukázka'],

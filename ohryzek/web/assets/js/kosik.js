@@ -26,6 +26,8 @@
     s.celkem = Math.max(0, pred - v); s.preplatek = Math.max(0, v - pred);
     return s;
   }
+  /* splátky bez navýšení: poslední dorovná zaokrouhlení */
+  function splatky(c, n) { var m = Math.ceil(c / n); return { mesic: m, posledni: c - m * (n - 1) }; }
   function kusu(n) { return n + NB + (n === 1 ? 'kus' : n < 5 ? 'kusy' : 'kusů'); }
   function dl(t, h, tr) { return '<div' + (tr ? ' class="' + tr + '"' : '') + '><dt>' + t + '</dt><dd>' + h + '</dd></div>'; }
   function rozpis(s, doprava, platba) {
@@ -48,7 +50,7 @@
     /* návrat tlačítkem zpět může ukázat stránku z paměti prohlížeče */
     window.addEventListener('pageshow', function (e) { if (e.persisted) { O.obnov(); fn('kosik'); } });
   }
-  window.OhryzekKosik = { spocitej: spocitej, rozpis: rozpis, pozn: pozn, varianta: varianta, nazev: nazev, kusu: kusu, minus: minus, naZmenu: naZmenu };
+  window.OhryzekKosik = { spocitej: spocitej, rozpis: rozpis, pozn: pozn, varianta: varianta, nazev: nazev, kusu: kusu, minus: minus, splatky: splatky, naZmenu: naZmenu };
 
   var box = $('#kos'); if (!box) return;
 

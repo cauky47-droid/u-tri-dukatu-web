@@ -34,7 +34,7 @@ input:focus-visible+.v-radek,input:focus-visible+.v-dl{outline:3px solid var(--s
 .n-cena{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:26px 0 12px}.n-cena p{margin:0}
 .cenovka{position:relative;padding:12px 22px 12px 50px}
 .cenovka .cena .v-akci strong{color:var(--jadro)}.cenovka .cena s{color:#4d4024}.cenovka .cena>span{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
-.n-30{font-size:14px;line-height:1.5;margin-bottom:18px;max-width:52ch}.plocha .n-30{color:#f0dfe2}.detail-pris .n-30{color:var(--tlum)}
+.n-splatky{margin:0 0 12px;font-variant-numeric:tabular-nums}.n-30{font-size:14px;line-height:1.5;margin-bottom:18px;max-width:52ch}.plocha .n-30{color:#f0dfe2}.detail-pris .n-30{color:var(--tlum)}
 .n-akce{display:flex;gap:10px;margin-top:18px}.n-koupit{flex:1;min-height:56px;font-size:18px}
 .ks{display:flex;flex:none;border:1px solid var(--ram);border-radius:var(--r);background:#fff;color:var(--jadro);overflow:hidden}
 .ks button{width:46px;border:0;background:none;display:grid;place-items:center}.ks button:hover:not(:disabled){background:var(--duzina)}.ks button:disabled{color:#b9a7aa;cursor:not-allowed}

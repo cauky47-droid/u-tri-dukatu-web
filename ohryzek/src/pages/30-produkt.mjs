@@ -1,6 +1,6 @@
 // Detail každého produktu. Telefony (i zánovní) mají plochu v barvě přístroje a vínový nákupní panel,
 // příslušenství jednodušší bílé rozvržení. Texty z texty-*.mjs jsou nepovinné, chybějící části se vynechají.
-import { esc, kc, obr, cena, karta, ikona, tx } from '../lib/html.mjs';
+import { esc, kc, obr, cena, karta, ikona, tx, splatka } from '../lib/html.mjs';
 
 const N = '\u00a0';
 const pole = x => (Array.isArray(x) ? x : []);
@@ -80,12 +80,19 @@ function volby(p, v0) {
   if (pevne.length) h += `<p class="v-pevne">${pevne.join('<br>')}</p>`;
   return h;
 }
+/** Měsíční splátka pod cenou telefonu, jen když jsou splátky v configu zapnuté a všechny varianty dosáhnou na limit. */
+const naSplatky = (p, v0, cfg) => {
+  const s = cfg.platba.find(x => x.id === 'splatky');
+  if (!s || !jeTelefon(p) || p.varianty.some(v => v.akce < s.od)) return '';
+  const n = Math.max(...s.pocty);
+  return `<p class="n-splatky" data-splatky="${n}">nebo ${n}${N}×${N}<b>${dvojiCena(splatka(v0.cena, n), splatka(v0.akce, n))}</b> bez${N}navýšení, RPSN${N}0${N}%</p>`;
+};
 function nakup(p, v0, cfg) {
   const tel = jeTelefon(p);
   return `<form class="nakup" id="nakup" onsubmit="return false">
 ${volby(p, v0)}
 <div class="n-cena"><p class="${tel ? 'cenovka' : 'n-castka'}" data-cena>${cena(v0, { velka: true })}</p><p class="stitek stitek-akce v-akci">−${p.sleva}${N}%</p></div>
-<p class="n-30 v-akci">Sleva se počítá z${N}běžné ceny <span data-cena30>${kc(v0.cena)}</span>. V${N}ukázkovém obchodě je orientační, <a href="vyprodej.html#jak-h">tady je vysvětlení</a>. ${esc(cfg.akce.nazev)} trvá ${esc(cfg.akce.termin)}</p>
+${naSplatky(p, v0, cfg)}<p class="n-30 v-akci">Sleva se počítá z${N}běžné ceny <span data-cena30>${kc(v0.cena)}</span>. V${N}ukázkovém obchodě je orientační, <a href="vyprodej.html#jak-h">tady je vysvětlení</a>. ${esc(cfg.akce.nazev)} trvá ${esc(cfg.akce.termin)}</p>
 <div class="n-akce"><div class="ks" role="group" aria-label="Počet kusů"><button type="button" data-ks-min aria-label="Ubrat kus">${ikona('minus')}</button><input id="ks" type="number" inputmode="numeric" min="1" max="${Math.max(1, v0.sklad)}" value="1" aria-label="Počet kusů"><button type="button" data-ks-plus aria-label="Přidat kus">${ikona('plus')}</button></div>
 <button type="button" class="tl${tel ? ' tl-lim' : ''} n-koupit" data-koupit${v0.sklad ? '' : ' disabled'}><span data-koupit-text>Do košíku</span></button></div>
 <p class="n-sklad" data-sklad role="status">${v0.sklad ? 'Skladem' : 'Tahle varianta teď skladem není.'}</p>

@@ -61,6 +61,7 @@ async function clanky(ctx) {
 export default async ({ produkty, cfg }) => {
   const podle = s => produkty.find(p => p.slug === s);
   const iphony = produkty.filter(p => p.kat === 'iphony'), zan = produkty.filter(p => p.kat === 'zanovni'), pris = produkty.filter(p => p.kat === 'prislusenstvi');
+  const velke = t => t[0].toUpperCase() + t.slice(1);
   const { akce, doprava, platba, dopravaZdarmaOd, vraceniDnu, znacka } = cfg;
   const pr = podle('iphone-18-pro'), prMax = podle('iphone-18-pro-max'), air = podle('iphone-air');
   const levny = a => a.reduce((x, y) => (nej(y).cena < nej(x).cena ? y : x));
@@ -142,7 +143,7 @@ ${r.uh ? `<p>${r.uh}″, ${cz(r.mm)}${nb}mm</p>` : ''}${sCena(p)}</li>`;
   const prakt = `<section class="sekce obal prakt" aria-labelledby="prakt-h"><h2 id="prakt-h">Doprava, platba, vrácení</h2>
 <div class="prakt-in"><div class="tab"><table><caption class="vh">Způsoby dopravy a jejich cena</caption><thead><tr><th scope="col">Jak to dostanete</th><th scope="col">Cena</th></tr></thead><tbody>${doprava.map(d => `<tr><th scope="row">${esc(d.nazev)}<span>${tx(d.popis)}</span></th><td>${d.cena ? kc(d.cena) : 'zdarma'}</td></tr>`).join('')}</tbody></table>
 <p class="prakt-zdarma">Od ${kc(dopravaZdarmaOd)} neplatíte dopravu žádnou. <a href="doprava-a-platba.html">Podrobnosti k${nb}dopravě a${nb}platbě</a></p></div>
-<dl><div><dt>Čím zaplatíte</dt><dd>${platba.map((p, i) => esc(i ? p.nazev.toLowerCase() : p.nazev) + (p.cena ? ` (${kc(p.cena)})` : '')).join(', ')}.</dd></div>
+<dl><div><dt>Čím zaplatíte</dt><dd>${tx(velke(platba.map(p => p.veta + (p.cena ? ` (${kc(p.cena)})` : '')).join(', ')))}.</dd></div>
 <div><dt>Když si to rozmyslíte</dt><dd>Na vrácení máte ${vraceniDnu}${nb}dní. <a href="vraceni.html">Jak vrátit zboží</a></dd></div>
 <div><dt>Když se to rozbije</dt><dd>Na nové zboží máte dva roky, na zánovní 12${nb}měsíců. Reklamaci vyřídíme do 30${nb}dnů. <a href="reklamace.html">Jak reklamovat</a></dd></div>
 <div><dt>Prodejna</dt><dd>${esc(znacka.mesto)}, ${esc(znacka.ulice)}. Otevřeno ${esc(znacka.hodiny).replace(/–/g, '–\u2060').replace(/ (?=\d)/g, nb)}. <a href="kontakt.html">Kontakt</a></dd></div></dl></div></section>`;

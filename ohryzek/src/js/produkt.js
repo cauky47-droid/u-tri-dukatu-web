@@ -41,6 +41,7 @@
     $$('[data-stupen]').forEach(function (x) { x.classList.toggle('vybrany', x.dataset.stupen === st); });
     $('[data-cena]').innerHTML = cena(v, true);
     $('[data-cena30]').textContent = O.kc(v.cena);
+    var sp = $('[data-splatky]'); if (sp) { var n = Number(sp.dataset.splatky); $('b', sp).innerHTML = dvoji(Math.ceil(v.cena / n), Math.ceil(v.akce / n)); }
     ks.max = Math.max(1, v.sklad); ks.value = kusu();
     prepocti();
     if (zapis) { try { history.replaceState(null, '', '#' + klic(v)); } catch (e) { location.replace('#' + klic(v)); } }

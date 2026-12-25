@@ -1,4 +1,4 @@
-import { znacka, akce, dopravaZdarmaOd, vraceniDnu } from '../config.mjs';
+import { platba, znacka, akce, dopravaZdarmaOd, vraceniDnu } from '../config.mjs';
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const kc = n => Number(n).toLocaleString('cs-CZ').replace(/\s/g, '\u00a0') + '\u00a0Kč';
 /** Pevné mezery: jednopísmenné předložky, číslo s jednotkou, „iPhone 17“. */
@@ -25,8 +25,17 @@ const I = {
   zpet: '<path d="M4 9h10a6 6 0 0 1 0 12H8"/><path d="m8 5-4 4 4 4"/>',
   stit: '<path d="M12 3 4.5 6v6c0 4.5 3.2 7.6 7.5 9 4.3-1.4 7.5-4.5 7.5-9V6L12 3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
   obchod: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M10 20v-5h4v5"/>',
+  karta: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/>',
+  telefon: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 5h3"/>',
+  banka: '<path d="M3 9.5 12 4l9 5.5H3ZM5.5 10v7M10 10v7M14 10v7M18.5 10v7M3 20h18"/>',
+  qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM20 14v2.5M14 20h2.5M19 20h1"/>',
+  kalendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 2.5V7M16 2.5V7"/>',
+  faktura: '<path d="M5.5 2.5h9l4 4v15h-13zM14.5 2.5v4h4M9 11.5h6M9 15.5h6"/>',
+  hotovost: '<rect x="2.5" y="6.5" width="19" height="11" rx="1.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
   kos: '<path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
 };
+/** Výše jedné splátky bez navýšení. Zaokrouhluje nahoru, poslední splátka bývá o pár korun nižší. */
+export const splatka = (c, n) => Math.ceil(c / n);
 export const ikona = (n, t = '') => `<svg class="ik" viewBox="0 0 24 24" ${t ? `role="img" aria-label="${esc(t)}"` : 'aria-hidden="true"'}>${I[n] || ''}</svg>`;
 /** Značka: silueta telefonu ohryzaná z obou stran, nahoře stopka. */
 export const logo = `<svg class="logo-zn" viewBox="0 0 28 40" aria-hidden="true"><path class="l-telo" d="M7 8h14a5 5 0 0 1 5 5v.6a9 9 0 0 0-4.6 9.4A9 9 0 0 0 26 31v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-3a9 9 0 0 0 4.6-8A9 9 0 0 0 2 13.600V13a5 5 0 0 1 5-5Z"/><path class="l-stopka" d="M14 8c-.4-3 .8-5.600 3.600-7"/><path class="l-jadro" d="M12.200 19.500c1.400 1.600 1.400 4.600 0 6.500-1.400-1.900-1.400-4.900 0-6.500ZM16.400 21.500c1.200 1.400 1.200 3.900 0 5.500-1.200-1.600-1.200-4.100 0-5.500Z"/></svg>`;
@@ -99,7 +108,7 @@ ${s.crumbs ? drobky(s.crumbs) : ''}${s.html}
 <footer class="pata"><div class="obal pata-in">
 <div class="pata-zn"><p class="logo logo-pata">${logo}<span>${znacka.nazev}</span></p><p>${znacka.podtitul}. Doprava zdarma od ${kc(dopravaZdarmaOd)}, vrácení do ${vraceniDnu} dnů.</p><p><a href="tel:${znacka.telefon.replace(/\s/g, '')}">${znacka.telefon}</a><br><a href="mailto:${znacka.email}">${znacka.email}</a><br>${znacka.hodiny}</p></div>
 ${pata.map(([h, l]) => `<nav aria-label="${h}"><h2>${h}</h2><ul>${l.map(([u, t]) => `<li${jenAkce(u)}><a href="${u}">${t}</a></li>`).join('')}</ul></nav>`).join('\n')}
-</div><div class="obal pata-dole"><p>${znacka.firma}, ${znacka.ulice}, ${znacka.psc} ${znacka.mesto}, IČO ${znacka.ico}. Firma, adresa i kontakty jsou smyšlené, ceny orientační.</p><p>iPhone, MagSafe a AirTag jsou ochranné známky Apple Inc. Ohryzek s firmou Apple nijak nesouvisí.</p></div></footer>
+</div><div class="obal pata-dole"><ul class="pata-platby" aria-label="Způsoby platby">${platba.map(p => `<li>${ikona(p.ikona)}${esc(p.kratce)}</li>`).join('')}</ul><p>${znacka.firma}, ${znacka.ulice}, ${znacka.psc} ${znacka.mesto}, IČO ${znacka.ico}. Firma, adresa i kontakty jsou smyšlené, ceny orientační.</p><p>iPhone, MagSafe a AirTag jsou ochranné známky Apple Inc. Ohryzek s firmou Apple nijak nesouvisí.</p></div></footer>
 <div class="hlaska" id="hlaska"></div><p class="vh" id="hlaska-hlas" role="status"></p>
 <script src="assets/js/katalog.js"></script>
 <script src="assets/js/app.js"></script>
