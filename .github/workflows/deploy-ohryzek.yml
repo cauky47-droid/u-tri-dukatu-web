@@ -43,32 +43,35 @@ jobs:
           fi
           cd ohryzek/web
           find . -type f | sed 's#^\./##' | sort > ../../vse.txt
-          if [ ${#prev} = 40 ] && git cat-file -e "$prev^{commit}" 2>/dev/null; then
-            git diff --relative --name-only --diff-filter=ACMRT "$prev" HEAD -- . > ../../nahrat.txt
-            echo "Jen změny od $prev"
-          else
-            cp ../../vse.txt ../../nahrat.txt; echo "Celý web"
-          fi
-          echo "Nahrát: $(wc -l < ../../nahrat.txt) z $(wc -l < ../../vse.txt)"
+          cat > ../../sedi.py <<'PY'
+          # Vypíše soubory, které na hostingu chybí nebo nesedí. Hosting obrázky překomprimuje,
+          # u WebP proto kontroluje celistvost (hlavička a délka), u ostatních přesný obsah.
+          import os, sys
+          def ok(f, z):
+              if not os.path.isfile(z): return False
+              a, b = open(f, 'rb').read(), open(z, 'rb').read()
+              if a == b: return True
+              return f.endswith('.webp') and b[:4] == b'RIFF' and b[8:12] == b'WEBP' and int.from_bytes(b[4:8], 'little') + 8 in (len(b), len(b) + 1)
+          for f in open(sys.argv[1]).read().split('\n'):
+              if f and not ok(f, os.path.join(sys.argv[2], f)): print(f)
+          PY
+          porovnej() { rm -rf ../../zpet; mkdir ../../zpet; ftp "mirror -P 3 $T ../../zpet" > /dev/null || true; python3 ../../sedi.py ../../vse.txt ../../zpet; }
           echo 0 > ../../znacka.txt
           ftp "mkdir -f -p $T; rm -f $T/.ohryzek; put ../../znacka.txt -o $T/.ohryzek"
           for d in $(xargs -n1 dirname < ../../vse.txt | grep -v '^\.$' | sort -u); do echo "mkdir -f -p $T/$d"; done > ../../slozky.lftp
           ftp "set cmd:fail-exit no; source ../../slozky.lftp" || true
+          # nahrává se jen to, co se liší, web tak zůstává dostupný
+          { porovnej; [ ${#prev} = 40 ] && git cat-file -e "$prev^{commit}" 2>/dev/null && git diff --relative --name-only --diff-filter=ACMRT "$prev" HEAD -- . || true; } | sort -u > ../../nahrat.txt
+          echo "Nahrát: $(wc -l < ../../nahrat.txt) z $(wc -l < ../../vse.txt)"
           for kolo in 1 2 3 4; do
-            if [ -s ../../nahrat.txt ]; then
-              rm -f ../../davka_*; split -l 60 ../../nahrat.txt ../../davka_
-              for b in ../../davka_*; do
-                c="set cmd:fail-exit no"; [ $kolo = 1 ] && [ -z "$prev" ] || for f in $(cat "$b"); do c="$c; rm -f $T/$f"; done
-                ftp "$c; mput -d -P 3 -O $T $(tr '\n' ' ' < "$b")" || true
-              done
-            fi
-            # stáhnout zpátky a porovnat, hosting občas soubor poškodí
-            rm -rf ../../zpet; mkdir ../../zpet; ftp "mirror -P 3 $T ../../zpet" > /dev/null || true
-            : > ../../nahrat.txt
-            while read -r f; do cmp -s "$f" "../../zpet/$f" || echo "$f" >> ../../nahrat.txt; done < ../../vse.txt
-            echo "Kolo $kolo: nesedí $(wc -l < ../../nahrat.txt)"; head -20 ../../nahrat.txt
             [ -s ../../nahrat.txt ] || break
-            sleep 10
+            rm -f ../../davka_*; split -l 60 ../../nahrat.txt ../../davka_
+            for b in ../../davka_*; do
+              c="set cmd:fail-exit no"; for f in $(cat "$b"); do c="$c; rm -f $T/$f"; done
+              ftp "$c; mput -d -P 3 -O $T $(tr '\n' ' ' < "$b")" || true
+            done
+            porovnej > ../../nahrat.txt
+            echo "Kolo $kolo: nesedí $(wc -l < ../../nahrat.txt)"; head -20 ../../nahrat.txt
           done
           [ -s ../../nahrat.txt ] && exit 1
           echo "$GITHUB_SHA" > ../../znacka.txt
