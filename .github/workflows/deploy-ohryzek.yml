@@ -1,0 +1,76 @@
+name: Deploy Ohryzek (/ohryzek/)
+
+# Nahrává jen složku ohryzek/web/ do podsložky ohryzek/ na hostingu. Ostatní weby se nemění.
+on:
+  push:
+    branches: [claude/pensive-allen-05inid]
+    paths: ['ohryzek/web/**', '.github/workflows/deploy-ohryzek.yml']
+
+# stejná skupina jako hlavní web: hosting nesnese víc FTP spojení najednou
+concurrency:
+  group: deploy-hosting
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Nahrání na FTP a kontrola obsahu
+        env:
+          H: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+          D: ${{ secrets.FTP_DIR }}
+        run: |
+          sudo apt-get install -y -qq lftp > /dev/null
+          T="${D%/}/ohryzek"
+          ftp() { lftp -u "$U,$P" "$H" -e "set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set ftp:passive-mode on; set ftp:prefer-epsv no; set ftp:ignore-pasv-address yes; $1; bye"; }
+          # Spojení musí fungovat a cílová složka smí být jen prázdná, nebo naše (má značku .ohryzek)
+          ftp "cls -1 ${D%/}/" > koren.txt || { echo "Nejde se připojit k hostingu"; exit 1; }
+          prev=""
+          if tr -d '\r' < koren.txt | sed 's#/$##; s#.*/##' | grep -qx ohryzek; then
+            ftp "cls -1a $T/" | tr -d '\r' | sed 's#/$##; s#.*/##' | grep -vxE '\.{0,2}' > cil.txt || true
+            if [ -s cil.txt ]; then
+              grep -qx '\.ohryzek' cil.txt || { echo "Ve složce ohryzek/ už je něco cizího, nenahrávám:"; cat cil.txt; exit 1; }
+              prev=$(ftp "cat $T/.ohryzek" 2>/dev/null | tr -dc '0-9a-f' | head -c 40 || true)
+            fi
+          fi
+          cd ohryzek/web
+          find . -type f | sed 's#^\./##' | sort > ../../vse.txt
+          if [ ${#prev} = 40 ] && git cat-file -e "$prev^{commit}" 2>/dev/null; then
+            git diff --relative --name-only --diff-filter=ACMRT "$prev" HEAD -- . > ../../nahrat.txt
+            echo "Jen změny od $prev"
+          else
+            cp ../../vse.txt ../../nahrat.txt; echo "Celý web"
+          fi
+          echo "Nahrát: $(wc -l < ../../nahrat.txt) z $(wc -l < ../../vse.txt)"
+          echo 0 > ../../znacka.txt
+          ftp "mkdir -f -p $T; rm -f $T/.ohryzek; put ../../znacka.txt -o $T/.ohryzek"
+          for d in $(xargs -n1 dirname < ../../vse.txt | grep -v '^\.$' | sort -u); do echo "mkdir -f -p $T/$d"; done > ../../slozky.lftp
+          ftp "set cmd:fail-exit no; source ../../slozky.lftp" || true
+          for kolo in 1 2 3 4; do
+            if [ -s ../../nahrat.txt ]; then
+              rm -f ../../davka_*; split -l 60 ../../nahrat.txt ../../davka_
+              for b in ../../davka_*; do
+                c="set cmd:fail-exit no"; [ $kolo = 1 ] && [ -z "$prev" ] || for f in $(cat "$b"); do c="$c; rm -f $T/$f"; done
+                ftp "$c; mput -d -P 3 -O $T $(tr '\n' ' ' < "$b")" || true
+              done
+            fi
+            # stáhnout zpátky a porovnat, hosting občas soubor poškodí
+            rm -rf ../../zpet; mkdir ../../zpet; ftp "mirror -P 3 $T ../../zpet" > /dev/null || true
+            : > ../../nahrat.txt
+            while read -r f; do cmp -s "$f" "../../zpet/$f" || echo "$f" >> ../../nahrat.txt; done < ../../vse.txt
+            echo "Kolo $kolo: nesedí $(wc -l < ../../nahrat.txt)"; head -20 ../../nahrat.txt
+            [ -s ../../nahrat.txt ] || break
+            sleep 10
+          done
+          [ -s ../../nahrat.txt ] && exit 1
+          echo "$GITHUB_SHA" > ../../znacka.txt
+          ftp "rm -f $T/.ohryzek; put ../../znacka.txt -o $T/.ohryzek"
+          echo "Hotovo, všechny soubory souhlasí"
