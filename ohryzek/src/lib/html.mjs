@@ -25,6 +25,7 @@ const I = {
   zpet: '<path d="M4 9h10a6 6 0 0 1 0 12H8"/><path d="m8 5-4 4 4 4"/>',
   stit: '<path d="M12 3 4.5 6v6c0 4.5 3.2 7.6 7.5 9 4.3-1.4 7.5-4.5 7.5-9V6L12 3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
   obchod: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z"/><path d="M10 20v-5h4v5"/>',
+  osoba: '<circle cx="12" cy="8" r="4"/><path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6"/>',
   karta: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/>',
   telefon: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 5h3"/>',
   banka: '<path d="M3 9.5 12 4l9 5.5H3ZM5.5 10v7M10 10v7M14 10v7M18.5 10v7M3 20h18"/>',
@@ -63,7 +64,7 @@ const jenAkce = u => (u === 'vyprodej.html' ? ' class="v-akci"' : '');
 const nav = [['iphony.html', 'iPhony'], ['zanovni.html', 'Zánovní'], ['prislusenstvi.html', 'Příslušenství'], ['vyprodej.html', 'Výprodej'], ['vykup.html', 'Výkup'], ['poradna.html', 'Poradna']];
 const pata = [
   ['Nakupujte', [['iphony.html', 'iPhony'], ['zanovni.html', 'Zánovní telefony'], ['prislusenstvi.html', 'Příslušenství'], ['vyprodej.html', 'Povánoční výprodej'], ['porovnani.html', 'Porovnání modelů']]],
-  ['Kolem nákupu', [['doprava-a-platba.html', 'Doprava a platba'], ['vraceni.html', 'Vrácení zboží'], ['reklamace.html', 'Reklamace a záruka'], ['vykup.html', 'Výkup starého iPhonu'], ['caste-dotazy.html', 'Časté dotazy']]],
+  ['Kolem nákupu', [['ucet.html', 'Můj účet'], ['doprava-a-platba.html', 'Doprava a platba'], ['vraceni.html', 'Vrácení zboží'], ['reklamace.html', 'Reklamace a záruka'], ['vykup.html', 'Výkup starého iPhonu'], ['caste-dotazy.html', 'Časté dotazy']]],
   ['Ohryzek', [['o-nas.html', 'O obchodu'], ['kontakt.html', 'Prodejna a kontakt'], ['poradna.html', 'Poradna'], ['obchodni-podminky.html', 'Obchodní podmínky'], ['osobni-udaje.html', 'Osobní údaje a cookies']]],
 ];
 export function layout(s) {
@@ -93,11 +94,12 @@ d.dataset.akce=r==='auto'?(t>=Date.parse('${akce.od}')&&t<=Date.parse('${akce.do
 <label for="demo-akce">Náhled cen <select id="demo-akce" autocomplete="off"><option value="auto">podle data</option><option value="on">během výprodeje</option><option value="off">mimo výprodej</option></select></label></div></div>
 <header class="hlavicka"><div class="obal hlavicka-in">
 <a class="logo" href="index.html" aria-label="${znacka.nazev}, úvodní stránka">${logo}<span>${znacka.nazev}</span></a>
-<nav class="nav" id="nav" aria-label="Hlavní"><ul>${nav.map(([u, t]) => `<li${jenAkce(u)}><a href="${u}"${akt === u ? ' aria-current="page"' : ''}${u === 'vyprodej.html' ? ' class="nav-akce"' : ''}>${t}</a></li>`).join('')}</ul></nav>
+<nav class="nav" id="nav" aria-label="Hlavní"><ul>${nav.map(([u, t]) => `<li${jenAkce(u)}><a href="${u}"${akt === u ? ' aria-current="page"' : ''}${u === 'vyprodej.html' ? ' class="nav-akce"' : ''}>${t}</a></li>`).join('')}<li class="jen-mobil"><a href="porovnani.html">Porovnání</a></li></ul></nav>
 <div class="hlavicka-ak">
 <button type="button" class="ib" data-hledat aria-haspopup="dialog" aria-label="Hledat">${ikona('lupa')}</button>
+<a class="ib ib-ucet" href="ucet.html" aria-label="Můj účet">${ikona('osoba')}</a>
 <a class="ib" href="oblibene.html" aria-label="Oblíbené">${ikona('srdce')}<b data-pocet="oblibene" hidden></b></a>
-<a class="ib" href="porovnani.html" aria-label="Porovnání">${ikona('vahy')}<b data-pocet="srovnani" hidden></b></a>
+<a class="ib ib-vahy" href="porovnani.html" aria-label="Porovnání">${ikona('vahy')}<b data-pocet="srovnani" hidden></b></a>
 <a class="ib ib-kosik" href="kosik.html" aria-label="Košík">${ikona('kosik')}<b data-pocet="kosik" hidden></b></a>
 <button type="button" class="ib ib-menu" data-menu aria-expanded="false" aria-controls="nav" aria-label="Menu">${ikona('menu')}</button>
 </div></div></header>

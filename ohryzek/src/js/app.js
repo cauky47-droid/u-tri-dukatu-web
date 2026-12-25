@@ -25,7 +25,7 @@
     soucet: function () { return kosik.radky().reduce(function (a, r) { return a + r.celkem; }, 0); },
     /* vrací skutečně nastavený počet (omezený skladem) */
     nastav: function (id, ks) { var x = varianty[id]; if (!x) return 0; ks = Math.max(0, Math.min(Math.floor(ks) || 0, x.v.sklad)); var k = kosik.vse(), r = k.find(function (a) { return a.id === id; }); if (r) r.ks = ks; else if (ks) k.push({ id: id, ks: ks }); pis('kosik', k.filter(function (a) { return a.ks > 0; })); return ks; },
-    pridej: function (id, ks) { var r = kosik.vse().find(function (a) { return a.id === id; }), m = r ? r.ks : 0; return kosik.nastav(id, m + (ks || 1)) - m; },
+    pridej: function (id, ks) { var r = kosik.vse().find(function (a) { return a.id === id; }), m = r ? r.ks : 0, x = kosik.nastav(id, m + (ks || 1)) - m; if (x > 0) document.dispatchEvent(new CustomEvent('ohryzek:pridano')); return x; },
     odeber: function (id) { kosik.nastav(id, 0); }, vyprazdni: function () { pis('kosik', []); }
   };
   function seznam(k, max) {
@@ -46,6 +46,8 @@
   function schovej() { clearTimeout(hlT); hlT = setTimeout(function () { if (hl.matches(':hover') || hl.contains(document.activeElement)) schovej(); else hl.classList.remove('je'); }, neuklada ? 9000 : 5000); }
   var POPISY = { kosik: ['Košík', '\u00a0ks'], oblibene: ['Oblíbené', ''], srovnani: ['Porovnání', ''] };
   function obnovPocty() {
+    var u = cti('ucet', null), jeU = !!(u && u.prihlasen === true); html.classList.toggle('prihlasen', jeU);
+    document.querySelector('.ib-ucet').setAttribute('aria-label', jeU ? 'Můj účet, přihlášeno' : 'Můj účet, přihlášení a registrace');
     var n = { kosik: kosik.pocet(), oblibene: oblibene.vse().length, srovnani: srovnani.vse().length };
     document.querySelectorAll('[data-pocet]').forEach(function (b) { var x = n[b.dataset.pocet]; b.textContent = x; b.hidden = !x; var o = b.closest('a'), t = POPISY[b.dataset.pocet]; o.setAttribute('aria-label', x ? t[0] + ', ' + x + t[1] : t[0]); });
     document.querySelectorAll('[data-oblibit]').forEach(function (b) { b.setAttribute('aria-pressed', oblibene.ma(b.dataset.oblibit)); });
@@ -111,7 +113,7 @@
     return zmena && hledej(o).length ? o : '';
   }
   /* stránky obchodu, které mají na dotaz odpověď */
-  var INFO = [['doprava-a-platba.html', 'Doprava a platba', 'doprava platba dobirka kuryr postovne doruceni vydejni box karta prevod splatky faktura firma apple google pay qr'], ['vraceni.html', 'Vrácení zboží', 'vraceni vratit odstoupeni vymena'], ['reklamace.html', 'Reklamace a záruka', 'reklamace zaruka oprava servis vada'], ['vykup.html', 'Výkup starého iPhonu', 'vykup prodat stary bazar protiucet'], ['kontakt.html', 'Prodejna a kontakt', 'kontakt prodejna adresa oteviraci otevreno brno'], ['caste-dotazy.html', 'Časté dotazy', 'dotazy otazky faq pomoc'], ['poradna.html', 'Poradna', 'poradna clanky navod rada'], ['obchodni-podminky.html', 'Obchodní podmínky', 'obchodni podminky smlouva'], ['osobni-udaje.html', 'Osobní údaje a cookies', 'osobni udaje cookies soukromi gdpr'], ['vyprodej.html', 'Výprodej', 'vyprodej sleva akce']];
+  var INFO = [['ucet.html', 'Můj účet', 'ucet prihlaseni prihlasit registrace registrovat objednavky heslo login'], ['doprava-a-platba.html', 'Doprava a platba', 'doprava platba dobirka kuryr postovne doruceni vydejni box karta prevod splatky faktura firma apple google pay qr'], ['vraceni.html', 'Vrácení zboží', 'vraceni vratit odstoupeni vymena'], ['reklamace.html', 'Reklamace a záruka', 'reklamace zaruka oprava servis vada'], ['vykup.html', 'Výkup starého iPhonu', 'vykup prodat stary bazar protiucet'], ['kontakt.html', 'Prodejna a kontakt', 'kontakt prodejna adresa oteviraci otevreno brno'], ['caste-dotazy.html', 'Časté dotazy', 'dotazy otazky faq pomoc'], ['poradna.html', 'Poradna', 'poradna clanky navod rada'], ['obchodni-podminky.html', 'Obchodní podmínky', 'obchodni podminky smlouva'], ['osobni-udaje.html', 'Osobní údaje a cookies', 'osobni udaje cookies soukromi gdpr'], ['vyprodej.html', 'Výprodej', 'vyprodej sleva akce']];
   function stranky(t) { var s = bezVaty(t); return s.length ? INFO.filter(function (i) { if (i[0] === 'vyprodej.html' && !akceBezi()) return false; var k = i[2].split(' '); return s.every(function (w) { var z = w.slice(0, Math.max(4, w.length - 2)); return k.some(function (x) { return w.length > 3 ? x.indexOf(z) === 0 : x === w; }); }); }) : []; }
 
   var dlg = document.getElementById('hledani'), q = document.getElementById('hledani-q'), hv = document.getElementById('hledani-v');
@@ -138,4 +140,14 @@
   window.addEventListener('storage', function (e) { if (e.key && e.key.indexOf('ohryzek.') === 0) { obnovPocty(); document.dispatchEvent(new CustomEvent(e.key.replace('.', ':'))); } });
   window.Ohryzek = { katalog: K, obchod: O, varianty: varianty, kosik: kosik, oblibene: oblibene, srovnani: srovnani, kc: kc, esc: esc, bezDia: bezDia, hledej: hledej, najdi: najdi, podleKoncovek: podleKoncovek, bezVaty: bezVaty, slova: slova, preklep: preklep, stranky: stranky, hlaska: hlaska, NEUKLADA: NEUKLADA, neuklada: function () { return neuklada; }, akceBezi: akceBezi, cenaV: cenaV, cti: cti, pis: pis, obnov: obnovPocty };
   obnovPocty();
+
+  /* počítadlo návštěv: jen na serveru, bez cookies, respektuje Do Not Track */
+  if (/^http/.test(location.protocol) && navigator.sendBeacon && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl) {
+    var stranka = location.pathname.split('/').pop() || 'index.html', odkud = '';
+    try { var r = new URL(document.referrer); if (r.host !== location.host) odkud = r.hostname; } catch (e) {}
+    var zapis = function (u) { navigator.sendBeacon('pocitadlo.php', JSON.stringify({ s: stranka, u: u, o: u === 'zobrazeni' ? odkud : '' })); };
+    zapis('zobrazeni');
+    document.addEventListener('ohryzek:pridano', function () { zapis('do-kosiku'); });
+    if (stranka === 'pokladna.html') window.addEventListener('hashchange', function () { var k = { '#udaje': 'udaje', '#souhrn': 'shrnuti', '#konec': 'konec' }[location.hash]; if (k) zapis('pokladna-' + k); });
+  }
 })();

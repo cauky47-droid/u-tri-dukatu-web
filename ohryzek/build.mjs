@@ -15,6 +15,7 @@ for (const f of readdirSync(new URL('pages/', src)).filter(f => f.endsWith('.mjs
   for (const s of stranky) { if (soubory.has(s.file)) { console.error(`DUPLICITA ${s.file}: ${f} a ${soubory.get(s.file).z}`); chyby++; } soubory.set(s.file, { z: f, html: layout(s) }); }
 }
 for (const [f, { html }] of soubory) writeFileSync(new URL(f, out), html);
+cpSync(new URL('server/', src), out, { recursive: true });
 writeFileSync(new URL('robots.txt', out), 'User-agent: *\nDisallow: /\n');
 // kontrola interních odkazů a souborů
 const mam = new Set([...soubory.keys(), ...['css', 'js', 'img', 'fonts'].flatMap(d => readdirSync(new URL(`assets/${d}/`, out)).map(x => `assets/${d}/${x}`))]);

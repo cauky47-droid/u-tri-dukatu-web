@@ -197,6 +197,7 @@ ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme 
     ['doruceni', 'Doprava a platba', [
       fd('Kdy telefon dorazí?', `<p>Kurýrem příští pracovní den po potvrzení objednávky, do boxu nebo na pobočku do 2 pracovních dnů. Na prodejně v Brně je zboží připravené do 2 hodin v otevírací době.</p>`),
       fd('Od kolika korun je doprava zdarma?', `<p>Od ${limit} za zboží po slevě. Pod touto částkou stojí box ${kc(box.cena)} a kurýr ${kc(kuryr.cena)}. Vyzvednutí na prodejně je zdarma vždycky.</p>`),
+      fd('Musím se kvůli nákupu registrovat?', '<p>Nemusíte. Objednávku dokončíte i bez účtu. <a href="ucet.html">Účet</a> se hodí, když chcete mít objednávky, doklady a reklamace pohromadě a nepsat pokaždé adresu.</p>'),
       fd('Jak můžu zaplatit?', `<p>${vyctySkupin}${dob ? ' Příplatek za dobírku se platí i u objednávek s dopravou zdarma.' : ''} Která platba jde ke které dopravě, ukazuje <a href="doprava-a-platba.html#platba">přehled plateb</a>.</p>`),
       ...(spl ? [fd('Jak fungují splátky?', `<p>U nákupu od ${kc(spl.od)} si v pokladně vyberete ${nebo(spl.pocty.map(String))} splátek a hned vidíte, kolik budete měsíčně platit. Bez navýšení a s RPSN 0 %. O schválení rozhoduje splátková společnost.</p>`)] : []),
       ...(fak ? [fd('Můžu nakoupit na firmu?', `<p>Ano. V pokladně zaškrtnete nákup na firmu a doklad vystavíme na IČO. Zaplatit pak jde i na fakturu se splatností ${fak.splatnost} dnů. Na nákup na IČO se ale nevztahuje spotřebitelské právo na vrácení bez udání důvodu.</p>`)] : []),
@@ -275,6 +276,7 @@ ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme 
         'Spotřebitel je člověk, který nakupuje mimo své podnikání. Když se s námi písemně dohodnete na něčem jiném, má dohoda přednost před těmito podmínkami.'), 'Kdo prodává'],
       ['smlouva', 'Jak vznikne smlouva', p(
         'Zboží vložíte do košíku, zvolíte dopravu a platbu a zkontrolujete souhrn. Až do odeslání můžete všechno změnit nebo opravit.',
+        'Objednat můžete s účtem i bez něj, podmínky jsou stejné. Účet je zdarma, přihlašovací údaje si chraňte a zrušit ho můžete kdykoliv. Na už uzavřené smlouvy zrušení účtu vliv nemá.',
         'Objednávku odešlete tlačítkem „Objednat s povinností platby“. Tím nám navrhujete uzavření smlouvy. Hned potom vám e-mailem potvrdíme, že objednávka dorazila. Smlouva vznikne ve chvíli, kdy vám objednávku potvrdíme jako přijatou. Vystavení zboží na webu samo o sobě závaznou nabídkou není a § 1732 odst. 2 občanského zákoníku se nepoužije.',
         'S potvrzením dostanete shrnutí objednávky, tyto podmínky a poučení o odstoupení v podobě, kterou si můžete uložit. Smlouvu uzavíráme v češtině, archivujeme ji a cizím lidem ji neukazujeme. Za použití internetu nebo telefonu si nic neúčtujeme, platíte jen svého operátora.',
         'V této ukázce žádná smlouva nevznikne. Objednávka se neodešle.')],
@@ -344,21 +346,22 @@ ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme 
 
   /* ───────── osobní údaje ───────── */
   const udajeHtml = text({
-    hlava: hlavaProsta('Osobní údaje a cookies', 'Tahle ukázka o vás neví nic a nic nikam neposílá. Pamatuje si košík a pár voleb, které jste tu naklikali, a to výhradně ve vašem prohlížeči.'),
+    hlava: hlavaProsta('Osobní údaje a cookies', 'Košík a vaše volby zůstávají jen ve vašem prohlížeči. Server počítá návštěvy, ale bez cookies a tak, aby z toho nešlo poznat, kdo jste.'),
     sekce: [
-      ['ukazka', 'Co si ukládá tato ukázka', `<p>Web nepoužívá cookies. Používá místní úložiště prohlížeče (localStorage a sessionStorage), aby košík a vaše volby přežily přechod na další stránku. Data zůstávají ve vašem zařízení, my je nevidíme.</p>
+      ['ukazka', 'Co si ukládá tato ukázka', `<p>Návštěvníkům web neukládá cookies. Používá místní úložiště prohlížeče (localStorage a sessionStorage), aby košík a vaše volby přežily přechod na další stránku. Data zůstávají ve vašem zařízení, my je nevidíme.</p>
 <table class="inf-tab"><thead><tr><th scope="col">Záznam</th><th scope="col">Co v něm je</th><th scope="col">Jak dlouho</th></tr></thead><tbody>
 <tr><th scope="row"><code>ohryzek.kosik</code></th><td data-l="Co v něm je">označení variant a počty kusů</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
 <tr><th scope="row"><code>ohryzek.oblibene</code></th><td data-l="Co v něm je">označení oblíbených výrobků</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
 <tr><th scope="row"><code>ohryzek.srovnani</code></th><td data-l="Co v něm je">nejvýš čtyři telefony k porovnání</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
-${[['vykup', 'model, úložiště, stav a odhad ceny z kalkulačky výkupu'], ['kod', 'slevový kód použitý v košíku'], ['pokladna', 'zvolená doprava a platba, počet splátek a volba nákupu na firmu'], ['model', 'telefon vybraný u příslušenství na úvodní stránce']].map(([k, t]) => `<tr><th scope="row"><code>ohryzek.${k}</code></th><td data-l="Co v něm je">${t}</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>`).join('\n')}
+${[['vykup', 'model, úložiště, stav a odhad ceny z kalkulačky výkupu'], ['kod', 'slevový kód použitý v košíku'], ['pokladna', 'zvolená doprava a platba, počet splátek a volba nákupu na firmu'], ['model', 'telefon vybraný u příslušenství na úvodní stránce'], ['ucet', 'jestli jste v ukázkovém účtu přihlášení a jestli jste zaškrtli novinky']].map(([k, t]) => `<tr><th scope="row"><code>ohryzek.${k}</code></th><td data-l="Co v něm je">${t}</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>`).join('\n')}
 <tr><th scope="row"><code>ohryzek.akce</code></th><td data-l="Co v něm je">volba náhledu cen z horní lišty</td><td data-l="Jak dlouho">do zavření panelu</td></tr>
 </tbody></table>
 <p>Souhlas k tomu nepotřebujeme. Podle § 89 odst. 3 zákona č. 127/2005 Sb., o elektronických komunikacích, se neptáme na uložení, které je nutné pro službu, o kterou jste si sami řekli. Košík je přesně ten případ. Proto tu nevyskakuje žádná lišta.</p>`, 'Co si ukládá ukázka'],
+      ['navstevnost', 'Jak počítáme návštěvnost', '<p>U každé návštěvy si zapíšeme, která stránka se otevřela, čas, z jakého webu jste přišli a jestli šlo o telefon, tablet nebo počítač. Také jestli někdo něco přidal do košíku a kam v pokladně došel. Zajímá nás, co lidé hledají, ne kdo jsou.</p><p>Abychom jednoho člověka nepočítali víckrát, spočítáme z IP adresy a údajů o prohlížeči otisk s náhodným klíčem. Klíč platí jeden den a pak ho přepíšeme, takže návštěvy z různých dnů spojit nejde. Samotnou IP adresu neukládáme. Záznamy mažeme po 90 dnech a nikomu je nepředáváme.</p><p>Když máte v prohlížeči zapnuté Do Not Track nebo Global Privacy Control, nepočítáme vás vůbec. Přihlášení správce obchodu používá jednu nezbytnou cookie, návštěvníků se netýká.</p>'],
       ['smazat', 'Smazat uložená data', `<div class="inf-ulozeno" data-ulozeno><p data-ulozeno-stav>Uložená data smažete v nastavení prohlížeče, když vymažete data tohoto webu.</p><button type="button" class="tl tl-obrys" data-smazat hidden>Smazat vše z tohoto prohlížeče</button></div>`],
       ['nedela', 'Co ukázka nedělá', seznam([
-        'Nemá formuláře na jméno, adresu, e-mail ani číslo karty. Pokladna počítá se smyšleným zákazníkem a skončí dřív, než by něco odeslala.',
-        'Neměří návštěvnost, nemá reklamní kódy ani obsah načítaný z cizích serverů. Písma i obrázky jsou přímo na webu.',
+        'Nechce po vás jméno, adresu, e-mail, heslo ani číslo karty. Pole v registraci a přihlášení jsou zamčená a vyplněná smyšleným zákazníkem, se kterým počítá i pokladna. Ta skončí dřív, než by něco odeslala.',
+        'Nemá reklamní kódy ani obsah načítaný z cizích serverů. Písma i obrázky jsou přímo na webu.',
         'Neodesílá hledané výrazy. Hledá se rovnou v prohlížeči.',
       ]) + '<p>Jednu věc ovlivnit nemůžeme: server, na kterém web běží, vidí jako každý jiný server IP adresu a čas požadavku a může si je po omezenou dobu ukládat do provozních záznamů. Řídí se to pravidly poskytovatele hostingu. Odkazy na úřady vedou na cizí weby s vlastními pravidly.</p>'],
       ['ostry', 'Jak by to bylo v ostrém obchodě', `<p class="inf-vzor"><strong>Odtud dál jde o vzor.</strong> Popisuje zpracování, které by skutečný obchod potřeboval podle nařízení (EU) 2016/679 (GDPR). V ukázce neprobíhá a před použitím ho musí projít právník.</p>
@@ -381,7 +384,7 @@ ${[['vykup', 'model, úložiště, stav a odhad ceny z kalkulačky výkupu'], ['
         'kdykoli odvolat souhlas.',
       ])}<p>Na žádost má obchod odpovědět bez zbytečného odkladu, nejpozději do 1 měsíce. Ve složitých případech si může vzít další 2 měsíce, ale musí to včas oznámit a zdůvodnit.</p>
 <p>Stížnost přijímá ${ven('https://uoou.gov.cz/', 'Úřad pro ochranu osobních údajů')}, Pplk. Sochora 27, 170 00 Praha 7.</p>`],
-      ['cookies', 'Cookies v ostrém obchodě', '<p>Dokud by si web ukládal jen košík a podobné nezbytnosti, stačilo by o tom napsat jako tady. Měření návštěvnosti nebo reklama by potřebovaly souhlas předem. Odmítnout by muselo jít stejně snadno jako přijmout a web by musel fungovat i bez souhlasu.</p>'],
+      ['cookies', 'Cookies v ostrém obchodě', '<p>Dokud by si web ukládal jen košík a podobné nezbytnosti, stačilo by o tom napsat jako tady. Měření přes cookies nebo reklama by potřebovaly souhlas předem. Odmítnout by muselo jít stejně snadno jako přijmout a web by musel fungovat i bez souhlasu.</p>'],
     ],
     dale: [['obchodni-podminky.html', 'obchodní podmínky'], ['kontakt.html', 'kontakt']],
   });

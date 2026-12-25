@@ -1,9 +1,7 @@
 // Košík a pokladna. Obsah košíku kreslí src/js/kosik.js, kroky pokladny src/js/pokladna.js.
 import { esc, kc, tx, ikona } from '../lib/html.mjs';
 
-/** Smyšlený zákazník: pokladna nic nesbírá, jen ukazuje, co by v ní bylo. */
-const zakaznik = { jmeno: 'Jan Ukázka', email: 'jan@ohryzek.example', ulice: 'Ukázková 1', psc: '602 00', mesto: 'Brno' };
-const firma = { nazev: 'Ukázka a syn s.r.o.', ico: '00000000', dic: 'CZ00000000' };
+import { zakaznik, firma } from '../data/zakaznik.mjs';
 
 const bezSkriptu = '<noscript><p class="obal kos-bezjs">Košík se skládá přímo v prohlížeči a potřebuje k tomu zapnutý JavaScript.</p></noscript>';
 
@@ -44,6 +42,7 @@ ${kod}
 <p class="celkem"><span>Celkem bez dopravy</span><strong id="kos-celkem"></strong></p>
 <p class="celkem-pozn" id="kos-pozn"></p>
 <a class="tl tl-lim kos-dal" href="pokladna.html">Vybrat dopravu a platbu</a>
+<p class="kos-bezuctu">Objednáte i&nbsp;bez registrace.</p>
 ${jistoty}
 </div></aside>
 <section class="kos-hodi" id="kos-hodi" aria-labelledby="kos-hodi-h" hidden><h2 id="kos-hodi-h"></h2><ul id="kos-hodi-ul"></ul></section>
@@ -83,7 +82,8 @@ ${Object.entries(skupinyPlateb).map(([id, t]) => [id, t, platba.filter(o => o.sk
 
 <section data-krok="udaje" hidden>
 <h2 tabindex="-1">Údaje</h2>
-<p class="pok-uvod">Sem byste psali jméno a adresu. Ukázka osobní údaje nesbírá, proto za vás nakupuje Jan Ukázka. Neexistuje a&nbsp;nikam ho neposíláme. Vyplňovat nemusíte nic.</p>
+<div class="pok-ucet"><p data-bez-uctu><strong>Nakupujete bez účtu.</strong> Registrace není potřeba, objednávka se dokončí i tak.</p><a class="odkaz" data-bez-uctu href="ucet.html#pokladna">Přihlásit se nebo založit účet</a><p data-ucet hidden><strong>Přihlášený zákazník.</strong> Adresu jsme doplnili z&nbsp;účtu a&nbsp;objednávka se do něj uloží.</p><a class="odkaz" data-ucet hidden href="ucet.html">Můj účet</a></div>
+<p class="pok-uvod" data-bez-uctu>Sem byste psali jméno a adresu. Ukázka osobní údaje nesbírá, proto za vás nakupuje Jan Ukázka. Neexistuje a&nbsp;nikam ho neposíláme. Vyplňovat nemusíte nic.</p>
 <label class="na-firmu"><input type="checkbox" id="na-firmu" aria-describedby="na-firmu-p"><span><strong>Nakupuju na firmu</strong><span id="na-firmu-p">Doklad vystavíme na IČO.</span></span></label>
 <div class="zakaznik">
 <div><h3>Kdo nakupuje</h3><dl><dt>Jméno</dt><dd>${zakaznik.jmeno}</dd><dt>E-mail</dt><dd>${zakaznik.email}</dd></dl></div>
@@ -133,6 +133,7 @@ ${jistoty}
 <p class="konec-perex">Došli jste až na konec pokladny. Nic se neodeslalo, objednávka nevznikla a&nbsp;nic neplatíte.</p>
 <h2>Co by teď udělal skutečný obchod</h2>
 <ul class="konec-dal" id="konec-dal"></ul>
+<p class="konec-ucet" id="konec-ucet"><a href="ucet.html">Založit si účet</a> jde i po nákupu, objednávku by k&nbsp;němu obchod přiřadil podle e-mailu.</p>
 <p class="kos-tl"><a class="tl tl-lim" href="index.html">Zpět do obchodu</a><button type="button" class="tl tl-obrys" id="konec-vyprazdnit">Vyprázdnit košík</button></p>
 <p class="konec-stav" id="konec-stav" role="status"></p>
 </div></div>

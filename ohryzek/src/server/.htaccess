@@ -1,0 +1,10 @@
+Options -Indexes
+DirectoryIndex index.html
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# stránky a katalog jdou přes bránu, která vynechá skryté zboží
+RewriteRule ^$ brana.php?f=index.html [L]
+RewriteRule ^([a-z0-9-]+\.html)$ brana.php?f=$1 [L]
+RewriteRule ^assets/js/katalog\.js$ brana.php?f=katalog.js [L]
+RewriteRule ^sprava/?$ sprava.php [L]
+</IfModule>

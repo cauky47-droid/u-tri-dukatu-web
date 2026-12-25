@@ -71,6 +71,8 @@
     var naFirmu = $('#na-firmu'), nucene = !!(v.p && v.p.firma);
     naFirmu.checked = v.firma; naFirmu.disabled = nucene; $('#na-firmu-p').textContent = nucene ? 'Platba na fakturu je jen pro firmy, proto to nejde vypnout.' : 'Doklad vystavíme na IČO.';
     $$('[data-firma]').forEach(function (e) { e.hidden = !v.firma; }); $$('[data-bez-firmy]').forEach(function (e) { e.hidden = v.firma; });
+    var u = O.cti('ucet', null), jeU = !!(u && u.prihlasen === true);
+    $$('[data-ucet]').forEach(function (e) { e.hidden = !jeU; }); $$('[data-bez-uctu]').forEach(function (e) { e.hidden = jeU; });
     /* kam to jde */
     if (v.d) {
       var z = D.zakaznik, p = D.prodejna, kam = { box: ['Výdejní místo', ['Ukázkový box', z.ulice, z.psc + ' ' + z.mesto]], prodejna: ['Vyzvednutí', [p.nazev, p.ulice, p.psc + ' ' + p.mesto, p.hodiny]] }[v.d.id] || ['Doručovací adresa', [z.jmeno, z.ulice, z.psc + ' ' + z.mesto]];
@@ -136,7 +138,8 @@
   };
   function vykresliKonec() {
     var r = O.kosik.radky(); if (!r.length) return; /* po vyprázdnění zůstává, co tu bylo */
-    var v = vyber(), t = ['Poslal by vám e-mail se shrnutím objednávky.', v.p && v.p.potom, podle.doprava[v.d && v.d.id], K.spocitej().vykup ? 'Domluvil by se s vámi, jak mu předáte telefon k\u00a0výkupu.' : ''].filter(Boolean);
+    var u = O.cti('ucet', null), jeU = !!(u && u.prihlasen === true); $('#konec-ucet').hidden = jeU;
+    var v = vyber(), t = ['Poslal by vám e-mail se shrnutím objednávky.', v.p && v.p.potom, podle.doprava[v.d && v.d.id], K.spocitej().vykup ? 'Domluvil by se s vámi, jak mu předáte telefon k\u00a0výkupu.' : '', jeU ? 'Stav zásilky byste sledovali v\u00a0účtu.' : ''].filter(Boolean);
     $('#konec-dal').innerHTML = t.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     var tel = r.find(function (x) { return x.p.kat !== 'prislusenstvi'; }) || r[0], f = $('#konec-foto');
     f.src = 'assets/img/' + tel.v.img + '-800.webp'; f.classList.toggle('je-prisl', tel.p.kat === 'prislusenstvi');

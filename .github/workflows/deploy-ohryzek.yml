@@ -55,7 +55,7 @@ jobs:
           for f in open(sys.argv[1]).read().split('\n'):
               if f and not ok(f, os.path.join(sys.argv[2], f)): print(f)
           PY
-          porovnej() { rm -rf ../../zpet; mkdir ../../zpet; ftp "mirror -P 3 $T ../../zpet" > /dev/null || true; python3 ../../sedi.py ../../vse.txt ../../zpet; }
+          porovnej() { rm -rf ../../zpet; mkdir ../../zpet; ftp "mirror -P 3 -x '^data/.*\.php$' $T ../../zpet" > /dev/null || true; python3 ../../sedi.py ../../vse.txt ../../zpet; }
           echo 0 > ../../znacka.txt
           ftp "mkdir -f -p $T; rm -f $T/.ohryzek; put ../../znacka.txt -o $T/.ohryzek"
           for d in $(xargs -n1 dirname < ../../vse.txt | grep -v '^\.$' | sort -u); do echo "mkdir -f -p $T/$d"; done > ../../slozky.lftp

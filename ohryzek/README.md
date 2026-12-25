@@ -12,3 +12,12 @@ Ukázkový e-shop s iPhony a příslušenstvím. Obchod, firma i kontakty jsou s
 - Texty: `src/data/texty-*.mjs`, stránky `src/pages/`
 
 Ceny jsou orientační podle výsledků hledání z 25. 12. 2026, položky s `"overeno": false` jsou odhad. Právní texty jsou vzor, před skutečným použitím je musí projít právník.
+
+## Správa
+
+- Adresa `sprava.php`. Při prvním otevření se zadá zakládací kód a vlastní heslo. V repozitáři je jen otisk kódu.
+- Nabídka je po nahrání **skrytá**. Zapíná se ve správě, celá i po jednotlivých produktech.
+- `src/server/brana.php` vydává stránky a skryté zboží z nich vynechá. Na lokálním disku (bez PHP) je vidět vše.
+- `src/server/pocitadlo.php` počítá návštěvy bez cookies a bez uložení IP adresy, záznamy maže po 90 dnech.
+- Nastavení a návštěvy leží na hostingu v `data/`, nahrávání webu je nepřepisuje.
+- Zapomenuté heslo: přes FTP smazat `data/spravce.php` a založit ho znovu stejným kódem.
