@@ -1,6 +1,6 @@
 name: Vypnout starý iPhone shop (/iphone/)
 
-# Jednorázové. Krok 1 jen vypíše, co ve složce iphone/ je. Obsah dat se do veřejného výpisu nedostane, jen počty.
+# Jednorázové: smaže soubory starého obchodu a adresy přesměruje na Ohryzek. Databáze s objednávkami zůstává (zamčená).
 on:
   push:
     branches: [claude/pensive-allen-05inid]
@@ -14,26 +14,38 @@ permissions:
   contents: read
 
 jobs:
-  vypis:
+  smazat:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-        with: { ref: ccr-18986849-x4mo4k }
-      - name: Výpis složky a počty záznamů
+      - name: Přesměrovat a smazat soubory
         env:
           H: ${{ secrets.FTP_SERVER }}
           U: ${{ secrets.FTP_USERNAME }}
           P: ${{ secrets.FTP_PASSWORD }}
           D: ${{ secrets.FTP_DIR }}
         run: |
-          sudo apt-get install -y -qq lftp sqlite3 > /dev/null
+          sudo apt-get install -y -qq lftp > /dev/null
           T="${D%/}/iphone"
           ftp() { lftp -u "$U,$P" "$H" -e "set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set ftp:passive-mode on; set ftp:prefer-epsv no; set ftp:ignore-pasv-address yes; $1; bye"; }
-          ftp "cd $T; find ." | tr -d '\r' | sed 's#^\./##' | grep -v '/$' | sort > ../tam.txt
-          (cd iphone-shop; find . -type f | sed 's#^\./##' | sort) > ../git.txt
-          echo "Souborů na hostingu: $(wc -l < ../tam.txt), z toho v gitu: $(comm -12 ../tam.txt ../git.txt | wc -l)"
-          echo "NENÍ V GITU:"; comm -23 ../tam.txt ../git.txt | head -100
-          mkdir ../db; ftp "set cmd:fail-exit no; mget -O ../db $T/data/*.sqlite" > /dev/null 2>&1 || true
-          for f in ../db/*.sqlite; do [ -s "$f" ] || continue; for t in $(sqlite3 "$f" "select name from sqlite_master where type='table'"); do echo "POČET $t: $(sqlite3 "$f" "select count(*) from \"$t\"")"; done; done
-          rm -rf ../db
+          vypis() { ftp "cd $T; find ." | tr -d '\r' | sed 's#^\./##' | grep -vE '^$|^\.$' | sort; }
+          vypis > tam.txt
+          # pojistka: musí to být opravdu starý obchod
+          grep -qx 'heureka.php' tam.txt && grep -qx 'data/shop.sqlite' tam.txt || { echo "Tohle nevypadá jako starý obchod, nic nemažu"; exit 1; }
+          cat > .htaccess <<'HT'
+          Options -Indexes
+          <FilesMatch "\.(sqlite|json|sqlite-.*)$">
+          Require all denied
+          </FilesMatch>
+          RewriteEngine On
+          RewriteRule ^ /ohryzek/ [R=302,L]
+          HT
+          ftp "rm -f $T/.htaccess; put .htaccess -o $T/.htaccess"
+          echo "Přesměrování nahrané"
+          grep -v '/$' tam.txt | grep -vxE '\.htaccess|data/\.htaccess|data/shop\.sqlite.*' > pryc.txt
+          { echo "set cmd:fail-exit no"; while read -r f; do echo "rm -f \"$T/$f\""; done < pryc.txt
+            grep '/$' tam.txt | grep -vxE '\./|data/' | sort -r | while read -r d; do echo "rmdir -f \"$T/${d%/}\""; done; } > smaz.lftp
+          for n in 1 2 3; do ftp "source smaz.lftp" > /dev/null 2>&1 || true; vypis > zbylo.txt; [ "$(grep -vc '/$' zbylo.txt)" -le 3 ] && break; sleep 5; done
+          echo "ZBYLO:"; cat zbylo.txt
+          grep -qx 'data/shop.sqlite' zbylo.txt && [ "$(grep -vc '/$' zbylo.txt)" -le 3 ]
+          echo "Hotovo"
