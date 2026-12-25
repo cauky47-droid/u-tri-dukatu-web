@@ -21,7 +21,7 @@ d.dataset.akce=r==='auto'?(t>=Date.parse('2026-12-27T00:00:00+01:00')&&t<=Date.p
 <body class="clanek">
 <a class="preskocit" href="#obsah">Přeskočit na obsah</a>
 <div class="demo-lista" role="note"><div class="obal"><p><strong>Ukázkový web.</strong> Ohryzek není skutečný obchod, objednávku nejde odeslat.</p>
-<label for="demo-akce">Náhled cen <select id="demo-akce" autocomplete="off"><option value="auto">podle data</option><option value="on">během výprodeje</option><option value="off">mimo výprodej</option></select></label></div></div>
+<label for="nahled-cen">Náhled cen <select id="nahled-cen" autocomplete="off"><option value="auto">podle data</option><option value="on">během výprodeje</option><option value="off">mimo výprodej</option></select></label></div></div>
 <header class="hlavicka"><div class="obal hlavicka-in">
 <a class="logo" href="index.html" aria-label="Ohryzek, úvodní stránka"><svg class="logo-zn" viewBox="0 0 28 40" aria-hidden="true"><path class="l-telo" d="M7 8h14a5 5 0 0 1 5 5v.6a9 9 0 0 0-4.6 9.4A9 9 0 0 0 26 31v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-3a9 9 0 0 0 4.6-8A9 9 0 0 0 2 13.600V13a5 5 0 0 1 5-5Z"/><path class="l-stopka" d="M14 8c-.4-3 .8-5.600 3.600-7"/><path class="l-jadro" d="M12.200 19.500c1.400 1.600 1.400 4.600 0 6.500-1.400-1.900-1.400-4.900 0-6.500ZM16.400 21.500c1.200 1.400 1.200 3.900 0 5.500-1.200-1.600-1.200-4.100 0-5.500Z"/></svg><span>Ohryzek</span></a>
 <nav class="nav" id="nav" aria-label="Hlavní"><ul><li><a href="iphony.html">iPhony</a></li><li><a href="zanovni.html">Zánovní</a></li><li><a href="prislusenstvi.html">Příslušenství</a></li><li class="v-akci"><a href="vyprodej.html" class="nav-akce">Výprodej</a></li><li><a href="vykup.html">Výkup</a></li><li><a href="poradna.html" aria-current="page">Poradna</a></li><li class="jen-mobil"><a href="porovnani.html">Porovnání</a></li></ul></nav>
@@ -40,7 +40,7 @@ d.dataset.akce=r==='auto'?(t>=Date.parse('2026-12-27T00:00:00+01:00')&&t<=Date.p
 <div class="cl-foto cl-foto-telefon"><img src="assets/img/iphone-16-modrozelena-800.webp" width="800" height="800" alt="" fetchpriority="high"></div></div></header>
 <div class="obal cl-telo"><nav class="cl-obsah" aria-label="Obsah článku"><ul><li><a href="#vypocet-na-pet-minut">Výpočet na pět minut</a></li><li><a href="#video-zabere-nejvic">Video zabere nejvíc</a></li><li><a href="#kdy-pomuze-icloud">Kdy pomůže iCloud</a></li><li><a href="#externi-disk-pro-velka-videa">Externí disk pro velká videa</a></li><li><a href="#nase-doporuceni">Naše doporučení</a></li></ul></nav>
 <div class="proza">
-<p>Úložiště v iPhonu nejde dodatečně zvětšit. Není v něm slot na kartu a servis vám ho nepřidá. Zároveň je to nejdražší paměť, jakou si letos koupíte. U <a href="iphone-17.html">iPhonu 17</a> stojí krok z 256 na 512 GB zrovna <span class="v-akci">2 800 Kč</span><span class="bez-akce">3 001 Kč</span>, u <a href="iphone-17-pro.html">17 Pro</a> <span class="v-akci">5 500 Kč</span><span class="bez-akce">6 000 Kč</span>. Vyplatí se tedy pět minut počítat.</p>
+<p>Úložiště v iPhonu nejde dodatečně zvětšit. Není v něm slot na kartu a servis vám ho nepřidá. Zároveň je to nejdražší paměť, jakou si letos koupíte. <!--z:iphone-17+iphone-17-pro-->U <a href="iphone-17.html">iPhonu 17</a> stojí krok z 256 na 512 GB zrovna <span class="v-akci"><data data-c="iphone-17~5^iphone-17~0|akce">2 800 Kč</data></span><span class="bez-akce"><data data-c="iphone-17~5^iphone-17~0|cena">3 001 Kč</data></span>, u <a href="iphone-17-pro.html">17 Pro</a> <span class="v-akci"><data data-c="iphone-17-pro~3^iphone-17-pro~0|akce">5 500 Kč</data></span><span class="bez-akce"><data data-c="iphone-17-pro~3^iphone-17-pro~0|cena">6 000 Kč</data></span>.<!--/z--> Vyplatí se tedy pět minut počítat.</p>
 <h2 id="vypocet-na-pet-minut">Výpočet na pět minut</h2>
 <ol>
 <li>Na současném iPhonu otevřete <strong class="cesta">Nastavení → Obecné → Úložiště: iPhone</strong>. Nahoře uvidíte, kolik GB je obsazeno a co zabírá nejvíc. Na Androidu je to v nastavení pod položkou Úložiště.</li>
@@ -62,36 +62,36 @@ d.dataset.akce=r==='auto'?(t>=Date.parse('2026-12-27T00:00:00+01:00')&&t<=Date.p
 <p>Pro většinu lidí je 256 GB správně a příplatek za 512 GB nechte v peněžence. 128 GB u šestnáctky berte, když máte dnes plno do 70 GB a nenatáčíte. A když se po výpočtu motáte na hraně, vezměte větší. Mazání fotek v obchodě ve frontě je otrava, na kterou si vzpomenete každý měsíc.</p></div></div></article>
 <section class="obal sekce cl-zbozi" aria-labelledby="zbozi-h"><div class="sekce-hl"><h2 id="zbozi-h">Telefony podle úložiště</h2></div><div class="mrizka"><article class="karta" data-slug="iphone-16">
   <a class="karta-foto" href="iphone-16.html" tabindex="-1" aria-hidden="true"><img src="assets/img/iphone-16-ultramarinova-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></a>
-  <span class="stitek stitek-akce v-akci">−10 %</span>
+  <span class="stitek stitek-akce v-akci">−<data data-c="iphone-16|sleva">10</data> %</span>
   <button class="karta-srdce" type="button" data-oblibit="iphone-16" aria-pressed="false" aria-label="Uložit iPhone 16 do oblíbených"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 6.6-6.7l.8.8.8-.8a4.7 4.7 0 0 1 6.6 6.7L12 20.3Z"/></svg></button>
   <div class="karta-text"><h3 class="karta-nazev"><a href="iphone-16.html">iPhone 16</a></h3>
-  <p class="karta-claim">Čip A18 a nejnižší cena z nových.</p>
+  <p class="karta-claim" data-t="iphone-16">Čip A18 a nejnižší cena z nových.</p>
   <p class="tecky" role="img" aria-label="Barvy: Černá, Bílá, Růžová, Modrozelená, Ultramarínová"><i style="--b:#2a2a2d"></i><i style="--b:#f0efea"></i><i style="--b:#e9b9c4"></i><i style="--b:#9cc3c0"></i><i style="--b:#6f86d6"></i></p>
-  <p class="karta-cena"><span class="cena"><span class="v-akci"><strong><small>od</small> 17 990 Kč</strong> <s><span class="vh">běžná cena </span>19 990 Kč</s></span><span class="bez-akce"><strong><small>od</small> 19 990 Kč</strong></span></span></p></div>
+  <p class="karta-cena"><span class="cena"><span class="v-akci"><strong><small data-od="iphone-16|akce">od </small><data data-c="iphone-16|akce">17 990 Kč</data></strong> <s><span class="vh">běžná cena </span><data data-c="iphone-16|puvodni">19 990 Kč</data></s></span><span class="bez-akce"><strong><small data-od="iphone-16|cena">od </small><data data-c="iphone-16|cena">19 990 Kč</data></strong></span></span></p></div>
 </article><article class="karta" data-slug="iphone-17">
   <a class="karta-foto" href="iphone-17.html" tabindex="-1" aria-hidden="true"><img src="assets/img/iphone-17-salvejova-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></a>
-  <span class="stitek stitek-akce v-akci">−6 %</span>
+  <span class="stitek stitek-akce v-akci">−<data data-c="iphone-17|sleva">6</data> %</span>
   <button class="karta-srdce" type="button" data-oblibit="iphone-17" aria-pressed="false" aria-label="Uložit iPhone 17 do oblíbených"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 6.6-6.7l.8.8.8-.8a4.7 4.7 0 0 1 6.6 6.7L12 20.3Z"/></svg></button>
   <div class="karta-text"><h3 class="karta-nazev"><a href="iphone-17.html">iPhone 17</a></h3>
-  <p class="karta-claim">120 Hz a 256 GB už v základu.</p>
+  <p class="karta-claim" data-t="iphone-17">120 Hz a 256 GB už v základu.</p>
   <p class="tecky" role="img" aria-label="Barvy: Černá, Bílá, Mlžně modrá, Šalvějová, Levandulová"><i style="--b:#26262a"></i><i style="--b:#f1f0ec"></i><i style="--b:#9fb4cc"></i><i style="--b:#a9b99d"></i><i style="--b:#b9aed0"></i></p>
-  <p class="karta-cena"><span class="cena"><span class="v-akci"><strong><small>od</small> 24 390 Kč</strong> <s><span class="vh">běžná cena </span>25 989 Kč</s></span><span class="bez-akce"><strong><small>od</small> 25 989 Kč</strong></span></span></p></div>
+  <p class="karta-cena"><span class="cena"><span class="v-akci"><strong><small data-od="iphone-17|akce">od </small><data data-c="iphone-17|akce">24 390 Kč</data></strong> <s><span class="vh">běžná cena </span><data data-c="iphone-17|puvodni">25 989 Kč</data></s></span><span class="bez-akce"><strong><small data-od="iphone-17|cena">od </small><data data-c="iphone-17|cena">25 989 Kč</data></strong></span></span></p></div>
 </article><article class="karta" data-slug="iphone-17-pro">
   <a class="karta-foto" href="iphone-17-pro.html" tabindex="-1" aria-hidden="true"><img src="assets/img/iphone-17-pro-stribrna-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></a>
-  <span class="stitek stitek-akce v-akci">−7 %</span>
+  <span class="stitek stitek-akce v-akci">−<data data-c="iphone-17-pro|sleva">7</data> %</span>
   <button class="karta-srdce" type="button" data-oblibit="iphone-17-pro" aria-pressed="false" aria-label="Uložit iPhone 17 Pro do oblíbených"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 6.6-6.7l.8.8.8-.8a4.7 4.7 0 0 1 6.6 6.7L12 20.3Z"/></svg></button>
   <div class="karta-text"><h3 class="karta-nazev"><a href="iphone-17-pro.html">iPhone 17 Pro</a></h3>
-  <p class="karta-claim">Teleobjektiv 4× a displej 6,3 palce.</p>
+  <p class="karta-claim" data-t="iphone-17-pro">Teleobjektiv 4× a displej 6,3 palce.</p>
   <p class="tecky" role="img" aria-label="Barvy: Kosmická oranžová, Tmavě modrá, Stříbrná"><i style="--b:#c86a3b"></i><i style="--b:#2f3d57"></i><i style="--b:#dfe0e3"></i></p>
-  <p class="karta-cena"><span class="cena"><span class="v-akci"><strong><small>od</small> 27 890 Kč</strong> <s><span class="vh">běžná cena </span>29 990 Kč</s></span><span class="bez-akce"><strong><small>od</small> 29 990 Kč</strong></span></span></p></div>
+  <p class="karta-cena"><span class="cena"><span class="v-akci"><strong><small data-od="iphone-17-pro|akce">od </small><data data-c="iphone-17-pro|akce">27 890 Kč</data></strong> <s><span class="vh">běžná cena </span><data data-c="iphone-17-pro|puvodni">29 990 Kč</data></s></span><span class="bez-akce"><strong><small data-od="iphone-17-pro|cena">od </small><data data-c="iphone-17-pro|cena">29 990 Kč</data></strong></span></span></p></div>
 </article><article class="karta" data-slug="iphone-air">
   <a class="karta-foto" href="iphone-air.html" tabindex="-1" aria-hidden="true"><img src="assets/img/iphone-air-zlata-400.webp" width="400" height="400" alt="" loading="lazy" decoding="async"></a>
-  <span class="stitek stitek-akce v-akci">−8 %</span>
+  <span class="stitek stitek-akce v-akci">−<data data-c="iphone-air|sleva">8</data> %</span>
   <button class="karta-srdce" type="button" data-oblibit="iphone-air" aria-pressed="false" aria-label="Uložit iPhone Air do oblíbených"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 6.6-6.7l.8.8.8-.8a4.7 4.7 0 0 1 6.6 6.7L12 20.3Z"/></svg></button>
   <div class="karta-text"><h3 class="karta-nazev"><a href="iphone-air.html">iPhone Air</a></h3>
-  <p class="karta-claim">Tělo tlusté 5,64 mm, váha 165 g.</p>
+  <p class="karta-claim" data-t="iphone-air">Tělo tlusté 5,64 mm, váha 165 g.</p>
   <p class="tecky" role="img" aria-label="Barvy: Vesmírně černá, Bílá jako oblak, Světle zlatá, Nebesky modrá"><i style="--b:#2b2b2e"></i><i style="--b:#efeee8"></i><i style="--b:#d8c7a1"></i><i style="--b:#b7cce0"></i></p>
-  <p class="karta-cena"><span class="cena"><span class="v-akci"><strong><small>od</small> 20 690 Kč</strong> <s><span class="vh">běžná cena </span>22 490 Kč</s></span><span class="bez-akce"><strong><small>od</small> 22 490 Kč</strong></span></span></p></div>
+  <p class="karta-cena"><span class="cena"><span class="v-akci"><strong><small data-od="iphone-air|akce">od </small><data data-c="iphone-air|akce">20 690 Kč</data></strong> <s><span class="vh">běžná cena </span><data data-c="iphone-air|puvodni">22 490 Kč</data></s></span><span class="bez-akce"><strong><small data-od="iphone-air|cena">od </small><data data-c="iphone-air|cena">22 490 Kč</data></strong></span></span></p></div>
 </article></div></section>
 <section class="obal cl-dalsi" aria-labelledby="dalsi-h"><h2 id="dalsi-h">Další z poradny</h2><ul><li><a href="clanek-prenos-dat.html">Jak přenést data ze starého iPhonu</a></li><li><a href="clanek-nabijecka-a-kabel.html">Která nabíječka a kabel k iPhonu</a></li><li><a href="clanek-kryty-a-skla.html">Co ochrání kryt, co sklo a co ani jedno</a></li><li><a href="poradna.html">Všechny články</a></li></ul></section>
 </main>

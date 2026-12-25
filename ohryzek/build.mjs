@@ -1,20 +1,49 @@
 // node build.mjs  → vygeneruje statický web do složky web/
 import { mkdirSync, writeFileSync, rmSync, cpSync, readdirSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { layout, logo } from './src/lib/html.mjs';
 import { produkty } from './src/data/katalog.mjs';
 import * as cfg from './src/config.mjs';
 const out = new URL('./web/', import.meta.url), src = new URL('./src/', import.meta.url);
+const OSTRE = !cfg.ukazka;   // druhý průchod: stejné stránky bez zmínek o ukázce do web/ostre/, vydává je brana.php
+if (OSTRE) mkdirSync(new URL('ostre/', out), { recursive: true });
+else {
 rmSync(out, { recursive: true, force: true }); mkdirSync(new URL('assets/', out), { recursive: true });
 for (const d of ['css', 'js', 'img', 'fonts']) cpSync(new URL(d + '/', src), new URL(`assets/${d}/`, out), { recursive: true });
 writeFileSync(new URL('assets/img/znacka.svg', out), logo.replace('<svg class="logo-zn"', '<svg xmlns="http://www.w3.org/2000/svg"').replace('class="l-telo"', 'fill="#5c0f22"').replace('class="l-stopka"', 'fill="none" stroke="#5c0f22" stroke-width="2.600" stroke-linecap="round"').replace('class="l-jadro"', 'fill="#d3ec4c"'));
+}
 const lite = produkty.map(({ slug, nazev, znacka, kat, l1, l2, claim, foto, sleva, url, varianty, hledat, srovnani }) => ({ slug, nazev, znacka, kat, l1, l2, claim, foto, sleva, url, varianty, hledat, srovnani }));
-writeFileSync(new URL('assets/js/katalog.js', out), `window.KATALOG=${JSON.stringify(lite)};\nwindow.OBCHOD=${JSON.stringify({ akce: cfg.akce, doprava: cfg.doprava, platba: cfg.platba.map(({ zapnuto, ikona, kratce, veta, popis, skupina, ...p }) => p), dopravaZdarmaOd: cfg.dopravaZdarmaOd })};\n`);
+const obchod = `window.OBCHOD=${JSON.stringify({ ...(OSTRE ? { ostry: true } : { kod: cfg.slevovyKod }), akce: OSTRE ? undefined : cfg.akce, doprava: cfg.doprava, platba: cfg.platba.map(({ zapnuto, ostre, ikona, kratce, veta, popis, skupina, ...p }) => p), dopravaZdarmaOd: cfg.dopravaZdarmaOd })};\n`;
+if (OSTRE) {
+  writeFileSync(new URL('ostre/obchod.js', out), obchod);
+  // původní texty pro formulář ve správě
+  writeFileSync(new URL('ostre/popisy.json', out), JSON.stringify(Object.fromEntries(produkty.map(p => [p.slug, { perex: p.perex || '', proKoho: p.proKoho || '', odstavce: (p.odstavce || []).map(o => [o.h || '', o.t || '']) }]))));
+}
+else writeFileSync(new URL('assets/js/katalog.js', out), `window.KATALOG=${JSON.stringify(lite)};\n${obchod}`);
 const soubory = new Map(); let chyby = 0;
 for (const f of readdirSync(new URL('pages/', src)).filter(f => f.endsWith('.mjs')).sort()) {
   const stranky = await (await import(new URL('pages/' + f, src))).default({ produkty, cfg });
   for (const s of stranky) { if (soubory.has(s.file)) { console.error(`DUPLICITA ${s.file}: ${f} a ${soubory.get(s.file).z}`); chyby++; } soubory.set(s.file, { z: f, html: layout(s) }); }
 }
-for (const [f, { html }] of soubory) writeFileSync(new URL(f, out), html);
+/** V ostrém obchodě výprodej neběží, jeho ceny proto nepatří ani do zdrojového kódu. */
+const bezVyprodeje = html => {
+  for (let m; (m = /<(\w+)(?=[^>]*\sclass="[^"]*\bv-akci\b)[^>]*>/.exec(html));) {
+    const z = new RegExp(`<(/?)${m[1]}\\b[^>]*>`, 'g'); z.lastIndex = m.index;
+    let h = 0, x; do { x = z.exec(html); h += x[1] ? -1 : 1; } while (h);
+    html = html.slice(0, m.index) + html.slice(z.lastIndex);
+  }
+  return html;
+};
+if (OSTRE) for (const s of soubory.values()) s.html = bezVyprodeje(s.html);
+for (const [f, { html }] of soubory) writeFileSync(new URL((OSTRE ? 'ostre/' : '') + f, out), html);
+if (OSTRE) {
+  // v ostrém obchodě nesmí zbýt zmínka o ukázce ani smyšlené údaje
+  const nesmi = /ukázk|ukázkov|smyšlen|vymyšlen|\bdemo|\bdemu\b|\.example|ostr(ý|ém|ého) (obchod|provoz)|skutečn(ý|ém|ého) obchod|neexistuj|UKAZKA|undefined|>NaN\b|\b0{8}\b/gi;
+  for (const [f, { html }] of soubory) for (const m of html.matchAll(nesmi)) { console.error(`OSTRÝ ${f}: …${html.slice(Math.max(0, m.index - 50), m.index + 40).replace(/\s+/g, ' ')}`); chyby++; }
+  console.log(`Ostrá podoba: ${soubory.size} stránek, zbylých zmínek ${chyby}`);
+  process.exit(chyby ? 1 : 0);
+}
 cpSync(new URL('server/', src), out, { recursive: true });
 writeFileSync(new URL('robots.txt', out), 'User-agent: *\nDisallow: /\n');
 // kontrola interních odkazů a souborů
@@ -23,4 +52,5 @@ const chybi = new Map();
 for (const [f, { html }] of soubory) for (const m of html.matchAll(/(?:href|src)="([^"#?:]+)(#[^"]*)?"/g)) if (!mam.has(m[1])) chybi.set(m[1], [...(chybi.get(m[1]) || []), f]);
 for (const [k, v] of chybi) console.warn(`CHYBÍ ${k} (z ${[...new Set(v)].slice(0, 3).join(', ')}${v.length > 3 ? '…' : ''})`);
 console.log(`Hotovo: ${soubory.size} stránek, ${produkty.length} produktů, chybějících cílů ${chybi.size}`);
+chyby += spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, OSTRE: '1' }, stdio: 'inherit' }).status ? 1 : 0;
 process.exit(chyby ? 1 : 0);

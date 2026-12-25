@@ -47,7 +47,7 @@
   var POPISY = { kosik: ['Košík', '\u00a0ks'], oblibene: ['Oblíbené', ''], srovnani: ['Porovnání', ''] };
   function obnovPocty() {
     var u = cti('ucet', null), jeU = !!(u && u.prihlasen === true); html.classList.toggle('prihlasen', jeU);
-    document.querySelector('.ib-ucet').setAttribute('aria-label', jeU ? 'Můj účet, přihlášeno' : 'Můj účet, přihlášení a registrace');
+    var ibU = document.querySelector('.ib-ucet'); if (ibU) ibU.setAttribute('aria-label', jeU ? 'Můj účet, přihlášeno' : 'Můj účet, přihlášení a registrace');
     var n = { kosik: kosik.pocet(), oblibene: oblibene.vse().length, srovnani: srovnani.vse().length };
     document.querySelectorAll('[data-pocet]').forEach(function (b) { var x = n[b.dataset.pocet]; b.textContent = x; b.hidden = !x; var o = b.closest('a'), t = POPISY[b.dataset.pocet]; o.setAttribute('aria-label', x ? t[0] + ', ' + x + t[1] : t[0]); });
     document.querySelectorAll('[data-oblibit]').forEach(function (b) { b.setAttribute('aria-pressed', oblibene.ma(b.dataset.oblibit)); });
@@ -61,10 +61,10 @@
   });
 
   /* akce */
-  var sel = document.getElementById('demo-akce');
+  var sel = document.getElementById('nahled-cen') || { value: 'auto', addEventListener: function () {} };
   function stavAkce() { var r = 'auto'; try { r = sessionStorage.getItem('ohryzek.akce') || 'auto'; } catch (e) {} return r; }
   function pouzijAkci(r) {
-    var t = Date.now(), ma = r === 'auto' ? (t >= Date.parse(O.akce.od) && t <= Date.parse(O.akce.do) ? 'on' : 'off') : r;
+    var t = Date.now(), ma = O.ostry ? 'off' : r === 'auto' ? (t >= Date.parse(O.akce.od) && t <= Date.parse(O.akce.do) ? 'on' : 'off') : r;
     if (html.dataset.akce === ma) return;
     html.dataset.akce = ma; document.dispatchEvent(new CustomEvent('ohryzek:akce'));
   }
@@ -114,7 +114,7 @@
   }
   /* stránky obchodu, které mají na dotaz odpověď */
   var INFO = [['ucet.html', 'Můj účet', 'ucet prihlaseni prihlasit registrace registrovat objednavky heslo login'], ['doprava-a-platba.html', 'Doprava a platba', 'doprava platba dobirka kuryr postovne doruceni vydejni box karta prevod splatky faktura firma apple google pay qr'], ['vraceni.html', 'Vrácení zboží', 'vraceni vratit odstoupeni vymena'], ['reklamace.html', 'Reklamace a záruka', 'reklamace zaruka oprava servis vada'], ['vykup.html', 'Výkup starého iPhonu', 'vykup prodat stary bazar protiucet'], ['kontakt.html', 'Prodejna a kontakt', 'kontakt prodejna adresa oteviraci otevreno brno'], ['caste-dotazy.html', 'Časté dotazy', 'dotazy otazky faq pomoc'], ['poradna.html', 'Poradna', 'poradna clanky navod rada'], ['obchodni-podminky.html', 'Obchodní podmínky', 'obchodni podminky smlouva'], ['osobni-udaje.html', 'Osobní údaje a cookies', 'osobni udaje cookies soukromi gdpr'], ['vyprodej.html', 'Výprodej', 'vyprodej sleva akce']];
-  function stranky(t) { var s = bezVaty(t); return s.length ? INFO.filter(function (i) { if (i[0] === 'vyprodej.html' && !akceBezi()) return false; var k = i[2].split(' '); return s.every(function (w) { var z = w.slice(0, Math.max(4, w.length - 2)); return k.some(function (x) { return w.length > 3 ? x.indexOf(z) === 0 : x === w; }); }); }) : []; }
+  function stranky(t) { var s = bezVaty(t); return s.length ? INFO.filter(function (i) { if (O.ostry && i[0] === 'ucet.html') return false; if (i[0] === 'vyprodej.html' && !akceBezi()) return false; var k = i[2].split(' '); return s.every(function (w) { var z = w.slice(0, Math.max(4, w.length - 2)); return k.some(function (x) { return w.length > 3 ? x.indexOf(z) === 0 : x === w; }); }); }) : []; }
 
   var dlg = document.getElementById('hledani'), q = document.getElementById('hledani-q'), hv = document.getElementById('hledani-v');
   var hs = document.getElementById('hledani-stav'), hsT;
@@ -148,6 +148,7 @@
     var zapis = function (u) { navigator.sendBeacon('pocitadlo.php', JSON.stringify({ s: stranka, u: u, o: u === 'zobrazeni' ? odkud : '' })); };
     zapis('zobrazeni');
     document.addEventListener('ohryzek:pridano', function () { zapis('do-kosiku'); });
+    document.addEventListener('ohryzek:odeslano', function () { zapis('pokladna-konec'); });
     if (stranka === 'pokladna.html') window.addEventListener('hashchange', function () { var k = { '#udaje': 'udaje', '#souhrn': 'shrnuti', '#konec': 'konec' }[location.hash]; if (k) zapis('pokladna-' + k); });
   }
 })();

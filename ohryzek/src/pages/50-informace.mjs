@@ -1,7 +1,7 @@
 // Informační stránky: doprava, vrácení, reklamace, dotazy, o obchodu, kontakt, podmínky, údaje.
 // Právní stav ověřen 25. 12. 2026. Údaje o firmě, dopravě, platbě a akci se berou jen z configu.
 import { kc, esc, obr, splatka } from '../lib/html.mjs';
-import { vraceniDnu as DNU } from '../config.mjs';
+import { vraceniDnu as DNU, ukazka as U } from '../config.mjs';
 
 const PLATNOST = '27. prosince 2026';   // od kdy platí texty podmínek
 const ZANOVNI = '12 měsíců';            // ujednaná doba u zánovních telefonů (zákonné minimum je rok)
@@ -43,7 +43,7 @@ export default ({ produkty, cfg }) => {
   const skup = s => platba.filter(p => p.skupina === s).map(p => p.veta + (p.cena ? ` za ${kc(p.cena)}` : ''));
   const nebo = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' nebo ' + a[a.length - 1]);
   const vyctySkupin = [['Předem', 'hned'], ['Později', 'pozdeji'], ['Při převzetí', 'prevzeti']].map(([t, s]) => [t, skup(s)]).filter(x => x[1].length).map(([t, a]) => `${t} ${nebo(a)}.`).join(' ');
-  const adresa = `${z.ulice}, ${z.psc} ${z.mesto}`;
+  const adresa = `${z.ulice}, ${z.psc} ${z.mesto}`, prodejna = z.prodejna || adresa, vBrne = U ? ' v Brně' : '';
   const limit = kc(LIMIT), podLimit = kc(LIMIT - 1);
   const adapter = produkty.find(p => /20\s*W/.test(p.nazev));
 
@@ -53,12 +53,12 @@ export default ({ produkty, cfg }) => {
   const kdeplati = p => [kdeDoprava(p), p.od && `od ${kc(p.od)}`, p.do && `do ${kc(p.do)}`, p.firma && 'jen s IČO'].filter(Boolean).join(', ');
   const kdeDoprava = p => !p.jen ? 'u všech způsobů dopravy' : p.jen.map(id => ({ box: 'u boxu a pobočky', kuryr: 'u kurýra', prodejna: 'u vyzvednutí na prodejně' }[id])).join(' a ');
   const dopravaHtml = text({
-    hlava: hlavaCisla('Doprava a platba', 'Balík k vám jede jeden až dva pracovní dny. Na prodejně v Brně bývá zboží připravené do dvou hodin.', [['Box nebo pobočka', kc(box.cena)], ['Kurýr', kc(kuryr.cena)], ['Prodejna v Brně', 'zdarma'], [`Nákup od ${limit}`, 'zdarma']]),
+    hlava: hlavaCisla('Doprava a platba', `Balík k vám jede jeden až dva pracovní dny. Na prodejně${vBrne} bývá zboží připravené do dvou hodin.`, [['Box nebo pobočka', kc(box.cena)], ['Kurýr', kc(kuryr.cena)], [`Prodejna${vBrne}`, 'zdarma'], [`Nákup od ${limit}`, 'zdarma']]),
     sekce: [
       ['doprava', 'Způsoby dopravy', `<table class="inf-tab"><thead><tr><th scope="col">Způsob</th><th scope="col">Do ${podLimit}</th><th scope="col">Od ${limit}</th></tr></thead><tbody>
 ${doprava.map(d => `<tr><th scope="row">${esc(d.nazev)}<span>${esc(d.popis)}</span></th><td data-l="Do ${podLimit}">${d.cena ? kc(d.cena) : 'zdarma'}</td><td data-l="Od ${limit}">zdarma</td></tr>`).join('\n')}
 </tbody></table>
-<p>Do limitu se počítá cena zboží po slevě a po uplatnění kódu, bez dopravy a bez příplatku za platbu. Výkup starého telefonu limit nesnižuje. Když vám chybí pár korun, košík ukáže kolik.</p>`],
+<p>Do limitu se počítá cena zboží${U ? ' po slevě a po uplatnění kódu' : ''}, bez dopravy a bez příplatku za platbu. Výkup starého telefonu limit nesnižuje. Když vám chybí pár korun, košík ukáže kolik.</p>`],
       ['terminy', 'Kdy to dorazí', `<p>Doručujeme po celé České republice. Dny se počítají od potvrzení objednávky, u převodu od chvíle, kdy peníze dorazí na účet. Pracovní den je pondělí až pátek kromě svátků.</p>
 <p>Příklad: objednávku z nedělního večera potvrdíme v pondělí a kurýr ji přiveze v úterý. Box a pobočka mají na doručení nejvýš dva pracovní dny, tedy do středy.</p>
 <p>Na prodejně bývá zboží připravené do 2 hodin v otevírací době. Počkejte prosím na zprávu, že je připraveno. Když přijdete dřív, zboží vám dáme, jen u toho možná budete stát.</p>`],
@@ -67,7 +67,7 @@ ${platba.map(p => `<tr><th scope="row">${esc(p.nazev)}<span>${esc(p.popis)}</spa
 </tbody></table>
 ${dob ? `<p>Příplatek za dobírku ${kc(dob.cena)} se platí i u objednávek nad ${limit}. Zdarma je doprava, ne počítání hotovosti.</p>` : ''}
 ${ma('prevod') ? '<p>U převodu zboží rezervujeme na 5 pracovních dnů. Když platba do té doby nepřijde, rezervaci zrušíme a dáme vám vědět.</p>' : ''}
-${spl ? `<h3>Splátky</h3><p>Rozložit jde nákup od ${kc(spl.od)} na ${nebo(spl.pocty.map(String))} měsíčních splátek. Nic se nenavyšuje, RPSN je 0 %. Příklad: nákup za 30 000 Kč rozložený na ${Math.max(...spl.pocty)} splátek vyjde na ${kc(splatka(30000, Math.max(...spl.pocty)))} měsíčně a celkem zaplatíte 30 000 Kč.</p><p>Úvěr poskytuje splátková společnost, ne my. Posoudí vaši žádost a může ji zamítnout. Podmínky jsou tady jen ukázkové.</p>` : ''}
+${spl ? `<h3>Splátky</h3><p>Rozložit jde nákup od ${kc(spl.od)} na ${nebo(spl.pocty.map(String))} měsíčních splátek. Nic se nenavyšuje, RPSN je 0 %. Příklad: nákup za 30 000 Kč rozložený na ${Math.max(...spl.pocty)} splátek vyjde na ${kc(splatka(30000, Math.max(...spl.pocty)))} měsíčně a celkem zaplatíte 30 000 Kč.</p><p>Úvěr poskytuje splátková společnost, ne my. Posoudí vaši žádost a může ji zamítnout.${U ? ' Podmínky jsou tady jen ukázkové.' : ''}</p>` : ''}
 ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme zboží na fakturu se splatností ${fak.splatnost} dnů. Před prvním nákupem firmu ověříme, u větší částky si můžeme říct o platbu předem.</p>` : ''}`],
       ['prevzeti', 'Převzetí balíku', `<p>Podívejte se na krabici, než ji převezmete. Protržená páska nebo promáčknutý roh stojí za to vyfotit a říct řidiči, ať to zapíše. Balík s vážným poškozením můžete odmítnout.</p>
 <p>Když poškození najdete až doma, ozvěte se co nejdřív a obal nevyhazujte. Pozdější nahlášení vaše práva neruší, jen se hůř dohledává, kde se to stalo.</p>
@@ -113,21 +113,21 @@ ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme 
 <p>Originální krabice pomůže, podmínkou ale není. Ochranné sklo, které už jednou drželo na displeji, podruhé neprodáme, takže u něj počítejte s výrazným snížením hodnoty.</p>
 <p>Zákon zná výjimky, u kterých odstoupit nejde, třeba věci vyrobené na míru. V našem běžném sortimentu žádné takové nejsou.</p>`, 'Stav zboží'],
       ['naklady', 'Kdo platí dopravu', `<p>Spolu s cenou zboží vracíme i to, co jste zaplatili za doručení k vám, a to až do výše nejlevnějšího způsobu, který jsme nabízeli. Dnes je to ${kc(box.cena)} za box nebo pobočku. Při vrácení jen části objednávky doručení nevracíme.</p>
-<p>Cestu zpátky platíte vy. Zdarma je to na prodejně: ${esc(adresa)}, ${esc(z.hodiny)}. Balík na dobírku nepřebíráme, protože by se v tom ztratily peníze i přehled.</p>`],
+<p>Cestu zpátky platíte vy. Zdarma je to na prodejně: ${esc(prodejna)}, ${esc(z.hodiny)}. Balík na dobírku nepřebíráme, protože by se v tom ztratily peníze i přehled.</p>`],
       ['telefon', 'Než vrátíte iPhone', seznam([
         'Zálohujte ho na iCloud nebo do počítače.',
         'V Nastavení klepněte na své jméno, pak na Najít a Najít iPhone. Vypněte ho. Bez toho zůstane telefon zamčený na váš Apple účet a nikdo další ho nespustí.',
         'V Nastavení otevřete Obecné, úplně dole položku pro přenos a reset a v ní zvolte smazání dat a nastavení.',
         'Vyndejte SIM kartu, pokud v telefonu nějaká je. Pokud používáte eSIM, domluvte si její převod s operátorem předem.',
       ], 'ol') + '<p>Heslo k Apple účtu ani kód telefonu nám neposílejte. K ničemu je nepotřebujeme.</p>'],
-      ['tlacitko', 'Tlačítko Odstoupit od smlouvy', `<p>Od 1. ledna 2027 musí každý český e-shop umožnit odstoupení i přímo na webu. Ukládá to nový § 1830a občanského zákoníku, který doplnil zákon č. 159/2026 Sb. podle směrnice (EU) 2023/2673. Unie s tím počítala od 19. června 2026, česká úprava dorazila později.</p>
+      ...(U ? [['tlacitko', 'Tlačítko Odstoupit od smlouvy', `<p>Od 1. ledna 2027 musí každý český e-shop umožnit odstoupení i přímo na webu. Ukládá to nový § 1830a občanského zákoníku, který doplnil zákon č. 159/2026 Sb. podle směrnice (EU) 2023/2673. Unie s tím počítala od 19. června 2026, česká úprava dorazila později.</p>
 <p>V ostrém obchodě by tlačítko bylo na této stránce, v patičce a v potvrzení objednávky po celých ${DNU} dní. Funguje na dvě kliknutí:</p>${seznam([
         'Kliknete na „Odstoupit od smlouvy“ a uvedete jméno, číslo objednávky a e-mail, kam má přijít potvrzení.',
         'Zkontrolujete údaje a kliknete na „Potvrdit odstoupení od smlouvy“.',
         'Bez zbytečného odkladu dostanete potvrzení s obsahem vašeho prohlášení, datem a časem odeslání.',
       ], 'ol')}
-<p>Odstoupit e-mailem nebo dopisem půjde samozřejmě dál. <strong>V této ukázce tlačítko není</strong>, protože tu žádná smlouva nevzniká a žádné údaje nesbíráme.</p>`],
-      ['formular', 'Vzorový formulář', `<p>Použít ho nemusíte, postačí jakákoli zpráva, ze které je jasné, že od smlouvy odstupujete. Znění vychází z nařízení vlády č. 29/2023 Sb., navíc je jen řádek pro číslo objednávky. Vzor mění novela č. 66/2026 Sb. účinná od 19. června 2026, ostrý obchod proto musí formulář porovnat s aktuální přílohou.</p>
+<p>Odstoupit e-mailem nebo dopisem půjde samozřejmě dál. <strong>V této ukázce tlačítko není</strong>, protože tu žádná smlouva nevzniká a žádné údaje nesbíráme.</p>`]] : []),
+      ['formular', 'Vzorový formulář', `<p>Použít ho nemusíte, postačí jakákoli zpráva, ze které je jasné, že od smlouvy odstupujete. Znění vychází z nařízení vlády č. 29/2023 Sb., navíc je jen řádek pro číslo objednávky.${U ? ' Vzor mění novela č. 66/2026 Sb. účinná od 19. června 2026, ostrý obchod proto musí formulář porovnat s aktuální přílohou.' : ''}</p>
 <p><button type="button" class="tl tl-obrys inf-netisk" data-tisk>Vytisknout formulář</button></p>${formular}
 <p class="poznamka inf-netisk">Formulář se vyplňuje rukou na papíře. Na web se nic nepíše a nic se nikam neposílá.</p>`],
       ['vada', 'Když je zboží vadné', `<p>To není vrácení, ale <a href="reklamace.html">reklamace</a>. Dopravu při ní platíme my a máte na ni mnohem víc času.</p>`],
@@ -162,7 +162,7 @@ ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme 
 <p>Kvůli nevýznamné vadě od smlouvy odstoupit nejde. Že je nevýznamná, ale musíme prokázat my.</p>`],
       ['postup', 'Jak reklamovat', seznam([
         `Napište na ${esc(z.email)} nebo zavolejte na ${esc(z.telefon)}. Uveďte číslo objednávky, co se děje a co si přejete.`,
-        `Zboží přineste na prodejnu (${esc(adresa)}, ${esc(z.hodiny)}), nebo vám pošleme štítek a balík od vás vyzvedneme na naše náklady.`,
+        `Zboží přineste na prodejnu (${esc(prodejna)}, ${esc(z.hodiny)}), nebo vám pošleme štítek a balík od vás vyzvedneme na naše náklady.`,
         'Telefon předtím zálohujte. Kód ani heslo k Apple účtu nepotřebujeme, na postupu pro konkrétní závadu se domluvíme.',
         'Hned dostanete písemné potvrzení: kdy jste reklamovali, co, jakou vadu, co požadujete a kam vám máme dát vědět.',
         'Do 30 dnů reklamaci vyřídíme a řekneme vám výsledek. Potom přijde potvrzení o datu a způsobu vyřízení, u opravy i o tom, co se opravilo a jak dlouho to trvalo. Zamítnutí zdůvodníme písemně.',
@@ -171,7 +171,7 @@ ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme 
       ['po-oprave', 'Doba po opravě a výměně', opravaPravidlo],
       ['vyrobce', 'Záruka výrobce', `<p>Apple dává ke svým výrobkům vlastní omezenou roční záruku. Platí vedle vašich práv vůči nám a nic z nich neubírá. Můžete si vybrat, na koho se obrátíte. U nás reklamujete podle českého zákona, u výrobce podle jeho podmínek.</p>
 <p>Od 1. ledna 2027 platí také zákon č. 272/2026 Sb. o opravách výrobků. Výrobce podle něj musí na žádost opravit i telefon, na který se už odpovědnost prodejce nevztahuje, pokud pro daný výrobek existují evropská pravidla opravitelnosti. Oprava může být placená.</p>`],
-      ['oznameni', 'Evropské oznámení o zákonné záruce', `<p>Nařízení (EU) 2025/1960 zavedlo jednotné oznámení o zákonné záruce a použije se od 27. září 2026. Od kdy přesně ho musí ukazovat český obchod, ať před spuštěním ověří právník. Podobu oznámení nesmí obchod měnit, takže ho tu nenapodobujeme. Do ostrého provozu patří originál ze stránek ${ven('https://europa.eu/youreurope/business/selling-in-eu/consumer-contracts-guarantees/eu-legal-guarantee-notice-and-garan-label/index_cs.htm', 'Your Europe')}.</p>`, 'Evropské oznámení'],
+      ['oznameni', 'Evropské oznámení o zákonné záruce', `<p>Nařízení (EU) 2025/1960 zavedlo jednotné oznámení o zákonné záruce a použije se od 27. září 2026. ${U ? 'Od kdy přesně ho musí ukazovat český obchod, ať před spuštěním ověří právník. Podobu oznámení nesmí obchod měnit, takže ho tu nenapodobujeme. Do ostrého provozu patří originál ze stránek' : 'Celé znění najdete na stránkách'} ${ven('https://europa.eu/youreurope/business/selling-in-eu/consumer-contracts-guarantees/eu-legal-guarantee-notice-and-garan-label/index_cs.htm', 'Your Europe')}.</p>`, 'Evropské oznámení'],
       ['spor', 'Když se nedohodneme', `<p>Obraťte se na Českou obchodní inspekci, která spotřebitelské spory řeší mimosoudně a zdarma. Návrh jde podat do jednoho roku od chvíle, kdy jste u nás svůj nárok uplatnili poprvé, a je potřeba doložit, že jste se s námi zkusili domluvit.</p>${coiAdr}
 <p>Evropská platforma pro řešení sporů on-line (ODR) skončila 20. července 2025, odkaz na ni proto už nikde nehledejte. Pro nákup v jiné zemi Unie je tu ${ven('https://evropskyspotrebitel.gov.cz/', 'Evropské spotřebitelské centrum')}.</p>`],
     ],
@@ -182,9 +182,9 @@ ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme 
   const fd = (q, a, trida = '', otevrit = false) => `<details${trida ? ` class="${trida}"` : ''}${otevrit ? ' open' : ''}><summary>${q}</summary><div>${a}</div></details>`;
   const dotazy = [
     ['obchod', 'Obchod a ceny', [
-      fd('Je Ohryzek skutečný obchod?', '<p>Není. Je to ukázka e-shopu se smyšlenou firmou. Můžete vybírat, porovnávat, plnit košík a projít pokladnu, ale objednávka se neodešle a nic nezaplatíte.</p>', '', true),
-      fd('Co znamená přeškrtnutá cena?', '<p>V ostrém obchodě nejnižší cenu, za kterou se výrobek prodával v posledních 30 dnech před slevou. Tak to chce § 12a zákona o ochraně spotřebitele. V ukázce žádná historie prodejů není, takže jde jen o orientační běžnou cenu.</p>'),
-      fd('Do kdy platí povánoční ceny?', `<p>Od ${list(akce.od)} do ${list(akce.do)}, do poslední minuty dne. Platí cena, kterou vidíte v pokladně při odeslání objednávky. Zboží vložené do košíku si slevu po skončení akce nepodrží.</p>`, 'v-akci'),
+      ...(U ? [fd('Je Ohryzek skutečný obchod?', '<p>Není. Je to ukázka e-shopu se smyšlenou firmou. Můžete vybírat, porovnávat, plnit košík a projít pokladnu, ale objednávka se neodešle a nic nezaplatíte.</p>', '', true)] : []),
+      U && fd('Co znamená přeškrtnutá cena?', `<p>V ostrém obchodě nejnižší cenu, za kterou se výrobek prodával v posledních 30 dnech před slevou. Tak to chce § 12a zákona o ochraně spotřebitele. V ukázce žádná historie prodejů není, takže jde jen o orientační běžnou cenu.</p>`),
+      U && fd('Do kdy platí povánoční ceny?', `<p>Od ${list(akce.od)} do ${list(akce.do)}, do poslední minuty dne. Platí cena, kterou vidíte v pokladně při odeslání objednávky. Zboží vložené do košíku si slevu po skončení akce nepodrží.</p>`, 'v-akci'),
       fd('Dostanu fakturu na firmu?', '<p>Ano, IČO a DIČ se uvádějí v objednávce. Při nákupu na firmu ale neplatí spotřebitelská pravidla, hlavně zákonné vrácení do 14 dnů a dvouletá doba na vytknutí vad. Podrobnosti jsou v <a href="obchodni-podminky.html#firmy">obchodních podmínkách</a>.</p>'),
     ]],
     ['telefony', 'Telefony a příslušenství', [
@@ -195,12 +195,12 @@ ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme 
       fd('Můžu s iPhonem do bazénu?', '<p>Radši ne. Odolnost proti vodě se měří v klidné sladké vodě a s používáním klesá. Poškození tekutinou Apple do své záruky nezahrnuje. Pád do umyvadla telefon obvykle ustojí, plavání s ním neplánujte.</p>'),
     ]],
     ['doruceni', 'Doprava a platba', [
-      fd('Kdy telefon dorazí?', `<p>Kurýrem příští pracovní den po potvrzení objednávky, do boxu nebo na pobočku do 2 pracovních dnů. Na prodejně v Brně je zboží připravené do 2 hodin v otevírací době.</p>`),
+      fd('Kdy telefon dorazí?', `<p>Kurýrem příští pracovní den po potvrzení objednávky, do boxu nebo na pobočku do 2 pracovních dnů. Na prodejně${vBrne} je zboží připravené do 2 hodin v otevírací době.</p>`),
       fd('Od kolika korun je doprava zdarma?', `<p>Od ${limit} za zboží po slevě. Pod touto částkou stojí box ${kc(box.cena)} a kurýr ${kc(kuryr.cena)}. Vyzvednutí na prodejně je zdarma vždycky.</p>`),
-      fd('Musím se kvůli nákupu registrovat?', '<p>Nemusíte. Objednávku dokončíte i bez účtu. <a href="ucet.html">Účet</a> se hodí, když chcete mít objednávky, doklady a reklamace pohromadě a nepsat pokaždé adresu.</p>'),
+      fd('Musím se kvůli nákupu registrovat?', '<p>Nemusíte. ' + (U ? 'Objednávku dokončíte i bez účtu. <a href="ucet.html">Účet</a> se hodí, když chcete mít objednávky, doklady a reklamace pohromadě a nepsat pokaždé adresu.' : 'Objednáte bez účtu, stačí nám jméno, kontakt a adresa.') + '</p>'),
       fd('Jak můžu zaplatit?', `<p>${vyctySkupin}${dob ? ' Příplatek za dobírku se platí i u objednávek s dopravou zdarma.' : ''} Která platba jde ke které dopravě, ukazuje <a href="doprava-a-platba.html#platba">přehled plateb</a>.</p>`),
       ...(spl ? [fd('Jak fungují splátky?', `<p>U nákupu od ${kc(spl.od)} si v pokladně vyberete ${nebo(spl.pocty.map(String))} splátek a hned vidíte, kolik budete měsíčně platit. Bez navýšení a s RPSN 0 %. O schválení rozhoduje splátková společnost.</p>`)] : []),
-      ...(fak ? [fd('Můžu nakoupit na firmu?', `<p>Ano. V pokladně zaškrtnete nákup na firmu a doklad vystavíme na IČO. Zaplatit pak jde i na fakturu se splatností ${fak.splatnost} dnů. Na nákup na IČO se ale nevztahuje spotřebitelské právo na vrácení bez udání důvodu.</p>`)] : []),
+      ...(fak ? [fd('Můžu nakoupit na firmu?', `<p>Ano. ${U ? 'V pokladně zaškrtnete nákup na firmu a doklad' : 'Do objednávky napište IČO a doklad'} vystavíme na IČO. Zaplatit pak jde i na fakturu se splatností ${fak.splatnost} dnů. Na nákup na IČO se ale nevztahuje spotřebitelské právo na vrácení bez udání důvodu.</p>`)] : []),
     ]],
     ['potom', 'Vrácení a reklamace', [
       fd('Můžu vrátit rozbalený telefon?', `<p>Ano, do ${DNU} dnů od převzetí. Vyzkoušet ho smíte jako v obchodě. Škrábance nebo delší používání ale snižují hodnotu a o tu část můžeme vrácené peníze zkrátit. Předtím vypněte Najít a telefon smažte, <a href="vraceni.html#telefon">návod je tady</a>. Peníze pošleme do 14 dnů od odstoupení stejným způsobem, jakým jste platili.</p>`),
@@ -211,7 +211,7 @@ ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme 
   ];
   const dotazyHtml = text({
     hlava: hlavaProsta('Časté dotazy', 'Otázky, na které bychom jinak odpovídali do telefonu. Když tu ta vaše chybí, podívejte se na <a href="kontakt.html">kontakt</a>.'),
-    sekce: dotazy.map(([id, h, q]) => [id, h, `<div class="inf-dotazy">${q.join('\n')}</div>`]),
+    sekce: dotazy.map(([id, h, q]) => [id, h, `<div class="inf-dotazy">${q.filter(Boolean).join('\n')}</div>`]),
   });
 
   /* ───────── o obchodu ───────── */
@@ -225,7 +225,7 @@ ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme 
 <p>Zánovní telefony mají vlastní oddělení i vlastní popis stavu, aby se nepletly s novými. A na vrácení necháváme ${DNU} dní místo povinných 14, protože první týden s novým telefonem lidi hlavně přenášejí fotky.</p>
 <p>Pojištění displeje, prodlouženou záruku ani čisticí sadu za tři stovky vám v pokladně nabízet nebudeme.</p></div></section>
 </div>
-<section class="plocha-sv inf-priznani"><div class="obal"><h2>Co je na tomhle webu skutečné</h2>
+${U ? `<section class="plocha-sv inf-priznani"><div class="obal"><h2>Co je na tomhle webu skutečné</h2>
 <table class="inf-tab"><tbody>
 <tr><th scope="row">Telefony a příslušenství</th><td>Skutečné. Modely existují a jejich parametry vycházejí z údajů výrobců.</td></tr>
 <tr><th scope="row">Ceny</th><td>Orientační, podle běžných cen na českém trhu v prosinci 2026. Za tyto peníze vám tu nikdo nic neprodá.</td></tr>
@@ -233,16 +233,17 @@ ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme 
 <tr><th scope="row">Košík a pokladna</th><td>Fungují až k odeslání objednávky. Tam ukázka končí.</td></tr>
 <tr><th scope="row">Recenze a počty zákazníků</th><td>Žádné tu nejsou, protože žádní zákazníci nejsou.</td></tr>
 </tbody></table>
-<p class="inf-odkazy"><a class="tl" href="iphony.html">Prohlédnout iPhony</a><a class="odkaz" href="kontakt.html">Prodejna a kontakt</a></p></div></section>`);
+<p class="inf-odkazy"><a class="tl" href="iphony.html">Prohlédnout iPhony</a><a class="odkaz" href="kontakt.html">Prodejna a kontakt</a></p></div></section>` : ''}`);
 
   /* ───────── kontakt ───────── */
   const DNY = ['po', 'út', 'st', 'čt', 'pá', 'so', 'ne'], PLNE = ['Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota', 'Neděle'];
   const hodiny = Array(7).fill('zavřeno');
-  for (const cast of z.hodiny.split(',')) { const [d, h] = cast.trim().split(/\s+/), [a, b = a] = d.split('–'); for (let i = DNY.indexOf(a); i <= DNY.indexOf(b); i++) hodiny[i] = h.replace('–', ':00–') + ':00'; }
+  if (!U) hodiny.forEach((_, i) => { hodiny[i] = `⟦hod${i}⟧`; });
+  else for (const cast of z.hodiny.split(',')) { const [d, h] = cast.trim().split(/\s+/), [a, b = a] = d.split('–'); for (let i = DNY.indexOf(a); i <= DNY.indexOf(b); i++) hodiny[i] = h.replace('–', ':00–') + ':00'; }
   const kontaktHtml = nb(`<header class="plocha inf-kontakt"><div class="obal"><div><h1>Prodejna a kontakt</h1>
-<address class="inf-adresa">${esc(z.ulice)}<br>${esc(z.psc)} ${esc(z.mesto)}</address>
-<p class="inf-spoj"><span>${esc(z.telefon)}</span><span>${esc(z.email)}</span></p>
-<p class="inf-pozor">Adresa, telefon i e-mail jsou smyšlené. Prosíme, nikam nejezděte ani nevolejte, obchod je jen ukázka.</p></div>
+<address class="inf-adresa">${U ? `${esc(z.ulice)}<br>${esc(z.psc)} ${esc(z.mesto)}` : esc(prodejna)}</address>
+<p class="inf-spoj">${U ? `<span>${esc(z.telefon)}</span><span>${esc(z.email)}</span></p>
+<p class="inf-pozor">Adresa, telefon i e-mail jsou smyšlené. Prosíme, nikam nejezděte ani nevolejte, obchod je jen ukázka.` : `<a href="tel:${z.telefon}">${z.telefon}</a><br><a href="mailto:${z.email}">${z.email}</a>`}</p></div>
 <div class="inf-hodiny"><h2>Otevírací doba</h2><table data-hodiny><tbody>${PLNE.map((d, i) => `<tr data-den="${(i + 1) % 7}"><th scope="row">${d}</th><td>${hodiny[i]}</td></tr>`).join('')}</tbody></table><p>O státních svátcích máme zavřeno.</p></div></div></header>
 <div class="obal inf-kontakt-obsah">
 <section class="inf-dva"><h2>Jak se nejlíp domluvit</h2><div>
@@ -260,37 +261,37 @@ ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme 
     'Starý telefon na výkup nebo k vrácení předem zálohujte a vypněte na něm Najít. U pultu to jde taky, jen déle.',
     'Zaplatit můžete hotově i kartou.',
   ])}
-<p>Mapu tu nenajdete schválně. Dům, který neexistuje, by na ní vypadal přesvědčivěji, než je zdrávo.</p></div></section>
-<section class="inf-dva"><h2>Údaje o firmě</h2><div><dl class="inf-udaje"><div><dt>Název</dt><dd>${esc(z.firma)}</dd></div><div><dt>Sídlo</dt><dd>${esc(adresa)}</dd></div><div><dt>IČO</dt><dd>${esc(z.ico)}</dd></div><div><dt>DIČ</dt><dd>${esc(z.dic)}</dd></div></dl>
-<p class="poznamka">Čísla jsou záměrně neplatná. V obchodním rejstříku firmu nehledejte.</p></div></section></div>`);
+${U ? '<p>Mapu tu nenajdete schválně. Dům, který neexistuje, by na ní vypadal přesvědčivěji, než je zdrávo.</p>' : ''}</div></section>
+<section class="inf-dva"><h2>Údaje o firmě</h2><div><dl class="inf-udaje"><div><dt>Název</dt><dd>${esc(z.firma)}</dd></div><div><dt>Sídlo</dt><dd>${esc(adresa)}</dd></div><div><dt>IČO</dt><dd>${esc(z.ico)}</dd></div><div><dt>DIČ</dt><dd>${U ? esc(z.dic) : '⟦dic nebo ne⟧'}</dd></div>${U ? '' : '<div><dt>Zápis</dt><dd>⟦zapis⟧</dd></div>'}</dl>
+${U ? '<p class="poznamka">Čísla jsou záměrně neplatná. V obchodním rejstříku firmu nehledejte.</p>' : ''}</div></section></div>`);
 
   /* ───────── obchodní podmínky ───────── */
-  const p = (...a) => a.map(x => `<p>${x}</p>`).join('\n');
+  const p = (...a) => a.filter(Boolean).map(x => `<p>${x}</p>`).join('\n');
   const podminkyHtml = text({
     cisla: true,
-    hlava: hlavaProsta('Obchodní podmínky', 'Co platí, když u nás nakoupíte. Psali jsme je tak, aby se daly přečíst na jedno posezení.', `<p class="inf-vzor"><strong>Tohle je vzor pro ukázkový obchod.</strong> Před ostrým použitím ho musí projít právník. Znění k ${PLATNOST}.</p>`),
+    hlava: hlavaProsta('Obchodní podmínky', 'Co platí, když u nás nakoupíte. Psali jsme je tak, aby se daly přečíst na jedno posezení.', U ? `<p class="inf-vzor"><strong>Tohle je vzor pro ukázkový obchod.</strong> Před ostrým použitím ho musí projít právník. Znění k ${PLATNOST}.</p>` : ''),
     sekce: [
       ['kdo', 'Kdo prodává a pro koho podmínky platí', p(
-        `Prodávající je ${esc(z.firma)}, se sídlem ${esc(adresa)}, IČO ${esc(z.ico)}, DIČ ${esc(z.dic)}. Spojit se s námi můžete na ${esc(z.telefon)} a ${esc(z.email)}. (Firma i kontakty jsou smyšlené.)`,
+        `Prodávající je ${esc(z.firma)}, se sídlem ${esc(adresa)}, IČO ${esc(z.ico)}${U ? `, DIČ ${esc(z.dic)}` : '⟦, dic⟧'}. ${U ? '' : '⟦zapis⟧. '}Spojit se s námi můžete na ${esc(z.telefon)} a ${esc(z.email)}.${U ? ' (Firma i kontakty jsou smyšlené.)' : ''}`,
         'Podmínky upravují kupní smlouvu mezi námi a vámi při nákupu na webu a přiměřeně i na prodejně. Jsou součástí smlouvy podle § 1751 občanského zákoníku. Co v nich není, řeší zákon č. 89/2012 Sb., občanský zákoník, a u spotřebitelů i zákon č. 634/1992 Sb., o ochraně spotřebitele.',
         'Spotřebitel je člověk, který nakupuje mimo své podnikání. Když se s námi písemně dohodnete na něčem jiném, má dohoda přednost před těmito podmínkami.'), 'Kdo prodává'],
       ['smlouva', 'Jak vznikne smlouva', p(
         'Zboží vložíte do košíku, zvolíte dopravu a platbu a zkontrolujete souhrn. Až do odeslání můžete všechno změnit nebo opravit.',
-        'Objednat můžete s účtem i bez něj, podmínky jsou stejné. Účet je zdarma, přihlašovací údaje si chraňte a zrušit ho můžete kdykoliv. Na už uzavřené smlouvy zrušení účtu vliv nemá.',
-        'Objednávku odešlete tlačítkem „Objednat s povinností platby“. Tím nám navrhujete uzavření smlouvy. Hned potom vám e-mailem potvrdíme, že objednávka dorazila. Smlouva vznikne ve chvíli, kdy vám objednávku potvrdíme jako přijatou. Vystavení zboží na webu samo o sobě závaznou nabídkou není a § 1732 odst. 2 občanského zákoníku se nepoužije.',
+        U && 'Objednat můžete s účtem i bez něj, podmínky jsou stejné. Účet je zdarma, přihlašovací údaje si chraňte a zrušit ho můžete kdykoliv. Na už uzavřené smlouvy zrušení účtu vliv nemá.',
+        (U ? 'Objednávku odešlete tlačítkem „Objednat s povinností platby“.' : 'Objednávku nám pošlete e-mailem, web ho předvyplní podle vašeho košíku, nebo ji nadiktujete telefonem. Objednávka vás zavazuje k platbě.') + ' Tím nám navrhujete uzavření smlouvy. Hned potom vám e-mailem potvrdíme, že objednávka dorazila. Smlouva vznikne ve chvíli, kdy vám objednávku potvrdíme jako přijatou. Vystavení zboží na webu samo o sobě závaznou nabídkou není a § 1732 odst. 2 občanského zákoníku se nepoužije.',
         'S potvrzením dostanete shrnutí objednávky, tyto podmínky a poučení o odstoupení v podobě, kterou si můžete uložit. Smlouvu uzavíráme v češtině, archivujeme ji a cizím lidem ji neukazujeme. Za použití internetu nebo telefonu si nic neúčtujeme, platíte jen svého operátora.',
-        'V této ukázce žádná smlouva nevznikne. Objednávka se neodešle.')],
+        U && 'V této ukázce žádná smlouva nevznikne. Objednávka se neodešle.')],
       ['ceny', 'Ceny a slevy', p(
-        'Ceny jsou konečné, včetně DPH a zákonných poplatků, i recyklačního. Dopravu a příplatek za platbu vidíte zvlášť v košíku ještě před odesláním. Platí cena z okamžiku, kdy objednávku odešlete.',
+        `Ceny jsou konečné, ${U ? 'včetně DPH a' : '⟦dph?včetně DPH a|včetně⟧'} zákonných poplatků, i recyklačního. Dopravu a příplatek za platbu vidíte zvlášť ještě před odesláním objednávky. Platí cena z okamžiku, kdy objednávku odešlete.`,
         'Když oznámíme slevu, uvedeme u ní i nejnižší cenu, za kterou jsme výrobek prodávali v posledních 30 dnech před slevou. Slevu v procentech počítáme z této ceny. Vyžaduje to § 12a zákona o ochraně spotřebitele. Pokud se sleva během jedné akce postupně zvyšuje, počítá se 30 dnů před jejím začátkem.',
-        'Slevový kód se počítá z ceny po případné slevě a platí jen na zboží, u kterého je to uvedeno. Kódy se mezi sebou nesčítají.')
-        + `\n<p class="v-akci">${esc(akce.nazev)} trvá od ${list(akce.od)} do ${list(akce.do)} včetně, nebo do vyprodání zásob daného výrobku.</p>`],
+        U && 'Slevový kód se počítá z ceny po případné slevě a platí jen na zboží, u kterého je to uvedeno. Kódy se mezi sebou nesčítají.')
+        + (U ? `\n<p class="v-akci">${esc(akce.nazev)} trvá od ${list(akce.od)} do ${list(akce.do)} včetně, nebo do vyprodání zásob daného výrobku.</p>` : '')],
       ['platba', 'Platba', p(
         `Platit můžete těmito způsoby: ${platba.map(x => `${esc(x.veta)}${x.cena ? ` (příplatek ${kc(x.cena)})` : ''}`).join(', ')}. Které z nich jdou vybrat ke které dopravě, ukazuje stránka <a href="doprava-a-platba.html#platba">Doprava a platba</a>.`,
         ...(ma('prevod') ? ['U platby převodem je cena splatná do 5 pracovních dnů od potvrzení objednávky. Když peníze nepřijdou, můžeme od smlouvy odstoupit a zboží uvolnit. Předem vás na to upozorníme.'] : []),
         ...(spl ? ['Splátky poskytuje splátková společnost na základě samostatné smlouvy, kterou uzavíráte přímo s ní. Když žádost zamítne, můžete zvolit jiný způsob platby, nebo objednávku bez následků zrušit.'] : []),
         ...(fak ? [`Platba na fakturu je určená podnikatelům s IČO. Faktura je splatná do ${fak.splatnost} dnů od vystavení.`] : []),
-        'Daňový doklad posíláme elektronicky. Vlastníkem zboží se stáváte zaplacením celé ceny.')],
+        (U ? 'Daňový doklad' : '⟦dph?Daňový doklad|Doklad⟧') + ' posíláme elektronicky. Vlastníkem zboží se stáváte zaplacením celé ceny.')],
       ['dodani', 'Doprava a převzetí', p(
         `Doručujeme po České republice. Box nebo pobočka stojí ${kc(box.cena)}, kurýr ${kc(kuryr.cena)}, vyzvednutí na prodejně je zdarma. Od ${limit} za zboží je zdarma každý způsob dopravy.`,
         'Obvyklé termíny jsou na stránce <a href="doprava-a-platba.html#terminy">Doprava a platba</a>. Zboží vám předáme nejpozději do 30 dnů od uzavření smlouvy. Kdybychom to nestihli ani v přiměřené lhůtě navíc, kterou nám dáte, můžete od smlouvy odstoupit.',
@@ -300,7 +301,7 @@ ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme 
         'Odstoupíte jakýmkoli jednoznačným prohlášením. Můžete použít <a href="vraceni.html#formular">vzorový formulář</a>. Zboží nám pošlete nebo předejte do 14 dnů od odstoupení, náklady na vrácení nesete vy.',
         'Do 14 dnů od odstoupení vám vrátíme všechny přijaté peníze včetně nákladů na dodání, a to ve výši nejlevnějšího způsobu, který jsme nabízeli. Použijeme stejný způsob platby, pokud se nedohodneme jinak. Peníze nemusíme vrátit dřív, než zboží dostaneme nebo než prokážete, že jste ho odeslali.',
         'Za snížení hodnoty zboží odpovídáte jen tehdy, když jste s ním zacházeli jinak, než je nutné k seznámení s jeho povahou, vlastnostmi a funkčností.',
-        'Od 1. ledna 2027 musí jít od smlouvy odstoupit také funkcí „Odstoupit od smlouvy“ přímo na webu (§ 1830a občanského zákoníku ve znění zákona č. 159/2026 Sb.). Po odeslání vám bez zbytečného odkladu přijde potvrzení s obsahem prohlášení, datem a časem. Ostrý obchod ji musí před tímto dnem doplnit. Ukázka ji nemá, protože v ní nevznikají smlouvy.',
+        U && 'Od 1. ledna 2027 musí jít od smlouvy odstoupit také funkcí „Odstoupit od smlouvy“ přímo na webu (§ 1830a občanského zákoníku ve znění zákona č. 159/2026 Sb.). Po odeslání vám bez zbytečného odkladu přijde potvrzení s obsahem prohlášení, datem a časem. Ostrý obchod ji musí před tímto dnem doplnit. Ukázka ji nemá, protože v ní nevznikají smlouvy.',
         'Odstoupit nelze v případech podle § 1837 občanského zákoníku, například u zboží vyrobeného podle vašich požadavků.')],
       ['tricet', `Našich ${DNU} dní na vrácení`, p(
         `Lhůtu 14 dnů dobrovolně prodlužujeme na ${DNU} dní od převzetí. Od patnáctého do třicátého dne platí stejná pravidla jako v předchozím článku.`,
@@ -348,24 +349,24 @@ ${fak ? `<h3>Faktura pro firmy</h3><p>Firmám a podnikatelům s IČO posíláme 
   const udajeHtml = text({
     hlava: hlavaProsta('Osobní údaje a cookies', 'Košík a vaše volby zůstávají jen ve vašem prohlížeči. Server počítá návštěvy, ale bez cookies a tak, aby z toho nešlo poznat, kdo jste.'),
     sekce: [
-      ['ukazka', 'Co si ukládá tato ukázka', `<p>Návštěvníkům web neukládá cookies. Používá místní úložiště prohlížeče (localStorage a sessionStorage), aby košík a vaše volby přežily přechod na další stránku. Data zůstávají ve vašem zařízení, my je nevidíme.</p>
+      ['ulozeno', 'Co si ukládá prohlížeč', `<p>Návštěvníkům web neukládá cookies. Používá místní úložiště prohlížeče (localStorage a sessionStorage), aby košík a vaše volby přežily přechod na další stránku. Data zůstávají ve vašem zařízení, my je nevidíme.</p>
 <table class="inf-tab"><thead><tr><th scope="col">Záznam</th><th scope="col">Co v něm je</th><th scope="col">Jak dlouho</th></tr></thead><tbody>
 <tr><th scope="row"><code>ohryzek.kosik</code></th><td data-l="Co v něm je">označení variant a počty kusů</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
 <tr><th scope="row"><code>ohryzek.oblibene</code></th><td data-l="Co v něm je">označení oblíbených výrobků</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
 <tr><th scope="row"><code>ohryzek.srovnani</code></th><td data-l="Co v něm je">nejvýš čtyři telefony k porovnání</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
-${[['vykup', 'model, úložiště, stav a odhad ceny z kalkulačky výkupu'], ['kod', 'slevový kód použitý v košíku'], ['pokladna', 'zvolená doprava a platba, počet splátek a volba nákupu na firmu'], ['model', 'telefon vybraný u příslušenství na úvodní stránce'], ['ucet', 'jestli jste v ukázkovém účtu přihlášení a jestli jste zaškrtli novinky']].map(([k, t]) => `<tr><th scope="row"><code>ohryzek.${k}</code></th><td data-l="Co v něm je">${t}</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>`).join('\n')}
-<tr><th scope="row"><code>ohryzek.akce</code></th><td data-l="Co v něm je">volba náhledu cen z horní lišty</td><td data-l="Jak dlouho">do zavření panelu</td></tr>
+${[['vykup', 'model, úložiště, stav a odhad ceny z kalkulačky výkupu'], ...(U ? [['kod', 'slevový kód použitý v košíku']] : []), ...(U ? [['pokladna', 'zvolená doprava a platba, počet splátek a volba nákupu na firmu']] : []), ['model', 'telefon vybraný u příslušenství na úvodní stránce'], ...(U ? [['ucet', 'jestli jste v ukázkovém účtu přihlášení a jestli jste zaškrtli novinky']] : [])].map(([k, t]) => `<tr><th scope="row"><code>ohryzek.${k}</code></th><td data-l="Co v něm je">${t}</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>`).join('\n')}
+${U ? `<tr><th scope="row"><code>ohryzek.akce</code></th><td data-l="Co v něm je">volba náhledu cen z horní lišty</td><td data-l="Jak dlouho">do zavření panelu</td></tr>` : ''}
 </tbody></table>
-<p>Souhlas k tomu nepotřebujeme. Podle § 89 odst. 3 zákona č. 127/2005 Sb., o elektronických komunikacích, se neptáme na uložení, které je nutné pro službu, o kterou jste si sami řekli. Košík je přesně ten případ. Proto tu nevyskakuje žádná lišta.</p>`, 'Co si ukládá ukázka'],
+<p>Souhlas k tomu nepotřebujeme. Podle § 89 odst. 3 zákona č. 127/2005 Sb., o elektronických komunikacích, se neptáme na uložení, které je nutné pro službu, o kterou jste si sami řekli. Košík je přesně ten případ. Proto tu nevyskakuje žádná lišta.</p>`, 'Co si ukládá prohlížeč'],
       ['navstevnost', 'Jak počítáme návštěvnost', '<p>U každé návštěvy si zapíšeme, která stránka se otevřela, čas, z jakého webu jste přišli a jestli šlo o telefon, tablet nebo počítač. Také jestli někdo něco přidal do košíku a kam v pokladně došel. Zajímá nás, co lidé hledají, ne kdo jsou.</p><p>Abychom jednoho člověka nepočítali víckrát, spočítáme z IP adresy a údajů o prohlížeči otisk s náhodným klíčem. Klíč platí jeden den a pak ho přepíšeme, takže návštěvy z různých dnů spojit nejde. Samotnou IP adresu neukládáme. Záznamy mažeme po 90 dnech a nikomu je nepředáváme.</p><p>Když máte v prohlížeči zapnuté Do Not Track nebo Global Privacy Control, nepočítáme vás vůbec. Přihlášení správce obchodu používá jednu nezbytnou cookie, návštěvníků se netýká.</p>'],
       ['smazat', 'Smazat uložená data', `<div class="inf-ulozeno" data-ulozeno><p data-ulozeno-stav>Uložená data smažete v nastavení prohlížeče, když vymažete data tohoto webu.</p><button type="button" class="tl tl-obrys" data-smazat hidden>Smazat vše z tohoto prohlížeče</button></div>`],
-      ['nedela', 'Co ukázka nedělá', seznam([
-        'Nechce po vás jméno, adresu, e-mail, heslo ani číslo karty. Pole v registraci a přihlášení jsou zamčená a vyplněná smyšleným zákazníkem, se kterým počítá i pokladna. Ta skončí dřív, než by něco odeslala.',
+      ['nedela', U ? 'Co ukázka nedělá' : 'Co web nedělá', seznam([
+        U ? 'Nechce po vás jméno, adresu, e-mail, heslo ani číslo karty. Pole v registraci a přihlášení jsou zamčená a vyplněná smyšleným zákazníkem, se kterým počítá i pokladna. Ta skončí dřív, než by něco odeslala.' : 'Neodesílá objednávku sám. Připraví e-mail, který si zkontrolujete a pošlete ze své schránky.',
         'Nemá reklamní kódy ani obsah načítaný z cizích serverů. Písma i obrázky jsou přímo na webu.',
         'Neodesílá hledané výrazy. Hledá se rovnou v prohlížeči.',
       ]) + '<p>Jednu věc ovlivnit nemůžeme: server, na kterém web běží, vidí jako každý jiný server IP adresu a čas požadavku a může si je po omezenou dobu ukládat do provozních záznamů. Řídí se to pravidly poskytovatele hostingu. Odkazy na úřady vedou na cizí weby s vlastními pravidly.</p>'],
-      ['ostry', 'Jak by to bylo v ostrém obchodě', `<p class="inf-vzor"><strong>Odtud dál jde o vzor.</strong> Popisuje zpracování, které by skutečný obchod potřeboval podle nařízení (EU) 2016/679 (GDPR). V ukázce neprobíhá a před použitím ho musí projít právník.</p>
-<p>Správcem údajů by byla ${esc(z.firma)}, ${esc(adresa)}, ${esc(z.email)}. Pověřence pro ochranu osobních údajů bychom neměli, u obchodu téhle velikosti ho zákon nevyžaduje.</p>`, 'Vzor pro ostrý obchod'],
+      U ? ['ostry', 'Jak by to bylo v ostrém obchodě', `<p class="inf-vzor"><strong>Odtud dál jde o vzor.</strong> Popisuje zpracování, které by skutečný obchod potřeboval podle nařízení (EU) 2016/679 (GDPR). V ukázce neprobíhá a před použitím ho musí projít právník.</p>
+<p>Správcem údajů by byla ${esc(z.firma)}, ${esc(adresa)}, ${esc(z.email)}. Pověřence pro ochranu osobních údajů bychom neměli, u obchodu téhle velikosti ho zákon nevyžaduje.</p>`, 'Vzor pro ostrý obchod'] : ['spravce', 'Kdo údaje spravuje', `<p>Správcem údajů je ${esc(z.firma)}, ${esc(adresa)}, IČO ${esc(z.ico)}. S dotazy pište na ${esc(z.email)}. Pověřence pro ochranu osobních údajů nemáme.</p>`],
       ['ucely', 'Účely a doby uložení', `<table class="inf-tab inf-tab-4"><thead><tr><th scope="col">K čemu</th><th scope="col">Jaké údaje</th><th scope="col">Proč smíme</th><th scope="col">Jak dlouho</th></tr></thead><tbody>
 <tr><th scope="row">Vyřízení objednávky</th><td data-l="Jaké údaje">jméno, adresa, e-mail, telefon, obsah objednávky</td><td data-l="Proč smíme">plnění smlouvy</td><td data-l="Jak dlouho">do vyřízení, pak pro reklamace</td></tr>
 <tr><th scope="row">Reklamace a vrácení</th><td data-l="Jaké údaje">údaje z objednávky, popis vady, číslo účtu pro vrácení peněz</td><td data-l="Proč smíme">zákonná povinnost</td><td data-l="Jak dlouho">4 roky od nákupu</td></tr>
@@ -373,31 +374,31 @@ ${[['vykup', 'model, úložiště, stav a odhad ceny z kalkulačky výkupu'], ['
 <tr><th scope="row">Obrana při sporu</th><td data-l="Jaké údaje">objednávka a komunikace</td><td data-l="Proč smíme">oprávněný zájem</td><td data-l="Jak dlouho">4 roky, při sporu do jeho konce</td></tr>
 <tr><th scope="row">Novinky e-mailem</th><td data-l="Jaké údaje">e-mail</td><td data-l="Proč smíme">souhlas, u zákazníků oprávněný zájem</td><td data-l="Jak dlouho">do odhlášení</td></tr>
 </tbody></table>
-<p>Číslo platební karty by obchod vůbec neviděl, zadává se u platební brány. Automatické rozhodování ani profilování s právními důsledky by neprobíhalo.</p>`],
-      ['prijemci', 'Kdo další by údaje viděl', '<p>Jen ti, bez kterých objednávka nejde vyřídit: dopravce, poskytovatel platební brány, banka, účetní, provozovatel hostingu a e-mailu, u reklamace servis. Se zpracovateli by měl obchod smlouvu a jejich jmenovitý seznam by patřil na tuto stránku. Kdyby některý z nich předával údaje mimo Evropský hospodářský prostor, muselo by tu stát kam a na jakém základě.</p>', 'Příjemci údajů'],
-      ['prava', 'Vaše práva', `<p>V ostrém obchodě byste mohli:</p>${seznam([
+<p>${U ? 'Číslo platební karty by obchod vůbec neviděl, zadává se u platební brány. Automatické rozhodování ani profilování s právními důsledky by neprobíhalo.' : 'Automaticky o vás nerozhodujeme a neděláme profilování s právními důsledky.'}</p>`],
+      ['prijemci', U ? 'Kdo další by údaje viděl' : 'Kdo další údaje vidí', !U ? '<p>Jen ti, bez kterých objednávka nejde vyřídit: dopravce, banka, účetní, provozovatel hostingu a e-mailu, u reklamace servis. Jejich jména vám na požádání sdělíme.</p>' : '<p>Jen ti, bez kterých objednávka nejde vyřídit: dopravce, poskytovatel platební brány, banka, účetní, provozovatel hostingu a e-mailu, u reklamace servis. Se zpracovateli by měl obchod smlouvu a jejich jmenovitý seznam by patřil na tuto stránku. Kdyby některý z nich předával údaje mimo Evropský hospodářský prostor, muselo by tu stát kam a na jakém základě.</p>', 'Příjemci údajů'],
+      ['prava', 'Vaše práva', `<p>${U ? 'V ostrém obchodě byste mohli' : 'Můžete'}:</p>${seznam([
         'zjistit, jaké údaje o vás obchod má, a dostat jejich kopii,',
         'nechat opravit chyby,',
         'žádat výmaz nebo omezení zpracování, pokud údaje nemusí uchovat zákon,',
         'dostat údaje ve strojově čitelném formátu a přenést je jinam,',
         'vznést námitku proti zpracování z oprávněného zájmu, u reklamy bez vysvětlování,',
         'kdykoli odvolat souhlas.',
-      ])}<p>Na žádost má obchod odpovědět bez zbytečného odkladu, nejpozději do 1 měsíce. Ve složitých případech si může vzít další 2 měsíce, ale musí to včas oznámit a zdůvodnit.</p>
+      ])}<p>${U ? 'Na žádost má obchod odpovědět bez zbytečného odkladu, nejpozději do 1 měsíce. Ve složitých případech si může vzít další 2 měsíce, ale musí to včas oznámit a zdůvodnit.' : 'Na žádost odpovíme bez zbytečného odkladu, nejpozději do 1 měsíce. Ve složitých případech můžeme potřebovat další 2 měsíce, včas vám to ale oznámíme a zdůvodníme.'}</p>
 <p>Stížnost přijímá ${ven('https://uoou.gov.cz/', 'Úřad pro ochranu osobních údajů')}, Pplk. Sochora 27, 170 00 Praha 7.</p>`],
-      ['cookies', 'Cookies v ostrém obchodě', '<p>Dokud by si web ukládal jen košík a podobné nezbytnosti, stačilo by o tom napsat jako tady. Měření přes cookies nebo reklama by potřebovaly souhlas předem. Odmítnout by muselo jít stejně snadno jako přijmout a web by musel fungovat i bez souhlasu.</p>'],
-    ],
+      U && ['cookies', 'Cookies v ostrém obchodě', '<p>Dokud by si web ukládal jen košík a podobné nezbytnosti, stačilo by o tom napsat jako tady. Měření přes cookies nebo reklama by potřebovaly souhlas předem. Odmítnout by muselo jít stejně snadno jako přijmout a web by musel fungovat i bez souhlasu.</p>'],
+    ].filter(Boolean),
     dale: [['obchodni-podminky.html', 'obchodní podmínky'], ['kontakt.html', 'kontakt']],
   });
 
   const s = (file, nazev, title, desc, html, js = ['informace']) => ({ file, title: `${title} | ${z.nazev}`, desc: nb(desc), html, css: ['informace'], js, crumbs: [[nazev]], body: 'str-informace' });
   return [
-    s('doprava-a-platba.html', 'Doprava a platba', 'Doprava a platba', `Box ${kc(box.cena)}, kurýr ${kc(kuryr.cena)}, prodejna v Brně zdarma. Od ${limit} vezeme zdarma. Přehled termínů a plateb.`, dopravaHtml),
+    s('doprava-a-platba.html', 'Doprava a platba', 'Doprava a platba', `Box ${kc(box.cena)}, kurýr ${kc(kuryr.cena)}, prodejna${vBrne} zdarma. Od ${limit} vezeme zdarma. Přehled termínů a plateb.`, dopravaHtml),
     s('vraceni.html', 'Vrácení zboží', `Vrácení zboží do ${DNU} dnů`, `Na vrácení máte ${DNU} dní od převzetí bez udání důvodu. Postup, vrácení peněz a vzorový formulář k vytištění.`, vraceniHtml),
     s('reklamace.html', 'Reklamace a záruka', 'Reklamace a záruka', `Nové zboží 2 roky, zánovní ${ZANOVNI}. Jak reklamovat, na co máte právo a co se mění od ledna 2027.`, reklamaceHtml),
-    s('caste-dotazy.html', 'Časté dotazy', 'Časté dotazy', 'Odpovědi na otázky k telefonům, dopravě, platbě, vrácení a reklamacím v ukázkovém obchodě Ohryzek.', dotazyHtml),
-    s('o-nas.html', 'O obchodu', 'O obchodu', 'Ukázkový obchod s iPhony a příslušenstvím z Brna. Proč ohryzek, jak prodáváme a co je na webu skutečné.', oNasHtml),
-    s('kontakt.html', 'Prodejna a kontakt', 'Prodejna a kontakt', `Smyšlená prodejna Ohryzek v Brně: adresa, otevírací doba ${z.hodiny} a jak se domluvit.`, kontaktHtml),
-    s('obchodni-podminky.html', 'Obchodní podmínky', 'Obchodní podmínky', 'Vzorové obchodní podmínky ukázkového e-shopu: objednávka, ceny a slevy, doprava, odstoupení, vady, spory.', podminkyHtml),
-    s('osobni-udaje.html', 'Osobní údaje a cookies', 'Osobní údaje a cookies', 'Ukázka si pamatuje jen košík a vaše volby, a to v prohlížeči. K tomu vzor zásad pro skutečný obchod.', udajeHtml),
+    s('caste-dotazy.html', 'Časté dotazy', 'Časté dotazy', 'Odpovědi na otázky k telefonům, dopravě, platbě, vrácení a reklamacím v obchodě Ohryzek.', dotazyHtml),
+    s('o-nas.html', 'O obchodu', 'O obchodu', U ? 'Ukázkový obchod s iPhony a příslušenstvím z Brna. Proč ohryzek, jak prodáváme a co je na webu skutečné.' : 'Obchod s iPhony a příslušenstvím. Proč ohryzek a jak prodáváme.', oNasHtml),
+    s('kontakt.html', 'Prodejna a kontakt', 'Prodejna a kontakt', U ? `Smyšlená prodejna Ohryzek v Brně: adresa, otevírací doba ${z.hodiny} a jak se domluvit.` : 'Adresa prodejny Ohryzek, otevírací doba, telefon a e-mail.', kontaktHtml),
+    s('obchodni-podminky.html', 'Obchodní podmínky', 'Obchodní podmínky', (U ? 'Vzorové obchodní podmínky ukázkového e-shopu' : 'Obchodní podmínky') + ': objednávka, ceny a slevy, doprava, odstoupení, vady, spory.', podminkyHtml),
+    s('osobni-udaje.html', 'Osobní údaje a cookies', 'Osobní údaje a cookies', U ? 'Ukázka si pamatuje jen košík a vaše volby, a to v prohlížeči. K tomu vzor zásad pro skutečný obchod.' : 'Jaké údaje potřebujeme k objednávce, jak dlouho je máme a co si ukládá prohlížeč.', udajeHtml),
   ];
 };

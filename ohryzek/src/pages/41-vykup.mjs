@@ -53,7 +53,7 @@ export const otazky = [
 ];
 export const minimum = 10; // níž než na 10 % plné ceny se kalkulačka nedostane
 
-export default () => {
+export default ({ cfg }) => {
   const data = JSON.stringify({ cenik, otazky, minimum }).replace(/</g, '\\u003c');
   const html = `<section class="vy-uvod"><div class="obal vy-uvod-in"><div class="vy-uvod-text"><h1>Za starý iPhone slevíme z nového</h1><p>Odpovězte na pět otázek a uvidíte, kolik bychom za telefon dali a co cenu srazilo. Jméno ani číslo telefonu po vás nechceme.</p></div><div class="vy-uvod-foto"><img src="${obr('iphone-16-ultramarinova', 800)}" width="800" height="800" alt="" fetchpriority="high"></div></div></section>
 <section class="obal vy-kalk" aria-labelledby="kalk-h"><h2 class="vh" id="kalk-h">Kalkulačka výkupu</h2>
@@ -70,15 +70,15 @@ ${otazky.map(o => `<fieldset class="vy-ot vy-ot-${o.id}"><legend>${o.nazev}</leg
 <p class="vy-chybi" id="vy-chybi" role="status"></p>
 <button class="tl vy-pouzit" id="vy-pouzit" type="button" aria-describedby="vy-chybi">Použít jako slevu v košíku</button>
 <div class="vy-ulozeno" id="vy-ulozeno" hidden></div>
-<p class="poznamka">Orientační částka ukázkového obchodu. Není to nabídka, telefon nikdo skutečně nevykoupí a peníze nejde vyplatit. Výběr zůstává jen ve vašem prohlížeči.</p></aside></section>
-<section class="plocha-sv vy-jak"><div class="obal vy-jak-in"><h2>Jak by to šlo ve skutečném obchodě</h2><div class="proza">
-<p>V demu se částka odečte v košíku a tím to končí. Kdyby Ohryzek existoval, pokračovalo by se takhle:</p>
+<p class="poznamka">${cfg.ukazka ? 'Orientační částka ukázkového obchodu. Není to nabídka, telefon nikdo skutečně nevykoupí a peníze nejde vyplatit.' : 'Nezávazný odhad. Konečnou cenu dostanete, až telefon zkontrolujeme.'} Výběr zůstává jen ve vašem prohlížeči.</p></aside></section>
+<section class="plocha-sv vy-jak"><div class="obal vy-jak-in"><h2>${cfg.ukazka ? 'Jak by to šlo ve skutečném obchodě' : 'Jak výkup probíhá'}</h2><div class="proza">
+${cfg.ukazka ? '<p>V demu se částka odečte v košíku a tím to končí. Kdyby Ohryzek existoval, pokračovalo by se takhle:</p>' : '<p>Odhad si odečtete rovnou v košíku. Pak už zbývají tři kroky:</p>'}
 <ol><li>Telefon přinesete na prodejnu, nebo ho pošlete po převzetí nového.</li><li>Technik ho před vámi zapne a porovná s tím, co jste zaškrtli. Trvá to asi čtvrt hodiny.</li><li>Když stav sedí, cena platí. Když ne, dostanete nové číslo a můžete si telefon vzít zpátky.</li></ol>
 <p>Než telefon dáte z ruky, zálohujte ho, odhlaste se z účtu Apple a vymažte ho. Celý postup je v ${'<a href="clanek-prodej-a-baterie.html">článku o prodeji a baterii</a>'}. Telefon se zámkem aktivace vykoupit nejde, ani kdyby byl nový.</p></div></div></section>
 <section class="obal sekce vy-cenik" aria-labelledby="cenik-h"><div><h2 id="cenik-h">Z čeho cenu počítáme</h2><p>Od ceny za bezvadný kus odečteme srážky za displej, tělo a baterii. Všechny se počítají z plné ceny a výsledek zaokrouhlíme dolů na stovky. Pod ${minimum} % plné ceny nejdeme, i rozbitý telefon má díly, které se dají použít.</p>
 <div class="tab"><table class="vy-srazky"><thead><tr><th scope="col">Závada</th><th scope="col">Srážka</th></tr></thead><tbody>${otazky.flatMap(o => o.h.filter(x => x[3]).map(x => `<tr><td>${x[4][0].toUpperCase() + x[4].slice(1)}</td><td>${x[3]} %</td></tr>`)).join('')}</tbody></table></div></div>
 <div><h3>Plná cena podle modelu</h3><div class="vy-modely">${cenik.map(([m, u]) => `<details><summary><span>${esc(m)}</span><span>${Object.keys(u).length > 1 ? 'až ' : ''}${kc(Math.max(...Object.values(u)))}</span></summary><dl>${Object.entries(u).map(([k, c]) => `<div><dt>${k}</dt><dd>${kc(c)}</dd></div>`).join('')}</dl></details>`).join('')}</div>
-<p class="poznamka">Ceny jsou ukázkové a odhadnuté. Skutečná výkupna vám řekne jiné číslo.</p></div></section>
+<p class="poznamka">${cfg.ukazka ? 'Ceny jsou ukázkové a odhadnuté. Skutečná výkupna vám řekne jiné číslo.' : 'Ceny jsou orientační a upravujeme je podle toho, za kolik se telefony prodávají.'}</p></div></section>
 <section class="obal vy-nevezmeme"><h2>Co nevykupujeme</h2><ul><li>iPhone 11 a starší. Poslouží líp jako náhradní telefon nebo přehrávač pro děti.</li><li>Telefony po vodě a s nafouklou baterií. Ty patří do servisu nebo do sběrného dvora, ne do balíku.</li><li>Kusy se zámkem aktivace nebo nahlášené jako ukradené.</li></ul><a class="odkaz" href="iphony.html">Vybrat nový iPhone ${ikona('sipka')}</a></section>
 <script type="application/json" id="vy-data">`;
   // JSON nesmí projít úpravou mezer

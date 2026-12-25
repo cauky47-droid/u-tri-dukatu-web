@@ -1,6 +1,6 @@
 // Katalog: iPhony, zánovní, příslušenství, hledání, oblíbené a porovnání.
 // Karty i filtry se píší už při sestavení; bez JavaScriptu zůstane vidět celý seznam.
-import { esc, obr, karta, ikona } from '../lib/html.mjs';
+import { sZbozim, esc, obr, karta, ikona } from '../lib/html.mjs';
 
 const klic = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /** pevná mezera za jednopísmennou předložkou a mezi číslem a jednotkou */
@@ -108,7 +108,7 @@ ${filtr(fas, jed)}
 <label class="kat-razeni" hidden><span>Seřadit</span><select class="vyber" id="kat-razeni">${razeni.map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label></div>
 <ul class="kat-cipy" id="kat-cipy" aria-label="Zapnuté filtry" hidden></ul>
 <ul class="mrizka kat-mrizka" id="kat-mrizka">
-${polozky.map(p => `<li data-slug="${p.slug}">${karta(p, { h: 'h2' })}${kat === 'prislusenstvi' ? '' : srovnat(p)}</li>`).join('\n')}
+${polozky.map(p => sZbozim(p.slug, `<li data-slug="${p.slug}">${karta(p, { h: 'h2' })}${kat === 'prislusenstvi' ? '' : srovnat(p)}</li>`)).join('\n')}
 <li class="dlazdice dlazdice-${zbyva}" id="kat-dlazdice">${dlazdice}</li>
 </ul>
 <div class="kat-nic" id="kat-nic" hidden></div>
@@ -138,7 +138,7 @@ export default ({ produkty, cfg }) => {
   };
   const strZanovni = {
     file: 'zanovni.html', title: 'Zánovní iPhony | Ohryzek', css, js, crumbs: [['Zánovní']], nav: 'zanovni.html', body: 'str-katalog',
-    desc: 'Zánovní iPhony v ukázkovém obchodě Ohryzek. Filtrujte podle řady, úložiště, barvy a ceny.',
+    desc: 'Zánovní iPhony v obchodě Ohryzek. Filtrujte podle řady, úložiště, barvy a ceny.',
     html: katalog({
       kat: 'zanovni', polozky: zanovni, telefony, jed: 'telefon',
       hlava: () => hlavaKat({ trida: 'plocha-sv', h1: 'Zánovní iPhony', text: '„Jako nový“ nemá stopy, které byste při běžném držení viděli. „Běžné stopy“ mají vlasové škrábance a nižší cenu, fungují stejně. Fotky ukazují model a barvu, ne konkrétní kus.', foto: zanovni[0]?.foto }),
@@ -177,7 +177,7 @@ export default ({ produkty, cfg }) => {
     file: 'porovnani.html', title: 'Porovnání iPhonů | Ohryzek', css, js, crumbs: [['iPhony', 'iphony.html'], ['Porovnání']], nav: 'porovnani.html', body: 'str-katalog',
     desc: 'Až čtyři iPhony vedle sebe: cena, displej, čip, fotoaparát, výdrž, rozměry a hmotnost.',
     html: `<div class="obal po"><div class="po-hl"><div><h1 id="po-h" tabindex="-1">Porovnání telefonů</h1><p id="po-uvod" role="status">${nb('Vedle sebe se vejdou až čtyři.')}</p></div>
-<form class="po-pridat" id="po-pridat" hidden><label for="po-vyber">Přidat telefon</label><div><select class="vyber" id="po-vyber" autocomplete="off"><option value="">Vyberte model</option>${skup.map(([t, s]) => `<optgroup label="${t}">${s.map(p => `<option value="${p.slug}">${esc(p.nazev)}</option>`).join('')}</optgroup>`).join('')}</select><button type="submit" class="tl">Přidat</button></div></form></div>
+<form class="po-pridat" id="po-pridat" hidden><label for="po-vyber">Přidat telefon</label><div><select class="vyber" id="po-vyber" autocomplete="off"><option value="">Vyberte model</option>${skup.map(([t, s]) => `<optgroup label="${t}">${s.map(p => sZbozim(p.slug, `<option value="${p.slug}">${esc(p.nazev)}</option>`)).join('')}</optgroup>`).join('')}</select><button type="submit" class="tl">Přidat</button></div></form></div>
 <div class="po-volby" id="po-volby" hidden><label class="volba"><input type="checkbox" id="po-rozdily" checked><span>Zvýraznit rozdíly</span></label><label class="volba"><input type="checkbox" id="po-stejne"><span>Skrýt, co mají stejné</span></label><button type="button" class="po-vymazat" id="po-vymazat">Začít znovu</button></div>
 <div id="po-obsah"></div></div>${bezJs}`,
   };

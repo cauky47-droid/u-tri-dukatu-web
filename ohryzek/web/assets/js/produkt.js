@@ -9,11 +9,12 @@
   var N = '\u00a0', V = P.varianty, form = $('#nakup'), ks = $('#ks');
   var o1 = $$('input[name=o1]', form), o2 = $$('input[name=o2]', form), doplnky = $$('[data-doplnek]');
   var akt = (O.varianty[D.v0] || {}).v || V[0];
+  if (!akt.sklad) akt = V.filter(function (v) { return v.sklad > 0; }).reduce(function (a, v) { var c = a && O.cenaV(v) - O.cenaV(a); return !a || c < 0 || (!c && v.img === P.foto) ? v : a; }, null) || akt;
 
   function klic(v) { return O.bezDia(v.o1 + ' ' + v.o2).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function mezery(s) { return O.esc(s).replace(/(\d) (GB|TB|m|W|ks|mAh|%)(?![a-zá-ž])/gi, '$1' + N + '$2'); }
   function dvoji(c, a) { return c === a ? O.kc(c) : '<span class="v-akci">' + O.kc(a) + '</span><span class="bez-akce">' + O.kc(c) + '</span>'; }
-  function cena(v, velka) { return '<span class="cena' + (velka ? ' cena-velka' : '') + '"><span class="v-akci"><strong>' + O.kc(v.akce) + '</strong> <s><span class="vh">běžná cena </span>' + O.kc(v.cena) + '</s></span><span class="bez-akce"><strong>' + O.kc(v.cena) + '</strong></span></span>'; }
+  function cena(v, velka) { return '<span class="cena' + (velka ? ' cena-velka' : '') + '"><span class="v-akci"><strong>' + O.kc(v.akce) + '</strong>' + (v.akce < v.cena ? ' <s><span class="vh">běžná cena </span>' + O.kc(v.cena) + '</s>' : '') + '</span><span class="bez-akce"><strong>' + O.kc(v.cena) + '</strong></span></span>'; }
   function najdi(a, b) { return V.find(function (v) { return v.o1 === a && v.o2 === b; }); }
   /* nejdřív stejná barva, jinak první barva, která je skladem */
   function proO1(a, b) { return najdi(a, b) || V.find(function (v) { return v.o1 === a && v.sklad > 0; }) || V.find(function (v) { return v.o1 === a; }); }
@@ -28,6 +29,9 @@
       r.checked = r.value === v.o1;
       var c = $('[data-cena-o1]', r.parentNode), x = proO1(r.value, v.o2); if (c && x) c.innerHTML = dvoji(x.cena, x.akce);
     });
+    /* ceny u voleb jen tehdy, když se liší */
+    var co1 = $$('[data-cena-o1]', form), liseni = co1.some(function (c) { return c.innerHTML !== co1[0].innerHTML; });
+    co1.forEach(function (c) { c.hidden = !liseni; c.closest('.v-radky').classList.toggle('v-ceny', liseni); });
     o2.forEach(function (r) {
       var x = najdi(v.o1, r.value), l = r.parentNode;
       l.hidden = !x; r.disabled = !x; r.checked = r.value === v.o2;
@@ -40,7 +44,9 @@
     if (sv && D.stavy && D.stavy[st]) sv.innerHTML = mezery(D.stavy[st]);
     $$('[data-stupen]').forEach(function (x) { x.classList.toggle('vybrany', x.dataset.stupen === st); });
     $('[data-cena]').innerHTML = cena(v, true);
-    $('[data-cena30]').textContent = O.kc(v.cena);
+    var pct = 'sleva' in v ? v.sleva : P.sleva, st30 = $('[data-n30]'), sl = $('[data-sleva]');
+    if (sl) { sl.hidden = !pct; sl.textContent = '−' + pct + N + '%'; } if (st30) st30.hidden = v.akce >= v.cena;
+    var c30 = $('[data-cena30]'); if (c30) c30.textContent = O.kc(v.cena); /* v ostrém obchodě bez výprodeje není */
     var sp = $('[data-splatky]'); if (sp) { var n = Number(sp.dataset.splatky); $('b', sp).innerHTML = dvoji(Math.ceil(v.cena / n), Math.ceil(v.akce / n)); }
     ks.max = Math.max(1, v.sklad); ks.value = kusu();
     prepocti();

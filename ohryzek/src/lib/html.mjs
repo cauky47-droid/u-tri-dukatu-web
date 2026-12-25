@@ -1,4 +1,4 @@
-import { platba, znacka, akce, dopravaZdarmaOd, vraceniDnu } from '../config.mjs';
+import { ukazka, platba, znacka, akce, dopravaZdarmaOd, vraceniDnu } from '../config.mjs';
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const kc = n => Number(n).toLocaleString('cs-CZ').replace(/\s/g, '\u00a0') + '\u00a0Kč';
 /** Pevné mezery: jednopísmenné předložky, číslo s jednotkou, „iPhone 17“. */
@@ -9,10 +9,18 @@ export const mezery = s => String(s ?? '')
 export const tx = s => esc(mezery(s));
 export const obr = (img, v = 400) => `assets/img/${img}-${v}.webp`;
 
-/** Cena, kterou CSS přepíná podle html[data-akce]. od=true přidá „od“. */
-export function cena(v, { od = false, velka = false } = {}) {
-  const p = od ? '<small>od</small> ' : '';
-  return `<span class="cena${velka ? ' cena-velka' : ''}"><span class="v-akci"><strong>${p}${kc(v.akce)}</strong> <s><span class="vh">běžná cena </span>${kc(v.cena)}</s></span><span class="bez-akce"><strong>${p}${kc(v.cena)}</strong></span></span>`;
+/**
+ * Cena výrobku, kterou server přepíše podle správy (brana.php). Kde = slug (nejlevnější varianta), id varianty,
+ * @kategorie (nejlevnější v ní) nebo id^id (rozdíl). Co = cena, akce, puvodni (běžná cena té varianty, která je ve výprodeji nejlevnější), uspora, sleva, nebo cena:10 pro desetinu.
+ */
+export const pc = (kde, co, n) => `<data data-c="${kde}|${co}">${co === 'sleva' ? n : kc(n)}</data>`;
+/** Kus stránky, který server vynechá, když je zboží ve správě skryté. Víc slugů se spojuje plusem a stačí, aby bylo skryté jedno. */
+export const sZbozim = (slug, html) => `<!--z:${slug}-->${html}<!--/z-->`;
+/** Cena, kterou CSS přepíná podle html[data-akce]. od=true přidá „od“, min=true drží nejnižší cenu výrobku. */
+export function cena(v, { od = false, velka = false, min = false } = {}) {
+  const slug = v.id.split('~')[0], kde = min ? slug : v.id;
+  const p = m => (min ? `<small data-od="${slug}|${m}">${od ? 'od ' : ''}</small>` : od ? '<small>od</small> ' : '');
+  return `<span class="cena${velka ? ' cena-velka' : ''}"><span class="v-akci"><strong>${p('akce')}${pc(kde, 'akce', v.akce)}</strong> <s><span class="vh">běžná cena </span>${pc(kde, 'puvodni', v.cena)}</s></span><span class="bez-akce"><strong>${p('cena')}${pc(kde, 'cena', v.cena)}</strong></span></span>`;
 }
 const I = {
   kosik: '<path d="M4 7h16l-1.4 12.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 7Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/>',
@@ -48,12 +56,12 @@ export function karta(p, { h = 'h3' } = {}) {
   const vic = new Set(p.varianty.map(x => x.cena)).size > 1;
   return `<article class="karta" data-slug="${p.slug}">
   <a class="karta-foto" href="${p.url}" tabindex="-1" aria-hidden="true"><img src="${obr(p.foto)}" width="400" height="400" alt="" loading="lazy" decoding="async"></a>
-  <span class="stitek stitek-akce v-akci">−${p.sleva}\u00a0%</span>
+  <span class="stitek stitek-akce v-akci">−${pc(p.slug, 'sleva', p.sleva)}\u00a0%</span>
   <button class="karta-srdce" type="button" data-oblibit="${p.slug}" aria-pressed="false" aria-label="Uložit ${esc(p.nazev)} do oblíbených">${ikona('srdce')}</button>
   <div class="karta-text"><${h} class="karta-nazev"><a href="${p.url}">${esc(p.nazev)}</a></${h}>
-  <p class="karta-claim">${tx(p.claim)}</p>
+  <p class="karta-claim" data-t="${p.slug}">${tx(p.claim)}</p>
   ${barvy.length > 1 ? `<p class="tecky" role="img" aria-label="Barvy: ${esc(barvy.map(b => b[0]).join(', '))}">${barvy.slice(0, 6).map(b => `<i style="--b:${b[1]}"></i>`).join('')}</p>` : ''}
-  <p class="karta-cena">${cena(v, { od: vic })}</p></div>
+  <p class="karta-cena">${cena(v, { od: vic, min: true })}</p></div>
 </article>`;
 }
 export function drobky(c) {
@@ -64,7 +72,7 @@ const jenAkce = u => (u === 'vyprodej.html' ? ' class="v-akci"' : '');
 const nav = [['iphony.html', 'iPhony'], ['zanovni.html', 'Zánovní'], ['prislusenstvi.html', 'Příslušenství'], ['vyprodej.html', 'Výprodej'], ['vykup.html', 'Výkup'], ['poradna.html', 'Poradna']];
 const pata = [
   ['Nakupujte', [['iphony.html', 'iPhony'], ['zanovni.html', 'Zánovní telefony'], ['prislusenstvi.html', 'Příslušenství'], ['vyprodej.html', 'Povánoční výprodej'], ['porovnani.html', 'Porovnání modelů']]],
-  ['Kolem nákupu', [['ucet.html', 'Můj účet'], ['doprava-a-platba.html', 'Doprava a platba'], ['vraceni.html', 'Vrácení zboží'], ['reklamace.html', 'Reklamace a záruka'], ['vykup.html', 'Výkup starého iPhonu'], ['caste-dotazy.html', 'Časté dotazy']]],
+  ['Kolem nákupu', [...(ukazka ? [['ucet.html', 'Můj účet']] : []), ['doprava-a-platba.html', 'Doprava a platba'], ['vraceni.html', 'Vrácení zboží'], ['reklamace.html', 'Reklamace a záruka'], ['vykup.html', 'Výkup starého iPhonu'], ['caste-dotazy.html', 'Časté dotazy']]],
   ['Ohryzek', [['o-nas.html', 'O obchodu'], ['kontakt.html', 'Prodejna a kontakt'], ['poradna.html', 'Poradna'], ['obchodni-podminky.html', 'Obchodní podmínky'], ['osobni-udaje.html', 'Osobní údaje a cookies']]],
 ];
 export function layout(s) {
@@ -75,30 +83,30 @@ export function layout(s) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(s.title)}</title>
-${s.file === 'index.html' ? `<meta name="claude:search" content="Ukázkový e-shop Ohryzek s iPhony a příslušenstvím v češtině. Dá se v něm hledat, filtrovat, porovnávat, vybírat varianty a projít košík až k odeslání objednávky, kde demo končí. Vínové plochy, bílé pozadí a limetkové cenovky. Také: demo obchod s telefony, iPhone shop.">\n` : ''}<meta name="description" content="${esc(s.desc)}">
-<meta name="robots" content="noindex, nofollow">
+${ukazka && s.file === 'index.html' ? `<meta name="claude:search" content="Ukázkový e-shop Ohryzek s iPhony a příslušenstvím v češtině. Dá se v něm hledat, filtrovat, porovnávat, vybírat varianty a projít košík až k odeslání objednávky, kde demo končí. Vínové plochy, bílé pozadí a limetkové cenovky. Také: demo obchod s telefony, iPhone shop.">\n` : ''}<meta name="description" content="${esc(s.desc)}">
+<meta name="robots" content="${ukazka ? 'noindex, nofollow' : 'index, follow'}">
 <meta name="theme-color" content="#5c0f22">
 <meta property="og:title" content="${esc(s.title)}"><meta property="og:description" content="${esc(s.desc)}"><meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ">
 <link rel="icon" href="assets/img/znacka.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/base.css">
 ${(s.css || []).map(c => `<link rel="stylesheet" href="assets/css/${c}.css">\n`).join('')}<script>
-/* stav akce musí být znám před vykreslením, jinak by ceny probliknul */
+${ukazka ? `/* stav akce musí být znám před vykreslením, jinak by ceny probliknul */
 (function(d){var r='auto';try{r=sessionStorage.getItem('ohryzek.akce')||'auto'}catch(e){}
 var t=Date.now();
-d.dataset.akce=r==='auto'?(t>=Date.parse('${akce.od}')&&t<=Date.parse('${akce.do}')?'on':'off'):r})(document.documentElement)
+d.dataset.akce=r==='auto'?(t>=Date.parse('${akce.od}')&&t<=Date.parse('${akce.do}')?'on':'off'):r})(document.documentElement)` : "document.documentElement.dataset.akce='off'"}
 </script>
 </head>
 <body class="${esc(s.body || '')}">
 <a class="preskocit" href="#obsah">Přeskočit na obsah</a>
-<div class="demo-lista" role="note"><div class="obal"><p><strong>Ukázkový web.</strong> Ohryzek není skutečný obchod, objednávku nejde odeslat.</p>
-<label for="demo-akce">Náhled cen <select id="demo-akce" autocomplete="off"><option value="auto">podle data</option><option value="on">během výprodeje</option><option value="off">mimo výprodej</option></select></label></div></div>
-<header class="hlavicka"><div class="obal hlavicka-in">
+${ukazka ? `<div class="demo-lista" role="note"><div class="obal"><p><strong>Ukázkový web.</strong> Ohryzek není skutečný obchod, objednávku nejde odeslat.</p>
+<label for="nahled-cen">Náhled cen <select id="nahled-cen" autocomplete="off"><option value="auto">podle data</option><option value="on">během výprodeje</option><option value="off">mimo výprodej</option></select></label></div></div>
+` : ''}<header class="hlavicka"><div class="obal hlavicka-in">
 <a class="logo" href="index.html" aria-label="${znacka.nazev}, úvodní stránka">${logo}<span>${znacka.nazev}</span></a>
 <nav class="nav" id="nav" aria-label="Hlavní"><ul>${nav.map(([u, t]) => `<li${jenAkce(u)}><a href="${u}"${akt === u ? ' aria-current="page"' : ''}${u === 'vyprodej.html' ? ' class="nav-akce"' : ''}>${t}</a></li>`).join('')}<li class="jen-mobil"><a href="porovnani.html">Porovnání</a></li></ul></nav>
 <div class="hlavicka-ak">
 <button type="button" class="ib" data-hledat aria-haspopup="dialog" aria-label="Hledat">${ikona('lupa')}</button>
-<a class="ib ib-ucet" href="ucet.html" aria-label="Můj účet">${ikona('osoba')}</a>
-<a class="ib" href="oblibene.html" aria-label="Oblíbené">${ikona('srdce')}<b data-pocet="oblibene" hidden></b></a>
+${ukazka ? `<a class="ib ib-ucet" href="ucet.html" aria-label="Můj účet">${ikona('osoba')}</a>
+` : ''}<a class="ib" href="oblibene.html" aria-label="Oblíbené">${ikona('srdce')}<b data-pocet="oblibene" hidden></b></a>
 <a class="ib ib-vahy" href="porovnani.html" aria-label="Porovnání">${ikona('vahy')}<b data-pocet="srovnani" hidden></b></a>
 <a class="ib ib-kosik" href="kosik.html" aria-label="Košík">${ikona('kosik')}<b data-pocet="kosik" hidden></b></a>
 <button type="button" class="ib ib-menu" data-menu aria-expanded="false" aria-controls="nav" aria-label="Menu">${ikona('menu')}</button>
@@ -110,7 +118,7 @@ ${s.crumbs ? drobky(s.crumbs) : ''}${s.html}
 <footer class="pata"><div class="obal pata-in">
 <div class="pata-zn"><p class="logo logo-pata">${logo}<span>${znacka.nazev}</span></p><p>${znacka.podtitul}. Doprava zdarma od ${kc(dopravaZdarmaOd)}, vrácení do ${vraceniDnu} dnů.</p><p><a href="tel:${znacka.telefon.replace(/\s/g, '')}">${znacka.telefon}</a><br><a href="mailto:${znacka.email}">${znacka.email}</a><br>${znacka.hodiny}</p></div>
 ${pata.map(([h, l]) => `<nav aria-label="${h}"><h2>${h}</h2><ul>${l.map(([u, t]) => `<li${jenAkce(u)}><a href="${u}">${t}</a></li>`).join('')}</ul></nav>`).join('\n')}
-</div><div class="obal pata-dole"><ul class="pata-platby" aria-label="Způsoby platby">${platba.map(p => `<li>${ikona(p.ikona)}${esc(p.kratce)}</li>`).join('')}</ul><p>${znacka.firma}, ${znacka.ulice}, ${znacka.psc} ${znacka.mesto}, IČO ${znacka.ico}. Firma, adresa i kontakty jsou smyšlené, ceny orientační.</p><p>iPhone, MagSafe a AirTag jsou ochranné známky Apple Inc. Ohryzek s firmou Apple nijak nesouvisí.</p></div></footer>
+</div><div class="obal pata-dole"><ul class="pata-platby" aria-label="Způsoby platby">${platba.map(p => `<li>${ikona(p.ikona)}${esc(p.kratce)}</li>`).join('')}</ul><p>${znacka.firma}, ${znacka.ulice}, ${znacka.psc} ${znacka.mesto}, IČO ${znacka.ico}${ukazka ? '. Firma, adresa i kontakty jsou smyšlené, ceny orientační' : '⟦, dic⟧. ⟦zapis⟧'}.</p><p>iPhone, MagSafe a AirTag jsou ochranné známky Apple Inc. Ohryzek s firmou Apple nijak nesouvisí.</p></div></footer>
 <div class="hlaska" id="hlaska"></div><p class="vh" id="hlaska-hlas" role="status"></p>
 <script src="assets/js/katalog.js"></script>
 <script src="assets/js/app.js"></script>

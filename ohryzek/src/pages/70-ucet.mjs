@@ -5,6 +5,7 @@ const N = '&nbsp;';
 const pole = (id, popis, hodnota, extra = '') => `<div class="pole"><label for="${id}">${popis}</label><input id="${id}" type="text" value="${esc(hodnota)}" readonly autocomplete="off"${extra}></div>`;
 
 export default ({ produkty, cfg }) => {
+  if (!cfg.ukazka) return [{ file: 'ucet.html', title: `Nákup bez účtu | ${cfg.znacka.nazev}`, desc: 'U nás se neregistrujete, objednáte rovnou.', html: `<section class="stav-str plocha"><div class="obal"><h1>Účet nepotřebujete</h1><p>Objednáte bez registrace. Na stav objednávky se zeptejte e-mailem nebo telefonem.</p><ul><li><a href="iphony.html">Vybrat iPhone${ikona('sipka')}</a></li><li><a href="kontakt.html">Kontakt${ikona('sipka')}</a></li></ul></div></section>`, css: ['stavy'], body: 's-stav' }];
   const obj = objednavky.map(o => {
     const radky = o.zbozi.map(([slug, o1, ks]) => { const p = produkty.find(x => x.slug === slug), v = p && p.varianty.find(x => x.o1 === o1); return v && { p, v, ks }; }).filter(Boolean);
     return { ...o, radky, celkem: radky.reduce((a, r) => a + r.v.cena * r.ks, 0) };

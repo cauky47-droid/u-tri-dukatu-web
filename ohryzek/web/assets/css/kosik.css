@@ -74,6 +74,7 @@
 .volba label:has(input:disabled){cursor:not-allowed;background:none;color:var(--tlum)}.volba label:has(input:disabled) .volba-text strong{font-weight:500}
 .pok-ucet{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;margin-bottom:22px;padding:12px 18px;background:var(--duzina);border-radius:var(--r)}.pok-ucet p{margin:0;max-width:52ch}
 .kos-bezuctu{margin:12px 0 0;font-size:15px;color:#ecd5da;text-align:center}.konec-ucet{margin:18px 0 0}
+.obj-mail{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,420px);gap:40px clamp(32px,5vw,80px);padding-block:clamp(28px,4vw,56px) var(--mezera);align-items:start}.obj-mail[hidden]{display:none}.obj-mail>div>p{max-width:60ch}.obj-mail .pole{max-width:460px}.obj-mail .kos-panel{grid-area:auto;margin:0;padding:clamp(20px,4vw,32px);border-radius:var(--r2)}.om-zbozi{list-style:none;margin:0 0 14px;padding:0}.om-zbozi li{display:flex;justify-content:space-between;gap:16px;padding:10px 0}.om-zbozi small{display:block;font-size:14px;color:#ecd5da}.om-zbozi b{white-space:nowrap}.obj-mail-nic{padding-block:48px var(--mezera)}@media(max-width:860px){.obj-mail{grid-template-columns:minmax(0,1fr)}}
 /* platby: ikona, skupiny, splátky, nákup na firmu */
 .volba-ik label{grid-template-columns:24px 26px minmax(0,1fr) auto}.volba-ik .ik{width:26px;height:26px;color:var(--slupka)}.volba-ik label:has(input:disabled) .ik{color:inherit;opacity:.55}
 .sk-h{margin:24px 0 10px;font-size:18px}.volby legend+.chyba+.sk-h{margin-top:0}

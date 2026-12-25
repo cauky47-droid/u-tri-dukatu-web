@@ -2,15 +2,16 @@
 import { esc, kc, tx, ikona } from '../lib/html.mjs';
 
 import { zakaznik, firma } from '../data/zakaznik.mjs';
+import { ukazka } from '../config.mjs';
 
 const bezSkriptu = '<noscript><p class="obal kos-bezjs">Košík se skládá přímo v prohlížeči a potřebuje k tomu zapnutý JavaScript.</p></noscript>';
 
-const kod = `<form class="kod" id="kod" novalidate>
+const kod = ukazka ? `<form class="kod" id="kod" novalidate>
 <label for="kod-pole">Slevový kód</label>
 <div class="kod-radek"><input id="kod-pole" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-describedby="kod-stav kod-napoveda"><button class="tl tl-obrys" type="submit">Použít</button></div>
 <p class="kod-stav" id="kod-stav" role="status"></p>
 <p class="kod-napoveda" id="kod-napoveda">Tohle je ukázkový obchod, takže kód najdete rovnou tady: <button type="button" class="kod-vyplnit" data-kod="UKAZKA5">UKAZKA5</button> sníží cenu příslušenství o&nbsp;5&nbsp;%.</p>
-</form>`;
+</form>` : '';
 
 const volba = (skupina, o, cena, dal = '') => `<li class="volba${o.ikona ? ' volba-ik' : ''}"><label><input type="radio" name="${skupina}" value="${o.id}">${o.ikona ? ikona(o.ikona) : ''}
 <span class="volba-text"><strong>${esc(o.nazev)}</strong><span>${tx(o.popis)}</span><em data-proc hidden></em></span>
@@ -20,11 +21,24 @@ const volba = (skupina, o, cena, dal = '') => `<li class="volba${o.ikona ? ' vol
 const splatky = o => `<div class="spl" id="spl" hidden><fieldset><legend>Počet splátek</legend><div class="spl-volby">${o.pocty.map(n => `<label><input type="radio" name="splatky" value="${n}"><span><b>${n}&nbsp;splátek</b><span data-spl="${n}"></span></span></label>`).join('').replace('3&nbsp;splátek', '3&nbsp;splátky')}</div></fieldset>
 <p id="spl-text" aria-live="polite"></p></div>`;
 
+/** Ostrý obchod bez napojené pokladny: připraví e-mail s objednávkou, nic neukládá ani neodesílá. */
+const objednavka = ({ doprava, platba }) => `${bezSkriptu}
+<div class="obal obj-mail" id="om" hidden><div><h1>Objednávka</h1>
+<p>Vyberte dopravu a platbu. Připravíme vám e-mail se vším, co máte v&nbsp;košíku, a&nbsp;vy ho pošlete ze své schránky. Ozveme se s&nbsp;potvrzením.</p>
+<div class="pole"><label for="om-doprava">Doprava</label><select id="om-doprava">${doprava.map(d => `<option value="${d.id}">${esc(d.nazev)}</option>`).join('')}</select></div>
+<div class="pole"><label for="om-platba">Platba</label><select id="om-platba">${platba.map(p => `<option value="${p.id}">${esc(p.nazev)}</option>`).join('')}</select><p id="om-duvod" role="status"></p></div>
+<p>Odesláním e-mailu objednáváte s&nbsp;povinností platby. Platí <a href="obchodni-podminky.html">obchodní podmínky</a> a&nbsp;<a href="osobni-udaje.html">zásady práce s&nbsp;osobními údaji</a>.</p>
+<p class="kos-tl"><a class="tl" id="om-poslat" data-email="${znackaEmail}" href="mailto:${znackaEmail}">Otevřít e-mail s&nbsp;objednávkou</a><button type="button" class="tl tl-obrys" id="om-kopie">Zkopírovat text</button></p>
+<p>E-mail se neotevřel? Zkopírujte text a&nbsp;pošlete ho na ${znackaEmail}, nebo zavolejte na <a href="tel:⟦telefon⟧">⟦telefon⟧</a>.</p></div>
+<aside class="kos-panel plocha" aria-labelledby="om-h"><div class="kos-panel-in"><h2 id="om-h">Co objednáváte</h2><ul class="om-zbozi" id="om-zbozi"></ul><dl class="rozpis" id="om-rozpis"></dl><p class="celkem"><span>Celkem</span><strong id="om-celkem"></strong></p><p class="celkem-pozn" id="om-pozn"></p></div></aside></div>
+<div class="obal obj-mail-nic" id="om-nic" hidden><h1>Košík je prázdný</h1><p>Nejdřív si něco vyberte.</p><p><a class="tl" href="iphony.html">Vybrat iPhone</a></p></div>`;
+const znackaEmail = '⟦email⟧';
+
 export default ({ produkty, cfg }) => {
   const { doprava, platba, skupinyPlateb, znacka, dopravaZdarmaOd, vraceniDnu } = cfg;
   const prisl = produkty.filter(p => p.kat === 'prislusenstvi'), mapa = klic => Object.fromEntries(prisl.filter(p => p[klic]).map(p => [p.slug, p[klic]]));
   const sedi = { sedi: mapa('sedi'), podle: mapa('sediPodle') };
-  const jistoty = `<ul class="kos-jistoty"><li>Na vrácení máte ${vraceniDnu}&nbsp;dní.</li><li>Na prodejně v&nbsp;Brně připravíme zboží do 2&nbsp;hodin.</li><li><a href="doprava-a-platba.html">Všechno o&nbsp;dopravě a&nbsp;platbě</a></li></ul>`;
+  const jistoty = `<ul class="kos-jistoty"><li>Na vrácení máte ${vraceniDnu}&nbsp;dní.</li><li>Na prodejně${ukazka ? ' v&nbsp;Brně' : ''} připravíme zboží do 2&nbsp;hodin.</li><li><a href="doprava-a-platba.html">Všechno o&nbsp;dopravě a&nbsp;platbě</a></li></ul>`;
   const data = (id, x) => `<script type="application/json" id="${id}">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`;
 
   const kosik = `${bezSkriptu}
@@ -41,8 +55,8 @@ export default ({ produkty, cfg }) => {
 ${kod}
 <p class="celkem"><span>Celkem bez dopravy</span><strong id="kos-celkem"></strong></p>
 <p class="celkem-pozn" id="kos-pozn"></p>
-<a class="tl tl-lim kos-dal" href="pokladna.html">Vybrat dopravu a platbu</a>
-<p class="kos-bezuctu">Objednáte i&nbsp;bez registrace.</p>
+<a class="tl tl-lim kos-dal" href="pokladna.html">${ukazka ? 'Vybrat dopravu a platbu' : 'Připravit objednávku'}</a>
+<p class="kos-bezuctu">Objednáte ${ukazka ? 'i&nbsp;' : ''}bez registrace.</p>
 ${jistoty}
 </div></aside>
 <section class="kos-hodi" id="kos-hodi" aria-labelledby="kos-hodi-h" hidden><h2 id="kos-hodi-h"></h2><ul id="kos-hodi-ul"></ul></section>
@@ -143,7 +157,8 @@ ${jistoty}
 ${data('pok-data', { zakaznik, prodejna: { nazev: 'Prodejna ' + znacka.nazev, ulice: znacka.ulice, psc: znacka.psc, mesto: znacka.mesto, hodiny: znacka.hodiny } })}`;
 
   return [
-    { file: 'kosik.html', title: 'Košík | Ohryzek', desc: 'Obsah košíku v ukázkovém obchodě Ohryzek: počty kusů, výkup starého telefonu, slevový kód a cena celkem.', html: kosik, css: ['kosik'], js: ['kosik'], body: 's-kosik' },
-    { file: 'pokladna.html', title: 'Pokladna | Ohryzek', desc: 'Pokladna ukázkového obchodu Ohryzek: doprava, platba a rekapitulace. Objednávka se neodesílá.', html: pokladna, css: ['kosik'], js: ['kosik', 'pokladna'], body: 's-kosik s-pokladna' },
+    { file: 'kosik.html', title: 'Košík | Ohryzek', desc: 'Obsah košíku v obchodě Ohryzek: počty kusů, výkup starého telefonu a cena celkem.', html: kosik, css: ['kosik'], js: ['kosik'], body: 's-kosik' },
+    ukazka ? { file: 'pokladna.html', title: 'Pokladna | Ohryzek', desc: 'Pokladna ukázkového obchodu Ohryzek: doprava, platba a rekapitulace. Objednávka se neodesílá.', html: pokladna, css: ['kosik'], js: ['kosik', 'pokladna'], body: 's-kosik s-pokladna' }
+      : { file: 'pokladna.html', title: 'Objednávka | Ohryzek', desc: 'Vyberte dopravu a platbu a pošlete nám objednávku e-mailem.', html: objednavka(cfg), css: ['kosik'], js: ['kosik', 'objednavka'], body: 's-kosik s-pokladna' },
   ];
 };

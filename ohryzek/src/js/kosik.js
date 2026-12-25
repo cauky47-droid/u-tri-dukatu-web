@@ -1,7 +1,7 @@
 /* Výpočet košíku (sdílí ho i pokladna) a stránka kosik.html. */
 (function () {
   'use strict';
-  var O = window.Ohryzek, KOD = 'UKAZKA5', KOD_PCT = 5, NB = '\u00a0';
+  var O = window.Ohryzek, KOD = (O.obchod.kod || {}).kod || '', KOD_PCT = (O.obchod.kod || {}).pct || 0, OSTRY = !!O.obchod.ostry, NB = '\u00a0';
   var $ = function (s, e) { return (e || document).querySelector(s); };
   var esc = O.esc, kc = O.kc;
   function minus(n) { return '−' + NB + kc(n); }
@@ -10,7 +10,7 @@
     var v = O.cti('vykup', null), c = v && Math.round(Number(v.cena));
     return v && typeof v.nazev === 'string' && v.nazev && isFinite(c) && c > 0 ? { nazev: String(v.nazev), popis: typeof v.popis === 'string' ? v.popis : '', cena: c } : null;
   }
-  function maKod() { return O.cti('kod', null) === KOD; }
+  function maKod() { return !!KOD && O.cti('kod', null) === KOD; }
 
   /* Jediný výpočet ceny v obchodě. doprava a platba jsou položky z configu, nebo null. */
   function spocitej(doprava, platba) {
@@ -41,7 +41,7 @@
   /* HTML: čísla a pevné texty, nic z uložených dat */
   function pozn(s) { return (s.vyprodej ? '<strong>Ve výprodeji ušetříte ' + kc(s.vyprodej) + '.</strong> ' : '') + poznText(s); }
   function poznText(s) {
-    return s.preplatek ? 'Výkup je o ' + kc(s.preplatek) + ' vyšší než nákup. Rozdíl by vám skutečný obchod vyplatil.' : 'Včetně DPH.' + (s.vykup ? ' Cenu výkupu by obchod potvrdil, až by telefon viděl.' : '');
+    return s.preplatek ? 'Výkup je o ' + kc(s.preplatek) + ' vyšší než nákup. Rozdíl vám ' + (OSTRY ? 'vyplatíme.' : 'by skutečný obchod vyplatil.') : (O.obchod.dph === false ? 'Cena je konečná.' : 'Včetně DPH.') + (s.vykup ? (OSTRY ? ' Cenu výkupu potvrdíme, až telefon uvidíme.' : ' Cenu výkupu by obchod potvrdil, až by telefon viděl.') : '') + (s.radky.some(function (r) { return r.p.kat === 'zanovni'; }) ? ' U zánovního telefonu můžete vadu vytknout do 12' + NB + 'měsíců od převzetí.' : '');
   }
   function nazev(p) { return p.nazev.replace(/(\d) (?=ks|mAh|\d)/g, '$1' + NB); }
   function varianta(p, v) { return [v.o1 === 'Standard' ? '' : (p.l1 === 'Pro model' ? 'pro ' : '') + v.o1, v.o2 ? String(v.o2).toLowerCase() : ''].filter(Boolean).join(', '); }
@@ -107,8 +107,9 @@
   function panel(s) {
     $('#kos-doprava').innerHTML = s.zdarma ? '<p>Dopravu máte zdarma.</p>' : '<p>Do dopravy zdarma chybí <strong>' + kc(s.chybi) + '</strong>.</p><div class="kos-pruh" aria-hidden="true"><i style="width:' + Math.round(s.poSleve / O.obchod.dopravaZdarmaOd * 100) + '%"></i></div>';
     $('#kos-rozpis').innerHTML = rozpis(s); $('#kos-celkem').textContent = kc(s.celkem); $('#kos-pozn').innerHTML = pozn(s);
+    if (!kf) return;
     kf.classList.toggle('je', s.kod);
-    if (s.kod) kodStav((s.kodSleva ? 'Kód UKAZKA5 platí, ušetří vám ' + kc(s.kodSleva) + '.' : 'Kód UKAZKA5 máte vložený, platí ale jen na příslušenství. To v košíku zatím není.'), 'ok');
+    if (s.kod) kodStav((s.kodSleva ? 'Kód ' + KOD + ' platí, ušetří vám ' + kc(s.kodSleva) + '.' : 'Kód ' + KOD + ' máte vložený, platí ale jen na příslušenství. To v košíku zatím není.'), 'ok');
     else if ($('#kod-stav').dataset.druh === 'ok') kodStav('', '');
   }
 
@@ -119,13 +120,13 @@
     var cil = t ? esc(t) + (druh === 'ok' ? ' <button type="button" data-kod-pryc>Zrušit kód</button>' : '') : '';
     if (e.dataset.obsah !== cil) { e.innerHTML = cil; e.dataset.obsah = cil; }
   }
-  kf.addEventListener('submit', function (e) {
+  if (kf) kf.addEventListener('submit', function (e) {
     e.preventDefault(); var k = ki.value.trim().toUpperCase().replace(/\s/g, '');
     if (!k) { kodStav('Nejdřív kód napište do políčka.', 'chyba'); ki.focus(); return; }
-    if (k !== KOD) { kodStav('Kód ' + k + ' neznáme.' + ' Tady funguje jen UKAZKA5.', 'chyba'); ki.focus(); return; }
+    if (k !== KOD) { kodStav('Kód ' + k + ' neznáme.' + ' Tady funguje jen ' + KOD + '.', 'chyba'); ki.focus(); return; }
     ki.value = ''; O.pis('kod', KOD); $('[data-kod-pryc]').focus();
   });
-  kf.addEventListener('click', function (e) {
+  if (kf) kf.addEventListener('click', function (e) {
     var b = e.target.closest('[data-kod]'); if (b) { ki.value = b.dataset.kod; ki.focus(); return; }
     if (e.target.closest('[data-kod-pryc]')) { O.pis('kod', null); hlas.textContent = 'Kód je zrušený.'; ki.focus(); }
   });
@@ -189,7 +190,7 @@
     if (klic !== hodiKlic) { hodiKlic = klic; navrhni(modely, slugy, mam); }
     var vK = {}; s.radky.forEach(function (r) { vK[r.id] = r.ks; });
     document.querySelectorAll('#kos-hodi-ul li').forEach(function (li) { var n = vK[li.dataset.v], b = $('.hodi-tl', li); b.querySelector('span').textContent = n ? 'V košíku ' + n + NB + 'ks' : 'Do košíku'; b.classList.toggle('je', !!n); b.disabled = n >= O.varianty[li.dataset.v].v.sklad; });
-    document.querySelectorAll('#kos-hodi-ul .hodi-cena').forEach(function (c) { var v = O.varianty[c.closest('li').dataset.v].v; c.innerHTML = '<strong>' + kc(O.cenaV(v)) + '</strong>' + (O.akceBezi() ? ' <s><span class="vh">běžná cena </span>' + kc(v.cena) + '</s>' : ''); });
+    document.querySelectorAll('#kos-hodi-ul .hodi-cena').forEach(function (c) { var v = O.varianty[c.closest('li').dataset.v].v; c.innerHTML = '<strong>' + kc(O.cenaV(v)) + '</strong>' + (O.cenaV(v) < v.cena ? ' <s><span class="vh">běžná cena </span>' + kc(v.cena) + '</s>' : ''); });
   }
   function navrhni(modely, slugy, mam) {
     var P = O.katalog.filter(function (p) { return p.kat === 'prislusenstvi'; }), ven = [];

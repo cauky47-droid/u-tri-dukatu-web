@@ -1,6 +1,6 @@
 // Detail každého produktu. Telefony (i zánovní) mají plochu v barvě přístroje a vínový nákupní panel,
 // příslušenství jednodušší bílé rozvržení. Texty z texty-*.mjs jsou nepovinné, chybějící části se vynechají.
-import { esc, kc, obr, cena, karta, ikona, tx, splatka } from '../lib/html.mjs';
+import { esc, kc, pc, sZbozim, obr, cena, karta, ikona, tx, splatka } from '../lib/html.mjs';
 
 const N = '\u00a0';
 const pole = x => (Array.isArray(x) ? x : []);
@@ -64,7 +64,7 @@ function vyhrady(p) {
 }
 
 // ---------- Kousky stránky ----------
-const dvojiCena = (c, a) => (c === a ? kc(c) : `<span class="v-akci">${kc(a)}</span><span class="bez-akce">${kc(c)}</span>`);
+const dvojiCena = (v, n = 1) => { const [c, a] = [v.cena, v.akce].map(x => splatka(x, n)), d = n > 1 ? ':' + n : ''; return `<span class="v-akci">${pc(v.id, 'akce' + d, a)}</span><span class="bez-akce">${pc(v.id, 'cena' + d, c)}</span>`; };
 function dopravaRadky(v, cfg) {
   const kolik = (d, castka) => (!d.cena || castka >= cfg.dopravaZdarmaOd ? 'zdarma' : kc(d.cena));
   return cfg.doprava.map(d => { const a = kolik(d, v.akce), b = kolik(d, v.cena); return `<li><span>${tx(d.nazev)}<small>${tx(d.popis)}</small></span><b data-doprava="${d.id}">${a === b ? a : `<span class="v-akci">${a}</span><span class="bez-akce">${b}</span>`}</b></li>`; }).join('');
@@ -73,7 +73,7 @@ function volby(p, v0) {
   const o1 = [...new Set(p.varianty.map(v => v.o1))], o2 = [...new Set(p.varianty.map(v => v.o2))];
   const ruzneCeny = new Set(o1.map(o => p.varianty.find(v => v.o1 === o).cena)).size > 1;
   let h = '';
-  if (o1.length > 1) h += `<fieldset class="v-o1"><legend>${esc(p.l1)}</legend><div class="v-radky${ruzneCeny ? ' v-ceny' : ''}">${o1.map(o => { const v = p.varianty.find(x => x.o1 === o); return `<label><input type="radio" name="o1" value="${esc(o)}"${o === v0.o1 ? ' checked' : ''}><span class="v-radek"><b>${tx(o)}</b>${ruzneCeny ? `<span data-cena-o1>${dvojiCena(v.cena, v.akce)}</span>` : ''}</span></label>`; }).join('')}</div></fieldset>`;
+  if (o1.length > 1) h += `<fieldset class="v-o1"><legend>${esc(p.l1)}</legend><div class="v-radky${ruzneCeny ? ' v-ceny' : ''}">${o1.map(o => { const v = p.varianty.find(x => x.o1 === o); return `<label><input type="radio" name="o1" value="${esc(o)}"${o === v0.o1 ? ' checked' : ''}><span class="v-radek"><b>${tx(o)}</b><span data-cena-o1${ruzneCeny ? '' : ' hidden'}>${dvojiCena(v)}</span></span></label>`; }).join('')}</div></fieldset>`;
   if (p.kat === 'zanovni' && stupne[stupen(v0)]) h += `<p class="v-stav"><span data-stav-veta>${tx(stupne[stupen(v0)].veta)}</span> <a href="#stavy">Co přesně stavy znamenají</a></p>`;
   if (o2.length > 1) h += `<fieldset class="v-o2"><legend>${esc(p.l2)}: <b data-nazev-o2>${tx(v0.o2)}</b></legend><div class="v-dlazdice">${o2.map(b => { const v = p.varianty.find(x => x.o1 === v0.o1 && x.o2 === b), w = v || p.varianty.find(x => x.o2 === b); return `<label${v ? '' : ' hidden'}><input type="radio" name="o2" value="${esc(b)}"${b === v0.o2 ? ' checked' : ''}${v ? '' : ' disabled'}><span class="v-dl" style="--pl:${jeTelefon(p) ? plocha(w.hex) : 'var(--duzina)'}"><img src="${obr(w.img)}" width="64" height="72" alt=""><span class="vh">${esc(b)}</span></span></label>`; }).join('')}</div></fieldset>`;
   const pevne = [[o1, p.l1], [o2, p.l2]].filter(([o]) => o.length === 1 && !/^standard$/i.test(o[0])).map(([o, l]) => `${esc(l)}: <b>${tx(o[0])}</b>`);
@@ -85,14 +85,14 @@ const naSplatky = (p, v0, cfg) => {
   const s = cfg.platba.find(x => x.id === 'splatky');
   if (!s || !jeTelefon(p) || p.varianty.some(v => v.akce < s.od)) return '';
   const n = Math.max(...s.pocty);
-  return `<p class="n-splatky" data-splatky="${n}">nebo ${n}${N}×${N}<b>${dvojiCena(splatka(v0.cena, n), splatka(v0.akce, n))}</b> bez${N}navýšení, RPSN${N}0${N}%</p>`;
+  return `<p class="n-splatky" data-splatky="${n}">nebo ${n}${N}×${N}<b>${dvojiCena(v0, n)}</b> bez${N}navýšení, RPSN${N}0${N}%</p>`;
 };
 function nakup(p, v0, cfg) {
   const tel = jeTelefon(p);
   return `<form class="nakup" id="nakup" onsubmit="return false">
 ${volby(p, v0)}
-<div class="n-cena"><p class="${tel ? 'cenovka' : 'n-castka'}" data-cena>${cena(v0, { velka: true })}</p><p class="stitek stitek-akce v-akci">−${p.sleva}${N}%</p></div>
-${naSplatky(p, v0, cfg)}<p class="n-30 v-akci">Sleva se počítá z${N}běžné ceny <span data-cena30>${kc(v0.cena)}</span>. V${N}ukázkovém obchodě je orientační, <a href="vyprodej.html#jak-h">tady je vysvětlení</a>. ${esc(cfg.akce.nazev)} trvá ${esc(cfg.akce.termin)}</p>
+<div class="n-cena"><p class="${tel ? 'cenovka' : 'n-castka'}" data-cena>${cena(v0, { velka: true })}</p><p class="stitek stitek-akce v-akci" data-sleva>−${pc(v0.id, 'sleva', p.sleva)}${N}%</p></div>
+${naSplatky(p, v0, cfg)}<p class="n-30 v-akci" data-n30>Sleva se počítá z${N}běžné ceny <span data-cena30>${pc(v0.id, 'cena', v0.cena)}</span>${cfg.ukazka ? `. V${N}ukázkovém obchodě je orientační, <a href="vyprodej.html#jak-h">tady je vysvětlení</a>` : ''}. ${esc(cfg.akce.nazev)} trvá ${esc(cfg.akce.termin)}</p>
 <div class="n-akce"><div class="ks" role="group" aria-label="Počet kusů"><button type="button" data-ks-min aria-label="Ubrat kus">${ikona('minus')}</button><input id="ks" type="number" inputmode="numeric" min="1" max="${Math.max(1, v0.sklad)}" value="1" aria-label="Počet kusů"><button type="button" data-ks-plus aria-label="Přidat kus">${ikona('plus')}</button></div>
 <button type="button" class="tl${tel ? ' tl-lim' : ''} n-koupit" data-koupit${v0.sklad ? '' : ' disabled'}><span data-koupit-text>Do košíku</span></button></div>
 <p class="n-sklad" data-sklad role="status">${v0.sklad ? 'Skladem' : 'Tahle varianta teď skladem není.'}</p>
@@ -125,13 +125,15 @@ function doplnky(p, vse) {
   }).join('')}</ul></div></section>`;
 }
 const odst = t => pole(Array.isArray(t) ? t : String(t ?? '').split(/\n{2,}/)).filter(Boolean).map(x => `<p>${tx(x)}</p>`).join('');
+/** Text, který jde přepsat ve správě. Značky server při vydání odstraní. */
+const znak = (p, klic, html) => `<!--p:${p.slug}|${klic}-->${html}<!--/p-->`;
 function texty(p, v0) {
   const ne = pole(p.odstavce).find(x => x && x.t && /nedoporučili/i.test(x.h || ''));
   // Popis stupňů stavu u zánovních ukazuje samostatná sekce, dvakrát to číst nikdo nechce
   const o = pole(p.odstavce).filter(x => x && x.t && x !== ne && !(p.kat === 'zanovni' && /prodáváme\s+dva\s+stupně/i.test(x.t)));
   if (!p.perex && !o.length) return '';
-  const uvod = p.perex ? `<p class="perex">${tx(p.perex)}</p>` : '', telo = o.map(x => `${x.h ? `<h2>${tx(x.h)}</h2>` : ''}${odst(x.t)}`).join('\n');
-  const komu = p.proKoho || ne ? `<div class="prokoho">${p.proKoho ? `<div><h2>Komu sedne</h2>${odst(p.proKoho)}</div>` : ''}${ne ? `<div><h2>${tx(ne.h)}</h2>${odst(ne.t)}</div>` : ''}</div>` : '';
+  const uvod = p.perex ? znak(p, 'perex', `<p class="perex">${tx(p.perex)}</p>`) : '', telo = o.map(x => znak(p, pole(p.odstavce).indexOf(x), `${x.h ? `<h2>${tx(x.h)}</h2>` : ''}${odst(x.t)}`)).join('\n');
+  const komu = p.proKoho || ne ? `<div class="prokoho">${p.proKoho ? znak(p, 'proKoho', `<div><h2>Komu sedne</h2>${odst(p.proKoho)}</div>`) : ''}${ne ? znak(p, pole(p.odstavce).indexOf(ne), `<div><h2>${tx(ne.h)}</h2>${odst(ne.t)}</div>`) : ''}</div>` : '';
   return `<section class="cteni sekce${jeTelefon(p) ? ' cteni-tel' : ' cteni-pris'}"><div class="obal cteni-in">${jeTelefon(p) ? `<div class="cteni-t">${uvod}${telo}${komu}</div>` : `<div>${uvod}${komu}</div><div class="cteni-t">${telo}</div>`}</div>
 ${jeTelefon(p) ? `<div class="cteni-f" data-pl style="--pl:${plocha(v0.hex)}" aria-hidden="true"><img data-foto src="${obr(v0.img, 800)}" width="800" height="970" alt="" loading="lazy"></div>` : ''}</section>`;
 }
@@ -152,7 +154,7 @@ function sediNa(p, vse) {
   if (!t.length) return '';
   const nove = t.filter(x => x.kat === 'iphony'), zan = t.filter(x => x.kat === 'zanovni');
   return `<section class="sedi plocha-sv" aria-labelledby="sedi-h"><div class="obal"><h2 id="sedi-h">${naModel(p) ? 'Na který telefon sedí' : 'S čím funguje'}</h2>
-${nove.length ? `<ul class="sedi-s">${nove.map(x => `<li><a href="${x.url}"><img src="${obr(x.foto)}" width="96" height="116" alt="" loading="lazy">${tx(x.nazev)}</a></li>`).join('')}</ul>` : ''}
+${nove.length ? `<ul class="sedi-s">${nove.map(x => sZbozim(x.slug, `<li><a href="${x.url}"><img src="${obr(x.foto)}" width="96" height="116" alt="" loading="lazy">${tx(x.nazev)}</a></li>`)).join('')}</ul>` : ''}
 ${zan.length ? `<p>Ze zánovních: ${zan.map(x => `<a href="${x.url}">${tx(model(x))}</a>`).filter((x, i, a) => a.indexOf(x) === i).join(', ')}.</p>` : ''}
 ${naModel(p) ? '<p class="poznamka">Na telefony mimo tenhle seznam nesedí, liší se výřezem fotoaparátu nebo velikostí displeje. Svůj model najdete v Nastavení pod Obecné a Informace.</p>' : ''}</div></section>`;
 }
@@ -191,19 +193,19 @@ const vychozi = p => {
 };
 export default ({ produkty, cfg }) => produkty.map(p => {
   const tel = jeTelefon(p), q = sParametry(p, produkty), v0 = vychozi(p), k = cfg.kategorie[p.kat];
-  const nadpis = `<h1>${tx(p.nazev)}</h1><p class="n-claim">${tx(p.claim)}</p>`;
+  const nadpis = `<h1>${tx(p.nazev)}</h1><p class="n-claim" data-t="${p.slug}">${tx(p.claim)}</p>`;
   const html = `${tel
     ? `<div class="hrdina"><div class="h-plocha" data-pl style="--pl:${plocha(v0.hex)}">${foto(p, v0)}</div><div class="h-panel plocha">${nadpis}${nakup(p, v0, cfg)}</div></div>${doruceni(p, v0, cfg)}`
     : `<div class="obal pris"><div class="p-foto">${foto(p, v0)}</div><div class="p-panel">${nadpis}${nakup(p, v0, cfg)}${doruceni(p, v0, cfg)}</div></div>`}
 ${p.kat === 'zanovni' ? stavy(p) : ''}${tel ? texty(p, v0) + doplnky(p, produkty) : texty(p, v0) + sediNa(p, produkty)}
 ${parametry(q)}${baleni(q)}${souvisi(p, produkty)}
-<div class="lista" id="lista"><p><span data-lista-text>${tx(v0.o1)}</span><strong data-lista-cena>${dvojiCena(v0.cena, v0.akce)}</strong></p><button type="button" class="tl" data-koupit${v0.sklad ? '' : ' disabled'}><span data-koupit-text>Do košíku</span></button></div>
+<div class="lista" id="lista"><p><span data-lista-text>${tx(v0.o1)}</span><strong data-lista-cena>${dvojiCena(v0)}</strong></p><button type="button" class="tl" data-koupit${v0.sklad ? '' : ' disabled'}><span data-koupit-text>Do košíku</span></button></div>
 <dialog class="lupa" id="lupa" aria-label="Zvětšená fotka"><div class="lupa-hl"><p data-lupa-text></p><button type="button" data-lupa-krok="-1" aria-label="Předchozí barva">${ikona('sipka')}</button><button type="button" data-lupa-krok="1" aria-label="Další barva">${ikona('sipka')}</button><button type="button" data-lupa-zoom aria-pressed="false">${ikona('plus')}<span>Přiblížit</span></button><button type="button" data-lupa-zavrit aria-label="Zavřít">${ikona('krizek')}</button></div><div class="lupa-pl" tabindex="0" role="group" aria-label="Fotka, posouvá se šipkami"><img data-lupa-foto alt="" width="800" height="970"></div></dialog>
 <script type="application/json" id="produkt-data">${JSON.stringify({ slug: p.slug, v0: v0.id, tel, plochy: p.varianty.map(v => plocha(v.hex)), stavy: p.kat === 'zanovni' ? Object.fromEntries(Object.entries(stupne).map(([k, x]) => [k, x.veta])) : undefined })}</script>`;
   return {
     file: p.url, html, nav: k.url, css: ['produkt'], js: ['produkt'], body: `s-listou ${tel ? 'detail-tel' : 'detail-pris'}`,
     title: `${p.nazev}${p.kat === 'zanovni' && !/zánovní/i.test(p.nazev) ? ' zánovní' : ''} | ${cfg.znacka.nazev}`,
-    desc: `${p.nazev}. ${p.claim} Cena od ${kc(Math.min(...p.varianty.map(v => v.cena)))}, vrácení do ${cfg.vraceniDnu} dnů.`,
+    desc: `${p.nazev}. ${p.claim} Vrácení do ${cfg.vraceniDnu} dnů.`,
     crumbs: [[k.nazev, k.url], [p.nazev]],
   };
 });

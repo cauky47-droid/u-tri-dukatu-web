@@ -21,8 +21,8 @@
     volby.forEach(function (i) { i.addEventListener('change', function () { O.pis('model', i.value); ukaz(i); }); });
     /* naposledy zvolený model, jinak telefon, který už je v košíku */
     var vKosiku = O.kosik.radky().filter(function (r) { return r.p.kat === 'iphony'; }).pop();
-    var chci = O.cti('model', null) || (vKosiku && vKosiku.p.slug), start = volby.find(function (i) { return i.value === chci; }) || volby.find(function (i) { return i.checked; });
-    start.checked = true; ukaz(start);
+    var chci = O.cti('model', null) || (vKosiku && vKosiku.p.slug), start = volby.find(function (i) { return i.value === chci; }) || volby.find(function (i) { return i.checked; }) || volby[0];
+    if (start) { start.checked = true; ukaz(start); } else sekce.hidden = true;
   }
 
   var ovl = document.getElementById('vyp-ovl');
@@ -30,6 +30,8 @@
     var raz = document.getElementById('vyp-raz'), skupiny = document.getElementById('vyp-skupiny'), vse = document.getElementById('vyp-vse'), cil = vse.querySelector('ul');
     var tl = [].slice.call(ovl.querySelectorAll('button[data-druh]')), polozky = [].slice.call(skupiny.querySelectorAll('li[data-druh]'));
     polozky.forEach(function (li) { li.domov = li.parentNode; });
+    /* počty podle toho, co je po úpravách ve správě opravdu zlevněné */
+    tl.forEach(function (b) { var n = polozky.filter(function (li) { return !b.dataset.druh || li.dataset.druh === b.dataset.druh; }).length; b.querySelector('span').textContent = n; b.hidden = !n; });
     var c = function (li, k) { return Number(li.dataset[k]); };
     var RAZENI = { sleva: function (a, b) { return c(b, 'sleva') - c(a, 'sleva') || c(b, 'koruny') - c(a, 'koruny'); }, koruny: function (a, b) { return c(b, 'koruny') - c(a, 'koruny'); }, levne: function (a, b) { return c(a, 'cena') - c(b, 'cena'); }, drahe: function (a, b) { return c(b, 'cena') - c(a, 'cena'); } };
     var stav = { druh: '', razeni: '' };

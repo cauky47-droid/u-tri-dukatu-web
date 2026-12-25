@@ -22,7 +22,7 @@
   var stav = document.querySelector('[data-ulozeno-stav]'), sm = document.querySelector('[data-smazat]');
   if (stav && O) {
     var pocet = function (n, a, b, c) { return n + '\u00a0' + (n === 1 ? a : n > 1 && n < 5 ? b : c); };
-    var DALSI = { vykup: 'odhad výkupu', kod: 'slevový kód', pokladna: 'zvolená doprava a platba', model: 'vybraný telefon', ucet: 'přihlášení do ukázkového účtu' };
+    var DALSI = { vykup: 'odhad výkupu', kod: 'slevový kód', pokladna: 'zvolená doprava a platba', model: 'vybraný telefon', ucet: 'přihlášení do účtu' };
     var vypis = function () {
       var k = O.kosik.pocet(), o = O.oblibene.vse().length, s = O.srovnani.vse().length, co = [];
       if (k) co.push('v košíku ' + pocet(k, 'kus', 'kusy', 'kusů'));

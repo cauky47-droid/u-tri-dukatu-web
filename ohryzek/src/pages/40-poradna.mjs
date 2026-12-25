@@ -1,5 +1,5 @@
 // Poradna: rozcestník a šest článků. Ceny v textu se berou z katalogu, nikde nejsou napsané natvrdo.
-import { esc, kc, obr, cena, karta, ikona } from '../lib/html.mjs';
+import { esc, pc, sZbozim, obr, cena, karta, ikona } from '../lib/html.mjs';
 
 /** Pevné mezery za jednopísmennými předložkami a mezi číslem a jednotkou. Sahá jen na text, ne na značky. */
 export const nb = html => html.split(/(<[^>]+>)/).map(t => t[0] === '<' ? t : t
@@ -15,18 +15,17 @@ const a = (u, t) => `<a href="${u}">${t}</a>`;
 function clanky(produkty) {
   const p = s => produkty.find(x => x.slug === s);
   const v = (s, o1) => { const x = p(s); return x.varianty.find(q => q.o1 === o1) || x.varianty.reduce((m, q) => (q.cena < m.cena ? q : m)); };
-  const obe = f => `<span class="v-akci">${kc(f('akce'))}</span><span class="bez-akce">${kc(f('cena'))}</span>`;
-  const cenaOd = (s, o1) => obe(k => v(s, o1)[k]);
-  const rozdil = (s, vic, min) => obe(k => v(s, vic)[k] - v(s, min)[k]);
+  const obe = (kde, f) => `<span class="v-akci">${pc(kde, 'akce', f('akce'))}</span><span class="bez-akce">${pc(kde, 'cena', f('cena'))}</span>`;
+  const cenaOd = (s, o1) => obe(o1 ? v(s, o1).id : s, k => v(s, o1)[k]);
+  const rozdil = (s, vic, min) => obe(`${v(s, vic).id}^${v(s, min).id}`, k => v(s, vic)[k] - v(s, min)[k]);
   const z = (s, t) => a(p(s).url, t || esc(p(s).nazev));
-  const airLevnejsi = v('iphone-air').cena < v('iphone-17').cena && v('iphone-air').akce < v('iphone-17').akce;
 
   return [{
     file: 'clanek-ktery-iphone-vybrat.html', h1: 'Který iPhone vybrat', foto: 'iphone-17-mlhove-modra', tvar: 'telefon',
     desc: 'Porovnání iPhonu 16, 17, Air, 17 Pro a 18 Pro podle displeje, fotoaparátů, výdrže a váhy. S jasným doporučením.',
     odpoved: 'Většině lidí stačí iPhone 17. Pro si připlaťte kvůli teleobjektivu, Air kupte kvůli váze a šestnáctku kvůli ceně.',
     telo: `
-<p>V nabídce máme sedm nových iPhonů a rozdíl mezi nejlevnějším a nejdražším by zaplatil slušnou dovolenou. Přitom všechny zvládnou zprávy, mapy, banku i fotky z oslavy. Rozhodují čtyři věci: displej, fotoaparáty, výdrž a kolik váží v kapse.</p>
+<p>Rozdíl mezi nejlevnějším a nejdražším novým iPhonem by zaplatil slušnou dovolenou. Přitom všechny zvládnou zprávy, mapy, banku i fotky z oslavy. Rozhodují čtyři věci: displej, fotoaparáty, výdrž a kolik váží v kapse.</p>
 ${tab('Porovnání nových iPhonů', ['Telefon', 'Displej', 'Zadní fotoaparáty', 'Přehrávání videa', 'Hmotnost', 'Cena od'], [
   ['iPhone 16', '6,1″,\u00a060 Hz', 'hlavní, ultraširoký', '22 hodin', '170 g', cenaOd('iphone-16')],
   ['iPhone 17', '6,3″,\u00a0120 Hz', 'hlavní, ultraširoký', '30 hodin', '177 g', cenaOd('iphone-17')],
@@ -44,7 +43,7 @@ ${tab('Porovnání nových iPhonů', ['Telefon', 'Displej', 'Zadní fotoaparáty
 <p>${z('iphone-16')} má čip A18 a bude se vám s ním žít dobře. Šetřilo se na třech místech: displej jede na 60 Hz, základ má 128 GB a baterie vydrží kratší dobu. Kdo přechází z iPhonu 12 nebo 13, ten 60 Hz zná a chybět mu nic nebude. Pozor jen na úložiště. Jakmile byste brali verzi s 256 GB, přepočítejte si, kolik zbývá do sedmnáctky.</p>
 <h2>iPhone Air: tenký a s kompromisy</h2>
 <p>${z('iphone-air')} je silný 5,6 mm, váží 165 g a na větší displej se v ruce drží překvapivě lehce. Zaplatíte za to jinde. Má jediný zadní fotoaparát, takže žádné ultraširoké fotky v malé místnosti. Má jeden reproduktor. A nemá zásuvku na kartu SIM, jede jen na eSIM, takže si předem ověřte, že vám ji operátor vydá.</p>
-<p>${airLevnejsi ? 'Teď vychází levněji než sedmnáctka a může to lákat. ' : ''}Vezměte ho, když víte, že telefon nosíte celý den v kapse košile a fotíte hlavně lidi před sebou. Jinak sedmnáctka umí víc.</p>
+<p>Vezměte ho, když víte, že telefon nosíte celý den v kapse košile a fotíte hlavně lidi před sebou. Jinak sedmnáctka umí víc.</p>
 <h2>iPhone 17 Pro a 17 Pro Max: kvůli teleobjektivu</h2>
 <p>Teleobjektiv je hlavní důvod, proč si k ${z('iphone-17-pro', 'iPhonu 17 Pro')} připlatit. Přiblíží čtyřikrát a s výřezem ze snímače osmkrát, bez rozmazané kaše. Druhý důvod je USB-C s rychlostí 10 Gb/s, které ocení ten, kdo z telefonu tahá dlouhá videa do počítače. ${z('iphone-17-pro-max', 'Pro Max')} přidá větší displej a výdrž, ale 231 g večer nad obličejem v posteli poznáte.</p>
 <h2>iPhone 18 Pro: pro ty, kdo fotí i natáčejí</h2>
@@ -58,7 +57,7 @@ ${tab('Porovnání nových iPhonů', ['Telefon', 'Displej', 'Zadní fotoaparáty
     desc: 'Jak si spočítat, jestli stačí 128 nebo 256 GB, kolik místa zabere hodina videa a kdy je levnější iCloud.',
     odpoved: 'Podívejte se, kolik máte plno teď, a připočtěte polovinu. Komu vyjde do 200 GB, tomu stačí 256 GB. Větší kapacita dává smysl hlavně lidem, co natáčejí ve 4K.',
     telo: `
-<p>Úložiště v iPhonu nejde dodatečně zvětšit. Není v něm slot na kartu a servis vám ho nepřidá. Zároveň je to nejdražší paměť, jakou si letos koupíte. U ${z('iphone-17', 'iPhonu 17')} stojí krok z 256 na 512 GB zrovna ${rozdil('iphone-17', '512 GB', '256 GB')}, u ${z('iphone-17-pro', '17 Pro')} ${rozdil('iphone-17-pro', '512 GB', '256 GB')}. Vyplatí se tedy pět minut počítat.</p>
+<p>Úložiště v iPhonu nejde dodatečně zvětšit. Není v něm slot na kartu a servis vám ho nepřidá. Zároveň je to nejdražší paměť, jakou si letos koupíte. ${sZbozim('iphone-17+iphone-17-pro', `U ${z('iphone-17', 'iPhonu 17')} stojí krok z 256 na 512 GB zrovna ${rozdil('iphone-17', '512 GB', '256 GB')}, u ${z('iphone-17-pro', '17 Pro')} ${rozdil('iphone-17-pro', '512 GB', '256 GB')}.`)} Vyplatí se tedy pět minut počítat.</p>
 <h2>Výpočet na pět minut</h2>
 <ol>
 <li>Na současném iPhonu otevřete ${cesta('Nastavení', 'Obecné', 'Úložiště: iPhone')}. Nahoře uvidíte, kolik GB je obsazeno a co zabírá nejvíc. Na Androidu je to v nastavení pod položkou Úložiště.</li>
@@ -166,7 +165,7 @@ ${tab('Porovnání kabelů USB-C', ['Kabel', 'Délka', 'Komu'], [
 <p>Nejvíc jí škodí teplo a dlouhé stání na 100 %. U iPhonu 15 a novějších si v nastavení baterie zvolte limit nabití, jde nastavit od 80 do 100 % po pěti. Kdo má celý den zásuvku na dosah, ať zkusí 80 %. Nenabíjejte pod polštářem ani na přímém slunci na palubní desce. A nabíjet do druhého dne telefon s 60 % klidně můžete, na vybití do nuly se u těchhle baterií nečeká.</p>
 <h2>Sestavy, které dávají smysl</h2>
 <ul>
-<li><strong>Jeden telefon na nočním stolku:</strong> 20W adaptér a kabel z krabice, dohromady ${cenaOd('apple-20w-usb-c-adapter')}.</li>
+<li><strong>Jeden telefon na nočním stolku:</strong> 20W adaptér a kabel z krabice${sZbozim('apple-20w-usb-c-adapter', `, dohromady ${cenaOd('apple-20w-usb-c-adapter')}`)}.</li>
 <li><strong>Dva lidé, jedna zásuvka:</strong> 35W adaptér a druhý kabel.</li>
 <li><strong>Telefon a hodinky na cestách:</strong> ${z('3mk-safecell-magsafe-powerbanka', 'powerbanka 3mk')}, která má místo pro obojí.</li>
 </ul>`,
@@ -198,7 +197,7 @@ ${tab('Kryt a sklo podle situace', ['Co se stane', 'Kryt', 'Tvrzené sklo'], [
 <li><strong>Přesný model.</strong> Sedmnáctka, 17 Pro a 17 Pro Max mají každá jiné rozměry i výřez na fotoaparát. Kryt vybírejte podle celého názvu telefonu, ne podle čísla.</li>
 <li><strong>Povrch.</strong> Silikon dobře drží v ruce, zato chytá chlupy z kapsy. Průhledný plast klouže víc a jsou na něm vidět otisky, ale ukáže barvu telefonu.</li>
 </ul>
-<p>Z naší nabídky je nejlevnější cesta ${z('fixed-magpure-kryt', 'průhledný FIXED MagPure')} za ${cenaOd('fixed-magpure-kryt')}. ${z('apple-silikonovy-kryt-magsafe-17', 'Silikonový kryt od Applu')} stojí ${cenaOd('apple-silikonovy-kryt-magsafe-17')} a ten rozdíl platíte za materiál a barvy, ne za bezpečnější pád. Pro Air je ${z('apple-kryt-iphone-air-magsafe', 'zvlášť tenký kryt')}. Na zádech má 0,9 mm, takže od něj čekejte hlavně ochranu proti škrábancům.</p>
+<p>${sZbozim('fixed-magpure-kryt+apple-silikonovy-kryt-magsafe-17', `Levná cesta je ${z('fixed-magpure-kryt', 'průhledný FIXED MagPure')} za ${cenaOd('fixed-magpure-kryt')}. ${z('apple-silikonovy-kryt-magsafe-17', 'Silikonový kryt od Applu')} stojí ${cenaOd('apple-silikonovy-kryt-magsafe-17')} a ten rozdíl platíte za materiál a barvy, ne za bezpečnější pád.`)} Pro Air je ${z('apple-kryt-iphone-air-magsafe', 'zvlášť tenký kryt')}. Na zádech má 0,9 mm, takže od něj čekejte hlavně ochranu proti škrábancům.</p>
 <h2>Jak nalepit sklo bez bublin</h2>
 <ol>
 <li>Jděte do koupelny a pusťte na minutu horkou sprchu. Pára srazí prach. Opravdu to funguje.</li>

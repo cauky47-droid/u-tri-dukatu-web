@@ -11,14 +11,14 @@
   function obr(i, v) { return 'assets/img/' + i + '-' + (v || 400) + '.webp'; }
   var JED = { telefon: ['telefon', 'telefony', 'telefonů'], produkt: ['produkt', 'produkty', 'produktů'], vysledek: ['výsledek', 'výsledky', 'výsledků'], vec: ['věc', 'věci', 'věcí'] };
   function pocet(n, j) { return n + '\u00a0' + JED[j][n === 1 ? 0 : n > 1 && n < 5 ? 1 : 2]; }
-  function min(vs) { return vs.reduce(function (a, b) { return b.cena < a.cena ? b : a; }); }
-  function ruzne(vs) { return vs.some(function (v) { return v.cena !== vs[0].cena; }); }
+  function min(vs, co) { return vs.reduce(function (a, b) { return (co ? b[co] < a[co] : O.cenaV(b) < O.cenaV(a)) ? b : a; }); }
   function prvky(s, k) { return [].slice.call((k || document).querySelectorAll(s)); }
 
   /* ---- karta: stejný markup jako karta() v src/lib/html.mjs ---- */
-  function cena(v, od) {
-    var p = od ? '<small>od</small> ' : '';
-    return '<span class="cena"><span class="v-akci"><strong>' + p + kc(v.akce) + '</strong> <s><span class="vh">běžná cena </span>' + kc(v.cena) + '</s></span><span class="bez-akce"><strong>' + p + kc(v.cena) + '</strong></span></span>';
+  /* obě ceny najednou, přepíná je CSS podle výprodeje; nejlevnější varianta může být v každém režimu jiná */
+  function cena(vs) {
+    var v = min(vs, 'akce'), c = min(vs, 'cena'), od = function (co) { return vs.some(function (x) { return x[co] !== vs[0][co]; }) ? '<small>od</small> ' : ''; };
+    return '<span class="cena"><span class="v-akci"><strong>' + od('akce') + kc(v.akce) + '</strong>' + (v.akce < v.cena ? ' <s><span class="vh">běžná cena </span>' + kc(v.cena) + '</s>' : '') + '</span><span class="bez-akce"><strong>' + od('cena') + kc(c.cena) + '</strong></span></span>';
   }
   /* fotka: výchozí, pokud mezi vybranými variantami je; jinak první vybraná */
   function fotka(p, vs) { return vs.length === p.varianty.length || vs.some(function (v) { return v.img === p.foto; }) ? p.foto : vs[0].img; }
@@ -29,12 +29,12 @@
     var barvy = {}; p.varianty.forEach(function (x) { barvy[x.o2] = x.hex; }); var nb = Object.keys(barvy);
     return '<article class="karta" data-slug="' + p.slug + '">' +
       '<a class="karta-foto" href="' + odkaz(p, vs) + '" tabindex="-1" aria-hidden="true"><img src="' + obr(fotka(p, vs)) + '" width="400" height="400" alt="" loading="lazy" decoding="async"></a>' +
-      '<span class="stitek stitek-akce v-akci">−' + p.sleva + '\u00a0%</span>' +
+      (p.sleva ? '<span class="stitek stitek-akce v-akci">−' + p.sleva + '\u00a0%</span>' : '') +
       '<button class="karta-srdce" type="button" data-oblibit="' + p.slug + '" aria-pressed="false" aria-label="Uložit ' + esc(p.nazev) + ' do oblíbených">' + ikona('srdce') + '</button>' +
       '<div class="karta-text"><' + h + ' class="karta-nazev"><a href="' + odkaz(p, vs) + '">' + esc(p.nazev) + '</a></' + h + '>' +
       '<p class="karta-claim">' + esc(p.claim) + '</p>' +
       (nb.length > 1 ? '<p class="tecky" role="img" aria-label="Barvy: ' + esc(nb.join(', ')) + '">' + nb.slice(0, 6).map(function (b) { return '<i style="--b:' + barvy[b] + '"></i>'; }).join('') + '</p>' : '') +
-      '<p class="karta-cena">' + cena(min(vs), ruzne(vs)) + '</p></div></article>';
+      '<p class="karta-cena">' + cena(vs) + '</p></div></article>';
   }
 
   /* ---- hash ---- */
@@ -54,6 +54,8 @@
     var dlazdice = $('kat-dlazdice'), otevrit = document.querySelector('[data-filtr-otevrit]'), hotovo = document.querySelector('[data-filtr-hotovo]');
     var li = prvky('li[data-slug]', mrizka), polozky = li.map(function (l, i) { return { li: l, p: podle(l.dataset.slug), i: i }; }).filter(function (x) { return x.p; });
     var boxy = prvky('input[type=checkbox]', form), stav = prazdny();
+    /* volby, které po skrytí zboží ve správě nemají v nabídce nic */
+    boxy.forEach(function (b) { if (!polozky.some(function (x) { return x.p.varianty.some(function (v) { return ((data[v.id] || {})[b.name] || []).indexOf(b.value) > -1; }); })) b.closest('label').hidden = true; });
     function prazdny() { return { f: {}, od: null, do: null, razeni: '' }; }
     function kopie(s) { return { f: Object.keys(s.f).reduce(function (a, k) { a[k] = s.f[k].slice(); return a; }, {}), od: s.od, do: s.do, razeni: s.razeni }; }
 
@@ -108,7 +110,7 @@
       r.sort({ nejlevnejsi: function (a, b) { return c(a) - c(b) || a.x.i - b.x.i; }, nejdrazsi: function (a, b) { return c(b) - c(a) || a.x.i - b.x.i; }, nazev: function (a, b) { return a.x.p.nazev.localeCompare(b.x.p.nazev, 'cs', { numeric: true }); } }[stav.razeni] || function (a, b) { return a.x.i - b.x.i; });
       li.forEach(function (l) { l.hidden = true; });
       r.forEach(function (q) {
-        var l = q.x.li, im = l.querySelector('.karta-foto img'), s = obr(fotka(q.x.p, q.vs)), h = cena(min(q.vs), ruzne(q.vs)), m = l.querySelector('.karta-cena');
+        var l = q.x.li, im = l.querySelector('.karta-foto img'), s = obr(fotka(q.x.p, q.vs)), h = cena(q.vs), m = l.querySelector('.karta-cena');
         l.hidden = false; mrizka.appendChild(l); if (im.getAttribute('src') !== s) im.src = s; if (l._c !== h) { m.innerHTML = h; l._c = h; }
         prvky('.karta-foto,.karta-nazev a', l).forEach(function (a) { a.setAttribute('href', odkaz(q.x.p, q.vs)); });
       });
@@ -228,7 +230,7 @@
     function stavy(p) { return p.kat === 'iphony' ? 'Nový' : bezOpak(p.varianty.map(function (v) { return v.o1.replace(/\d+\s*[GT]B/, '').replace(/^[\s·,–-]+|[\s·,–-]+$/g, ''); })) || 'Zánovní'; }
     function radky(a) {
       var r = [
-        { t: 'Cena', k: a.map(function (p) { return O.cenaV(min(p.varianty)); }), h: a.map(function (p) { return cena(min(p.varianty), ruzne(p.varianty)) + '<a class="tl po-detail" href="' + p.url + '">Vybrat<span class="vh"> ' + esc(p.nazev) + '</span></a>'; }), vzdy: true },
+        { t: 'Cena', k: a.map(function (p) { return O.cenaV(min(p.varianty)); }), h: a.map(function (p) { return cena(p.varianty) + '<a class="tl po-detail" href="' + p.url + '">Vybrat<span class="vh"> ' + esc(p.nazev) + '</span></a>'; }), vzdy: true },
         { t: 'Stav', k: a.map(stavy) },
         { t: 'Úložiště', k: a.map(uloziste) },
         { t: 'Barvy', k: a.map(function (p) { return bezOpak(p.varianty.map(function (v) { return v.o2; })); }), h: a.map(barvy) }
