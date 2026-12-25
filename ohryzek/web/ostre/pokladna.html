@@ -32,7 +32,7 @@ document.documentElement.dataset.akce='off'
 <noscript><p class="obal kos-bezjs">Košík se skládá přímo v prohlížeči a potřebuje k tomu zapnutý JavaScript.</p></noscript>
 <div class="kos pok" id="om" hidden><div class="obal kos-in"><div class="kos-hl"><h1>Objednávka</h1>
 <form class="om" id="om-form" novalidate>
-<fieldset class="volby" id="f-doprava"><legend>Jak vám to pošleme</legend><p class="chyba" id="ch-doprava"></p>
+<fieldset class="volby" id="f-doprava" aria-describedby="ch-doprava"><legend>Jak vám to pošleme</legend><p class="chyba" id="ch-doprava" role="alert"></p>
 <ul><!--m:box--><li class="volba"><label><input type="radio" name="doprava" value="box">
 <span class="volba-text"><strong>Výdejní box nebo pobočka</strong><span>Doručení do 2 pracovních dnů, box je přístupný 24/7</span><em data-proc hidden></em></span>
 <span class="volba-cena" data-cena>79 Kč</span></label></li><!--/m-->
@@ -42,7 +42,7 @@ document.documentElement.dataset.akce='off'
 <!--m:prodejna--><li class="volba"><label><input type="radio" name="doprava" value="prodejna">
 <span class="volba-text"><strong>Vyzvednutí na prodejně</strong><span><!--v:do:2027-02-01-->Kvůli rekonstrukci prodejny bude možné až od 1. února 2027<!--/v--><!--v:od:2027-02-01-->Připraveno do 2 hodin v otevírací době<!--/v--></span><em data-proc hidden></em></span>
 <span class="volba-cena" data-cena>zdarma</span></label></li><!--/m--></ul></fieldset>
-<fieldset class="volby" id="f-platba"><legend>Jak zaplatíte</legend><p class="chyba" id="ch-platba"></p>
+<fieldset class="volby" id="f-platba" aria-describedby="ch-platba"><legend>Jak zaplatíte</legend><p class="chyba" id="ch-platba" role="alert"></p>
 <ul><!--m:prevod--><li class="volba volba-ik"><label><input type="radio" name="platba" value="prevod"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM20 14v2.5M14 20h2.5M19 20h1"/></svg>
 <span class="volba-text"><strong>Bankovním převodem</strong><span>Zboží odešleme, jakmile peníze dorazí na účet</span><em data-proc hidden></em></span>
 <span class="volba-cena" data-cena></span></label></li><!--/m-->

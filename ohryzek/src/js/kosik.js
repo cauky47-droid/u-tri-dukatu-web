@@ -15,7 +15,8 @@
     s.vyprodej = s.bezne - s.zbozi;
     s.kod = maKod(); s.kodSleva = s.kod ? Math.round(s.prislusenstvi * KOD_PCT / 100) : 0;
     s.poSleve = s.zbozi - s.kodSleva;
-    s.zdarma = s.poSleve >= O.obchod.dopravaZdarmaOd; s.chybi = Math.max(0, O.obchod.dopravaZdarmaOd - s.poSleve);
+    s.nadLimit = s.poSleve >= O.obchod.dopravaZdarmaOd; s.chybi = Math.max(0, O.obchod.dopravaZdarmaOd - s.poSleve);
+    s.zdarma = s.nadLimit || O.obchod.doprava.every(function (x) { return !x.cena; });
     s.doprava = doprava ? (s.zdarma ? 0 : doprava.cena) : 0; s.platba = platba ? platba.cena : 0;
     s.celkem = s.poSleve + s.doprava + s.platba;
     return s;

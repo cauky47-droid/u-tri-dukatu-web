@@ -2,7 +2,7 @@
 /* Počítadlo návštěv bez cookies. Neukládá IP adresu: den = otisk s klíčem, který se každý den zahodí. */
 require __DIR__ . '/spolecne.php';
 const UDALOSTI = ['zobrazeni', 'do-kosiku', 'pokladna-udaje', 'pokladna-shrnuti', 'pokladna-konec'];
-http_response_code(204);
+http_response_code(204); uklidFrontu();
 header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_DNT'] ?? '') === '1' || ($_SERVER['HTTP_SEC_GPC'] ?? '') === '1' || jeSpravce()) exit;
 $puvod = parse_url((string) ($_SERVER['HTTP_ORIGIN'] ?? ''), PHP_URL_HOST);

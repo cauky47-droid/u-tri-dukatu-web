@@ -98,7 +98,7 @@
 /* ostrá pokladna na jedné stránce */
 .nezalom{white-space:nowrap}
 .om fieldset{min-width:0;margin:0 0 36px;padding:0;border:0}.om legend{padding:0;margin-bottom:14px;font:700 clamp(22px,2.2vw,28px)/1.2 var(--nadpis)}
-.om-dva{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.om-dva .cela{grid-column:1/-1}.om-dva [hidden],.om-dva[hidden]{display:none}.om .na-firmu{margin:8px 0 18px}
+.om-dva{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.om-dva .cela{grid-column:1/-1}.om-dva .pole{align-content:start}.om-dva [hidden],.om-dva[hidden]{display:none}.om .na-firmu{margin:8px 0 18px}
 .om .chyba{margin:0}.om .chyba:empty,.om-chyba:empty{display:none}.om .volby .chyba{margin-bottom:12px}.om input[aria-invalid=true]{border-color:var(--chyba);box-shadow:0 0 0 1px var(--chyba)}
 .kos-panel .om-chyba{margin:0 0 14px;color:#ffc2b8;font-weight:600}.om-souhlas{margin:14px 0 0;font-size:15px;color:#ecd5da}.om-souhlas a{color:#fff}
 .om-konec{padding-block:clamp(32px,6vw,72px) var(--mezera)}.om-konec h1:focus{outline:0}.om-konec>p,.om-konec>div>p{max-width:62ch}.om-konec h2{margin:32px 0 10px;font-size:24px}.om-konec dl{display:flex;flex-wrap:wrap;gap:16px 56px;margin:0 0 24px;padding:18px 0;border-block:1px solid var(--linka)}.om-konec dt{font-size:15px;color:var(--tlum)}.om-konec dd{margin:0;font:700 28px/1.3 var(--nadpis);font-variant-numeric:tabular-nums}

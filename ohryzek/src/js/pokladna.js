@@ -59,7 +59,7 @@
     var castka = kPlatbe(v.d);
     $$('#f-platba input[name=platba]').forEach(function (r) {
       var o = najdi(PLA, r.value), t = o.stoji ? '' : proc(o, v.d, castka), em = $('[data-proc]', r.closest('label'));
-      r.checked = !!v.p && v.p.id === o.id; r.disabled = !!(t || o.stoji); em.hidden = !t; em.textContent = t;
+      r.checked = !!v.p && v.p.id === o.id; r.disabled = !!(t || o.stoji); em.hidden = !t; em.textContent = t; $('[data-cena]', r.closest('label')).textContent = o.cena ? '+\u00a0' + kc(o.cena) : '';
     });
     var spl = $('#spl');
     if (spl) {
@@ -67,7 +67,7 @@
       $$('input', spl).forEach(function (r) { var n = Number(r.value); r.checked = n === v.n; $('[data-spl="' + n + '"]', spl).textContent = kc(K.splatky(s.celkem, n).mesic) + ' měsíčně'; });
       if (v.n) { var x = K.splatky(s.celkem, v.n), tx = (x.posledni === x.mesic ? '' : 'Poslední splátka je ' + kc(x.posledni) + '. ') + 'Celkem zaplatíte ' + kc(s.celkem) + ', RPSN 0\u00a0%. Podmínky jsou ukázkové, skutečné určuje splátková společnost a ta také žádost schvaluje.'; if ($('#spl-text').textContent !== tx) $('#spl-text').textContent = tx; }
     }
-    $('#pok-zdarma').textContent = s.zdarma ? 'Nákup přesáhl ' + kc(O.obchod.dopravaZdarmaOd) + ', za dopravu nic neplatíte.' : 'Od ' + kc(O.obchod.dopravaZdarmaOd) + ' za zboží je doprava zdarma. Vám chybí ' + kc(s.chybi) + '.';
+    $('#pok-zdarma').textContent = s.nadLimit ? 'Nákup přesáhl ' + kc(O.obchod.dopravaZdarmaOd) + ', za dopravu nic neplatíte.' : s.zdarma ? 'Za dopravu nic neplatíte.' : 'Od ' + kc(O.obchod.dopravaZdarmaOd) + ' za zboží je doprava zdarma. Vám chybí ' + kc(s.chybi) + '.';
     /* nákup na firmu; platba na fakturu ho vyžaduje */
     var naFirmu = $('#na-firmu'), nucene = !!(v.p && v.p.firma);
     naFirmu.checked = v.firma; naFirmu.disabled = nucene; $('#na-firmu-p').textContent = nucene ? 'Platba na fakturu je jen pro firmy, proto to nejde vypnout.' : 'Doklad vystavíme na IČO.';

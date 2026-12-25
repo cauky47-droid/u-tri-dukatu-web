@@ -28,7 +28,7 @@ function najdiZbozi(string $slug, array $k): ?array { foreach ($k as $p) if ($p[
 /** @return string hláška o chybě, prázdná při úspěchu */
 function ulozZbozi(string $slug): string {
     $p = najdiZbozi($slug, katalogPuvodni()); if (!$p) return 'Produkt neexistuje.';
-    $m = []; $chyby = [];
+    $m = []; $chyby = []; $ted = array_column(najdiZbozi($slug, katalog())['varianty'], 'sklad', 'id'); $prodano = prodano();
     // bere i 23 990, 23.990, 23 990 Kč, 23990,- a 23 990,00
     $cislo = function ($s, int $max) { $s = preg_replace('/[\s\x{a0}]/u', '', is_string($s) ? $s : '') ?? ''; $s = preg_replace('/(,(-+|–|00))?(Kč)?$/ui', '', $s) ?? ''; if (preg_match('/^\d{1,3}(\.\d{3})+$/D', $s)) $s = str_replace('.', '', $s); return preg_match('/^\d{1,7}$/D', $s) && (int) $s <= $max ? (int) $s : null; };
     $o1 = array_values(array_unique(array_column($p['varianty'], 'o1')));
@@ -40,7 +40,11 @@ function ulozZbozi(string $slug): string {
         elseif (!$a) $chyby["a$i"] = 'Napište cenu v celých korunách, třeba 21990, nebo nechte prázdné.';
         elseif ($a > $c) $chyby["a$i"] = 'Výprodejová cena je vyšší než běžná.';
         if ($s === null) $chyby["s$j"] = 'Napište celé číslo od 0 do 9999.';
-        if (!$chyby && [$c, $a, $s] !== [$v['cena'], $v['akce'], $v['sklad']]) $m['v'][$v['id']] = [$c, $a, $s];
+        if ($chyby) continue;
+        // sklad se mění o rozdíl proti tomu, co správce viděl, aby se neztratily objednávky přijaté mezitím
+        $videl = $cislo($_POST['sklad0'][$j] ?? '', 9999) ?? $ted[$v['id']]; $s = max(0, $ted[$v['id']] + $s - $videl) + ($prodano[$v['id']] ?? 0);
+        $x = [$c === $v['cena'] ? null : $c, $a === $v['akce'] ? null : $a, $s === $v['sklad'] ? null : $s];
+        if (array_filter($x, 'is_int')) $m['v'][$v['id']] = $x;
     }
     $claim = radekTextu($_POST['claim'] ?? '', 160); if ($claim === '') $chyby['claim'] = 'Krátký popis nesmí být prázdný.';
     if ($chyby) { $GLOBALS['chyby'] = $chyby; return 'Nic se neuložilo. Opravte ' . (count($chyby) === 1 ? 'označené pole.' : 'označená pole, je jich ' . count($chyby) . '.'); }
@@ -82,7 +86,7 @@ function detailZbozi(array $p, string $csrf, bool $upraveno): void {
 <div class="sp-ceny" role="group" aria-label="Ceny"><?php foreach ($o1 as $i => $o): $v = $cena($o); $co = $jedna && $o === 'Standard' ? '' : ', ' . $o; ?>
 <div class="sp-radek"><?php if ($co): ?><strong><?= e($o) ?></strong><?php endif ?><div class="pole"><label for="c<?= $i ?>">Běžná cena v Kč<span class="vh"><?= e($co) ?></span></label><input id="c<?= $i ?>" name="cena[<?= $i ?>]" inputmode="numeric" required value="<?= e($r['cena'][$i] ?? $v['cena']) ?>"<?= oznac("c$i") ?>><?= chyba("c$i") ?></div>
 <div class="pole"><label for="a<?= $i ?>">Ve výprodeji v Kč<span class="vh"><?= e($co) ?></span></label><input id="a<?= $i ?>" name="akce[<?= $i ?>]" inputmode="numeric" placeholder="bez slevy" value="<?= e($r['akce'][$i] ?? ($v['akce'] < $v['cena'] ? $v['akce'] : '')) ?>"<?= oznac("a$i") ?>><?= chyba("a$i") ?></div></div><?php endforeach ?></div>
-<h2>Sklad</h2><table class="sp-sklad"><thead><tr><th scope="col">Varianta</th><th scope="col">Kusů</th></tr></thead><tbody><?php foreach ($p['varianty'] as $v): $j = substr($v['id'], strlen($p['slug']) + 1); $nz = implode(', ', array_filter([$v['o1'] === 'Standard' ? '' : $v['o1'], $v['o2'] ?? ''])) ?: 'Jediná varianta'; ?><tr><td><label for="s<?= e($j) ?>"><?= e($nz) ?></label></td><td><input id="s<?= e($j) ?>" name="sklad[<?= e($j) ?>]" type="number" min="0" max="9999" required value="<?= e($r['sklad'][$j] ?? $v['sklad']) ?>"<?= oznac("s$j") ?>><?= chyba("s$j") ?></td></tr><?php endforeach ?></tbody></table>
+<h2>Sklad</h2><table class="sp-sklad"><thead><tr><th scope="col">Varianta</th><th scope="col">Kusů</th></tr></thead><tbody><?php foreach ($p['varianty'] as $v): $j = substr($v['id'], strlen($p['slug']) + 1); $nz = implode(', ', array_filter([$v['o1'] === 'Standard' ? '' : $v['o1'], $v['o2'] ?? ''])) ?: 'Jediná varianta'; ?><tr><td><label for="s<?= e($j) ?>"><?= e($nz) ?></label></td><td><input id="s<?= e($j) ?>" name="sklad[<?= e($j) ?>]" type="number" min="0" max="9999" required value="<?= e($r['sklad'][$j] ?? $v['sklad']) ?>"<?= oznac("s$j") ?>><input type="hidden" name="sklad0[<?= e($j) ?>]" value="<?= e($r['sklad0'][$j] ?? $v['sklad']) ?>"><?= chyba("s$j") ?></td></tr><?php endforeach ?></tbody></table>
 <h2>Popis</h2><?= pole('claim', 'Krátký popis pod názvem', $p['claim'], 'Je vidět na kartě i v detailu, nejvýš 160 znaků.', 'required maxlength="160"') ?>
 <?php if ($t['perex'] !== '') echo oblast('perex', 'Úvodní věta v detailu', $r['perex'] ?? $m['perex'] ?? $t['perex'], 4);
 $n = 0; foreach ($t['odstavce'] as $i => $x) { if (!$x) continue; $x = $m[(string) $i] ?? $x; $n++; ?>
@@ -90,7 +94,7 @@ $n = 0; foreach ($t['odstavce'] as $i => $x) { if (!$x) continue; $x = $m[(strin
 <?php } if ($t['proKoho'] !== '') echo oblast('proKoho', 'Komu sedne', $r['proKoho'] ?? $m['proKoho'] ?? $t['proKoho'], 3); ?>
 <p class="nic">Prázdný text se na webu neukáže. Nový odstavec začnete prázdným řádkem.</p>
 <div class="sp-tl"><button class="tl">Uložit změny</button></div></form>
-<?php if ($upraveno) echo sPotvrzenim($csrf, 'puvodni', 'Vrátit původní ceny, sklad a popisy', 'Všechny vaše úpravy tohoto produktu se smažou, včetně skladu. Vrátit je pak nejde.', 'Ano, smazat moje úpravy');
+<?php if ($upraveno) echo sPotvrzenim($csrf, 'puvodni', 'Vrátit původní ceny, sklad a popisy', 'Všechny vaše úpravy tohoto produktu se smažou, včetně skladu. Kusy prodané přes web zůstanou odečtené. Vrátit to pak nejde.', 'Ano, smazat moje úpravy');
 }
 
 /* ---------- firma ---------- */

@@ -30,6 +30,7 @@
       if (o) co.push('v oblíbených ' + pocet(o, 'výrobek', 'výrobky', 'výrobků'));
       if (s) co.push('v porovnání ' + pocet(s, 'telefon', 'telefony', 'telefonů'));
       Object.keys(DALSI).forEach(function (x) { if (O.cti(x, null)) co.push(DALSI[x]); });
+      try { if (sessionStorage.getItem('ohryzek.rozepsana')) co.push('rozepsaná objednávka'); } catch (e) { /* úložiště vypnuté */ }
       stav.textContent = co.length ? 'Teď je tu uloženo: ' + co.join(', ') + '.' : 'Teď tu není uložené nic.';
       if (!co.length && document.activeElement === sm) { stav.tabIndex = -1; stav.focus(); }
       sm.hidden = !co.length;
@@ -37,7 +38,7 @@
     sm.addEventListener('click', function () {
       O.kosik.vyprazdni(); O.pis('oblibene', []); O.pis('srovnani', []);
       Object.keys(DALSI).forEach(function (x) { O.pis(x, null); });
-      try { Object.keys(localStorage).forEach(function (x) { if (x.indexOf('ohryzek.') === 0) localStorage.removeItem(x); }); } catch (e) {}
+      try { Object.keys(localStorage).forEach(function (x) { if (x.indexOf('ohryzek.') === 0) localStorage.removeItem(x); }); sessionStorage.removeItem('ohryzek.rozepsana'); } catch (e) {}
       vypis(); O.hlaska('Uložená data jsou smazaná.');
     });
     ['kosik', 'oblibene', 'srovnani'].concat(Object.keys(DALSI)).forEach(function (x) { document.addEventListener('ohryzek:' + x, vypis); });

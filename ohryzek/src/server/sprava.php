@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     elseif ($co === 'posta') {
         [$p, $chyby] = ctiPostu();
-        if (!$chyby && nastaveni()['ostry'] && $p['ucet'] === '') $chyby['ucet'] = 'Web běží naostro a bez čísla účtu by zákazník převodem nezaplatil.';
+        if (!$chyby && nastaveni()['ostry'] && $p['ucet'] === '' && podleId(obchod()['platba'], 'prevod')) $chyby['ucet'] = 'Web běží naostro a bez čísla účtu by zákazník převodem nezaplatil.';
         if ($chyby) { $rozepsane = odeslane(); $_SESSION['hlaska'] = ['Nic se neuložilo. Opravte označená pole.', true]; }
         else zmen('posta', [], function ($x) use ($p) { return $p + $x; }) ? zpet('Účet a texty e-mailů jsou uložené.') : zpet('Uložení se nepovedlo.', true);
     }
@@ -114,7 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif ($co === 'ukazka') { zmenNastaveni(function ($n) { $n['ostry'] = false; $n['nabidka'] = $n['pred'] ?? $n['nabidka']; unset($n['pred']); return $n; }) ? zpet('Web je zase označený jako ukázka. ' . (nastaveni()['nabidka'] ? 'Nabídka zůstává vidět, skryjete ji v Přehledu.' : 'Nabídka je zase skrytá, jako před spuštěním.')) : zpet('Uložení se nepovedlo.', true); }
     else zpet();
 }
-$cast = cast();
+$cast = cast(); uklidFrontu();
 // po přesunu na jinou doménu se adresa pro vyhledávače srovná při první návštěvě správce
 if ($prihlasen && jeHttps() && ($n = nastaveni())['ostry'] && $n['adresa'] !== adresaWebu()) zmenNastaveni(function ($n) { $n['adresa'] = adresaWebu(); return $n; });
 if ($prihlasen && !$rozepsane && ($_SESSION['koncept'][0] ?? '') === kdeJsem()) { $rozepsane = $_SESSION['koncept'][1]; unset($_SESSION['koncept']); $_SESSION['hlaska'] = ['Tyhle změny ještě nejsou uložené, přihlášení mezitím vypršelo. Zkontrolujte je a uložte.', true]; }

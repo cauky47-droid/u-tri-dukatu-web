@@ -1,6 +1,6 @@
 // Katalog: iPhony, zánovní, příslušenství, hledání, oblíbené a porovnání.
 // Karty i filtry se píší už při sestavení; bez JavaScriptu zůstane vidět celý seznam.
-import { sZbozim, sVykup, mc, esc, obr, karta, ikona } from '../lib/html.mjs';
+import { sZbozim, sVykup, m, mc, esc, obr, karta, ikona } from '../lib/html.mjs';
 
 const klic = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /** pevná mezera za jednopísmennou předložkou a mezi číslem a jednotkou */
@@ -154,7 +154,7 @@ export default ({ produkty, cfg }) => {
         trida: 'plocha-sv hlava-prisl', h1: 'Příslušenství', text: 'Kryty, skla, nabíječky a pár drobností, které se neztratí. Řekněte nám, jaký máte telefon, a zbytek schováme.', foto: fotka('apple-silikonovy-kryt-magsafe-17', '7775630'),
         pod: modely.length ? `<div class="pole mam-telefon" hidden><label for="kat-sedi">Mám telefon</label><select class="vyber" id="kat-sedi" autocomplete="off"><option value="">Ukázat všechno</option>${modely.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select></div>` : '',
       }),
-      dlazdice: `<div class="dl-text"><h2>Od ${mc('limit', cfg.dopravaZdarmaOd)} vozíme zdarma</h2><p>${nb('Kryt a sklo k telefonu tedy jedou s ním a za dopravu neplatíte nic navíc.')}</p><a class="tl tl-lim" href="doprava-a-platba.html">Doprava a&nbsp;platba</a></div>`,
+      dlazdice: `<div class="dl-text"><h2>Od ${mc('limit', cfg.dopravaZdarmaOd)} vozíme zdarma</h2><p>${m('telefony', nb('Kryt a sklo k telefonu tedy jedou s ním a za dopravu neplatíte nic navíc.'))}${m('netelefony', nb('Počítá se celý košík. Kolik stojí doprava u menšího nákupu, najdete v přehledu.'))}</p><a class="tl tl-lim" href="doprava-a-platba.html">Doprava a&nbsp;platba</a></div>`,
       prazdno: ['Regál je prázdný', 'Příslušenství tu teď nemáme.'],
     }),
   };

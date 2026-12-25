@@ -50,16 +50,19 @@ function katalogPuvodni(): array {
     if ($k === null) { $r = strtok((string) file_get_contents(__DIR__ . '/assets/js/katalog.js'), "\n"); $k = json_decode(substr($r, strlen('window.KATALOG='), -1), true) ?: []; }
     return $k;
 }
-/** Úpravy ze správy: {slug: {claim, texty: {klíč: text|[nadpis, text]}, v: {id varianty: [cena, výprodejová cena, sklad]}}} */
+/** Úpravy ze správy: {slug: {claim, texty: {klíč: text|[nadpis, text]}, v: {id varianty: [cena, výprodejová cena, sklad]}}}. Hodnota null znamená beze změny. */
 function upravy(): array { return cti('upravy', []); }
+/** Kusy prodané přes web: {id varianty: kusy}. Odečítají se od skladu z katalogu nebo ze správy, ať je prodej nepřepíše a naopak. */
+function prodano(): array { return cti('prodano', []); }
 /** @return array<int,array> produkty s úpravami. V ostrém obchodě výprodej neběží, prodává se za běžnou cenu. */
 function katalog(bool $ostry = false): array {
-    $u = upravy(); $k = katalogPuvodni();
+    $u = upravy(); $k = katalogPuvodni(); $prodano = prodano();
     foreach ($k as &$p) {
         $m = $u[$p['slug']] ?? []; $ceny = false;
         if (isset($m['claim'])) $p['claim'] = $m['claim'];
         foreach ($p['varianty'] as &$v) {
-            if (isset($m['v'][$v['id']])) { [$c, $a, $s] = $m['v'][$v['id']]; $ceny = $ceny || $c !== $v['cena'] || $a !== $v['akce']; $v['cena'] = $c; $v['akce'] = $a; $v['sklad'] = $s; }
+            if (isset($m['v'][$v['id']])) { [$c, $a, $s] = $m['v'][$v['id']]; $c = $c ?? $v['cena']; $a = $a ?? $v['akce']; $s = $s ?? $v['sklad']; $ceny = $ceny || $c !== $v['cena'] || $a !== $v['akce']; $v['cena'] = $c; $v['akce'] = $a; $v['sklad'] = $s; }
+            $v['sklad'] = max(0, $v['sklad'] - ($prodano[$v['id']] ?? 0));
             if ($ostry) $v['akce'] = $v['cena'];
         }
         unset($v);
@@ -142,9 +145,12 @@ function lhutaFaktury(string $s): string { return preg_replace('~(splatnost(?:í
  */
 function doplnObchod(string $html, bool $ostry): string {
     $o = obchod($ostry); $stoji = prodejnaStoji(); $dop = array_column($o['doprava'], null, 'id'); $je = $dop + array_column($o['platba'], null, 'id'); $limit = $o['dopravaZdarmaOd'];
-    $ceny = null; $cenik = function () use (&$ceny, $ostry): array { if ($ceny === null) { $ceny = []; foreach (katalog($ostry) as $p) foreach ($p['varianty'] as $v) $ceny[$v['id']] = $v + ['slug' => $p['slug']]; } return $ceny; };
+    $ceny = null; $cenik = function () use (&$ceny, $ostry): array { if ($ceny === null) { $ceny = []; foreach (katalog($ostry) as $p) foreach ($p['varianty'] as $v) $ceny[$v['id']] = $v + ['slug' => $p['slug'], 'kat' => $p['kat']]; } return $ceny; };
     $plati = function (string $id) use ($je, $dop, $limit, $cenik): bool {
-        if ($id === 'priplatek') return !empty($je['dobirka']['cena']);
+        if ($id === 'priplatek') $id = 'priplatek@dobirka';
+        if (strncmp($id, 'priplatek@', 10) === 0) return !empty($je[substr($id, 10)]['cena']);
+        if ($id === 'placene') { unset($dop['prodejna']); return $dop && min(array_column($dop, 'cena')) > 0; }
+        if ($id === 'telefony' || $id === 'netelefony') { $ano = true; foreach ($cenik() as $v) if ($v['kat'] !== 'prislusenstvi' && min($v['cena'], $v['akce']) < $limit) $ano = false; return $ano === ($id === 'telefony'); }
         if (!strpos($id, '@')) return isset($je[$id]);
         [$co, $slug] = explode('@', $id); $zdarma = true;
         if (array_sum(array_column($dop, 'cena'))) foreach ($cenik() as $v) if ($v['slug'] === $slug && min($v['cena'], $v['akce']) < $limit) $zdarma = false;
@@ -161,11 +167,11 @@ function doplnObchod(string $html, bool $ostry): string {
     $html = preg_replace_callback('~<data data-m="([^"|]+)\|([^"]*)">.*?</data>~s', function ($m) use ($je, $dop, $limit, $o, $cenik) {
         $a = explode('@', $m[1]); $c = $je[$a[0]]['cena'] ?? 0;
         if (isset($a[2]) && ($cenik()[$a[1]][$a[2]] ?? 0) >= $limit) $c = 0;
-        if ($a[0] === 'limit') $c = $limit; elseif ($a[0] === 'podlimit') $c = $limit - 1; elseif ($a[0] === 'dobirkado') $c = zpusoby()['dobirkaDo'];
+        if ($a[0] === 'limit') $c = $limit; elseif ($a[0] === 'podlimit') return koruny($limit - 1); elseif ($a[0] === 'dobirkado') $c = zpusoby()['dobirkaDo'];
         elseif ($a[0] === 'nejmin') { unset($dop['prodejna']); $c = $dop ? min(array_column($dop, 'cena')) : 0; }
         return $c ? koruny($c) : $m[2];
     }, $html) ?? $html;
-    return lhutaFaktury(datumOtevreni($html));
+    return lhutaFaktury(datumOtevreni(str_replace('<p></p>', '', $html)));
 }
 function podleId(array $a, $id): ?array { foreach ($a as $x) if ($x['id'] === $id) return $x; return null; }
 function koruny($c): string { return number_format((float) $c, 0, ',', "\u{a0}") . "\u{a0}Kč"; }
@@ -177,6 +183,10 @@ function platneIco(string $i): bool {
     if (!preg_match('/^\d{8}$/D', $i) || $i === '00000000') return false;
     $s = 0; for ($n = 0; $n < 7; $n++) $s += (int) $i[$n] * (8 - $n);
     return (int) $i[7] === (11 - $s % 11) % 10;
+}
+/** Otisky adres kvůli limitu objednávek platí nejdéle hodinu, pak se smažou i s klíčem. */
+function uklidFrontu(): void {
+    $f = cti('fronta', []); if (!empty($f['kdo']) && $f['vse'][1] <= time()) zmen('fronta', [], function ($z) { return $z && $z['vse'][1] <= time() ? ['kdo' => [], 'klic' => bin2hex(random_bytes(16))] + $z : $z; });
 }
 function otiskAdresy(string $klic): string {
     $a = (string) ($_SERVER['REMOTE_ADDR'] ?? ''); $b = @inet_pton($a);

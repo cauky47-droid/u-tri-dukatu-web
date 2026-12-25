@@ -26,9 +26,9 @@ const pole = (id, popis, dalsi = '', trida = '') => `<div class="pole${trida ? '
 const objednavka = ({ doprava, platba }) => `${bezSkriptu}
 <div class="kos pok" id="om" hidden><div class="obal kos-in"><div class="kos-hl"><h1>Objednávka</h1>
 <form class="om" id="om-form" novalidate>
-<fieldset class="volby" id="f-doprava"><legend>Jak vám to pošleme</legend><p class="chyba" id="ch-doprava"></p>
+<fieldset class="volby" id="f-doprava" aria-describedby="ch-doprava"><legend>Jak vám to pošleme</legend><p class="chyba" id="ch-doprava" role="alert"></p>
 <ul>${doprava.map(o => volba('doprava', o, o.cena ? kc(o.cena) : 'zdarma')).join('\n')}</ul></fieldset>
-<fieldset class="volby" id="f-platba"><legend>Jak zaplatíte</legend><p class="chyba" id="ch-platba"></p>
+<fieldset class="volby" id="f-platba" aria-describedby="ch-platba"><legend>Jak zaplatíte</legend><p class="chyba" id="ch-platba" role="alert"></p>
 <ul>${platba.map(o => volba('platba', o, o.cena ? '+&nbsp;' + kc(o.cena) : '')).join('\n')}</ul></fieldset>
 <fieldset><legend>Kontakt</legend><div class="om-dva">
 ${pole('jmeno', 'Jméno a příjmení', 'autocomplete="name" maxlength="80" required', 'cela')}

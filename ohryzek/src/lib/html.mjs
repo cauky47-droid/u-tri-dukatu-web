@@ -24,6 +24,8 @@ export const sVykup = (stoji, bezi) => `<!--v:do:${vykup.od}-->${stoji}<!--/v-->
 export const m = (id, html) => `<!--m:${id}-->${html}<!--/m-->`;
 /** Částka ze správy: id dopravy nebo platby, limit (od kolika je doprava zdarma), podlimit, dobirkado, nejmin (nejlevnější doručení). */
 export const mc = (id, n, nula = 'zdarma') => `<data data-m="${id}|${nula}">${n ? kc(n) : nula}</data>`;
+/** Příplatek ve větě. Ukáže se, jen když ho správa nastaví nad nulu; platby přes bránu žádný nemají. */
+export const priplatek = (p, veta) => (p.ostre ? m(`priplatek@${p.id}`, veta(mc(p.id, p.cena))) : '');
 /** Výčet, ze kterého server vynechá vypnuté způsoby a znovu ho spojí. polozky = [[id, html]] */
 export const mVycet = (polozky, spojka = ' a ') => `<!--s:${spojka}-->${polozky.map(([id, h], i) => `${i ? (i === polozky.length - 1 ? spojka : ', ') : ''}<!--i:${id}-->${h}<!--/i-->`).join('')}<!--/s-->`;
 /** Popis dopravy nebo platby. Co čeká na otevření prodejny, má do té doby vlastní text. */

@@ -9,19 +9,20 @@ function ctiPostu(): array {
     if ($u !== '' && $p['ucet'] === '') $ch['ucet'] = 'Tohle číslo účtu neexistuje. Napište ho jako 123456789/0100, zkontrolujte číslice i kód banky.';
     $d = trim(vstup('splatnost')); if (preg_match('/^\d{1,2}$/D', $d) && (int) $d >= 1 && (int) $d <= 60) $p['splatnost'] = (int) $d; else $ch['splatnost'] = 'Napište počet dnů od 1 do 60.';
     $znacky = function (string $id, string $t) use (&$ch): void { if ($x = nezname($t)) $ch[$id] = 'Značku ' . implode(', ', $x) . ' neznáme. Seznam je nahoře.'; };
-    foreach ($p['platba'] as $k => $x) { $p['platba'][$k] = vicRadku($_POST["platba-$k"] ?? '', 2000); $id = "t-platba-$k"; if ($p['platba'][$k] === '') $ch[$id] = 'Napište, jak zákazník zaplatí.'; else $znacky($id, $p['platba'][$k]); }
+    foreach ($p['platba'] as $k => $x) { $p['platba'][$k] = vicRadku($_POST["platba-$k"] ?? '', 4000); $id = "t-platba-$k"; if ($p['platba'][$k] === '') $ch[$id] = 'Napište, jak zákazník zaplatí.'; else $znacky($id, $p['platba'][$k]); }
     foreach ($p['maily'] as $k => $x) {
         $p['maily'][$k] = ['predmet' => radekTextu($_POST["predmet-$k"] ?? '', 120), 'text' => vicRadku($_POST["text-$k"] ?? '', 4000)];
         if ($p['maily'][$k]['predmet'] === '') $ch["predmet-$k"] = 'E-mail musí mít předmět.'; else $znacky("predmet-$k", $p['maily'][$k]['predmet']);
         if ($p['maily'][$k]['text'] === '') $ch["t-text-$k"] = 'Text nesmí být prázdný.'; else $znacky("t-text-$k", $p['maily'][$k]['text']);
     }
-    foreach (['info', 'zaver'] as $k) { $p[$k] = vicRadku($_POST[$k] ?? '', 2000); $znacky("t-$k", $p[$k]); }
+    foreach (['info', 'zaver'] as $k) { $p[$k] = vicRadku($_POST[$k] ?? '', 4000); $znacky("t-$k", $p[$k]); }
     return [$p, $ch];
 }
 /** Smyšlená objednávka pro náhled a zkušební e-mail. */
 function vzorObjednavky(string $druh, string $zpusob): array {
-    $p = katalog(true)[0]; $v = $p['varianty'][0]; $ob = obchod(); $pla = podleId($ob['platba'], $zpusob) ?: $ob['platba'][0];
-    $dop = podleId($ob['doprava'], $druh === 'pripravena' || $pla['id'] === 'namiste' ? 'prodejna' : 'kuryr'); $cd = $v['cena'] < $ob['dopravaZdarmaOd'] ? $dop['cena'] : 0;
+    $p = katalog(true)[0]; $v = $p['varianty'][0]; $ob = obchod(); $puv = obchodPuvodni(true); $pla = podleId($ob['platba'], $zpusob) ?: podleId($puv['platba'], $zpusob) ?: $puv['platba'][0];
+    $najdi = function (string $id) use ($ob, $puv): array { return podleId($ob['doprava'], $id) ?: podleId($puv['doprava'], $id); };   // vzor funguje i s vypnutou dopravou
+    $dop = $najdi( $druh === 'pripravena' || $pla['id'] === 'namiste' ? 'prodejna' : 'kuryr'); $cd = $v['cena'] < $ob['dopravaZdarmaOd'] ? $dop['cena'] : 0;
     return ['cislo' => date('Y') . '0000', 'cas' => time(), 'stav' => 'nova', 'zaplaceno' => false, 'polozky' => [['id' => $v['id'], 'nazev' => $p['nazev'], 'varianta' => implode(', ', array_filter([$v['o1'], mb_strtolower((string) ($v['o2'] ?? ''))])), 'ks' => 1, 'cena' => $v['cena'], 'zanovni' => false]], 'zbozi' => $v['cena'],
         'doprava' => ['id' => $dop['id'], 'nazev' => $dop['nazev'], 'cena' => $cd], 'platba' => ['id' => $pla['id'], 'nazev' => $pla['nazev'], 'cena' => $pla['cena']], 'celkem' => $v['cena'] + $cd + $pla['cena'], 'dph' => firma()['dic'] !== '',
         'zakaznik' => ['jmeno' => 'Zkušební zákazník', 'email' => 'zakaznik@vas-web.cz', 'telefon' => '+420 600 000 000', 'ulice' => 'Zkušební 1', 'mesto' => 'Brno', 'psc' => '602 00', 'misto' => '', 'firma' => '', 'ico' => '', 'dic' => '', 'poznamka' => ''], 'deje' => []];
@@ -67,7 +68,9 @@ function ctiZpusoby(): array {
     $d = trim(vstup('otevreni')); if ($d === '' || preg_match('/^(\d{4})-(\d\d)-(\d\d)$/D', $d, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) $z['otevreni'] = $d; else $ch['otevreni'] = 'Vyberte datum, nebo pole nechte prázdné.';
     $zap = function (array $a) use ($z): array { return array_filter($a, function ($x) use ($z) { return !in_array($x['id'], $z['vyp'], true); }); }; $dop = $zap($ob['doprava']); $pla = $zap($ob['platba']);
     if (!$dop) $ch['doprava'] = 'Nechte zapnutou aspoň jednu dopravu.';
+    elseif (nastaveni()['ostry'] && date('Y-m-d') < $z['otevreni'] && !array_filter($dop, function ($x) { return !isset($x['stoji']); })) $ch['doprava'] = 'Prodejna je zavřená a zákazník by neměl co vybrat. Nechte zapnuté aspoň jedno doručení.';
     foreach ($dop as $x) if (!array_filter($pla, function ($p) use ($x) { return empty($p['firma']) && (!isset($p['jen']) || in_array($x['id'], $p['jen'], true)); })) $ch['platba'] = 'K dopravě „' . $x['nazev'] . '“ by zákazník neměl čím zaplatit. Zapněte převod, nebo platbu, která k ní patří.';
+    if (nastaveni()['ostry'] && podleId($pla, 'prevod') && posta()['ucet'] === '') $ch['platba'] = 'Pro převod nejdřív vyplňte číslo účtu v části E-maily a účet.';
     return [$z, $ch];
 }
 function castZpusoby(string $csrf): void {
@@ -116,7 +119,7 @@ function castObjednavky(string $csrf): void {
 <?php }
 function detailObjednavky(array $o, string $csrf): void {
     $z = $o['zakaznik']; $prod = $o['doprava']['id'] === 'prodejna'; $tl = function (string $co, string $t, string $tr = 'tl') use ($csrf): string { return '<form method="post">' . $csrf . "<input type=\"hidden\" name=\"co\" value=\"$co\"><button class=\"$tr\">" . e($t) . '</button></form>'; };
-    $bezMailu = $o['deje'] && array_filter($o['deje'], function ($x) { return !$x[2]; }) && !end($o['deje'])[2]; ?>
+    $maily = array_filter($o['deje'], function ($x) { return strncmp($x[1], 'E-mail', 6) === 0; }); $bezMailu = $maily && !end($maily)[2]; ?>
 <p><a href="sprava.php?s=objednavky">Zpět na objednávky</a></p>
 <div class="sp-nadpis sp-tesne"><h1 class="sp-velky">Objednávka <?= e($o['cislo']) ?></h1><span class="sp-st <?= e($o['stav']) ?>"><?= e(stavObjednavky($o)) ?></span></div>
 <p class="nic"><?= date('j. n. Y G:i', $o['cas']) ?><?= $o['zaplaceno'] ? ', zaplaceno' : '' ?></p>

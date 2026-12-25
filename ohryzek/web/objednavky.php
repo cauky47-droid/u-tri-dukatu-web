@@ -59,17 +59,18 @@ function sestavObjednavku(array $d): array {
     $pla = podleId($ob['platba'], $d['platba'] ?? '');
     if (!$pla) $ch['platba'] = 'Vyberte platbu.';
     elseif ($dop && isset($pla['jen']) && !in_array($dop['id'], $pla['jen'], true) || isset($pla['do']) && $mezi > $pla['do'] || isset($pla['od']) && $mezi < $pla['od']) $ch['platba'] = 'Takhle se tahle objednávka zaplatit nedá. Vyberte jinou platbu.';
+    $odkaz = function (string $s): bool { return (bool) preg_match('~://|www\.~i', $s); };
     $z = ['jmeno' => $t('jmeno', 80), 'email' => $t('email', 120), 'telefon' => $t('telefon', 30), 'ulice' => $t('ulice', 120), 'mesto' => $t('mesto', 80), 'psc' => preg_replace('/\D/', '', $t('psc', 10)), 'misto' => '', 'firma' => '', 'ico' => '', 'dic' => '', 'poznamka' => vicRadku($d['poznamka'] ?? '', 500)];
     if (mb_strlen($z['jmeno']) < 3 || preg_match('~[:/@<>]|www\.~i', $z['jmeno'])) $ch['jmeno'] = 'Napište jméno a příjmení.';
     if (!filter_var($z['email'], FILTER_VALIDATE_EMAIL)) $ch['email'] = 'Zkontrolujte e-mail, pošleme na něj potvrzení.';
     if (!preg_match('/^\+?\d{9,15}$/D', str_replace(' ', '', $z['telefon']))) $ch['telefon'] = 'Napište telefon, třeba 601 234 567.';
-    if ($z['ulice'] === '' || !preg_match('/\d/', $z['ulice'])) $ch['ulice'] = 'Napište ulici s číslem domu.';
-    if ($z['mesto'] === '') $ch['mesto'] = 'Napište město.';
+    if ($z['ulice'] === '' || !preg_match('/\d/', $z['ulice']) || $odkaz($z['ulice'])) $ch['ulice'] = 'Napište ulici s číslem domu.';
+    if ($z['mesto'] === '' || $odkaz($z['mesto'])) $ch['mesto'] = 'Napište město.';
     if (strlen($z['psc']) !== 5) $ch['psc'] = 'PSČ má pět číslic.'; else $z['psc'] = substr($z['psc'], 0, 3) . ' ' . substr($z['psc'], 3);
-    if ($dop && $dop['id'] === 'box' && ($z['misto'] = $t('misto', 160)) === '') $ch['misto'] = 'Napište, do kterého boxu nebo na kterou pobočku balík poslat.';
+    if ($dop && $dop['id'] === 'box' && (($z['misto'] = $t('misto', 160)) === '' || $odkaz($z['misto']))) $ch['misto'] = 'Napište, do kterého boxu nebo na kterou pobočku balík poslat.';
     if (!empty($d['naFirmu']) || !empty($pla['firma'])) {
         $z['firma'] = $t('firma', 120); $z['ico'] = preg_replace('/\D/', '', $t('ico', 12)); $z['dic'] = strtoupper(preg_replace('/[^0-9A-Za-z]/', '', $t('dic', 14)));
-        if ($z['firma'] === '') $ch['firma'] = 'Napište název firmy.';
+        if ($z['firma'] === '' || $odkaz($z['firma'])) $ch['firma'] = 'Napište název firmy.';
         if (!platneIco($z['ico'])) $ch['ico'] = 'Zkontrolujte IČO, má osm číslic.';
         if ($z['dic'] !== '' && !preg_match('/^CZ\d{8,10}$/D', $z['dic'])) $ch['dic'] = 'DIČ má tvar CZ a 8 až 10 číslic.';
     }
@@ -85,20 +86,19 @@ function objednavky(): array {
     $o = []; foreach (array_reverse(glob(DATA . '/objednavka-????????.php') ?: []) as $s) if ($x = ctiObjednavku(substr(basename($s), 11, 8))) $o[] = $x;
     return $o;
 }
-/** Ubere (-1) nebo vrátí (1) kusy na sklad. Vrací název zboží, kterého už není dost, jinak prázdný text. */
-function zmenSklad(array $polozky, int $smer): string {
+/** Ubere (-1) nebo vrátí (1) kusy na sklad. Vrací název zboží, kterého už není dost, prázdný text při úspěchu, null když nejde zapsat. */
+function zmenSklad(array $polozky, int $smer): ?string {
     $chybi = '';
-    $ok = zmen('upravy', [], function ($u) use ($polozky, $smer, &$chybi) {
-        $v = []; foreach (katalogPuvodni() as $p) foreach ($p['varianty'] as $x) $v[$x['id']] = $u[$p['slug']]['v'][$x['id']] ?? [$x['cena'], $x['akce'], $x['sklad']];
-        $nove = $u;
+    $ok = zmen('prodano', [], function ($b) use ($polozky, $smer, &$chybi) {
+        $sklad = []; foreach (katalog(true) as $p) $sklad += array_column($p['varianty'], 'sklad', 'id');
+        $nove = $b;
         foreach ($polozky as $x) {
-            if (!isset($v[$x['id']])) continue;
-            $s = $v[$x['id']][2] + $smer * $x['ks']; if ($s < 0) { $chybi = $x['nazev']; return $u; }
-            $nove[explode('~', $x['id'])[0]]['v'][$x['id']] = [$v[$x['id']][0], $v[$x['id']][1], $s];
+            if ($smer < 0 && ($sklad[$x['id']] ?? 0) < $x['ks']) { $chybi = $x['nazev']; return $b; }
+            $nove[$x['id']] = max(0, ($b[$x['id']] ?? 0) - $smer * $x['ks']);
         }
-        return $nove;
+        return array_filter($nove);
     });
-    return $ok ? $chybi : 'zboží';
+    return $ok ? $chybi : null;
 }
 
 /* ---------- e-maily ---------- */
@@ -116,7 +116,7 @@ function kam(array $o): array {
     return ['box' => [$z['misto']], 'prodejna' => [dopln('{prodejna}', $o)]][$o['doprava']['id']] ?? $a;
 }
 /** @return array{0:string,1:string,2:string} předmět, čistý text, HTML */
-function sestavMail(string $druh, array $o): array {
+function sestavMail(string $druh, array $o, bool $proFirmu = false): array {
     $p = posta(); $m = $p['maily'][$druh]; $z = $o['zakaznik']; $uvod = dopln($m['text'], $o); $zaver = trim(dopln($p['zaver'], $o)); $info = trim(dopln($p['info'], $o));
     $platit = in_array($druh, ['nova', 'prijata'], true) && !$o['zaplaceno'] ? platebniText($o) : '';
     $radky = []; foreach ($o['polozky'] as $x) $radky[] = [($x['ks'] > 1 ? "{$x['ks']}\u{a0}× " : '') . $x['nazev'] . ($x['varianta'] !== '' ? ", {$x['varianta']}" : ''), koruny($x['cena'] * $x['ks'])];
@@ -124,13 +124,13 @@ function sestavMail(string $druh, array $o): array {
     $radky[] = ['Platba ' . mb_strtolower(mb_substr($o['platba']['nazev'], 0, 1)) . mb_substr($o['platba']['nazev'], 1), $o['platba']['cena'] ? koruny($o['platba']['cena']) : 'bez příplatku'];
     $pozn = ($o['dph'] ? 'Ceny jsou včetně DPH.' : 'Nejsme plátci DPH, cena je konečná.') . (array_filter(array_column($o['polozky'], 'zanovni')) ? " U zánovního telefonu můžete vadu vytknout do 12\u{a0}měsíců od převzetí." : '');
     $odberatel = array_filter([$z['jmeno'], $z['firma'], $z['ico'] ? "IČO {$z['ico']}" . ($z['dic'] ? ", DIČ {$z['dic']}" : '') : '', $z['ulice'], "{$z['psc']} {$z['mesto']}", $z['telefon'], $z['email']]);
-    $casti = array_filter(['Platba' => $platit, ['box' => 'Výdejní místo', 'prodejna' => 'Vyzvednutí'][$o['doprava']['id']] ?? 'Kam to pošleme' => $druh === 'pripravena' ? '' : implode("\n", kam($o)), 'Vaše údaje' => implode("\n", $odberatel), 'Vaše poznámka' => $z['poznamka']]);
+    $casti = array_filter(['Platba' => $platit, ['box' => 'Výdejní místo', 'prodejna' => 'Vyzvednutí'][$o['doprava']['id']] ?? 'Kam to pošleme' => $druh === 'pripravena' ? '' : implode("\n", kam($o)), 'Vaše údaje' => implode("\n", $odberatel), 'Poznámka zákazníka' => $proFirmu ? $z['poznamka'] : '']);   // zákazníkovi ne, šel by tak přes nás poslat cizí text komukoli
     $t = "$uvod\n\nObjednávka {$o['cislo']} z " . date('j. n. Y', $o['cas']) . "\n"; foreach ($radky as [$a, $b]) $t .= "- $a: $b\n"; $t .= 'Celkem: ' . koruny($o['celkem']) . "\n$pozn\n";
     foreach ($casti as $h => $x) $t .= "\n" . mb_strtoupper($h) . "\n$x\n"; $t .= ($info !== '' ? "\n$info\n" : '') . ($zaver !== '' ? "\n$zaver\n" : '');
     $h = function (string $s): string { return nl2br(htmlspecialchars($s, ENT_QUOTES, 'UTF-8'), false); };
     $odst = function (string $s) use ($h): string { $r = ''; foreach (preg_split('/\n{2,}/', $s) as $x) $r .= '<p style="margin:0 0 14px">' . preg_replace('~(\d{1,6}-)?\d{2,10}/\d{4}~', '<span style="white-space:nowrap">$0</span>', $h(trim($x))) . '</p>'; return $r; };
     $tab = ''; foreach ($radky as [$a, $b]) $tab .= '<tr><td style="padding:9px 12px 9px 0;border-bottom:1px solid #e2d5d8">' . $h($a) . '</td><td align="right" style="padding:9px 0;border-bottom:1px solid #e2d5d8;white-space:nowrap">' . $h($b) . '</td></tr>';
-    $html = '<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:0;background:#ffffff;color:#241013;font:16px/1.55 Arial,Helvetica,sans-serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;text-align:left">'
+    $html = '<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:0;background:#ffffff;color:#241013;font:16px/1.55 Arial,Helvetica,sans-serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;text-align:left;table-layout:fixed;overflow-wrap:anywhere;word-break:break-word">'
         . '<tr><td style="padding:0 0 18px;border-bottom:3px solid #5b0f22;font-size:22px;font-weight:bold;color:#5b0f22">Ohryzek</td></tr><tr><td style="padding:22px 0 0">' . $odst($uvod)
         . '<h2 style="margin:24px 0 6px;font-size:18px">Objednávka ' . $h($o['cislo']) . '</h2><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:16px">' . $tab . '<tr><td style="padding:12px 0;font-weight:bold">Celkem</td><td align="right" style="padding:12px 0;font-weight:bold;font-size:20px;white-space:nowrap">' . $h(koruny($o['celkem'])) . '</td></tr></table><p style="margin:0 0 14px;font-size:14px;color:#6d565b">' . $h($pozn) . '</p>';
     foreach ($casti as $n => $x) $html .= '<h2 style="margin:24px 0 6px;font-size:18px">' . $h($n) . '</h2>' . ($n === 'Platba' ? '<div style="padding:14px 16px 1px;background:#f4eef0">' . $odst($x) . '</div>' : $odst($x));
