@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="cs" data-akce="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vrácení zboží do 30 dnů | Ohryzek</title>
+<meta name="description" content="Na vrácení máte 30 dní od převzetí bez udání důvodu. Postup, vrácení peněz a vzorový formulář k vytištění.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5c0f22">
+<meta property="og:title" content="Vrácení zboží do 30 dnů | Ohryzek"><meta property="og:description" content="Na vrácení máte 30 dní od převzetí bez udání důvodu. Postup, vrácení peněz a vzorový formulář k vytištění."><meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ">
+<link rel="icon" href="assets/img/znacka.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/informace.css">
+<script>
+/* stav akce musí být znám před vykreslením, jinak by ceny probliknul */
+(function(d){var r='auto';try{r=sessionStorage.getItem('ohryzek.akce')||'auto'}catch(e){}
+var t=Date.now();
+d.dataset.akce=r==='auto'?(t>=Date.parse('2026-12-27T00:00:00+01:00')&&t<=Date.parse('2026-12-31T23:59:59+01:00')?'on':'off'):r})(document.documentElement)
+</script>
+</head>
+<body class="str-informace">
+<a class="preskocit" href="#obsah">Přeskočit na obsah</a>
+<div class="demo-lista" role="note"><div class="obal"><p><strong>Ukázkový web.</strong> Ohryzek není skutečný obchod, objednávku nejde odeslat.</p>
+<label for="demo-akce">Náhled cen <select id="demo-akce" autocomplete="off"><option value="auto">podle data</option><option value="on">během výprodeje</option><option value="off">mimo výprodej</option></select></label></div></div>
+<header class="hlavicka"><div class="obal hlavicka-in">
+<a class="logo" href="index.html" aria-label="Ohryzek, úvodní stránka"><svg class="logo-zn" viewBox="0 0 28 40" aria-hidden="true"><path class="l-telo" d="M7 8h14a5 5 0 0 1 5 5v.6a9 9 0 0 0-4.6 9.4A9 9 0 0 0 26 31v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-3a9 9 0 0 0 4.6-8A9 9 0 0 0 2 13.600V13a5 5 0 0 1 5-5Z"/><path class="l-stopka" d="M14 8c-.4-3 .8-5.600 3.600-7"/><path class="l-jadro" d="M12.200 19.500c1.400 1.600 1.400 4.600 0 6.500-1.400-1.900-1.400-4.900 0-6.500ZM16.400 21.500c1.200 1.400 1.200 3.900 0 5.500-1.200-1.600-1.200-4.100 0-5.500Z"/></svg><span>Ohryzek</span></a>
+<nav class="nav" id="nav" aria-label="Hlavní"><ul><li><a href="iphony.html">iPhony</a></li><li><a href="zanovni.html">Zánovní</a></li><li><a href="prislusenstvi.html">Příslušenství</a></li><li class="v-akci"><a href="vyprodej.html" class="nav-akce">Výprodej</a></li><li><a href="vykup.html">Výkup</a></li><li><a href="poradna.html">Poradna</a></li></ul></nav>
+<div class="hlavicka-ak">
+<button type="button" class="ib" data-hledat aria-haspopup="dialog" aria-label="Hledat"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+<a class="ib" href="oblibene.html" aria-label="Oblíbené"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 6.6-6.7l.8.8.8-.8a4.7 4.7 0 0 1 6.6 6.7L12 20.3Z"/></svg><b data-pocet="oblibene" hidden></b></a>
+<a class="ib" href="porovnani.html" aria-label="Porovnání"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5L5 7Zm14 0-2.5 6h5L19 7Z"/></svg><b data-pocet="srovnani" hidden></b></a>
+<a class="ib ib-kosik" href="kosik.html" aria-label="Košík"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.4 12.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 7Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg><b data-pocet="kosik" hidden></b></a>
+<button type="button" class="ib ib-menu" data-menu aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+</div></div></header>
+<dialog class="hledani" id="hledani" aria-label="Hledání v obchodě"><form method="dialog" role="search"><label class="vh" for="hledani-q">Co hledáte</label><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="hledani-q" type="search" autocomplete="off" placeholder="iPhone 17, kryt, nabíječka…"><button class="ib" value="zavrit" aria-label="Zavřít hledání"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form><p class="vh" id="hledani-stav" role="status"></p><div id="hledani-v" class="hledani-v"></div></dialog>
+<main id="obsah">
+<nav class="drobky obal" aria-label="Drobečková navigace"><ol><li><a href="index.html">Úvod</a></li><li><span aria-current="page">Vrácení zboží</span></li></ol></nav><header class="plocha inf-plna"><div class="obal"><div class="inf-plna-t"><h1>Vrácení zboží</h1><p class="inf-perex">Důvod uvádět nemusíte, ale když nám ho řeknete, budeme rádi. Lhůta běží od převzetí balíku.</p></div><dl class="inf-cisla"><div><dt>Podle zákona</dt><dd>14 dní</dd></div><div><dt>U nás</dt><dd>30 dní</dd></div><div><dt>Peníze zpátky</dt><dd>do 14 dnů</dd></div></dl></div></header>
+<div class="obal inf">
+<nav class="inf-obsah" aria-label="Obsah stránky"><h2>Na této stránce</h2><ol class=""><li><a href="#postup">Jak na to</a></li><li><a href="#lhuta">Lhůta 14 a 30 dní</a></li><li><a href="#stav">Stav zboží</a></li><li><a href="#naklady">Kdo platí dopravu</a></li><li><a href="#telefon">Než vrátíte iPhone</a></li><li><a href="#tlacitko">Tlačítko Odstoupit od smlouvy</a></li><li><a href="#formular">Vzorový formulář</a></li><li><a href="#vada">Když je zboží vadné</a></li></ol></nav>
+<details class="inf-obsah-mob"><summary>Na této stránce</summary><nav aria-label="Obsah stránky"><ol class=""><li><a href="#postup">Jak na to</a></li><li><a href="#lhuta">Lhůta 14 a 30 dní</a></li><li><a href="#stav">Stav zboží</a></li><li><a href="#naklady">Kdo platí dopravu</a></li><li><a href="#telefon">Než vrátíte iPhone</a></li><li><a href="#tlacitko">Tlačítko Odstoupit od smlouvy</a></li><li><a href="#formular">Vzorový formulář</a></li><li><a href="#vada">Když je zboží vadné</a></li></ol></nav></details>
+<div class="inf-text proza">
+<section aria-labelledby="postup"><h2 id="postup">Jak na to</h2>
+<ol><li>Dejte nám ve lhůtě vědět, že od smlouvy odstupujete. Stačí e-⁠mail s číslem objednávky, telefonát s následným potvrzením nebo papírový formulář níže. Rozhoduje den, kdy zprávu odešlete.</li><li>Telefon zálohujte, vypněte na něm Najít a smažte ho. Přesný postup je <a href="#telefon">o kousek níž</a>.</li><li>Zboží pošlete nebo přineste do 14 dnů od odstoupení. Přibalte všechno, co bylo v krabici, a kopii dokladu.</li><li>Peníze vrátíme do 14 dnů od odstoupení stejnou cestou, jakou přišly. Počkat s tím můžeme jen do chvíle, než zboží dorazí nebo než nám pošlete doklad o odeslání.</li></ol></section>
+<section aria-labelledby="lhuta"><h2 id="lhuta">Zákonných 14 dní a našich 30</h2>
+<table class="inf-tab"><thead><tr><th scope="col">&nbsp;</th><th scope="col">Podle zákona</th><th scope="col">U nás</th></tr></thead><tbody>
+<tr><th scope="row">Nákup přes web</th><td data-l="Podle zákona">14 dní od převzetí</td><td data-l="U nás">30 dní od převzetí</td></tr>
+<tr><th scope="row">Nákup přímo na prodejně</th><td data-l="Podle zákona">bez nároku</td><td data-l="U nás">30 dní s dokladem</td></tr>
+<tr><th scope="row">Vrácení peněz</th><td data-l="Podle zákona">do 14 dnů</td><td data-l="U nás">do 14 dnů</td></tr>
+</tbody></table>
+<p>Prodloužená lhůta je náš dobrovolný závazek a platí pro ni stejná pravidla jako pro zákonnou. Na zákonných právech vám nic neubírá. Když si koupíte víc věcí a dorazí postupně, počítá se od převzetí poslední z nich.</p>
+<p>Lhůta 14 dní vychází z § 1829 občanského zákoníku. Kdybychom vás o právu odstoupit řádně nepoučili, prodloužila by se o rok.</p></section>
+<section aria-labelledby="stav"><h2 id="stav">V jakém stavu zboží vrátit</h2>
+<p>Krabici otevřít smíte. Zboží si můžete prohlédnout a vyzkoušet tak, jak byste to udělali v kamenném obchodě: zapnout, osahat, vyfotit pár snímků, zkusit velikost v kapse.</p>
+<p>Odpovídáte až za to, co jde nad běžné vyzkoušení. Škrábance, prasklé sklo, chybějící kabel nebo týdny každodenního používání snižují hodnotu a o tu částku můžeme vrácené peníze zkrátit. Vždycky vám napíšeme kolik a proč, s fotkami.</p>
+<p>Originální krabice pomůže, podmínkou ale není. Ochranné sklo, které už jednou drželo na displeji, podruhé neprodáme, takže u něj počítejte s výrazným snížením hodnoty.</p>
+<p>Zákon zná výjimky, u kterých odstoupit nejde, třeba věci vyrobené na míru. V našem běžném sortimentu žádné takové nejsou.</p></section>
+<section aria-labelledby="naklady"><h2 id="naklady">Kdo platí dopravu</h2>
+<p>Spolu s cenou zboží vracíme i to, co jste zaplatili za doručení k vám, a to až do výše nejlevnějšího způsobu, který jsme nabízeli. Dnes je to 79 Kč za box nebo pobočku. Při vrácení jen části objednávky doručení nevracíme.</p>
+<p>Cestu zpátky platíte vy. Zdarma je to na prodejně: Ukázková 12, 602 00 Brno, po–pá 9–18, so 9–13. Balík na dobírku nepřebíráme, protože by se v tom ztratily peníze i přehled.</p></section>
+<section aria-labelledby="telefon"><h2 id="telefon">Než vrátíte iPhone</h2>
+<ol><li>Zálohujte ho na iCloud nebo do počítače.</li><li>V Nastavení klepněte na své jméno, pak na Najít a Najít iPhone. Vypněte ho. Bez toho zůstane telefon zamčený na váš Apple účet a nikdo další ho nespustí.</li><li>V Nastavení otevřete Obecné, úplně dole položku pro přenos a reset a v ní zvolte smazání dat a nastavení.</li><li>Vyndejte SIM kartu, pokud v telefonu nějaká je. Pokud používáte eSIM, domluvte si její převod s operátorem předem.</li></ol><p>Heslo k Apple účtu ani kód telefonu nám neposílejte. K ničemu je nepotřebujeme.</p></section>
+<section aria-labelledby="tlacitko"><h2 id="tlacitko">Tlačítko Odstoupit od smlouvy</h2>
+<p>Od 1. ledna 2027 musí každý český e-shop umožnit odstoupení i přímo na webu. Ukládá to nový § 1830a občanského zákoníku, který doplnil zákon č. 159/2026 Sb. podle směrnice (EU) 2023/2673. Unie s tím počítala od 19. června 2026, česká úprava dorazila později.</p>
+<p>V ostrém obchodě by tlačítko bylo na této stránce, v patičce a v potvrzení objednávky po celých 30 dní. Funguje na dvě kliknutí:</p><ol><li>Kliknete na „Odstoupit od smlouvy“ a uvedete jméno, číslo objednávky a e-⁠mail, kam má přijít potvrzení.</li><li>Zkontrolujete údaje a kliknete na „Potvrdit odstoupení od smlouvy“.</li><li>Bez zbytečného odkladu dostanete potvrzení s obsahem vašeho prohlášení, datem a časem odeslání.</li></ol>
+<p>Odstoupit e-⁠mailem nebo dopisem půjde samozřejmě dál. <strong>V této ukázce tlačítko není</strong>, protože tu žádná smlouva nevzniká a žádné údaje nesbíráme.</p></section>
+<section aria-labelledby="formular"><h2 id="formular">Vzorový formulář</h2>
+<p>Použít ho nemusíte, postačí jakákoli zpráva, ze které je jasné, že od smlouvy odstupujete. Znění vychází z nařízení vlády č. 29/2023 Sb., navíc je jen řádek pro číslo objednávky. Vzor mění novela č. 66/2026 Sb. účinná od 19. června 2026, ostrý obchod proto musí formulář porovnat s aktuální přílohou.</p>
+<p><button type="button" class="tl tl-obrys inf-netisk" data-tisk>Vytisknout formulář</button></p><div class="inf-form" id="formular-tisk">
+<h3>Oznámení o odstoupení od smlouvy</h3>
+<p class="inf-form-pozn">Vyplňte tento formulář a pošlete ho zpět pouze v případě, že chcete odstoupit od smlouvy.</p>
+<dl>
+<div><dt>Adresát</dt><dd>Ohryzek ukázkový obchod s.r.o., Ukázková 12, 602 00 Brno, ahoj@ohryzek.example</dd></div>
+<div class="siroky"><dt>Oznamuji/oznamujeme (*), že tímto odstupuji/odstupujeme (*) od smlouvy o nákupu tohoto zboží (*)</dt><dd class="linka vyssi"></dd></div>
+<div><dt>Datum objednání (*) / datum obdržení (*)</dt><dd class="linka"></dd></div>
+<div><dt>Číslo objednávky</dt><dd class="linka"></dd></div>
+<div><dt>Jméno a příjmení spotřebitele/spotřebitelů</dt><dd class="linka"></dd></div>
+<div><dt>Adresa spotřebitele/spotřebitelů</dt><dd class="linka"></dd></div>
+<div><dt>Podpis (jen u listinné podoby)</dt><dd class="linka"></dd></div>
+<div><dt>Datum</dt><dd class="linka"></dd></div>
+</dl>
+<p class="inf-form-pozn">(*) Nehodící se škrtněte nebo údaje doplňte.</p></div>
+<p class="poznamka inf-netisk">Formulář se vyplňuje rukou na papíře. Na web se nic nepíše a nic se nikam neposílá.</p></section>
+<section aria-labelledby="vada"><h2 id="vada">Když je zboží vadné</h2>
+<p>To není vrácení, ale <a href="reklamace.html">reklamace</a>. Dopravu při ní platíme my a máte na ni mnohem víc času.</p></section>
+<p class="inf-dale">Souvisí s tím: <a href="reklamace.html">reklamace a záruka</a>, <a href="obchodni-podminky.html">obchodní podmínky</a>.</p>
+</div></div>
+</main>
+<footer class="pata"><div class="obal pata-in">
+<div class="pata-zn"><p class="logo logo-pata"><svg class="logo-zn" viewBox="0 0 28 40" aria-hidden="true"><path class="l-telo" d="M7 8h14a5 5 0 0 1 5 5v.6a9 9 0 0 0-4.6 9.4A9 9 0 0 0 26 31v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-3a9 9 0 0 0 4.6-8A9 9 0 0 0 2 13.600V13a5 5 0 0 1 5-5Z"/><path class="l-stopka" d="M14 8c-.4-3 .8-5.600 3.600-7"/><path class="l-jadro" d="M12.200 19.500c1.400 1.600 1.400 4.600 0 6.500-1.400-1.900-1.400-4.900 0-6.500ZM16.400 21.500c1.200 1.400 1.200 3.900 0 5.500-1.200-1.600-1.200-4.100 0-5.500Z"/></svg><span>Ohryzek</span></p><p>iPhony a všechno kolem nich. Doprava zdarma od 2 000 Kč, vrácení do 30 dnů.</p><p><a href="tel:+420555010203">+420 555 010 203</a><br><a href="mailto:ahoj@ohryzek.example">ahoj@ohryzek.example</a><br>po–pá 9–18, so 9–13</p></div>
+<nav aria-label="Nakupujte"><h2>Nakupujte</h2><ul><li><a href="iphony.html">iPhony</a></li><li><a href="zanovni.html">Zánovní telefony</a></li><li><a href="prislusenstvi.html">Příslušenství</a></li><li class="v-akci"><a href="vyprodej.html">Povánoční výprodej</a></li><li><a href="porovnani.html">Porovnání modelů</a></li></ul></nav>
+<nav aria-label="Kolem nákupu"><h2>Kolem nákupu</h2><ul><li><a href="doprava-a-platba.html">Doprava a platba</a></li><li><a href="vraceni.html">Vrácení zboží</a></li><li><a href="reklamace.html">Reklamace a záruka</a></li><li><a href="vykup.html">Výkup starého iPhonu</a></li><li><a href="caste-dotazy.html">Časté dotazy</a></li></ul></nav>
+<nav aria-label="Ohryzek"><h2>Ohryzek</h2><ul><li><a href="o-nas.html">O obchodu</a></li><li><a href="kontakt.html">Prodejna a kontakt</a></li><li><a href="poradna.html">Poradna</a></li><li><a href="obchodni-podminky.html">Obchodní podmínky</a></li><li><a href="osobni-udaje.html">Osobní údaje a cookies</a></li></ul></nav>
+</div><div class="obal pata-dole"><p>Ohryzek ukázkový obchod s.r.o., Ukázková 12, 602 00 Brno, IČO 00000000. Firma, adresa i kontakty jsou smyšlené, ceny orientační.</p><p>iPhone, MagSafe a AirTag jsou ochranné známky Apple Inc. Ohryzek s firmou Apple nijak nesouvisí.</p></div></footer>
+<div class="hlaska" id="hlaska"></div><p class="vh" id="hlaska-hlas" role="status"></p>
+<script src="assets/js/katalog.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/informace.js"></script>
+</body>
+</html>

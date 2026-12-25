@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="cs" data-akce="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doprava a platba | Ohryzek</title>
+<meta name="description" content="Box 79 Kč, kurýr 129 Kč, prodejna v Brně zdarma. Od 2 000 Kč vezeme zdarma. Přehled termínů a plateb.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5c0f22">
+<meta property="og:title" content="Doprava a platba | Ohryzek"><meta property="og:description" content="Box 79 Kč, kurýr 129 Kč, prodejna v Brně zdarma. Od 2 000 Kč vezeme zdarma. Přehled termínů a plateb."><meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ">
+<link rel="icon" href="assets/img/znacka.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/informace.css">
+<script>
+/* stav akce musí být znám před vykreslením, jinak by ceny probliknul */
+(function(d){var r='auto';try{r=sessionStorage.getItem('ohryzek.akce')||'auto'}catch(e){}
+var t=Date.now();
+d.dataset.akce=r==='auto'?(t>=Date.parse('2026-12-27T00:00:00+01:00')&&t<=Date.parse('2026-12-31T23:59:59+01:00')?'on':'off'):r})(document.documentElement)
+</script>
+</head>
+<body class="str-informace">
+<a class="preskocit" href="#obsah">Přeskočit na obsah</a>
+<div class="demo-lista" role="note"><div class="obal"><p><strong>Ukázkový web.</strong> Ohryzek není skutečný obchod, objednávku nejde odeslat.</p>
+<label for="demo-akce">Náhled cen <select id="demo-akce" autocomplete="off"><option value="auto">podle data</option><option value="on">během výprodeje</option><option value="off">mimo výprodej</option></select></label></div></div>
+<header class="hlavicka"><div class="obal hlavicka-in">
+<a class="logo" href="index.html" aria-label="Ohryzek, úvodní stránka"><svg class="logo-zn" viewBox="0 0 28 40" aria-hidden="true"><path class="l-telo" d="M7 8h14a5 5 0 0 1 5 5v.6a9 9 0 0 0-4.6 9.4A9 9 0 0 0 26 31v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-3a9 9 0 0 0 4.6-8A9 9 0 0 0 2 13.600V13a5 5 0 0 1 5-5Z"/><path class="l-stopka" d="M14 8c-.4-3 .8-5.600 3.600-7"/><path class="l-jadro" d="M12.200 19.500c1.400 1.600 1.400 4.600 0 6.500-1.400-1.900-1.400-4.900 0-6.500ZM16.400 21.500c1.200 1.400 1.200 3.900 0 5.500-1.200-1.600-1.200-4.100 0-5.500Z"/></svg><span>Ohryzek</span></a>
+<nav class="nav" id="nav" aria-label="Hlavní"><ul><li><a href="iphony.html">iPhony</a></li><li><a href="zanovni.html">Zánovní</a></li><li><a href="prislusenstvi.html">Příslušenství</a></li><li class="v-akci"><a href="vyprodej.html" class="nav-akce">Výprodej</a></li><li><a href="vykup.html">Výkup</a></li><li><a href="poradna.html">Poradna</a></li></ul></nav>
+<div class="hlavicka-ak">
+<button type="button" class="ib" data-hledat aria-haspopup="dialog" aria-label="Hledat"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+<a class="ib" href="oblibene.html" aria-label="Oblíbené"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 6.6-6.7l.8.8.8-.8a4.7 4.7 0 0 1 6.6 6.7L12 20.3Z"/></svg><b data-pocet="oblibene" hidden></b></a>
+<a class="ib" href="porovnani.html" aria-label="Porovnání"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5L5 7Zm14 0-2.5 6h5L19 7Z"/></svg><b data-pocet="srovnani" hidden></b></a>
+<a class="ib ib-kosik" href="kosik.html" aria-label="Košík"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.4 12.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 7Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg><b data-pocet="kosik" hidden></b></a>
+<button type="button" class="ib ib-menu" data-menu aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+</div></div></header>
+<dialog class="hledani" id="hledani" aria-label="Hledání v obchodě"><form method="dialog" role="search"><label class="vh" for="hledani-q">Co hledáte</label><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="hledani-q" type="search" autocomplete="off" placeholder="iPhone 17, kryt, nabíječka…"><button class="ib" value="zavrit" aria-label="Zavřít hledání"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form><p class="vh" id="hledani-stav" role="status"></p><div id="hledani-v" class="hledani-v"></div></dialog>
+<main id="obsah">
+<nav class="drobky obal" aria-label="Drobečková navigace"><ol><li><a href="index.html">Úvod</a></li><li><span aria-current="page">Doprava a platba</span></li></ol></nav><header class="plocha inf-plna"><div class="obal"><div class="inf-plna-t"><h1>Doprava a platba</h1><p class="inf-perex">Balík k vám jede jeden až dva pracovní dny. Na prodejně v Brně bývá zboží připravené do dvou hodin.</p></div><dl class="inf-cisla"><div><dt>Box nebo pobočka</dt><dd>79 Kč</dd></div><div><dt>Kurýr</dt><dd>129 Kč</dd></div><div><dt>Prodejna v Brně</dt><dd>zdarma</dd></div><div><dt>Nákup od 2 000 Kč</dt><dd>zdarma</dd></div></dl></div></header>
+<div class="obal inf">
+<nav class="inf-obsah" aria-label="Obsah stránky"><h2>Na této stránce</h2><ol class=""><li><a href="#doprava">Způsoby dopravy</a></li><li><a href="#terminy">Kdy to dorazí</a></li><li><a href="#platba">Způsoby platby</a></li><li><a href="#prevzeti">Převzetí balíku</a></li><li><a href="#nevyzvednuti">Když balík nestihnete</a></li></ol></nav>
+<details class="inf-obsah-mob"><summary>Na této stránce</summary><nav aria-label="Obsah stránky"><ol class=""><li><a href="#doprava">Způsoby dopravy</a></li><li><a href="#terminy">Kdy to dorazí</a></li><li><a href="#platba">Způsoby platby</a></li><li><a href="#prevzeti">Převzetí balíku</a></li><li><a href="#nevyzvednuti">Když balík nestihnete</a></li></ol></nav></details>
+<div class="inf-text proza">
+<section aria-labelledby="doprava"><h2 id="doprava">Způsoby dopravy</h2>
+<table class="inf-tab"><thead><tr><th scope="col">Způsob</th><th scope="col">Do 1 999 Kč</th><th scope="col">Od 2 000 Kč</th></tr></thead><tbody>
+<tr><th scope="row">Výdejní box nebo pobočka<span>Doručení do 2 pracovních dnů, box je přístupný 24/7</span></th><td data-l="Do 1 999 Kč">79 Kč</td><td data-l="Od 2 000 Kč">zdarma</td></tr>
+<tr><th scope="row">Kurýr na adresu<span>Příští pracovní den, SMS s hodinovým oknem</span></th><td data-l="Do 1 999 Kč">129 Kč</td><td data-l="Od 2 000 Kč">zdarma</td></tr>
+<tr><th scope="row">Vyzvednutí na prodejně v Brně<span>Připraveno do 2 hodin v otevírací době</span></th><td data-l="Do 1 999 Kč">zdarma</td><td data-l="Od 2 000 Kč">zdarma</td></tr>
+</tbody></table>
+<p>Do limitu se počítá cena zboží po slevě a po uplatnění kódu, bez dopravy a bez příplatku za dobírku. Výkup starého telefonu limit nesnižuje. Když vám chybí pár korun, košík ukáže kolik.</p></section>
+<section aria-labelledby="terminy"><h2 id="terminy">Kdy to dorazí</h2>
+<p>Doručujeme po celé České republice. Dny se počítají od potvrzení objednávky, u převodu od chvíle, kdy peníze dorazí na účet. Pracovní den je pondělí až pátek kromě svátků.</p>
+<p>Příklad: objednávku z nedělního večera potvrdíme v pondělí a kurýr ji přiveze v úterý. Box a pobočka mají na doručení nejvýš dva pracovní dny, tedy do středy.</p>
+<p>Na prodejně bývá zboží připravené do 2 hodin v otevírací době. Počkejte prosím na zprávu, že je připraveno. Když přijdete dřív, zboží vám dáme, jen u toho možná budete stát.</p></section>
+<section aria-labelledby="platba"><h2 id="platba">Způsoby platby</h2>
+<table class="inf-tab"><thead><tr><th scope="col">Způsob</th><th scope="col">Příplatek</th><th scope="col">Kdy jde vybrat</th></tr></thead><tbody>
+<tr><th scope="row">Kartou online<span>Včetně Apple Pay</span></th><td data-l="Příplatek">žádný</td><td data-l="Kdy jde vybrat">u všech způsobů dopravy</td></tr>
+<tr><th scope="row">Bankovním převodem<span>QR kód hned po objednání</span></th><td data-l="Příplatek">žádný</td><td data-l="Kdy jde vybrat">u všech způsobů dopravy</td></tr>
+<tr><th scope="row">Na dobírku<span>Hotově nebo kartou při převzetí</span></th><td data-l="Příplatek">39 Kč</td><td data-l="Kdy jde vybrat">u boxu a pobočky a u kurýra</td></tr>
+<tr><th scope="row">Na prodejně<span>Hotově nebo kartou při vyzvednutí</span></th><td data-l="Příplatek">žádný</td><td data-l="Kdy jde vybrat">u vyzvednutí na prodejně</td></tr>
+</tbody></table>
+<p>Příplatek za dobírku 39 Kč se platí i u objednávek nad 2 000 Kč. Zdarma je doprava, ne počítání hotovosti.</p>
+<p>U převodu zboží rezervujeme na 5 pracovních dnů. Když platba do té doby nepřijde, rezervaci zrušíme a dáme vám vědět.</p></section>
+<section aria-labelledby="prevzeti"><h2 id="prevzeti">Převzetí balíku</h2>
+<p>Podívejte se na krabici, než ji převezmete. Protržená páska nebo promáčknutý roh stojí za to vyfotit a říct řidiči, ať to zapíše. Balík s vážným poškozením můžete odmítnout.</p>
+<p>Když poškození najdete až doma, ozvěte se co nejdřív a obal nevyhazujte. Pozdější nahlášení vaše práva neruší, jen se hůř dohledává, kde se to stalo.</p>
+<p>Za zboží odpovídáme do chvíle, kdy ho převezmete. Balík ztracený cestou je naše starost.</p></section>
+<section aria-labelledby="nevyzvednuti"><h2 id="nevyzvednuti">Když balík nestihnete</h2>
+<p>Nevyzvednutý balík se vrátí k nám a my vám napíšeme. Domluvíme nové doručení, nebo objednávku zrušíme a peníze vrátíme. Pokutu za nevyzvednutí si neúčtujeme.</p></section>
+<p class="inf-dale">Souvisí s tím: <a href="vraceni.html">vrácení zboží</a>, <a href="reklamace.html">reklamace</a>, <a href="caste-dotazy.html">časté dotazy</a>.</p>
+</div></div>
+</main>
+<footer class="pata"><div class="obal pata-in">
+<div class="pata-zn"><p class="logo logo-pata"><svg class="logo-zn" viewBox="0 0 28 40" aria-hidden="true"><path class="l-telo" d="M7 8h14a5 5 0 0 1 5 5v.6a9 9 0 0 0-4.6 9.4A9 9 0 0 0 26 31v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-3a9 9 0 0 0 4.6-8A9 9 0 0 0 2 13.600V13a5 5 0 0 1 5-5Z"/><path class="l-stopka" d="M14 8c-.4-3 .8-5.600 3.600-7"/><path class="l-jadro" d="M12.200 19.500c1.400 1.600 1.400 4.600 0 6.500-1.400-1.900-1.400-4.900 0-6.500ZM16.400 21.500c1.200 1.400 1.200 3.900 0 5.500-1.200-1.600-1.200-4.100 0-5.500Z"/></svg><span>Ohryzek</span></p><p>iPhony a všechno kolem nich. Doprava zdarma od 2 000 Kč, vrácení do 30 dnů.</p><p><a href="tel:+420555010203">+420 555 010 203</a><br><a href="mailto:ahoj@ohryzek.example">ahoj@ohryzek.example</a><br>po–pá 9–18, so 9–13</p></div>
+<nav aria-label="Nakupujte"><h2>Nakupujte</h2><ul><li><a href="iphony.html">iPhony</a></li><li><a href="zanovni.html">Zánovní telefony</a></li><li><a href="prislusenstvi.html">Příslušenství</a></li><li class="v-akci"><a href="vyprodej.html">Povánoční výprodej</a></li><li><a href="porovnani.html">Porovnání modelů</a></li></ul></nav>
+<nav aria-label="Kolem nákupu"><h2>Kolem nákupu</h2><ul><li><a href="doprava-a-platba.html">Doprava a platba</a></li><li><a href="vraceni.html">Vrácení zboží</a></li><li><a href="reklamace.html">Reklamace a záruka</a></li><li><a href="vykup.html">Výkup starého iPhonu</a></li><li><a href="caste-dotazy.html">Časté dotazy</a></li></ul></nav>
+<nav aria-label="Ohryzek"><h2>Ohryzek</h2><ul><li><a href="o-nas.html">O obchodu</a></li><li><a href="kontakt.html">Prodejna a kontakt</a></li><li><a href="poradna.html">Poradna</a></li><li><a href="obchodni-podminky.html">Obchodní podmínky</a></li><li><a href="osobni-udaje.html">Osobní údaje a cookies</a></li></ul></nav>
+</div><div class="obal pata-dole"><p>Ohryzek ukázkový obchod s.r.o., Ukázková 12, 602 00 Brno, IČO 00000000. Firma, adresa i kontakty jsou smyšlené, ceny orientační.</p><p>iPhone, MagSafe a AirTag jsou ochranné známky Apple Inc. Ohryzek s firmou Apple nijak nesouvisí.</p></div></footer>
+<div class="hlaska" id="hlaska"></div><p class="vh" id="hlaska-hlas" role="status"></p>
+<script src="assets/js/katalog.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/informace.js"></script>
+</body>
+</html>

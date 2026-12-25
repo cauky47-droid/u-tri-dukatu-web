@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="cs" data-akce="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Osobní údaje a cookies | Ohryzek</title>
+<meta name="description" content="Ukázka si pamatuje jen košík a vaše volby, a to v prohlížeči. K tomu vzor zásad pro skutečný obchod.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5c0f22">
+<meta property="og:title" content="Osobní údaje a cookies | Ohryzek"><meta property="og:description" content="Ukázka si pamatuje jen košík a vaše volby, a to v prohlížeči. K tomu vzor zásad pro skutečný obchod."><meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ">
+<link rel="icon" href="assets/img/znacka.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/informace.css">
+<script>
+/* stav akce musí být znám před vykreslením, jinak by ceny probliknul */
+(function(d){var r='auto';try{r=sessionStorage.getItem('ohryzek.akce')||'auto'}catch(e){}
+var t=Date.now();
+d.dataset.akce=r==='auto'?(t>=Date.parse('2026-12-27T00:00:00+01:00')&&t<=Date.parse('2026-12-31T23:59:59+01:00')?'on':'off'):r})(document.documentElement)
+</script>
+</head>
+<body class="str-informace">
+<a class="preskocit" href="#obsah">Přeskočit na obsah</a>
+<div class="demo-lista" role="note"><div class="obal"><p><strong>Ukázkový web.</strong> Ohryzek není skutečný obchod, objednávku nejde odeslat.</p>
+<label for="demo-akce">Náhled cen <select id="demo-akce" autocomplete="off"><option value="auto">podle data</option><option value="on">během výprodeje</option><option value="off">mimo výprodej</option></select></label></div></div>
+<header class="hlavicka"><div class="obal hlavicka-in">
+<a class="logo" href="index.html" aria-label="Ohryzek, úvodní stránka"><svg class="logo-zn" viewBox="0 0 28 40" aria-hidden="true"><path class="l-telo" d="M7 8h14a5 5 0 0 1 5 5v.6a9 9 0 0 0-4.6 9.4A9 9 0 0 0 26 31v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-3a9 9 0 0 0 4.6-8A9 9 0 0 0 2 13.600V13a5 5 0 0 1 5-5Z"/><path class="l-stopka" d="M14 8c-.4-3 .8-5.600 3.600-7"/><path class="l-jadro" d="M12.200 19.500c1.400 1.600 1.400 4.600 0 6.500-1.400-1.900-1.400-4.900 0-6.500ZM16.400 21.500c1.200 1.400 1.200 3.900 0 5.500-1.200-1.600-1.200-4.100 0-5.500Z"/></svg><span>Ohryzek</span></a>
+<nav class="nav" id="nav" aria-label="Hlavní"><ul><li><a href="iphony.html">iPhony</a></li><li><a href="zanovni.html">Zánovní</a></li><li><a href="prislusenstvi.html">Příslušenství</a></li><li class="v-akci"><a href="vyprodej.html" class="nav-akce">Výprodej</a></li><li><a href="vykup.html">Výkup</a></li><li><a href="poradna.html">Poradna</a></li></ul></nav>
+<div class="hlavicka-ak">
+<button type="button" class="ib" data-hledat aria-haspopup="dialog" aria-label="Hledat"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+<a class="ib" href="oblibene.html" aria-label="Oblíbené"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 6.6-6.7l.8.8.8-.8a4.7 4.7 0 0 1 6.6 6.7L12 20.3Z"/></svg><b data-pocet="oblibene" hidden></b></a>
+<a class="ib" href="porovnani.html" aria-label="Porovnání"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5L5 7Zm14 0-2.5 6h5L19 7Z"/></svg><b data-pocet="srovnani" hidden></b></a>
+<a class="ib ib-kosik" href="kosik.html" aria-label="Košík"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.4 12.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 7Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg><b data-pocet="kosik" hidden></b></a>
+<button type="button" class="ib ib-menu" data-menu aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+</div></div></header>
+<dialog class="hledani" id="hledani" aria-label="Hledání v obchodě"><form method="dialog" role="search"><label class="vh" for="hledani-q">Co hledáte</label><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="hledani-q" type="search" autocomplete="off" placeholder="iPhone 17, kryt, nabíječka…"><button class="ib" value="zavrit" aria-label="Zavřít hledání"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form><p class="vh" id="hledani-stav" role="status"></p><div id="hledani-v" class="hledani-v"></div></dialog>
+<main id="obsah">
+<nav class="drobky obal" aria-label="Drobečková navigace"><ol><li><a href="index.html">Úvod</a></li><li><span aria-current="page">Osobní údaje a cookies</span></li></ol></nav><header class="obal inf-hlava"><h1>Osobní údaje a cookies</h1><p class="inf-perex">Tahle ukázka o vás neví nic a nic nikam neposílá. Pamatuje si košík a pár voleb, které jste tu naklikali, a to výhradně ve vašem prohlížeči.</p></header>
+<div class="obal inf">
+<nav class="inf-obsah" aria-label="Obsah stránky"><h2>Na této stránce</h2><ol class=""><li><a href="#ukazka">Co si ukládá ukázka</a></li><li><a href="#smazat">Smazat uložená data</a></li><li><a href="#nedela">Co ukázka nedělá</a></li><li><a href="#ostry">Vzor pro ostrý obchod</a></li><li><a href="#ucely">Účely a doby uložení</a></li><li><a href="#prijemci">Příjemci údajů</a></li><li><a href="#prava">Vaše práva</a></li><li><a href="#cookies">Cookies v ostrém obchodě</a></li></ol></nav>
+<details class="inf-obsah-mob"><summary>Na této stránce</summary><nav aria-label="Obsah stránky"><ol class=""><li><a href="#ukazka">Co si ukládá ukázka</a></li><li><a href="#smazat">Smazat uložená data</a></li><li><a href="#nedela">Co ukázka nedělá</a></li><li><a href="#ostry">Vzor pro ostrý obchod</a></li><li><a href="#ucely">Účely a doby uložení</a></li><li><a href="#prijemci">Příjemci údajů</a></li><li><a href="#prava">Vaše práva</a></li><li><a href="#cookies">Cookies v ostrém obchodě</a></li></ol></nav></details>
+<div class="inf-text proza">
+<section aria-labelledby="ukazka"><h2 id="ukazka">Co si ukládá tato ukázka</h2>
+<p>Web nepoužívá cookies. Používá místní úložiště prohlížeče (localStorage a sessionStorage), aby košík a vaše volby přežily přechod na další stránku. Data zůstávají ve vašem zařízení, my je nevidíme.</p>
+<table class="inf-tab"><thead><tr><th scope="col">Záznam</th><th scope="col">Co v něm je</th><th scope="col">Jak dlouho</th></tr></thead><tbody>
+<tr><th scope="row"><code>ohryzek.kosik</code></th><td data-l="Co v něm je">označení variant a počty kusů</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
+<tr><th scope="row"><code>ohryzek.oblibene</code></th><td data-l="Co v něm je">označení oblíbených výrobků</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
+<tr><th scope="row"><code>ohryzek.srovnani</code></th><td data-l="Co v něm je">nejvýš čtyři telefony k porovnání</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
+<tr><th scope="row"><code>ohryzek.vykup</code></th><td data-l="Co v něm je">model, úložiště, stav a odhad ceny z kalkulačky výkupu</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
+<tr><th scope="row"><code>ohryzek.kod</code></th><td data-l="Co v něm je">slevový kód použitý v košíku</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
+<tr><th scope="row"><code>ohryzek.pokladna</code></th><td data-l="Co v něm je">zvolená doprava a platba</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
+<tr><th scope="row"><code>ohryzek.model</code></th><td data-l="Co v něm je">telefon vybraný u příslušenství na úvodní stránce</td><td data-l="Jak dlouho">dokud ho nesmažete</td></tr>
+<tr><th scope="row"><code>ohryzek.akce</code></th><td data-l="Co v něm je">volba náhledu cen z horní lišty</td><td data-l="Jak dlouho">do zavření panelu</td></tr>
+</tbody></table>
+<p>Souhlas k tomu nepotřebujeme. Podle § 89 odst. 3 zákona č. 127/2005 Sb., o elektronických komunikacích, se neptáme na uložení, které je nutné pro službu, o kterou jste si sami řekli. Košík je přesně ten případ. Proto tu nevyskakuje žádná lišta.</p></section>
+<section aria-labelledby="smazat"><h2 id="smazat">Smazat uložená data</h2>
+<div class="inf-ulozeno" data-ulozeno><p data-ulozeno-stav>Uložená data smažete v nastavení prohlížeče, když vymažete data tohoto webu.</p><button type="button" class="tl tl-obrys" data-smazat hidden>Smazat vše z tohoto prohlížeče</button></div></section>
+<section aria-labelledby="nedela"><h2 id="nedela">Co ukázka nedělá</h2>
+<ul><li>Nemá formuláře na jméno, adresu, e-⁠mail ani číslo karty. Pokladna počítá se smyšleným zákazníkem a skončí dřív, než by něco odeslala.</li><li>Neměří návštěvnost, nemá reklamní kódy ani obsah načítaný z cizích serverů. Písma i obrázky jsou přímo na webu.</li><li>Neodesílá hledané výrazy. Hledá se rovnou v prohlížeči.</li></ul><p>Jednu věc ovlivnit nemůžeme: server, na kterém web běží, vidí jako každý jiný server IP adresu a čas požadavku a může si je po omezenou dobu ukládat do provozních záznamů. Řídí se to pravidly poskytovatele hostingu. Odkazy na úřady vedou na cizí weby s vlastními pravidly.</p></section>
+<section aria-labelledby="ostry"><h2 id="ostry">Jak by to bylo v ostrém obchodě</h2>
+<p class="inf-vzor"><strong>Odtud dál jde o vzor.</strong> Popisuje zpracování, které by skutečný obchod potřeboval podle nařízení (EU) 2016/679 (GDPR). V ukázce neprobíhá a před použitím ho musí projít právník.</p>
+<p>Správcem údajů by byla Ohryzek ukázkový obchod s.r.o., Ukázková 12, 602 00 Brno, ahoj@ohryzek.example. Pověřence pro ochranu osobních údajů bychom neměli, u obchodu téhle velikosti ho zákon nevyžaduje.</p></section>
+<section aria-labelledby="ucely"><h2 id="ucely">Účely a doby uložení</h2>
+<table class="inf-tab inf-tab-4"><thead><tr><th scope="col">K čemu</th><th scope="col">Jaké údaje</th><th scope="col">Proč smíme</th><th scope="col">Jak dlouho</th></tr></thead><tbody>
+<tr><th scope="row">Vyřízení objednávky</th><td data-l="Jaké údaje">jméno, adresa, e-⁠mail, telefon, obsah objednávky</td><td data-l="Proč smíme">plnění smlouvy</td><td data-l="Jak dlouho">do vyřízení, pak pro reklamace</td></tr>
+<tr><th scope="row">Reklamace a vrácení</th><td data-l="Jaké údaje">údaje z objednávky, popis vady, číslo účtu pro vrácení peněz</td><td data-l="Proč smíme">zákonná povinnost</td><td data-l="Jak dlouho">4 roky od nákupu</td></tr>
+<tr><th scope="row">Účetnictví a daně</th><td data-l="Jaké údaje">údaje na daňovém dokladu</td><td data-l="Proč smíme">zákonná povinnost</td><td data-l="Jak dlouho">10 let od konce roku, kdy se nákup uskutečnil</td></tr>
+<tr><th scope="row">Obrana při sporu</th><td data-l="Jaké údaje">objednávka a komunikace</td><td data-l="Proč smíme">oprávněný zájem</td><td data-l="Jak dlouho">4 roky, při sporu do jeho konce</td></tr>
+<tr><th scope="row">Novinky e-⁠mailem</th><td data-l="Jaké údaje">e-⁠mail</td><td data-l="Proč smíme">souhlas, u zákazníků oprávněný zájem</td><td data-l="Jak dlouho">do odhlášení</td></tr>
+</tbody></table>
+<p>Číslo platební karty by obchod vůbec neviděl, zadává se u platební brány. Automatické rozhodování ani profilování s právními důsledky by neprobíhalo.</p></section>
+<section aria-labelledby="prijemci"><h2 id="prijemci">Kdo další by údaje viděl</h2>
+<p>Jen ti, bez kterých objednávka nejde vyřídit: dopravce, poskytovatel platební brány, banka, účetní, provozovatel hostingu a e-⁠mailu, u reklamace servis. Se zpracovateli by měl obchod smlouvu a jejich jmenovitý seznam by patřil na tuto stránku. Kdyby některý z nich předával údaje mimo Evropský hospodářský prostor, muselo by tu stát kam a na jakém základě.</p></section>
+<section aria-labelledby="prava"><h2 id="prava">Vaše práva</h2>
+<p>V ostrém obchodě byste mohli:</p><ul><li>zjistit, jaké údaje o vás obchod má, a dostat jejich kopii,</li><li>nechat opravit chyby,</li><li>žádat výmaz nebo omezení zpracování, pokud údaje nemusí uchovat zákon,</li><li>dostat údaje ve strojově čitelném formátu a přenést je jinam,</li><li>vznést námitku proti zpracování z oprávněného zájmu, u reklamy bez vysvětlování,</li><li>kdykoli odvolat souhlas.</li></ul><p>Na žádost má obchod odpovědět bez zbytečného odkladu, nejpozději do 1 měsíce. Ve složitých případech si může vzít další 2 měsíce, ale musí to včas oznámit a zdůvodnit.</p>
+<p>Stížnost přijímá <a href="https://uoou.gov.cz/" rel="noopener">Úřad pro ochranu osobních údajů</a>, Pplk. Sochora 27, 170 00 Praha 7.</p></section>
+<section aria-labelledby="cookies"><h2 id="cookies">Cookies v ostrém obchodě</h2>
+<p>Dokud by si web ukládal jen košík a podobné nezbytnosti, stačilo by o tom napsat jako tady. Měření návštěvnosti nebo reklama by potřebovaly souhlas předem. Odmítnout by muselo jít stejně snadno jako přijmout a web by musel fungovat i bez souhlasu.</p></section>
+<p class="inf-dale">Souvisí s tím: <a href="obchodni-podminky.html">obchodní podmínky</a>, <a href="kontakt.html">kontakt</a>.</p>
+</div></div>
+</main>
+<footer class="pata"><div class="obal pata-in">
+<div class="pata-zn"><p class="logo logo-pata"><svg class="logo-zn" viewBox="0 0 28 40" aria-hidden="true"><path class="l-telo" d="M7 8h14a5 5 0 0 1 5 5v.6a9 9 0 0 0-4.6 9.4A9 9 0 0 0 26 31v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-3a9 9 0 0 0 4.6-8A9 9 0 0 0 2 13.600V13a5 5 0 0 1 5-5Z"/><path class="l-stopka" d="M14 8c-.4-3 .8-5.600 3.600-7"/><path class="l-jadro" d="M12.200 19.500c1.400 1.600 1.400 4.600 0 6.500-1.400-1.900-1.400-4.900 0-6.500ZM16.400 21.500c1.200 1.400 1.200 3.900 0 5.500-1.200-1.600-1.200-4.100 0-5.500Z"/></svg><span>Ohryzek</span></p><p>iPhony a všechno kolem nich. Doprava zdarma od 2 000 Kč, vrácení do 30 dnů.</p><p><a href="tel:+420555010203">+420 555 010 203</a><br><a href="mailto:ahoj@ohryzek.example">ahoj@ohryzek.example</a><br>po–pá 9–18, so 9–13</p></div>
+<nav aria-label="Nakupujte"><h2>Nakupujte</h2><ul><li><a href="iphony.html">iPhony</a></li><li><a href="zanovni.html">Zánovní telefony</a></li><li><a href="prislusenstvi.html">Příslušenství</a></li><li class="v-akci"><a href="vyprodej.html">Povánoční výprodej</a></li><li><a href="porovnani.html">Porovnání modelů</a></li></ul></nav>
+<nav aria-label="Kolem nákupu"><h2>Kolem nákupu</h2><ul><li><a href="doprava-a-platba.html">Doprava a platba</a></li><li><a href="vraceni.html">Vrácení zboží</a></li><li><a href="reklamace.html">Reklamace a záruka</a></li><li><a href="vykup.html">Výkup starého iPhonu</a></li><li><a href="caste-dotazy.html">Časté dotazy</a></li></ul></nav>
+<nav aria-label="Ohryzek"><h2>Ohryzek</h2><ul><li><a href="o-nas.html">O obchodu</a></li><li><a href="kontakt.html">Prodejna a kontakt</a></li><li><a href="poradna.html">Poradna</a></li><li><a href="obchodni-podminky.html">Obchodní podmínky</a></li><li><a href="osobni-udaje.html">Osobní údaje a cookies</a></li></ul></nav>
+</div><div class="obal pata-dole"><p>Ohryzek ukázkový obchod s.r.o., Ukázková 12, 602 00 Brno, IČO 00000000. Firma, adresa i kontakty jsou smyšlené, ceny orientační.</p><p>iPhone, MagSafe a AirTag jsou ochranné známky Apple Inc. Ohryzek s firmou Apple nijak nesouvisí.</p></div></footer>
+<div class="hlaska" id="hlaska"></div><p class="vh" id="hlaska-hlas" role="status"></p>
+<script src="assets/js/katalog.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/informace.js"></script>
+</body>
+</html>

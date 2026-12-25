@@ -1,0 +1,178 @@
+[
+ {
+  "slug": "zanovni-iphone-17-pro",
+  "nazev": "Zánovní iPhone 17 Pro",
+  "znacka": "Apple",
+  "kat": "zanovni",
+  "l1": "Stav a úložiště",
+  "l2": "Barva",
+  "claim": "Trojice 48Mpx fotoaparátů za méně než u nového.",
+  "v": [
+   {
+    "o1": "Jako nový · 256 GB",
+    "o2": "Kosmická oranžová",
+    "hex": "#c86a3b",
+    "img": "iphone-17-pro-oranzova",
+    "cena": 25990,
+    "sklad": 1
+   },
+   {
+    "o1": "Jako nový · 256 GB",
+    "o2": "Stříbrná",
+    "hex": "#dfe0e3",
+    "img": "iphone-17-pro-stribrna",
+    "cena": 25990,
+    "sklad": 2
+   },
+   {
+    "o1": "Běžné stopy · 256 GB",
+    "o2": "Kosmická oranžová",
+    "hex": "#c86a3b",
+    "img": "iphone-17-pro-oranzova",
+    "cena": 22990,
+    "sklad": 2
+   },
+   {
+    "o1": "Běžné stopy · 256 GB",
+    "o2": "Stříbrná",
+    "hex": "#dfe0e3",
+    "img": "iphone-17-pro-stribrna",
+    "cena": 22990,
+    "sklad": 1
+   }
+  ],
+  "foto": "iphone-17-pro-oranzova"
+ },
+ {
+  "slug": "zanovni-iphone-17",
+  "nazev": "Zánovní iPhone 17",
+  "znacka": "Apple",
+  "kat": "zanovni",
+  "l1": "Stav a úložiště",
+  "l2": "Barva",
+  "claim": "Displej se 120 Hz a 256 GB už v základu.",
+  "v": [
+   {
+    "o1": "Jako nový · 256 GB",
+    "o2": "Mlžně modrá",
+    "hex": "#9fb4cc",
+    "img": "iphone-17-mlhove-modra",
+    "cena": 22390,
+    "sklad": 1
+   },
+   {
+    "o1": "Jako nový · 256 GB",
+    "o2": "Černá",
+    "hex": "#26262a",
+    "img": "iphone-17-cerna",
+    "cena": 22390,
+    "sklad": 2
+   },
+   {
+    "o1": "Běžné stopy · 256 GB",
+    "o2": "Mlžně modrá",
+    "hex": "#9fb4cc",
+    "img": "iphone-17-mlhove-modra",
+    "cena": 19990,
+    "sklad": 2
+   },
+   {
+    "o1": "Běžné stopy · 256 GB",
+    "o2": "Černá",
+    "hex": "#26262a",
+    "img": "iphone-17-cerna",
+    "cena": 19990,
+    "sklad": 1
+   }
+  ],
+  "foto": "iphone-17-mlhove-modra"
+ },
+ {
+  "slug": "zanovni-iphone-air",
+  "nazev": "Zánovní iPhone Air",
+  "znacka": "Apple",
+  "kat": "zanovni",
+  "l1": "Stav a úložiště",
+  "l2": "Barva",
+  "claim": "Tělo tlusté 5,6 mm, cena pod novým kusem.",
+  "v": [
+   {
+    "o1": "Jako nový · 256 GB",
+    "o2": "Nebesky modrá",
+    "hex": "#b7cce0",
+    "img": "iphone-air-modra",
+    "cena": 19490,
+    "sklad": 1
+   },
+   {
+    "o1": "Jako nový · 256 GB",
+    "o2": "Vesmírně černá",
+    "hex": "#2b2b2e",
+    "img": "iphone-air-cerna",
+    "cena": 19490,
+    "sklad": 2
+   },
+   {
+    "o1": "Běžné stopy · 256 GB",
+    "o2": "Nebesky modrá",
+    "hex": "#b7cce0",
+    "img": "iphone-air-modra",
+    "cena": 17290,
+    "sklad": 2
+   },
+   {
+    "o1": "Běžné stopy · 256 GB",
+    "o2": "Vesmírně černá",
+    "hex": "#2b2b2e",
+    "img": "iphone-air-cerna",
+    "cena": 17290,
+    "sklad": 1
+   }
+  ],
+  "foto": "iphone-air-modra"
+ },
+ {
+  "slug": "zanovni-iphone-16",
+  "nazev": "Zánovní iPhone 16",
+  "znacka": "Apple",
+  "kat": "zanovni",
+  "l1": "Stav a úložiště",
+  "l2": "Barva",
+  "claim": "Čip A18 a nejnižší cena mezi našimi iPhony.",
+  "v": [
+   {
+    "o1": "Jako nový · 128 GB",
+    "o2": "Modrozelená",
+    "hex": "#9cc3c0",
+    "img": "iphone-16-modrozelena",
+    "cena": 16990,
+    "sklad": 1
+   },
+   {
+    "o1": "Jako nový · 128 GB",
+    "o2": "Černá",
+    "hex": "#2a2a2d",
+    "img": "iphone-16-cerna",
+    "cena": 16990,
+    "sklad": 2
+   },
+   {
+    "o1": "Běžné stopy · 128 GB",
+    "o2": "Modrozelená",
+    "hex": "#9cc3c0",
+    "img": "iphone-16-modrozelena",
+    "cena": 14990,
+    "sklad": 2
+   },
+   {
+    "o1": "Běžné stopy · 128 GB",
+    "o2": "Černá",
+    "hex": "#2a2a2d",
+    "img": "iphone-16-cerna",
+    "cena": 14990,
+    "sklad": 1
+   }
+  ],
+  "foto": "iphone-16-modrozelena"
+ }
+]

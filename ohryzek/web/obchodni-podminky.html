@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="cs" data-akce="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obchodní podmínky | Ohryzek</title>
+<meta name="description" content="Vzorové obchodní podmínky ukázkového e-shopu: objednávka, ceny a slevy, doprava, odstoupení, vady, spory.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5c0f22">
+<meta property="og:title" content="Obchodní podmínky | Ohryzek"><meta property="og:description" content="Vzorové obchodní podmínky ukázkového e-shopu: objednávka, ceny a slevy, doprava, odstoupení, vady, spory."><meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ">
+<link rel="icon" href="assets/img/znacka.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/informace.css">
+<script>
+/* stav akce musí být znám před vykreslením, jinak by ceny probliknul */
+(function(d){var r='auto';try{r=sessionStorage.getItem('ohryzek.akce')||'auto'}catch(e){}
+var t=Date.now();
+d.dataset.akce=r==='auto'?(t>=Date.parse('2026-12-27T00:00:00+01:00')&&t<=Date.parse('2026-12-31T23:59:59+01:00')?'on':'off'):r})(document.documentElement)
+</script>
+</head>
+<body class="str-informace">
+<a class="preskocit" href="#obsah">Přeskočit na obsah</a>
+<div class="demo-lista" role="note"><div class="obal"><p><strong>Ukázkový web.</strong> Ohryzek není skutečný obchod, objednávku nejde odeslat.</p>
+<label for="demo-akce">Náhled cen <select id="demo-akce" autocomplete="off"><option value="auto">podle data</option><option value="on">během výprodeje</option><option value="off">mimo výprodej</option></select></label></div></div>
+<header class="hlavicka"><div class="obal hlavicka-in">
+<a class="logo" href="index.html" aria-label="Ohryzek, úvodní stránka"><svg class="logo-zn" viewBox="0 0 28 40" aria-hidden="true"><path class="l-telo" d="M7 8h14a5 5 0 0 1 5 5v.6a9 9 0 0 0-4.6 9.4A9 9 0 0 0 26 31v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-3a9 9 0 0 0 4.6-8A9 9 0 0 0 2 13.600V13a5 5 0 0 1 5-5Z"/><path class="l-stopka" d="M14 8c-.4-3 .8-5.600 3.600-7"/><path class="l-jadro" d="M12.200 19.500c1.400 1.600 1.400 4.600 0 6.500-1.400-1.900-1.400-4.900 0-6.500ZM16.400 21.500c1.200 1.400 1.200 3.900 0 5.500-1.200-1.600-1.200-4.100 0-5.500Z"/></svg><span>Ohryzek</span></a>
+<nav class="nav" id="nav" aria-label="Hlavní"><ul><li><a href="iphony.html">iPhony</a></li><li><a href="zanovni.html">Zánovní</a></li><li><a href="prislusenstvi.html">Příslušenství</a></li><li class="v-akci"><a href="vyprodej.html" class="nav-akce">Výprodej</a></li><li><a href="vykup.html">Výkup</a></li><li><a href="poradna.html">Poradna</a></li></ul></nav>
+<div class="hlavicka-ak">
+<button type="button" class="ib" data-hledat aria-haspopup="dialog" aria-label="Hledat"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+<a class="ib" href="oblibene.html" aria-label="Oblíbené"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 6.6-6.7l.8.8.8-.8a4.7 4.7 0 0 1 6.6 6.7L12 20.3Z"/></svg><b data-pocet="oblibene" hidden></b></a>
+<a class="ib" href="porovnani.html" aria-label="Porovnání"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5L5 7Zm14 0-2.5 6h5L19 7Z"/></svg><b data-pocet="srovnani" hidden></b></a>
+<a class="ib ib-kosik" href="kosik.html" aria-label="Košík"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.4 12.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 7Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg><b data-pocet="kosik" hidden></b></a>
+<button type="button" class="ib ib-menu" data-menu aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+</div></div></header>
+<dialog class="hledani" id="hledani" aria-label="Hledání v obchodě"><form method="dialog" role="search"><label class="vh" for="hledani-q">Co hledáte</label><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="hledani-q" type="search" autocomplete="off" placeholder="iPhone 17, kryt, nabíječka…"><button class="ib" value="zavrit" aria-label="Zavřít hledání"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form><p class="vh" id="hledani-stav" role="status"></p><div id="hledani-v" class="hledani-v"></div></dialog>
+<main id="obsah">
+<nav class="drobky obal" aria-label="Drobečková navigace"><ol><li><a href="index.html">Úvod</a></li><li><span aria-current="page">Obchodní podmínky</span></li></ol></nav><header class="obal inf-hlava"><h1>Obchodní podmínky</h1><p class="inf-perex">Co platí, když u nás nakoupíte. Psali jsme je tak, aby se daly přečíst na jedno posezení.</p><p class="inf-vzor"><strong>Tohle je vzor pro ukázkový obchod.</strong> Před ostrým použitím ho musí projít právník. Znění k 27. prosince 2026.</p></header>
+<div class="obal inf">
+<nav class="inf-obsah" aria-label="Obsah stránky"><h2>Na této stránce</h2><ol class="cis"><li><a href="#kdo">Kdo prodává</a></li><li><a href="#smlouva">Jak vznikne smlouva</a></li><li><a href="#ceny">Ceny a slevy</a></li><li><a href="#platba">Platba</a></li><li><a href="#dodani">Doprava a převzetí</a></li><li><a href="#odstoupeni">Odstoupení od smlouvy do 14 dnů</a></li><li><a href="#tricet">Našich 30 dní na vrácení</a></li><li><a href="#nase-odstoupeni">Kdy můžeme od smlouvy odstoupit my</a></li><li><a href="#vady">Vady nového zboží</a></li><li><a href="#pouzite">Zánovní a použité zboží</a></li><li><a href="#reklamace">Vyřízení reklamace</a></li><li><a href="#firmy">Nákup na firmu</a></li><li><a href="#vykup">Výkup telefonů</a></li><li><a href="#spory">Spory a dohled</a></li><li><a href="#elektroodpad">Elektroodpad a baterie</a></li><li><a href="#udaje">Osobní údaje</a></li><li><a href="#zaver">Závěrečná ustanovení</a></li></ol></nav>
+<details class="inf-obsah-mob"><summary>Na této stránce</summary><nav aria-label="Obsah stránky"><ol class="cis"><li><a href="#kdo">Kdo prodává</a></li><li><a href="#smlouva">Jak vznikne smlouva</a></li><li><a href="#ceny">Ceny a slevy</a></li><li><a href="#platba">Platba</a></li><li><a href="#dodani">Doprava a převzetí</a></li><li><a href="#odstoupeni">Odstoupení od smlouvy do 14 dnů</a></li><li><a href="#tricet">Našich 30 dní na vrácení</a></li><li><a href="#nase-odstoupeni">Kdy můžeme od smlouvy odstoupit my</a></li><li><a href="#vady">Vady nového zboží</a></li><li><a href="#pouzite">Zánovní a použité zboží</a></li><li><a href="#reklamace">Vyřízení reklamace</a></li><li><a href="#firmy">Nákup na firmu</a></li><li><a href="#vykup">Výkup telefonů</a></li><li><a href="#spory">Spory a dohled</a></li><li><a href="#elektroodpad">Elektroodpad a baterie</a></li><li><a href="#udaje">Osobní údaje</a></li><li><a href="#zaver">Závěrečná ustanovení</a></li></ol></nav></details>
+<div class="inf-text proza">
+<section aria-labelledby="kdo"><h2 id="kdo">1. Kdo prodává a pro koho podmínky platí</h2>
+<p>Prodávající je Ohryzek ukázkový obchod s.r.o., se sídlem Ukázková 12, 602 00 Brno, IČO 00000000, DIČ CZ00000000. Spojit se s námi můžete na +420 555 010 203 a ahoj@ohryzek.example. (Firma i kontakty jsou smyšlené.)</p>
+<p>Podmínky upravují kupní smlouvu mezi námi a vámi při nákupu na webu a přiměřeně i na prodejně. Jsou součástí smlouvy podle § 1751 občanského zákoníku. Co v nich není, řeší zákon č. 89/2012 Sb., občanský zákoník, a u spotřebitelů i zákon č. 634/1992 Sb., o ochraně spotřebitele.</p>
+<p>Spotřebitel je člověk, který nakupuje mimo své podnikání. Když se s námi písemně dohodnete na něčem jiném, má dohoda přednost před těmito podmínkami.</p></section>
+<section aria-labelledby="smlouva"><h2 id="smlouva">2. Jak vznikne smlouva</h2>
+<p>Zboží vložíte do košíku, zvolíte dopravu a platbu a zkontrolujete souhrn. Až do odeslání můžete všechno změnit nebo opravit.</p>
+<p>Objednávku odešlete tlačítkem „Objednat s povinností platby“. Tím nám navrhujete uzavření smlouvy. Hned potom vám e-⁠mailem potvrdíme, že objednávka dorazila. Smlouva vznikne ve chvíli, kdy vám objednávku potvrdíme jako přijatou. Vystavení zboží na webu samo o sobě závaznou nabídkou není a § 1732 odst. 2 občanského zákoníku se nepoužije.</p>
+<p>S potvrzením dostanete shrnutí objednávky, tyto podmínky a poučení o odstoupení v podobě, kterou si můžete uložit. Smlouvu uzavíráme v češtině, archivujeme ji a cizím lidem ji neukazujeme. Za použití internetu nebo telefonu si nic neúčtujeme, platíte jen svého operátora.</p>
+<p>V této ukázce žádná smlouva nevznikne. Objednávka se neodešle.</p></section>
+<section aria-labelledby="ceny"><h2 id="ceny">3. Ceny a slevy</h2>
+<p>Ceny jsou konečné, včetně DPH a zákonných poplatků, i recyklačního. Dopravu a příplatek za platbu vidíte zvlášť v košíku ještě před odesláním. Platí cena z okamžiku, kdy objednávku odešlete.</p>
+<p>Když oznámíme slevu, uvedeme u ní i nejnižší cenu, za kterou jsme výrobek prodávali v posledních 30 dnech před slevou. Slevu v procentech počítáme z této ceny. Vyžaduje to § 12a zákona o ochraně spotřebitele. Pokud se sleva během jedné akce postupně zvyšuje, počítá se 30 dnů před jejím začátkem.</p>
+<p>Slevový kód se počítá z ceny po případné slevě a platí jen na zboží, u kterého je to uvedeno. Kódy se mezi sebou nesčítají.</p>
+<p class="v-akci">Povánoční výprodej trvá od 27. prosince 2026 do 31. prosince 2026 včetně, nebo do vyprodání zásob daného výrobku.</p></section>
+<section aria-labelledby="platba"><h2 id="platba">4. Platba</h2>
+<p>Platit můžete těmito způsoby: kartou online, bankovním převodem, na dobírku (příplatek 39 Kč), na prodejně. Které z nich jdou vybrat ke které dopravě, ukazuje stránka <a href="doprava-a-platba.html#platba">Doprava a platba</a>.</p>
+<p>U platby převodem je cena splatná do 5 pracovních dnů od potvrzení objednávky. Když peníze nepřijdou, můžeme od smlouvy odstoupit a zboží uvolnit. Předem vás na to upozorníme.</p>
+<p>Daňový doklad posíláme elektronicky. Vlastníkem zboží se stáváte zaplacením celé ceny.</p></section>
+<section aria-labelledby="dodani"><h2 id="dodani">5. Doprava a převzetí</h2>
+<p>Doručujeme po České republice. Box nebo pobočka stojí 79 Kč, kurýr 129 Kč, vyzvednutí na prodejně je zdarma. Od 2 000 Kč za zboží je zdarma každý způsob dopravy.</p>
+<p>Obvyklé termíny jsou na stránce <a href="doprava-a-platba.html#terminy">Doprava a platba</a>. Zboží vám předáme nejpozději do 30 dnů od uzavření smlouvy. Kdybychom to nestihli ani v přiměřené lhůtě navíc, kterou nám dáte, můžete od smlouvy odstoupit.</p>
+<p>Nebezpečí poškození nebo ztráty přechází na spotřebitele až převzetím zboží od dopravce. Zjevně poškozenou zásilku nemusíte převzít. Poškození zjištěné později prosím nahlaste co nejdřív, vaše práva z vad tím nejsou dotčena.</p></section>
+<section aria-labelledby="odstoupeni"><h2 id="odstoupeni">6. Odstoupení od smlouvy do 14 dnů</h2>
+<p>Spotřebitel může od smlouvy uzavřené přes web odstoupit bez udání důvodu do 14 dnů ode dne, kdy převzal zboží. U objednávky dodané po částech se počítá od převzetí poslední části. Stačí oznámení odeslat poslední den lhůty.</p>
+<p>Odstoupíte jakýmkoli jednoznačným prohlášením. Můžete použít <a href="vraceni.html#formular">vzorový formulář</a>. Zboží nám pošlete nebo předejte do 14 dnů od odstoupení, náklady na vrácení nesete vy.</p>
+<p>Do 14 dnů od odstoupení vám vrátíme všechny přijaté peníze včetně nákladů na dodání, a to ve výši nejlevnějšího způsobu, který jsme nabízeli. Použijeme stejný způsob platby, pokud se nedohodneme jinak. Peníze nemusíme vrátit dřív, než zboží dostaneme nebo než prokážete, že jste ho odeslali.</p>
+<p>Za snížení hodnoty zboží odpovídáte jen tehdy, když jste s ním zacházeli jinak, než je nutné k seznámení s jeho povahou, vlastnostmi a funkčností.</p>
+<p>Od 1. ledna 2027 musí jít od smlouvy odstoupit také funkcí „Odstoupit od smlouvy“ přímo na webu (§ 1830a občanského zákoníku ve znění zákona č. 159/2026 Sb.). Po odeslání vám bez zbytečného odkladu přijde potvrzení s obsahem prohlášení, datem a časem. Ostrý obchod ji musí před tímto dnem doplnit. Ukázka ji nemá, protože v ní nevznikají smlouvy.</p>
+<p>Odstoupit nelze v případech podle § 1837 občanského zákoníku, například u zboží vyrobeného podle vašich požadavků.</p></section>
+<section aria-labelledby="tricet"><h2 id="tricet">7. Našich 30 dní na vrácení</h2>
+<p>Lhůtu 14 dnů dobrovolně prodlužujeme na 30 dní od převzetí. Od patnáctého do třicátého dne platí stejná pravidla jako v předchozím článku.</p>
+<p>Stejně dlouho můžete vrátit i zboží koupené přímo na prodejně, když přinesete doklad. Na to zákonný nárok není, jde o náš závazek vůči spotřebitelům.</p></section>
+<section aria-labelledby="nase-odstoupeni"><h2 id="nase-odstoupeni">8. Kdy můžeme od smlouvy odstoupit my</h2>
+<p>Jen když zboží po objednání nejde dodat, protože se přestalo vyrábět nebo ho dodavatel nedodal, a když jste ani po upozornění nezaplatili. Dáme vám vědět bez zbytečného odkladu a do 14 dnů vrátíme všechno, co jste zaplatili. Pokud to půjde, nabídneme náhradu, kterou ale nemusíte přijmout.</p>
+<p>Smlouva nevznikne u ceny, která je na první pohled chybná, například nový iPhone za 199 Kč. V takovém případě se ozveme a domluvíme se.</p></section>
+<section aria-labelledby="vady"><h2 id="vady">9. Práva z vadného plnění u nového zboží</h2>
+<p>Odpovídáme za to, že zboží při převzetí nemá vady. Má tedy ujednané vlastnosti, hodí se k obvyklému účelu, odpovídá tomu, co lze u takového zboží rozumně čekat včetně životnosti, funkčnosti, kompatibility a bezpečnosti, a je dodané s příslušenstvím a návodem (§ 2161 občanského zákoníku). U telefonů a další elektroniky sem patří i aktualizace, které můžete rozumně očekávat.</p>
+<p>Vadu, která se projeví do 2 let od převzetí, nám můžete vytknout. Projeví-li se v průběhu prvního roku, má se za to, že ji zboží mělo už při převzetí, ledaže to povaha zboží nebo vady vylučuje.</p>
+<p>Můžete požadovat odstranění vady podle své volby novou věcí nebo opravou, ledaže je zvolený způsob nemožný nebo ve srovnání s druhým nepřiměřeně nákladný. Zboží k tomu převezmeme na vlastní náklady.</p>
+<p>Přiměřenou slevu nebo odstoupení od smlouvy můžete požadovat, když vadu odmítneme odstranit nebo ji neodstraníme řádně, když se projeví opakovaně, když jde o podstatné porušení smlouvy nebo když je zjevné, že vada nebude odstraněna v přiměřené době či bez značných obtíží. Pro nevýznamnou vadu odstoupit nelze; má se za to, že vada není nevýznamná.</p>
+<p>Od 1. ledna 2027 se doba po opravě prodlužuje. Zavádí to zákon č. 271/2026 Sb. a týká se smluv uzavřených od tohoto dne:</p><ul><li>u nového zboží, které při reklamaci opravíme, odpovídáme za vady celkem 3 roky od převzetí,</li><li>u použitého zboží se ujednaná doba při první opravě prodlouží o 1 rok.</li></ul><p>Pro nákupy do 31. prosince 2026 platí dosavadní pravidla: doba po opravě neběží znovu, jen se zastaví na dny, kdy jste zboží kvůli oprávněné reklamaci nemohli používat.</p></section>
+<section aria-labelledby="pouzite"><h2 id="pouzite">10. Zánovní a použité zboží</h2>
+<p>U zánovních telefonů zkracujeme dobu, ve které můžete vadu vytknout, na 12 měsíců od převzetí. Dovoluje to § 2168 občanského zákoníku. Na zkrácení upozorňujeme u výrobku i v souhrnu objednávky a je součástí smlouvy. Ostatní práva jsou stejná jako u nového zboží, včetně domněnky v prvním roce.</p>
+<p>Vadou není opotřebení, které odpovídá stáří a popsanému stavu telefonu. Na konkrétní odchylku, například vyměněný díl, vás zvlášť upozorníme a necháme si ji od vás výslovně potvrdit.</p>
+<p>Náhradní kus stejného stavu nemusí být k dispozici. Pokud nepůjde vada opravit ani telefon vyměnit, máte právo na slevu nebo vrácení peněz.</p></section>
+<section aria-labelledby="reklamace"><h2 id="reklamace">11. Vyřízení reklamace</h2>
+<p>Reklamovat můžete na prodejně, e-⁠mailem nebo zasláním zboží. Vydáme vám písemné potvrzení o tom, kdy a co jste reklamovali, jakou vadu a jaký způsob vyřízení požadujete. Reklamaci včetně odstranění vady vyřídíme nejpozději do 30 dnů, pokud se nedohodneme na delší lhůtě. O vyřízení dostanete potvrzení, u zamítnutí s písemným odůvodněním.</p>
+<p>Po marném uplynutí lhůty můžete od smlouvy odstoupit nebo požadovat přiměřenou slevu. Při oprávněné reklamaci máte právo na náhradu účelně vynaložených nákladů. Celý postup popisuje stránka <a href="reklamace.html">Reklamace a záruka</a>.</p></section>
+<section aria-labelledby="firmy"><h2 id="firmy">12. Nákup na firmu</h2>
+<p>Když při objednávce uvedete IČO, máme za to, že nakupujete jako podnikatel. Nepoužijí se pak ustanovení pro spotřebitele, hlavně články o odstoupení do 14 dnů, o našich 30 dnech, o dvouleté době pro vytknutí vad a o mimosoudním řešení sporů.</p>
+<p>Práva z vad se řídí § 2099 a následujícími občanského zákoníku. Vady oznamte bez zbytečného odkladu poté, co jste je mohli při včasné prohlídce zjistit.</p></section>
+<section aria-labelledby="vykup"><h2 id="vykup">13. Výkup telefonů</h2>
+<p>Cena na stránce <a href="vykup.html">Výkup</a> je nezávazný odhad. Jeho částku můžete odečíst v košíku. Konečnou nabídku dostanete po kontrole telefonu. Když bude nižší, můžete ji odmítnout, telefon vám vrátíme a nákup doplatíte v plné výši, nebo ho zrušíte. O výkupu uzavíráme samostatnou smlouvu, ve které jste prodávajícím vy.</p></section>
+<section aria-labelledby="spory"><h2 id="spory">14. Mimosoudní řešení sporů a dohled</h2>
+<p>Stížnost nám pošlete na e-⁠mail uvedený v prvním článku, odpovíme do příštího pracovního dne. Když se nedohodneme, může spotřebitel podat návrh na mimosoudní řešení sporu u České obchodní inspekce. Musí to stihnout do 1 roku ode dne, kdy u nás svůj nárok uplatnil poprvé.</p><address>Česká obchodní inspekce, Ústřední inspektorát, oddělení ADR<br>Gorazdova 1969/24, 120 00 Praha 2<br><a href="https://adr.coi.cz/" rel="noopener">adr.coi.cz</a>, adr@coi.gov.cz</address><p>Evropská platforma pro řešení sporů on-line (ODR) ukončila provoz 20. července 2025. Při přeshraničním sporu pomáhá Evropské spotřebitelské centrum Česká republika. Žádným kodexem chování vůči zákazníkům se nad rámec těchto podmínek neřídíme.</p>
+<p>Na dodržování zákona o ochraně spotřebitele dohlíží Česká obchodní inspekce, na ochranu osobních údajů Úřad pro ochranu osobních údajů a na živnostenské podnikání příslušný živnostenský úřad.</p></section>
+<section aria-labelledby="elektroodpad"><h2 id="elektroodpad">15. Staré telefony, baterie a elektroodpad</h2>
+<p>Telefon, nabíječka, kabel ani baterie nepatří do směsného odpadu. Označuje to symbol přeškrtnuté popelnice. Lithiová baterie se může v popelářském voze vznítit.</p>
+<p>Při nákupu nového elektrozařízení od vás zdarma převezmeme staré podobného typu a použití, kus za kus. Můžete ho přinést na prodejnu, nebo se při objednávce s dopravou domluvit na předání (zákon č. 542/2020 Sb., o výrobcích s ukončenou životností). Vybité přenosné baterie bereme na prodejně zdarma i bez nákupu.</p>
+<p>Elektroodpad můžete bezplatně odevzdat také ve sběrném dvoře nebo na jiném místě zpětného odběru. Před odevzdáním telefon smažte a odhlaste z Apple účtu.</p></section>
+<section aria-labelledby="udaje"><h2 id="udaje">16. Osobní údaje</h2>
+<p>Jak pracujeme s údaji a co si web ukládá do prohlížeče, popisuje stránka <a href="osobni-udaje.html">Osobní údaje a cookies</a>.</p></section>
+<section aria-labelledby="zaver"><h2 id="zaver">17. Závěrečná ustanovení</h2>
+<p>Smlouva se řídí českým právem. Pokud bydlíte v jiném státě Unie, neztrácíte tím ochranu, kterou vám dávají jeho předpisy a od které se nelze smluvně odchýlit.</p>
+<p>Podmínky můžeme měnit, pro vaši objednávku ale vždy platí znění účinné v den jejího odeslání. Když se některé ustanovení ukáže jako neplatné, ostatní platí dál.</p>
+<p>Toto znění platí od 27. prosince 2026.</p></section>
+<p class="inf-dale">Souvisí s tím: <a href="reklamace.html">reklamace a záruka</a>, <a href="vraceni.html">vrácení zboží</a>, <a href="doprava-a-platba.html">doprava a platba</a>.</p>
+</div></div>
+</main>
+<footer class="pata"><div class="obal pata-in">
+<div class="pata-zn"><p class="logo logo-pata"><svg class="logo-zn" viewBox="0 0 28 40" aria-hidden="true"><path class="l-telo" d="M7 8h14a5 5 0 0 1 5 5v.6a9 9 0 0 0-4.6 9.4A9 9 0 0 0 26 31v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-3a9 9 0 0 0 4.6-8A9 9 0 0 0 2 13.600V13a5 5 0 0 1 5-5Z"/><path class="l-stopka" d="M14 8c-.4-3 .8-5.600 3.600-7"/><path class="l-jadro" d="M12.200 19.500c1.400 1.600 1.400 4.600 0 6.500-1.400-1.900-1.400-4.900 0-6.500ZM16.400 21.500c1.200 1.400 1.200 3.900 0 5.500-1.200-1.600-1.200-4.100 0-5.500Z"/></svg><span>Ohryzek</span></p><p>iPhony a všechno kolem nich. Doprava zdarma od 2 000 Kč, vrácení do 30 dnů.</p><p><a href="tel:+420555010203">+420 555 010 203</a><br><a href="mailto:ahoj@ohryzek.example">ahoj@ohryzek.example</a><br>po–pá 9–18, so 9–13</p></div>
+<nav aria-label="Nakupujte"><h2>Nakupujte</h2><ul><li><a href="iphony.html">iPhony</a></li><li><a href="zanovni.html">Zánovní telefony</a></li><li><a href="prislusenstvi.html">Příslušenství</a></li><li class="v-akci"><a href="vyprodej.html">Povánoční výprodej</a></li><li><a href="porovnani.html">Porovnání modelů</a></li></ul></nav>
+<nav aria-label="Kolem nákupu"><h2>Kolem nákupu</h2><ul><li><a href="doprava-a-platba.html">Doprava a platba</a></li><li><a href="vraceni.html">Vrácení zboží</a></li><li><a href="reklamace.html">Reklamace a záruka</a></li><li><a href="vykup.html">Výkup starého iPhonu</a></li><li><a href="caste-dotazy.html">Časté dotazy</a></li></ul></nav>
+<nav aria-label="Ohryzek"><h2>Ohryzek</h2><ul><li><a href="o-nas.html">O obchodu</a></li><li><a href="kontakt.html">Prodejna a kontakt</a></li><li><a href="poradna.html">Poradna</a></li><li><a href="obchodni-podminky.html">Obchodní podmínky</a></li><li><a href="osobni-udaje.html">Osobní údaje a cookies</a></li></ul></nav>
+</div><div class="obal pata-dole"><p>Ohryzek ukázkový obchod s.r.o., Ukázková 12, 602 00 Brno, IČO 00000000. Firma, adresa i kontakty jsou smyšlené, ceny orientační.</p><p>iPhone, MagSafe a AirTag jsou ochranné známky Apple Inc. Ohryzek s firmou Apple nijak nesouvisí.</p></div></footer>
+<div class="hlaska" id="hlaska"></div><p class="vh" id="hlaska-hlas" role="status"></p>
+<script src="assets/js/katalog.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/informace.js"></script>
+</body>
+</html>

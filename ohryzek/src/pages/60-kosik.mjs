@@ -1,0 +1,142 @@
+// Košík a pokladna. Obsah košíku kreslí src/js/kosik.js, kroky pokladny src/js/pokladna.js.
+import { esc, kc, tx } from '../lib/html.mjs';
+
+/** Smyšlený zákazník: pokladna nic nesbírá, jen ukazuje, co by v ní bylo. */
+const zakaznik = { jmeno: 'Jan Ukázka', email: 'jan@ohryzek.example', ulice: 'Ukázková 1', psc: '602 00', mesto: 'Brno' };
+
+const bezSkriptu = '<noscript><p class="obal kos-bezjs">Košík se skládá přímo v prohlížeči a potřebuje k tomu zapnutý JavaScript.</p></noscript>';
+
+const kod = `<form class="kod" id="kod" novalidate>
+<label for="kod-pole">Slevový kód</label>
+<div class="kod-radek"><input id="kod-pole" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-describedby="kod-stav kod-napoveda"><button class="tl tl-obrys" type="submit">Použít</button></div>
+<p class="kod-stav" id="kod-stav" role="status"></p>
+<p class="kod-napoveda" id="kod-napoveda">Tohle je ukázkový obchod, takže kód najdete rovnou tady: <button type="button" class="kod-vyplnit" data-kod="UKAZKA5">UKAZKA5</button> sníží cenu příslušenství o&nbsp;5&nbsp;%.</p>
+</form>`;
+
+const volba = (skupina, o, cena, extra = '') => `<li class="volba"><label><input type="radio" name="${skupina}" value="${o.id}"${extra}>
+<span class="volba-text"><strong>${esc(o.nazev)}</strong><span>${tx(o.popis)}</span><em data-proc hidden></em></span>
+<span class="volba-cena" data-cena>${cena}</span></label></li>`;
+
+export default ({ produkty, cfg }) => {
+  const { doprava, platba, znacka, dopravaZdarmaOd, vraceniDnu } = cfg;
+  const prisl = produkty.filter(p => p.kat === 'prislusenstvi'), mapa = klic => Object.fromEntries(prisl.filter(p => p[klic]).map(p => [p.slug, p[klic]]));
+  const sedi = { sedi: mapa('sedi'), podle: mapa('sediPodle') };
+  const jistoty = `<ul class="kos-jistoty"><li>Na vrácení máte ${vraceniDnu}&nbsp;dní.</li><li>Na prodejně v&nbsp;Brně připravíme zboží do 2&nbsp;hodin.</li><li><a href="doprava-a-platba.html">Všechno o&nbsp;dopravě a&nbsp;platbě</a></li></ul>`;
+  const data = (id, x) => `<script type="application/json" id="${id}">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`;
+
+  const kosik = `${bezSkriptu}
+<div class="kos" id="kos" hidden>
+<div class="obal kos-in">
+<div class="kos-hl">
+<h1>Košík</h1>
+<ul class="kos-radky" id="kos-radky"></ul>
+</div>
+<aside class="kos-panel plocha" aria-labelledby="kos-panel-h"><div class="kos-panel-in">
+<h2 id="kos-panel-h">Kolik to bude</h2>
+<div class="kos-doprava" id="kos-doprava"></div>
+<dl class="rozpis" id="kos-rozpis"></dl>
+${kod}
+<p class="celkem"><span>Celkem bez dopravy</span><strong id="kos-celkem"></strong></p>
+<p class="celkem-pozn" id="kos-pozn"></p>
+<a class="tl tl-lim kos-dal" href="pokladna.html">Vybrat dopravu a platbu</a>
+${jistoty}
+</div></aside>
+<section class="kos-hodi" id="kos-hodi" aria-labelledby="kos-hodi-h" hidden><h2 id="kos-hodi-h"></h2><ul id="kos-hodi-ul"></ul></section>
+</div>
+</div>
+<div class="kos-prazdny" id="kos-prazdny" hidden>
+<div class="kos-prazdny-text plocha"><div>
+<div data-misto-h1></div>
+<p>Telefony máme v&nbsp;jednom regálu, kryty a&nbsp;nabíječky hned vedle.</p>
+<p class="kos-neuklada" id="kos-neuklada" hidden></p>
+<ul class="kos-vraceni" id="kos-vraceni"></ul>
+<p class="kos-tl"><a class="tl tl-lim" href="iphony.html">Vybrat iPhone</a><a class="tl tl-obrys" href="prislusenstvi.html">Příslušenství</a></p>
+</div></div>
+<div class="kos-prazdny-foto"><img src="assets/img/iphone-17-salvejova-800.webp" width="645" height="800" alt=""></div>
+</div>
+<p class="vh" id="kos-hlas" role="status"></p>
+${data('kosik-sedi', sedi)}`;
+
+  const pokladna = `${bezSkriptu}
+<div class="kos pok" id="pok" hidden>
+<div class="obal kos-in">
+<div class="kos-hl">
+<h1 id="pok-h1">Pokladna</h1>
+<nav aria-label="Kroky objednávky"><ol class="kroky" id="kroky"><li><a href="#doprava">Doprava a platba</a></li><li><a href="#udaje">Údaje</a></li><li><a href="#souhrn">Rekapitulace</a></li></ol></nav>
+
+<section data-krok="doprava" hidden>
+<h2 tabindex="-1">Doprava a platba</h2>
+<fieldset class="volby" id="f-doprava" aria-describedby="ch-doprava"><legend>Jak vám to pošleme</legend>
+<p class="chyba" id="ch-doprava" role="alert"></p>
+<ul>${doprava.map(o => volba('doprava', o, o.cena ? kc(o.cena) : 'zdarma')).join('\n')}</ul></fieldset>
+<p class="poznamka" id="pok-zdarma">Od ${kc(dopravaZdarmaOd)} za zboží neplatíte za dopravu nic.</p>
+<fieldset class="volby" id="f-platba" aria-describedby="ch-platba"><legend>Jak zaplatíte</legend>
+<p class="chyba" id="ch-platba" role="alert"></p>
+<ul>${platba.map(o => volba('platba', o, o.cena ? '+&nbsp;' + kc(o.cena) : 'zdarma')).join('\n')}</ul></fieldset>
+<p><a class="odkaz" href="kosik.html">Zpět do košíku</a></p>
+</section>
+
+<section data-krok="udaje" hidden>
+<h2 tabindex="-1">Údaje</h2>
+<p class="pok-uvod">Sem byste psali jméno a adresu. Ukázka osobní údaje nesbírá, proto za vás nakupuje Jan Ukázka. Neexistuje a&nbsp;nikam ho neposíláme. Vyplňovat nemusíte nic.</p>
+<div class="zakaznik">
+<div><h3>Kdo nakupuje</h3><dl><dt>Jméno</dt><dd>${zakaznik.jmeno}</dd><dt>E-mail</dt><dd>${zakaznik.email}</dd></dl></div>
+<div><h3>Fakturační adresa</h3><p>${zakaznik.jmeno}<br>${zakaznik.ulice}<br>${zakaznik.psc.replace(' ', '&nbsp;')} ${zakaznik.mesto}</p></div>
+<div><h3 id="pok-kam-h"></h3><p id="pok-kam"></p></div>
+</div>
+<p><a class="odkaz" href="#doprava">Zpět k dopravě a platbě</a></p>
+</section>
+
+<section data-krok="souhrn" hidden>
+<h2 tabindex="-1">Rekapitulace</h2>
+<ul class="rek" id="rek"></ul>
+<p><a class="odkaz" href="kosik.html">Upravit košík</a></p>
+<div class="rek-volby">
+<div><h3>Doprava</h3><p id="rek-doprava"></p><a class="odkaz" href="#doprava" aria-label="Změnit dopravu">Změnit</a></div>
+<div><h3>Platba</h3><p id="rek-platba"></p><a class="odkaz" href="#doprava" aria-label="Změnit platbu">Změnit</a></div>
+<div><h3>Zákazník</h3><p>${zakaznik.jmeno}<br>${zakaznik.email}<br>${zakaznik.ulice}, ${zakaznik.psc.replace(' ', '&nbsp;')}&nbsp;${zakaznik.mesto}</p><a class="odkaz" href="#udaje" aria-label="Zobrazit údaje zákazníka">Zobrazit údaje</a></div>
+</div>
+</section>
+</div>
+<aside class="kos-panel plocha" aria-labelledby="pok-panel-h"><div class="kos-panel-in">
+<h2 id="pok-panel-h">Vaše objednávka</h2>
+<ul class="mini" id="pok-mini"></ul>
+<dl class="rozpis" id="pok-rozpis"></dl>
+<p class="celkem"><span id="pok-celkem-t">Celkem</span><strong id="pok-celkem"></strong></p>
+<p class="celkem-pozn" id="pok-pozn"></p>
+<div class="souhlas" id="pok-souhlas" hidden><label><input type="checkbox" id="souhlas" aria-describedby="ch-souhlas"><span>Souhlasím s&nbsp;<a href="obchodni-podminky.html" target="_blank" rel="noopener">obchodními podmínkami<span class="vh"> (nová záložka)</span></a></span></label><p class="chyba" id="ch-souhlas" role="alert"></p></div>
+<button type="button" class="tl tl-lim kos-dal" id="pok-dal"></button>
+<p class="pok-demo" id="pok-demo" hidden>Zkusit to můžete bez obav. Tlačítko nic neodešle a&nbsp;nic neplatíte.</p>
+${jistoty}
+</div></aside>
+</div>
+</div>
+
+<div class="kos-prazdny" id="pok-prazdna" hidden>
+<div class="kos-prazdny-text plocha"><div>
+<div data-misto-h1></div>
+<p>V&nbsp;košíku nic není, takže tu zatím není co platit. Vyberte si a&nbsp;pak se sem vraťte.</p>
+<p class="kos-tl"><a class="tl tl-lim" href="iphony.html">Vybrat iPhone</a><a class="tl tl-obrys" href="kosik.html">Zpět do košíku</a></p>
+</div></div>
+<div class="kos-prazdny-foto"><img src="assets/img/iphone-air-modra-800.webp" width="645" height="800" alt=""></div>
+</div>
+
+<div class="kos-prazdny konec" id="pok-konec" hidden>
+<div class="kos-prazdny-text plocha"><div>
+<div data-misto-h1></div>
+<p class="konec-perex">Došli jste až na konec pokladny. Nic se neodeslalo, objednávka nevznikla a&nbsp;nic neplatíte.</p>
+<h2>Co by teď udělal skutečný obchod</h2>
+<ul class="konec-dal" id="konec-dal"></ul>
+<p class="kos-tl"><a class="tl tl-lim" href="index.html">Zpět do obchodu</a><button type="button" class="tl tl-obrys" id="konec-vyprazdnit">Vyprázdnit košík</button></p>
+<p class="konec-stav" id="konec-stav" role="status"></p>
+</div></div>
+<div class="kos-prazdny-foto"><img id="konec-foto" src="assets/img/iphone-17-pro-oranzova-800.webp" width="659" height="800" alt=""></div>
+</div>
+<p class="vh" id="kos-hlas" role="status"></p>
+${data('pok-data', { zakaznik, prodejna: { nazev: 'Prodejna ' + znacka.nazev, ulice: znacka.ulice, psc: znacka.psc, mesto: znacka.mesto, hodiny: znacka.hodiny } })}`;
+
+  return [
+    { file: 'kosik.html', title: 'Košík | Ohryzek', desc: 'Obsah košíku v ukázkovém obchodě Ohryzek: počty kusů, výkup starého telefonu, slevový kód a cena celkem.', html: kosik, css: ['kosik'], js: ['kosik'], body: 's-kosik' },
+    { file: 'pokladna.html', title: 'Pokladna | Ohryzek', desc: 'Pokladna ukázkového obchodu Ohryzek: doprava, platba a rekapitulace. Objednávka se neodesílá.', html: pokladna, css: ['kosik'], js: ['kosik', 'pokladna'], body: 's-kosik s-pokladna' },
+  ];
+};

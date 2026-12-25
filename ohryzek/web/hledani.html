@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="cs" data-akce="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hledání | Ohryzek</title>
+<meta name="description" content="Hledání v iPhonech, zánovních telefonech a příslušenství.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5c0f22">
+<meta property="og:title" content="Hledání | Ohryzek"><meta property="og:description" content="Hledání v iPhonech, zánovních telefonech a příslušenství."><meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ">
+<link rel="icon" href="assets/img/znacka.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/katalog.css">
+<script>
+/* stav akce musí být znám před vykreslením, jinak by ceny probliknul */
+(function(d){var r='auto';try{r=sessionStorage.getItem('ohryzek.akce')||'auto'}catch(e){}
+var t=Date.now();
+d.dataset.akce=r==='auto'?(t>=Date.parse('2026-12-27T00:00:00+01:00')&&t<=Date.parse('2026-12-31T23:59:59+01:00')?'on':'off'):r})(document.documentElement)
+</script>
+</head>
+<body class="str-katalog">
+<a class="preskocit" href="#obsah">Přeskočit na obsah</a>
+<div class="demo-lista" role="note"><div class="obal"><p><strong>Ukázkový web.</strong> Ohryzek není skutečný obchod, objednávku nejde odeslat.</p>
+<label for="demo-akce">Náhled cen <select id="demo-akce" autocomplete="off"><option value="auto">podle data</option><option value="on">během výprodeje</option><option value="off">mimo výprodej</option></select></label></div></div>
+<header class="hlavicka"><div class="obal hlavicka-in">
+<a class="logo" href="index.html" aria-label="Ohryzek, úvodní stránka"><svg class="logo-zn" viewBox="0 0 28 40" aria-hidden="true"><path class="l-telo" d="M7 8h14a5 5 0 0 1 5 5v.6a9 9 0 0 0-4.6 9.4A9 9 0 0 0 26 31v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-3a9 9 0 0 0 4.6-8A9 9 0 0 0 2 13.600V13a5 5 0 0 1 5-5Z"/><path class="l-stopka" d="M14 8c-.4-3 .8-5.600 3.600-7"/><path class="l-jadro" d="M12.200 19.500c1.400 1.600 1.400 4.600 0 6.500-1.400-1.900-1.400-4.900 0-6.500ZM16.400 21.500c1.200 1.400 1.200 3.900 0 5.500-1.200-1.600-1.200-4.100 0-5.500Z"/></svg><span>Ohryzek</span></a>
+<nav class="nav" id="nav" aria-label="Hlavní"><ul><li><a href="iphony.html">iPhony</a></li><li><a href="zanovni.html">Zánovní</a></li><li><a href="prislusenstvi.html">Příslušenství</a></li><li class="v-akci"><a href="vyprodej.html" class="nav-akce">Výprodej</a></li><li><a href="vykup.html">Výkup</a></li><li><a href="poradna.html">Poradna</a></li></ul></nav>
+<div class="hlavicka-ak">
+<button type="button" class="ib" data-hledat aria-haspopup="dialog" aria-label="Hledat"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+<a class="ib" href="oblibene.html" aria-label="Oblíbené"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 6.6-6.7l.8.8.8-.8a4.7 4.7 0 0 1 6.6 6.7L12 20.3Z"/></svg><b data-pocet="oblibene" hidden></b></a>
+<a class="ib" href="porovnani.html" aria-label="Porovnání"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5L5 7Zm14 0-2.5 6h5L19 7Z"/></svg><b data-pocet="srovnani" hidden></b></a>
+<a class="ib ib-kosik" href="kosik.html" aria-label="Košík"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.4 12.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 7Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg><b data-pocet="kosik" hidden></b></a>
+<button type="button" class="ib ib-menu" data-menu aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+</div></div></header>
+<dialog class="hledani" id="hledani" aria-label="Hledání v obchodě"><form method="dialog" role="search"><label class="vh" for="hledani-q">Co hledáte</label><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="hledani-q" type="search" autocomplete="off" placeholder="iPhone 17, kryt, nabíječka…"><button class="ib" value="zavrit" aria-label="Zavřít hledání"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form><p class="vh" id="hledani-stav" role="status"></p><div id="hledani-v" class="hledani-v"></div></dialog>
+<main id="obsah">
+<nav class="drobky obal" aria-label="Drobečková navigace"><ol><li><a href="index.html">Úvod</a></li><li><span aria-current="page">Hledání</span></li></ol></nav><div class="kat-hlava plocha hl-hlava"><div class="obal"><h1>Hledání</h1><form class="hl-form" id="hl-form" role="search"><label class="vh" for="hl-q">Co hledáte</label><input id="hl-q" type="search" autocomplete="off" enterkeyhint="search" maxlength="80" placeholder="třeba kryt 17 Pro"><button class="tl tl-lim" type="submit">Hledat</button></form></div></div>
+<div class="obal hl-vysledky"><p class="kat-pocet" id="hl-pocet" role="status" tabindex="-1"></p><div class="hl-druhy" id="hl-druhy" role="group" aria-label="Druh zboží" hidden></div><div id="hl-obsah"></div></div><noscript><style>.hl-form{display:none}</style><p class="obal kat-noscript">Tahle stránka potřebuje JavaScript. Bez něj si můžete projít <a href="iphony.html">iPhony</a>, <a href="zanovni.html">zánovní telefony</a> a <a href="prislusenstvi.html">příslušenství</a>.</p></noscript>
+</main>
+<footer class="pata"><div class="obal pata-in">
+<div class="pata-zn"><p class="logo logo-pata"><svg class="logo-zn" viewBox="0 0 28 40" aria-hidden="true"><path class="l-telo" d="M7 8h14a5 5 0 0 1 5 5v.6a9 9 0 0 0-4.6 9.4A9 9 0 0 0 26 31v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-3a9 9 0 0 0 4.6-8A9 9 0 0 0 2 13.600V13a5 5 0 0 1 5-5Z"/><path class="l-stopka" d="M14 8c-.4-3 .8-5.600 3.600-7"/><path class="l-jadro" d="M12.200 19.500c1.400 1.600 1.400 4.600 0 6.500-1.400-1.900-1.400-4.900 0-6.500ZM16.400 21.500c1.200 1.400 1.200 3.900 0 5.500-1.200-1.600-1.200-4.100 0-5.500Z"/></svg><span>Ohryzek</span></p><p>iPhony a všechno kolem nich. Doprava zdarma od 2 000 Kč, vrácení do 30 dnů.</p><p><a href="tel:+420555010203">+420 555 010 203</a><br><a href="mailto:ahoj@ohryzek.example">ahoj@ohryzek.example</a><br>po–pá 9–18, so 9–13</p></div>
+<nav aria-label="Nakupujte"><h2>Nakupujte</h2><ul><li><a href="iphony.html">iPhony</a></li><li><a href="zanovni.html">Zánovní telefony</a></li><li><a href="prislusenstvi.html">Příslušenství</a></li><li class="v-akci"><a href="vyprodej.html">Povánoční výprodej</a></li><li><a href="porovnani.html">Porovnání modelů</a></li></ul></nav>
+<nav aria-label="Kolem nákupu"><h2>Kolem nákupu</h2><ul><li><a href="doprava-a-platba.html">Doprava a platba</a></li><li><a href="vraceni.html">Vrácení zboží</a></li><li><a href="reklamace.html">Reklamace a záruka</a></li><li><a href="vykup.html">Výkup starého iPhonu</a></li><li><a href="caste-dotazy.html">Časté dotazy</a></li></ul></nav>
+<nav aria-label="Ohryzek"><h2>Ohryzek</h2><ul><li><a href="o-nas.html">O obchodu</a></li><li><a href="kontakt.html">Prodejna a kontakt</a></li><li><a href="poradna.html">Poradna</a></li><li><a href="obchodni-podminky.html">Obchodní podmínky</a></li><li><a href="osobni-udaje.html">Osobní údaje a cookies</a></li></ul></nav>
+</div><div class="obal pata-dole"><p>Ohryzek ukázkový obchod s.r.o., Ukázková 12, 602 00 Brno, IČO 00000000. Firma, adresa i kontakty jsou smyšlené, ceny orientační.</p><p>iPhone, MagSafe a AirTag jsou ochranné známky Apple Inc. Ohryzek s firmou Apple nijak nesouvisí.</p></div></footer>
+<div class="hlaska" id="hlaska"></div><p class="vh" id="hlaska-hlas" role="status"></p>
+<script src="assets/js/katalog.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/katalog-filtr.js"></script>
+</body>
+</html>

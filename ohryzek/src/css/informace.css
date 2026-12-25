@@ -1,0 +1,56 @@
+/* Informační stránky: čitelný sloupec, obsah po straně, tabulky, formulář k tisku */
+.inf-hlava{padding-top:clamp(24px,4vw,52px)}.inf-hlava h1{margin-bottom:.35em}
+.inf-perex{max-width:46ch;font-size:clamp(18px,1.7vw,21px);line-height:1.5}
+.inf-vzor{max-width:70ch;padding:14px 18px;background:var(--duzina);border-radius:var(--r)}
+/* plná hlava: vlevo nadpis, vpravo ceny nebo lhůty */
+.inf-plna .obal{display:grid;grid-template-columns:7fr 5fr;gap:24px clamp(24px,6vw,90px);align-items:center;min-height:260px;padding-block:clamp(32px,4vw,52px)}
+.inf-plna .inf-perex{margin:0}
+.inf-cisla{margin:0}.inf-cisla div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 16px;padding:8px 0;border-top:1px solid #ffffff4d}.inf-cisla dt{font-size:18px}.inf-cisla dd{margin:0;font:700 clamp(26px,3vw,38px)/1.1 var(--nadpis);white-space:nowrap}
+/* rozvržení */
+.inf{display:grid;grid-template-columns:240px minmax(0,1fr);gap:0 clamp(40px,7vw,112px);padding-top:clamp(32px,5vw,64px)}
+.inf-obsah{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 116px);overflow:auto;font-size:15px;line-height:1.35}
+.inf-obsah h2{font:600 15px/1.4 var(--text);letter-spacing:0;margin:0 0 8px}
+.inf-obsah ol,.inf-obsah-mob ol{list-style:none;margin:0;padding:0}.inf-obsah a{display:block;padding:7px 0;text-decoration:none;color:var(--tlum)}.inf-obsah a:hover{color:var(--slupka);text-decoration:underline}
+.inf-obsah .cis,.inf-obsah-mob .cis{counter-reset:c}.inf-obsah .cis a,.inf-obsah-mob .cis a{display:grid;grid-template-columns:1.9em 1fr}.cis a::before{counter-increment:c;content:counter(c) "."}
+.inf-obsah-mob{display:none}
+.inf-text section:first-child h2{margin-top:0}.inf-text ol,.inf-text ul{padding-left:1.4em}.inf-text li{padding-left:.25em}
+.inf-text address{font-style:normal;margin:0 0 1em;padding:14px 18px;background:var(--duzina);border-radius:var(--r)}
+.inf-text code{font-size:.92em;overflow-wrap:anywhere}
+.inf-dale{margin-top:clamp(36px,5vw,56px);padding-top:18px;border-top:1px solid var(--linka)}
+/* tabulky: na mobilu se řádek rozloží pod sebe */
+.inf-tab{margin:0 0 1.4em}.inf-tab tbody th span{display:block;font-weight:400;font-size:15px;color:var(--tlum)}
+.inf-tab tbody th{width:42%}.inf-tab-4 tbody th{width:22%}.inf-tab-4{font-size:15px}
+/* dotazy */
+.inf-dotazy{border-top:1px solid var(--linka)}.inf-dotazy summary{font-size:17px;line-height:1.4;padding-right:8px}.inf-dotazy summary:hover{color:var(--slupka-sv)}.inf-dotazy details>div{padding:0 34px 12px 0}
+/* formulář k vytištění */
+.inf-form{border:1px solid var(--ram);padding:clamp(18px,3vw,36px);margin:0 0 1em}.inf-form h3{margin:0 0 .4em;font-size:22px}.inf-form dl{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;margin:20px 0}.inf-form dt{font-size:15px}.inf-form dd{margin:0;font-weight:600}.inf-form>dl>div:first-child,.inf-form .siroky{grid-column:1/-1}.inf-form .linka{height:34px;border-bottom:1px solid var(--jadro)}.inf-form .vyssi{height:64px}.inf-form-pozn{font-size:14px;color:var(--tlum);margin:0}
+.inf-ulozeno{padding:20px;background:var(--duzina);border-radius:var(--r)}.inf-ulozeno p{margin:0}.inf-ulozeno .tl{margin-top:14px}.inf-ulozeno p:focus{outline:0}
+/* o obchodu */
+.inf-onas{display:grid;grid-template-columns:1.1fr 1fr;overflow:clip}.inf-onas-t{display:flex;align-items:center}.inf-onas-t>div{padding-block:clamp(40px,6vw,96px);padding-inline:max(clamp(16px,4vw,48px),(100vw - 1240px)/2) clamp(20px,4vw,64px)}.inf-onas-t .inf-perex{margin:0}
+.inf-onas-f{position:relative;background:var(--duzina);min-height:clamp(380px,40vw,560px)}.inf-onas-f img{position:absolute;left:9%;top:11%;width:78%;max-width:560px}
+.inf-dva{display:grid;grid-template-columns:minmax(0,320px) minmax(0,70ch);gap:12px clamp(32px,6vw,96px);padding-top:clamp(40px,6vw,80px)}.inf-dva h2{font-size:clamp(24px,2.6vw,32px)}.inf-dva>div>:last-child{margin-bottom:0}.inf-dva ul{margin:0 0 1em;padding-left:1.3em}.inf-dva li{margin-bottom:.4em}
+.inf-dva .inf-tab tbody th{width:32%}
+.inf-priznani{margin-top:var(--mezera);padding-block:clamp(40px,6vw,80px)}.inf-priznani th,.inf-priznani td{border-color:#d9c6ca}.inf-priznani table{max-width:980px}.inf-odkazy{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0}
+.str-informace .inf-priznani{margin-bottom:calc(-1*var(--mezera))}
+/* kontakt */
+.inf-kontakt .obal{display:grid;grid-template-columns:1.25fr 1fr;gap:32px clamp(32px,7vw,110px);padding-block:clamp(36px,5vw,72px)}
+.inf-kontakt h1{font-size:clamp(24px,2.6vw,32px);margin-bottom:clamp(20px,3vw,36px)}.inf-adresa{font:700 clamp(42px,7vw,92px)/.98 var(--nadpis);letter-spacing:-.03em;margin-bottom:28px}
+.inf-spoj{display:flex;flex-wrap:wrap;gap:4px 28px;font-size:20px;font-weight:600}.inf-pozor{max-width:46ch;margin:0;color:#f0dade}
+.inf-hodiny{align-self:end}.inf-hodiny h2{font-size:22px}.inf-hodiny th,.inf-hodiny td{padding:9px 0;border-color:#ffffff3d;font-weight:400}.inf-hodiny td{text-align:right}.inf-hodiny .dnes th,.inf-hodiny .dnes td{font-weight:700}.inf-hodiny small{font-size:14px;font-weight:400}.inf-hodiny p{margin:12px 0 0;font-size:15px;color:#f0dade}
+.inf-udaje{margin:0 0 1em}.inf-udaje div{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:10px 0;border-bottom:1px solid var(--linka)}.inf-udaje dt{color:var(--tlum)}.inf-udaje dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:980px){
+.inf{display:block;padding-top:24px}.inf-obsah{display:none}.inf-obsah-mob{display:block;margin-bottom:32px;border-top:1px solid var(--linka)}.inf-obsah-mob a{display:flex;align-items:center;min-height:44px;padding:6px 0;text-decoration:none}.inf-obsah-mob .cis a{align-items:baseline;align-content:center}.inf-obsah-mob nav{padding-bottom:12px}
+.inf-dva{grid-template-columns:1fr}}
+@media(max-width:700px){
+.inf-plna .obal{grid-template-columns:1fr;min-height:0}.inf-cisla dd{font-size:26px}
+.inf-onas{grid-template-columns:1fr}.inf-onas-f{min-height:0;height:72vw}.inf-onas-f img{left:14%;top:9%;width:72%}
+.inf-kontakt .obal{grid-template-columns:1fr}
+.inf-tab,.inf-tab tbody,.inf-tab tr,.inf-tab tbody th,.inf-tab td{display:block}.inf-tab thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.inf-tab tr{padding:14px 0;border-bottom:1px solid var(--linka)}.inf-tab tbody tr:first-child{border-top:1px solid var(--linka)}.inf-tab tbody th,.inf-dva .inf-tab tbody th{width:auto;border:0;padding:0 0 6px}.inf-tab td{border:0;padding:3px 0}
+.inf-tab td[data-l]{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px}.inf-tab td[data-l]::before{content:attr(data-l);color:var(--tlum)}
+.inf-priznani .inf-tab tr{border-color:#d9c6ca}.inf-form dl{grid-template-columns:1fr}}
+@media print{
+.inf-obsah,.inf-obsah-mob,.inf-netisk,.drobky,.inf-dale{display:none!important}.inf{display:block}.inf-plna{background:none;color:#000}
+.inf-form{break-inside:avoid}
+.tisk-form .inf-hlava,.tisk-form .inf-plna,.tisk-form .inf-text>section:not(:has(.inf-form)),.tisk-form .inf-text>section:has(.inf-form)>:not(.inf-form){display:none!important}
+.tisk-form .inf-form{border:0;padding:0}.tisk-form .proza{max-width:none}.tisk-form .inf-form .linka{height:46px}.tisk-form .inf-form .vyssi{height:110px}}

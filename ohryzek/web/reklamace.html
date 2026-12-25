@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="cs" data-akce="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reklamace a záruka | Ohryzek</title>
+<meta name="description" content="Nové zboží 2 roky, zánovní 12 měsíců. Jak reklamovat, na co máte právo a co se mění od ledna 2027.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5c0f22">
+<meta property="og:title" content="Reklamace a záruka | Ohryzek"><meta property="og:description" content="Nové zboží 2 roky, zánovní 12 měsíců. Jak reklamovat, na co máte právo a co se mění od ledna 2027."><meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ">
+<link rel="icon" href="assets/img/znacka.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/informace.css">
+<script>
+/* stav akce musí být znám před vykreslením, jinak by ceny probliknul */
+(function(d){var r='auto';try{r=sessionStorage.getItem('ohryzek.akce')||'auto'}catch(e){}
+var t=Date.now();
+d.dataset.akce=r==='auto'?(t>=Date.parse('2026-12-27T00:00:00+01:00')&&t<=Date.parse('2026-12-31T23:59:59+01:00')?'on':'off'):r})(document.documentElement)
+</script>
+</head>
+<body class="str-informace">
+<a class="preskocit" href="#obsah">Přeskočit na obsah</a>
+<div class="demo-lista" role="note"><div class="obal"><p><strong>Ukázkový web.</strong> Ohryzek není skutečný obchod, objednávku nejde odeslat.</p>
+<label for="demo-akce">Náhled cen <select id="demo-akce" autocomplete="off"><option value="auto">podle data</option><option value="on">během výprodeje</option><option value="off">mimo výprodej</option></select></label></div></div>
+<header class="hlavicka"><div class="obal hlavicka-in">
+<a class="logo" href="index.html" aria-label="Ohryzek, úvodní stránka"><svg class="logo-zn" viewBox="0 0 28 40" aria-hidden="true"><path class="l-telo" d="M7 8h14a5 5 0 0 1 5 5v.6a9 9 0 0 0-4.6 9.4A9 9 0 0 0 26 31v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-3a9 9 0 0 0 4.6-8A9 9 0 0 0 2 13.600V13a5 5 0 0 1 5-5Z"/><path class="l-stopka" d="M14 8c-.4-3 .8-5.600 3.600-7"/><path class="l-jadro" d="M12.200 19.500c1.400 1.600 1.400 4.600 0 6.500-1.400-1.900-1.400-4.900 0-6.500ZM16.400 21.500c1.200 1.400 1.200 3.900 0 5.500-1.200-1.600-1.200-4.100 0-5.500Z"/></svg><span>Ohryzek</span></a>
+<nav class="nav" id="nav" aria-label="Hlavní"><ul><li><a href="iphony.html">iPhony</a></li><li><a href="zanovni.html">Zánovní</a></li><li><a href="prislusenstvi.html">Příslušenství</a></li><li class="v-akci"><a href="vyprodej.html" class="nav-akce">Výprodej</a></li><li><a href="vykup.html">Výkup</a></li><li><a href="poradna.html">Poradna</a></li></ul></nav>
+<div class="hlavicka-ak">
+<button type="button" class="ib" data-hledat aria-haspopup="dialog" aria-label="Hledat"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+<a class="ib" href="oblibene.html" aria-label="Oblíbené"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 6.6-6.7l.8.8.8-.8a4.7 4.7 0 0 1 6.6 6.7L12 20.3Z"/></svg><b data-pocet="oblibene" hidden></b></a>
+<a class="ib" href="porovnani.html" aria-label="Porovnání"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5L5 7Zm14 0-2.5 6h5L19 7Z"/></svg><b data-pocet="srovnani" hidden></b></a>
+<a class="ib ib-kosik" href="kosik.html" aria-label="Košík"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.4 12.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 7Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg><b data-pocet="kosik" hidden></b></a>
+<button type="button" class="ib ib-menu" data-menu aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+</div></div></header>
+<dialog class="hledani" id="hledani" aria-label="Hledání v obchodě"><form method="dialog" role="search"><label class="vh" for="hledani-q">Co hledáte</label><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="hledani-q" type="search" autocomplete="off" placeholder="iPhone 17, kryt, nabíječka…"><button class="ib" value="zavrit" aria-label="Zavřít hledání"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></form><p class="vh" id="hledani-stav" role="status"></p><div id="hledani-v" class="hledani-v"></div></dialog>
+<main id="obsah">
+<nav class="drobky obal" aria-label="Drobečková navigace"><ol><li><a href="index.html">Úvod</a></li><li><span aria-current="page">Reklamace a záruka</span></li></ol></nav><header class="obal inf-hlava"><h1>Reklamace a záruka</h1><p class="inf-perex">Na nové zboží máte dva roky, na zánovní 12 měsíců. Reklamaci vyřídíme nejpozději do 30 dnů a cestu k nám zaplatíme.</p></header>
+<div class="obal inf">
+<nav class="inf-obsah" aria-label="Obsah stránky"><h2>Na této stránce</h2><ol class=""><li><a href="#doba">Doby pro nové a zánovní</a></li><li><a href="#co">Co je vada a co není</a></li><li><a href="#narok">Na co máte právo</a></li><li><a href="#postup">Jak reklamovat</a></li><li><a href="#naklady">Kdo platí dopravu</a></li><li><a href="#po-oprave">Doba po opravě a výměně</a></li><li><a href="#vyrobce">Záruka výrobce</a></li><li><a href="#oznameni">Evropské oznámení</a></li><li><a href="#spor">Když se nedohodneme</a></li></ol></nav>
+<details class="inf-obsah-mob"><summary>Na této stránce</summary><nav aria-label="Obsah stránky"><ol class=""><li><a href="#doba">Doby pro nové a zánovní</a></li><li><a href="#co">Co je vada a co není</a></li><li><a href="#narok">Na co máte právo</a></li><li><a href="#postup">Jak reklamovat</a></li><li><a href="#naklady">Kdo platí dopravu</a></li><li><a href="#po-oprave">Doba po opravě a výměně</a></li><li><a href="#vyrobce">Záruka výrobce</a></li><li><a href="#oznameni">Evropské oznámení</a></li><li><a href="#spor">Když se nedohodneme</a></li></ol></nav></details>
+<div class="inf-text proza">
+<section aria-labelledby="doba"><h2 id="doba">Jak dlouho za zboží odpovídáme</h2>
+<table class="inf-tab"><thead><tr><th scope="col">Zboží</th><th scope="col">Vadu můžete vytknout</th><th scope="col">Vadu při převzetí nemusíte dokazovat</th></tr></thead><tbody>
+<tr><th scope="row">Nový telefon a příslušenství</th><td data-l="Vadu můžete vytknout">2 roky od převzetí</td><td data-l="Nemusíte dokazovat">první rok</td></tr>
+<tr><th scope="row">Zánovní telefon</th><td data-l="Vadu můžete vytknout">12 měsíců od převzetí</td><td data-l="Nemusíte dokazovat">první rok</td></tr>
+</tbody></table>
+<p>Lidé tomu říkají záruka, zákon práva z vadného plnění. Odpovídáme za to, že zboží při převzetí nemělo vadu. Když se závada objeví během prvního roku, má se za to, že tam byla už od začátku, a opak musíme prokázat my. Později je dokazování na vás, pokud se nedohodneme jinak.</p>
+<p>U použitého zboží zákon dovoluje dvouletou dobu zkrátit až na jeden rok. Děláme to u zánovních telefonů a 12 měsíců vždy uvádíme předem.</p></section>
+<section aria-labelledby="co"><h2 id="co">Co je vada a co není</h2>
+<p>Vada je, když zboží nemá vlastnosti, které jsme popsali, nehodí se k běžnému použití, chybí mu příslušenství nebo k němu nechodí aktualizace, které můžete rozumně čekat. Příklady: hluchý řádek na displeji, reproduktor, který chrčí při normální hlasitosti, kryt, který nesedí na model uvedený na obalu.</p>
+<p>Vadou není běžné opotřebení, poškození pádem nebo vodou ani závada, na kterou jsme vás před nákupem upozornili a vy jste s ní výslovně souhlasili.</p>
+<p>Baterie časem ztrácí kapacitu a samotný pokles vadou není. Když ale kapacita spadne nápadně rychleji, než odpovídá stáří a používání, reklamujte ji. U zánovních telefonů nejsou vadou stopy používání, které odpovídají popsanému stavu. Nefunkční tlačítko mezi ně nepatří.</p></section>
+<section aria-labelledby="narok"><h2 id="narok">Na co máte právo</h2>
+<p>Nejdřív se vada odstraňuje. Vyberete si, jestli chcete <strong>opravu</strong>, nebo <strong>výměnu za nový kus</strong>. Odmítnout zvolený způsob můžeme jen tehdy, když není možný nebo je proti tomu druhému nepřiměřeně drahý.</p>
+<p><strong>Slevu z ceny nebo vrácení peněz</strong> můžete chtít, když:</p><ul><li>vadu odmítneme odstranit nebo ji neodstraníme včas,</li><li>se vada objeví znovu,</li><li>je vada podstatným porušením smlouvy,</li><li>je zjevné, že ji v přiměřené době nebo bez značných obtíží neodstraníme.</li></ul>
+<p>Kvůli nevýznamné vadě od smlouvy odstoupit nejde. Že je nevýznamná, ale musíme prokázat my.</p></section>
+<section aria-labelledby="postup"><h2 id="postup">Jak reklamovat</h2>
+<ol><li>Napište na ahoj@ohryzek.example nebo zavolejte na +420 555 010 203. Uveďte číslo objednávky, co se děje a co si přejete.</li><li>Zboží přineste na prodejnu (Ukázková 12, 602 00 Brno, po–pá 9–18, so 9–13), nebo vám pošleme štítek a balík od vás vyzvedneme na naše náklady.</li><li>Telefon předtím zálohujte. Kód ani heslo k Apple účtu nepotřebujeme, na postupu pro konkrétní závadu se domluvíme.</li><li>Hned dostanete písemné potvrzení: kdy jste reklamovali, co, jakou vadu, co požadujete a kam vám máme dát vědět.</li><li>Do 30 dnů reklamaci vyřídíme a řekneme vám výsledek. Potom přijde potvrzení o datu a způsobu vyřízení, u opravy i o tom, co se opravilo a jak dlouho to trvalo. Zamítnutí zdůvodníme písemně.</li></ol><p>Původní krabici k reklamaci nechceme. Doklad pomůže, ale koupi můžete prokázat i jinak, třeba výpisem z účtu.</p><p>Delší lhůta než 30 dnů platí jen tehdy, když se na ní spolu domluvíme. Když termín bez dohody propásneme, můžete od smlouvy odstoupit nebo chtít přiměřenou slevu.</p></section>
+<section aria-labelledby="naklady"><h2 id="naklady">Kdo platí dopravu</h2>
+<p>U oprávněné reklamace my, tam i zpátky. Když jste za cestu něco utratili sami, pošlete nám účtenku a účelně vynaložené náklady vrátíme. Řekněte si o ně nejpozději do měsíce po skončení doby, ve které lze vadu vytknout.</p></section>
+<section aria-labelledby="po-oprave"><h2 id="po-oprave">Doba po opravě a výměně</h2>
+<p>Od 1. ledna 2027 se doba po opravě prodlužuje. Zavádí to zákon č. 271/2026 Sb. a týká se smluv uzavřených od tohoto dne:</p><ul><li>u nového zboží, které při reklamaci opravíme, odpovídáme za vady celkem 3 roky od převzetí,</li><li>u použitého zboží se ujednaná doba při první opravě prodlouží o 1 rok.</li></ul><p>Pro nákupy do 31. prosince 2026 platí dosavadní pravidla: doba po opravě neběží znovu, jen se zastaví na dny, kdy jste zboží kvůli oprávněné reklamaci nemohli používat.</p></section>
+<section aria-labelledby="vyrobce"><h2 id="vyrobce">Záruka výrobce</h2>
+<p>Apple dává ke svým výrobkům vlastní omezenou roční záruku. Platí vedle vašich práv vůči nám a nic z nich neubírá. Můžete si vybrat, na koho se obrátíte. U nás reklamujete podle českého zákona, u výrobce podle jeho podmínek.</p>
+<p>Od 1. ledna 2027 platí také zákon č. 272/2026 Sb. o opravách výrobků. Výrobce podle něj musí na žádost opravit i telefon, na který se už odpovědnost prodejce nevztahuje, pokud pro daný výrobek existují evropská pravidla opravitelnosti. Oprava může být placená.</p></section>
+<section aria-labelledby="oznameni"><h2 id="oznameni">Evropské oznámení o zákonné záruce</h2>
+<p>Nařízení (EU) 2025/1960 zavedlo jednotné oznámení o zákonné záruce a použije se od 27. září 2026. Od kdy přesně ho musí ukazovat český obchod, ať před spuštěním ověří právník. Podobu oznámení nesmí obchod měnit, takže ho tu nenapodobujeme. Do ostrého provozu patří originál ze stránek <a href="https://europa.eu/youreurope/business/selling-in-eu/consumer-contracts-guarantees/eu-legal-guarantee-notice-and-garan-label/index_cs.htm" rel="noopener">Your Europe</a>.</p></section>
+<section aria-labelledby="spor"><h2 id="spor">Když se nedohodneme</h2>
+<p>Obraťte se na Českou obchodní inspekci, která spotřebitelské spory řeší mimosoudně a zdarma. Návrh jde podat do jednoho roku od chvíle, kdy jste u nás svůj nárok uplatnili poprvé, a je potřeba doložit, že jste se s námi zkusili domluvit.</p><address>Česká obchodní inspekce, Ústřední inspektorát, oddělení ADR<br>Gorazdova 1969/24, 120 00 Praha 2<br><a href="https://adr.coi.cz/" rel="noopener">adr.coi.cz</a>, adr@coi.gov.cz</address>
+<p>Evropská platforma pro řešení sporů on-line (ODR) skončila 20. července 2025, odkaz na ni proto už nikde nehledejte. Pro nákup v jiné zemi Unie je tu <a href="https://evropskyspotrebitel.gov.cz/" rel="noopener">Evropské spotřebitelské centrum</a>.</p></section>
+<p class="inf-dale">Souvisí s tím: <a href="vraceni.html">vrácení bez udání důvodu</a>, <a href="obchodni-podminky.html#vady">vadné plnění v obchodních podmínkách</a>, <a href="kontakt.html">prodejna a kontakt</a>.</p>
+</div></div>
+</main>
+<footer class="pata"><div class="obal pata-in">
+<div class="pata-zn"><p class="logo logo-pata"><svg class="logo-zn" viewBox="0 0 28 40" aria-hidden="true"><path class="l-telo" d="M7 8h14a5 5 0 0 1 5 5v.6a9 9 0 0 0-4.6 9.4A9 9 0 0 0 26 31v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5v-3a9 9 0 0 0 4.6-8A9 9 0 0 0 2 13.600V13a5 5 0 0 1 5-5Z"/><path class="l-stopka" d="M14 8c-.4-3 .8-5.600 3.600-7"/><path class="l-jadro" d="M12.200 19.500c1.400 1.600 1.400 4.600 0 6.500-1.400-1.900-1.400-4.900 0-6.500ZM16.400 21.500c1.200 1.400 1.200 3.900 0 5.500-1.200-1.600-1.200-4.100 0-5.500Z"/></svg><span>Ohryzek</span></p><p>iPhony a všechno kolem nich. Doprava zdarma od 2 000 Kč, vrácení do 30 dnů.</p><p><a href="tel:+420555010203">+420 555 010 203</a><br><a href="mailto:ahoj@ohryzek.example">ahoj@ohryzek.example</a><br>po–pá 9–18, so 9–13</p></div>
+<nav aria-label="Nakupujte"><h2>Nakupujte</h2><ul><li><a href="iphony.html">iPhony</a></li><li><a href="zanovni.html">Zánovní telefony</a></li><li><a href="prislusenstvi.html">Příslušenství</a></li><li class="v-akci"><a href="vyprodej.html">Povánoční výprodej</a></li><li><a href="porovnani.html">Porovnání modelů</a></li></ul></nav>
+<nav aria-label="Kolem nákupu"><h2>Kolem nákupu</h2><ul><li><a href="doprava-a-platba.html">Doprava a platba</a></li><li><a href="vraceni.html">Vrácení zboží</a></li><li><a href="reklamace.html">Reklamace a záruka</a></li><li><a href="vykup.html">Výkup starého iPhonu</a></li><li><a href="caste-dotazy.html">Časté dotazy</a></li></ul></nav>
+<nav aria-label="Ohryzek"><h2>Ohryzek</h2><ul><li><a href="o-nas.html">O obchodu</a></li><li><a href="kontakt.html">Prodejna a kontakt</a></li><li><a href="poradna.html">Poradna</a></li><li><a href="obchodni-podminky.html">Obchodní podmínky</a></li><li><a href="osobni-udaje.html">Osobní údaje a cookies</a></li></ul></nav>
+</div><div class="obal pata-dole"><p>Ohryzek ukázkový obchod s.r.o., Ukázková 12, 602 00 Brno, IČO 00000000. Firma, adresa i kontakty jsou smyšlené, ceny orientační.</p><p>iPhone, MagSafe a AirTag jsou ochranné známky Apple Inc. Ohryzek s firmou Apple nijak nesouvisí.</p></div></footer>
+<div class="hlaska" id="hlaska"></div><p class="vh" id="hlaska-hlas" role="status"></p>
+<script src="assets/js/katalog.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/informace.js"></script>
+</body>
+</html>
