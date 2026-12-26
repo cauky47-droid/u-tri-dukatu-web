@@ -29,6 +29,8 @@ enum class ViewState {
 class ViewerSession(val peer: Peer) {
     val state = MutableLiveData(ViewState.OFFLINE)
     val touchAllowed = MutableLiveData(true)
+    /** Telefon ukázal chráněnou obrazovku (banka), obraz systém skrývá. */
+    val secureHidden = MutableLiveData(false)
     var onFrame: ((seq: Int, frame: ByteArray) -> Unit)? = null
 
     private val main = Handler(Looper.getMainLooper())
@@ -113,6 +115,7 @@ class ViewerSession(val peer: Peer) {
     private fun onInfo(info: JSONObject) {
         when (info.getString("k")) {
             "state" -> info.getBoolean("touch").let { if (touchAllowed.value != it) touchAllowed.value = it }
+            "secure" -> secureHidden.value = info.optBoolean("on")
             "end" -> finish(ViewState.ENDED)
         }
     }
@@ -142,6 +145,7 @@ class ViewerSession(val peer: Peer) {
         main.removeCallbacksAndMessages(null)
         request = null
         channel = null
+        if (secureHidden.value == true) secureHidden.value = false
     }
 
     fun close() {

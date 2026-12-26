@@ -8,12 +8,22 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Spárovaný protějšek: u klienta technik, u technika telefon klienta. */
-data class Peer(val id: Int, val name: String, val publicKey: ByteArray, val pairedAt: Long, val lastSeen: Long = 0) {
+data class Peer(
+    val id: Int,
+    val name: String,
+    val publicKey: ByteArray,
+    val pairedAt: Long,
+    val lastSeen: Long = 0,
+    /** U klienta: za technikem je Claude. */
+    val viaClaude: Boolean = false,
+    /** Klient povolil připojovat se kdykoli bez dalšího ptaní (i po restartu). */
+    val standing: Boolean = false,
+) {
     override fun equals(other: Any?) = other is Peer && other.id == id && other.name == name && other.lastSeen == lastSeen
     override fun hashCode() = id
 }
 
-data class Visit(val name: String, val from: Long, val to: Long)
+data class Visit(val name: String, val from: Long, val to: Long, val sensitive: String = "")
 
 class Store(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("servis", Context.MODE_PRIVATE)
@@ -35,17 +45,17 @@ class Store(context: Context) {
 
     var peers: List<Peer>
         get() = list("peers") {
-            Peer(it.getInt("id"), it.getString("name"), it.getString("pub").unb64(), it.getLong("at"), it.optLong("seen"))
+            Peer(it.getInt("id"), it.getString("name"), it.getString("pub").unb64(), it.getLong("at"), it.optLong("seen"), it.optBoolean("claude"), it.optBoolean("standing"))
         }
         private set(value) = save("peers", value) {
             JSONObject().put("id", it.id).put("name", it.name).put("pub", it.publicKey.b64())
-                .put("at", it.pairedAt).put("seen", it.lastSeen)
+                .put("at", it.pairedAt).put("seen", it.lastSeen).put("claude", it.viaClaude).put("standing", it.standing)
         }
 
     var visits: List<Visit>
-        get() = list("visits") { Visit(it.getString("name"), it.getLong("from"), it.getLong("to")) }
+        get() = list("visits") { Visit(it.getString("name"), it.getLong("from"), it.getLong("to"), it.optString("sensitive")) }
         private set(value) = save("visits", value) {
-            JSONObject().put("name", it.name).put("from", it.from).put("to", it.to)
+            JSONObject().put("name", it.name).put("from", it.from).put("to", it.to).put("sensitive", it.sensitive)
         }
 
     fun peer(id: Int) = peers.find { it.id == id }

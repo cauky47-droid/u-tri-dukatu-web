@@ -40,10 +40,6 @@ class ViewerActivity : AppCompatActivity() {
         setContentView(ui.root)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, ui.root).run {
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            hide(WindowInsetsCompat.Type.systemBars())
-        }
 
         ui.keyBack.setOnClickListener { session.key("back") }
         ui.keyHome.setOnClickListener { session.key("home") }
@@ -59,6 +55,17 @@ class ViewerActivity : AppCompatActivity() {
         session.onFrame = ::onFrame
         session.state.observe(this) { show(it) }
         session.touchAllowed.observe(this) { updateControls() }
+        session.secureHidden.observe(this) { updateControls() }
+    }
+
+    /** Lišty se schovají při každém návratu, dialog s klávesnicí je totiž znovu ukáže. */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) return
+        WindowInsetsControllerCompat(window, window.decorView).run {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
+        }
     }
 
     override fun onStart() {
@@ -148,7 +155,13 @@ class ViewerActivity : AppCompatActivity() {
             key.isEnabled = touch
             key.alpha = if (touch) 1f else 0.35f
         }
-        ui.viewOnly.isVisible = live && !touch
+        val banner = when {
+            live && session.secureHidden.value == true -> getString(R.string.secure_hidden)
+            live && !touch -> getString(R.string.view_only)
+            else -> null
+        }
+        ui.viewOnly.text = banner
+        ui.viewOnly.isVisible = banner != null
         ui.screen.onGesture = if (touch) session::gesture else null
     }
 

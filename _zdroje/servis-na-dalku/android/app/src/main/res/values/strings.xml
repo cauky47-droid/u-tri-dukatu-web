@@ -31,7 +31,7 @@
     <string name="consent_title">Než pomoc zapnete</string>
     <string name="consent_can">Technik, kterého si sami spárujete, po vašem potvrzení:\n\n•  uvidí, co máte na obrazovce,\n•  může klepat, posouvat a psát, pokud mu povolíte ovládání.</string>
     <string name="consent_control_title">Rozhodujete vy</string>
-    <string name="consent_control">•  Každé připojení musíte potvrdit.\n•  Po celou dobu svítí červený štítek nebo oznámení s tlačítkem Ukončit.\n•  Technika můžete kdykoli odebrat a celou pomoc vypnout.\n•  Obraz se neukládá a po cestě je zašifrovaný.\n\nBěhem spojení neotvírejte bankovnictví a hesla zadávejte sami.</string>
+    <string name="consent_control">•  Každé připojení musíte potvrdit.\n•  Po celou dobu svítí červený štítek nebo oznámení s tlačítkem Ukončit.\n•  Technika můžete kdykoli odebrat a celou pomoc vypnout.\n•  Obraz se neukládá a po cestě je zašifrovaný.\n\nKdyž se během spojení otevře banka, telefon vás upozorní. Hesla zadávejte vždy sami.</string>
     <string name="consent_server">Spojení jde přes server %s</string>
     <string name="agree">Rozumím a zapínám</string>
     <string name="disagree">Nechci</string>
@@ -46,7 +46,7 @@
     <string name="end_session">Ukončit spojení</string>
     <string name="end_short">Ukončit</string>
     <string name="enabled">Vzdálená pomoc</string>
-    <string name="enabled_help">Zapnutá zůstane i po restartu telefonu. Technik se ale bez vašeho potvrzení nepřipojí.</string>
+    <string name="enabled_help">Zapnutá zůstane i po restartu telefonu. Každé připojení buď potvrdíte, nebo technikovi jednou povolíte připojovat se kdykoli. Komu jste to povolili, poznáte níže a můžete to zrušit.</string>
     <string name="steps_title">Co povolit</string>
     <string name="step_done">Hotovo</string>
     <string name="step_notifications">Oznámení</string>
@@ -60,7 +60,7 @@
     <string name="step_autostart">Automatické spuštění</string>
     <string name="step_autostart_why">Na tomto telefonu ho povolte v nastavení aplikace, jinak se po restartu nespustí.</string>
     <string name="touch_dialog_title">Povolit ovládání technikem</string>
-    <string name="touch_dialog_text">V seznamu najděte „Servis na dálku“ (někdy ve složce Stažené aplikace) a přepínač zapněte.\n\nAplikace oprávnění použije jen k přehrání dotyků technika během spojení, které jste potvrdili. Co děláte jindy, nesleduje.</string>
+    <string name="touch_dialog_text">V seznamu najděte „Servis na dálku“ (někdy ve složce Stažené aplikace) a přepínač zapněte.\n\nAplikace oprávnění použije jen během spojení, které jste potvrdili. Co děláte jindy, nesleduje.</string>
     <string name="techs_title">Kdo může požádat o připojení</string>
     <string name="techs_empty">Zatím nikdo. Nadiktujte technikovi číslo telefonu a on vás požádá o spárování.</string>
     <string name="paired_at">Spárováno %s</string>
@@ -73,12 +73,12 @@
     <string name="minutes">%d min</string>
     <string name="pair_title">%s se chce spárovat</string>
     <string name="pair_text">Přečtěte si s technikem po telefonu tento kód. Oba musíte vidět stejný.</string>
-    <string name="pair_points">Spárovaný technik vás bude moct požádat o připojení. Každé připojení pak ještě potvrdíte.\n\nPokud s nikým z nich právě nemluvíte, odmítněte.</string>
+    <string name="pair_points">Spárovaný technik vás bude moct požádat o připojení. Každé připojení pak ještě potvrdíte.\n\nPokud s technikem právě nemluvíte, odmítněte.</string>
     <string name="pair_yes">Kód souhlasí</string>
     <string name="pair_no">Nesouhlasí nebo ho neznám</string>
     <string name="session_title">%s se chce připojit</string>
     <string name="session_text">Uvidí vaši obrazovku a bude moct telefon ovládat.</string>
-    <string name="session_points">Teď je vhodné zavřít bankovnictví a soukromé zprávy.\n\nSpojení ukončíte kdykoli červeným štítkem nahoře. Telefon se vás po klepnutí na Povolit ještě jednou zeptá na sdílení obrazovky.</string>
+    <string name="session_points">Když se během spojení otevře banka nebo správce hesel, telefon vás upozorní.\n\nSpojení ukončíte kdykoli: klepněte na červený proužek na kraji obrazovky a pak na Ukončit. Telefon se vás po klepnutí na Povolit ještě jednou zeptá na sdílení obrazovky.</string>
     <string name="session_points_view_only">Ovládání jste nepovolili, technik se bude jen dívat.\n\nTeď je vhodné zavřít bankovnictví a soukromé zprávy. Spojení ukončíte kdykoli v oznámení. Telefon se vás po klepnutí na Povolit ještě jednou zeptá na sdílení obrazovky.</string>
     <string name="session_yes">Povolit připojení</string>
     <string name="channel_ready">Stav vzdálené pomoci</string>
@@ -93,7 +93,7 @@
     <string name="ask_notif_text">Klepněte a rozhodněte se.</string>
     <string name="badge">%s vidí obrazovku</string>
     <string name="touch_service_summary">Technik může ovládat telefon během potvrzeného spojení</string>
-    <string name="touch_service_description">Servis na dálku oprávnění používá k přehrání klepnutí, tahů a textu, které posílá spárovaný technik. Funguje jen během spojení, které jste potvrdili, a po celou dobu ukazuje červený štítek s tlačítkem Ukončit. Události ani obsah aplikací nezaznamenává.</string>
+    <string name="touch_service_description">Servis na dálku oprávnění používá k přehrání klepnutí, tahů a textu, které posílá spárovaný technik. Když se technik připojí přes Claude, čte i text na obrazovce, aby se v ní Claude vyznal. Funguje jen během spojení, které jste potvrdili, a po celou dobu ukazuje červený štítek s tlačítkem Ukončit.</string>
     <string name="tech_title">Telefony klientů</string>
     <string name="tech_ready">Připojeno k serveru</string>
     <string name="tech_bad_key">Server odmítl klíč technika</string>
@@ -151,4 +151,18 @@
     <string name="type_send">Napsat</string>
     <string name="key_backspace">Smazat znak</string>
     <string name="key_enter">Enter</string>
+    <string name="pair_points_claude">Telefon nebude ovládat přímo člověk, ale Claude, umělá inteligence, podle pokynů technika.\n\nO každé připojení vás požádá zvlášť. Pokud s technikem právě nemluvíte, odmítněte.</string>
+    <string name="session_text_claude">Telefon bude ovládat Claude, umělá inteligence, podle pokynů technika. Obsah obrazovky se při tom odesílá do služby Claude.</string>
+    <string name="session_points_claude">Když otevře banku nebo správce hesel, telefon vás upozorní. Hesla a potvrzení plateb zadávejte vždy sami.\n\nSpojení ukončíte kdykoli: klepněte na červený proužek na kraji obrazovky a pak na Ukončit. Telefon se vás po klepnutí na Povolit ještě jednou zeptá na sdílení obrazovky.</string>
+    <string name="notice_title">Otevřelo se: %s</string>
+    <string name="notice_text">%s teď vidí, co je tu na obrazovce. Hesla a potvrzení plateb zadávejte sami. Pokud jste to nečekali, spojení ukončete.</string>
+    <string name="notice_ok">Vím o tom</string>
+    <string name="visit_sensitive">Otevřelo se: %s</string>
+    <string name="badge_strip">%s vidí obrazovku. Klepnutím zobrazíte tlačítko Ukončit.</string>
+    <string name="session_yes_always">Připojovat kdykoli</string>
+    <string name="session_yes_once">Jen teď</string>
+    <string name="session_points_standing">Technik se pak bude moct připojit i bez ptaní, včetně po restartu telefonu. Vždy to uvidíte podle červeného proužku na kraji obrazovky a můžete spojení hned ukončit.\n\nPřístup kdykoli zrušíte: v aplikaci technika odeberete, nebo vypnete vzdálenou pomoc. Hesla a platby v bankovnictví zadávejte vždy sami.</string>
+    <string name="session_points_standing_claude">Claude se pak bude moct připojit i bez ptaní, včetně po restartu telefonu. Vždy to uvidíte podle červeného proužku na kraji obrazovky a můžete spojení hned ukončit.\n\nPřístup kdykoli zrušíte: v aplikaci Claude odeberete, nebo vypnete vzdálenou pomoc. Hesla a platby v bankovnictví zadávejte vždy sami.</string>
+    <string name="paired_standing">Připojuje se kdykoli bez ptaní · spárováno %s</string>
+    <string name="secure_hidden">Chráněná obrazovka (banka) — systém ji skrývá</string>
 </resources>

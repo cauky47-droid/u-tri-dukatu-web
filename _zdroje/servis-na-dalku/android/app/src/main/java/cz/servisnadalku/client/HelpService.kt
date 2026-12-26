@@ -55,8 +55,16 @@ class HelpService : Service(), RelayClient.Listener {
 
     private class Request(val peer: Peer, val ephemeral: ByteArray)
 
-    private class Session(val peer: Peer, val channel: SecureChannel, val streamer: ScreenStreamer) {
+    private class Session(
+        val peer: Peer,
+        val channel: SecureChannel,
+        val streamer: Streamer,
+        val agent: AgentControl?,
+        /** true: obraz jde přes MediaProjection (záloha pro Android < 11), ne přes accessibility. */
+        val usesProjection: Boolean,
+    ) {
         val startedAt = System.currentTimeMillis()
+        val sensitive = LinkedHashSet<String>()
         var lastHeard = SystemClock.elapsedRealtime()
     }
 
@@ -136,7 +144,7 @@ class HelpService : Service(), RelayClient.Listener {
     private fun onPairReveal(from: Int, message: ByteArray) {
         val client = pairing?.takeIf { it.first == from }?.second ?: return
         client.onReveal(message, from)
-        ask(Question.Pair(client.techName, client.code!!))
+        ask(Question.Pair(client.techName, client.viaClaude, client.code!!))
     }
 
     private fun onRequest(from: Int, message: ByteArray) {
@@ -149,8 +157,14 @@ class HelpService : Service(), RelayClient.Listener {
             endSession(byClient = false) // technik začal znovu, starou relaci zavřít
         }
         if (ClientState.question.value != null && request?.peer?.id != from) return reject(from, Reason.BUSY)
-        request = Request(peer, ephemeral)
-        ask(Question.Session(peer.name))
+        val asked = Request(peer, ephemeral)
+        // Trvalý souhlas: připojit rovnou, bez otázky i bez doteku. Jen když jde obraz bez dialogu.
+        if (peer.standing && canUnattended()) {
+            clearQuestion()
+            return startSession(asked, projection = null, standing = true)
+        }
+        request = asked
+        ask(Question.Session(peer.name, peer.viaClaude))
     }
 
     private fun onData(from: Int, message: ByteArray) {
@@ -160,13 +174,19 @@ class HelpService : Service(), RelayClient.Listener {
         active.lastHeard = SystemClock.elapsedRealtime()
         when (plain[0].toInt()) {
             Inner.ACK -> active.streamer.onAck(Inner.seq(plain))
-            Inner.JSON -> onCommand(Msg.json(plain))
+            Inner.JSON -> onCommand(active, Msg.json(plain))
         }
     }
 
-    private fun onCommand(command: JSONObject) {
+    private fun onCommand(active: Session, command: JSONObject) {
+        val kind = command.getString("k")
+        // Claude smí jen přes AgentControl, kde platí zákaz bank a hesel.
+        if (active.agent != null && kind != "end") {
+            if (kind == "do") active.agent.perform(command)
+            return
+        }
         val touch = TouchService.instance
-        when (command.getString("k")) {
+        when (kind) {
             "gesture" -> touch?.play(command.getJSONArray("s"))
             "key" -> touch?.press(command.getString("v"))
             "text" -> touch?.type(command.getString("v"))
@@ -180,12 +200,15 @@ class HelpService : Service(), RelayClient.Listener {
         ClientState.question.value = question
         main.removeCallbacks(questionTimeout)
         main.postDelayed(questionTimeout, QUESTION_TIMEOUT)
-        notifications.notify(NOTIFICATION_QUESTION, questionNotification(question))
+        remind(question)
         // Se zapnutým ovládáním smí systém otevřít okno i z pozadí; jinak zůstane oznámení.
         runCatching { (TouchService.instance ?: this).startActivity(consentIntent()) }
     }
 
-    private fun answer(yes: Boolean, projection: Intent? = null) {
+    private fun remind(question: Question) =
+        notifications.notify(NOTIFICATION_QUESTION, questionNotification(question))
+
+    private fun answer(yes: Boolean, standing: Boolean = false, projection: Intent? = null) {
         val question = ClientState.question.value ?: return
         val pair = pairing
         val asked = request
@@ -194,14 +217,16 @@ class HelpService : Service(), RelayClient.Listener {
             is Question.Pair -> {
                 val (id, client) = pair ?: return
                 if (!yes) return decline(id)
-                App.store.savePeer(Peer(id, client.techName, client.techKey, System.currentTimeMillis()))
+                App.store.savePeer(Peer(id, client.techName, client.techKey, System.currentTimeMillis(), viaClaude = client.viaClaude))
                 ClientState.stored.value = Unit
                 relay.send(id, client.accept())
             }
             is Question.Session -> {
                 asked ?: return
-                if (!yes || projection == null) return decline(asked.peer.id)
-                startSession(asked, projection)
+                if (!yes) return decline(asked.peer.id)
+                // Bez accessibility snímání je potřeba souhlas se sdílením obrazovky (MediaProjection).
+                if (!canUnattended() && projection == null) return decline(asked.peer.id)
+                startSession(asked, projection, standing)
             }
         }
     }
@@ -227,41 +252,66 @@ class HelpService : Service(), RelayClient.Listener {
 
     // --- Relace --------------------------------------------------------------------------------
 
-    private fun startSession(asked: Request, permission: Intent) {
-        // Od Androidu 14 musí služba běžet s typem mediaProjection dřív, než si o snímání řekne.
-        goForeground(sharing = true, techName = asked.peer.name)
-        val projection = runCatching {
-            getSystemService<MediaProjectionManager>()!!.getMediaProjection(android.app.Activity.RESULT_OK, permission)
+    /** projection != null jen jako záloha pro Android < 11; jinak snímá accessibility služba. */
+    private fun startSession(asked: Request, projection: Intent?, standing: Boolean) {
+        val touch = TouchService.instance
+        val viaAccessibility = projection == null && canUnattended()
+        goForeground(sharing = true, techName = asked.peer.name, mediaProjection = !viaAccessibility)
+
+        val media = if (viaAccessibility) null else runCatching {
+            getSystemService<MediaProjectionManager>()!!.getMediaProjection(android.app.Activity.RESULT_OK, projection!!)
         }.onFailure { Log.w(TAG, "Snímání obrazovky nešlo spustit", it) }.getOrNull()
-        if (projection == null) {
-            goForeground(sharing = false)
+        if (!viaAccessibility && media == null) {
+            goForeground(sharing = false, mediaProjection = false)
             return decline(asked.peer.id)
         }
 
-        val (accept, channel) = SessionAnswer.accept(App.identity, asked.peer.publicKey, asked.ephemeral)
-        val id = asked.peer.id
-        val streamer = ScreenStreamer(
-            this, projection,
-            send = { seq, jpeg -> channel.seal(Inner.frame(seq, jpeg)) { relay.send(id, Msg.pack(Msg.DATA, it)) } },
-            onStopped = { main.post { endSession(byClient = true) } },
-        )
+        // Zapamatovat trvalý souhlas, ať se příště a po restartu připojí bez ptaní.
+        val peer = if (standing && !asked.peer.standing) asked.peer.copy(standing = true) else asked.peer
+        if (peer.standing != asked.peer.standing) App.store.savePeer(peer)
+
+        val (accept, channel) = SessionAnswer.accept(App.identity, peer.publicKey, asked.ephemeral)
+        val id = peer.id
+        val continuous = !peer.viaClaude
+        val streamer: Streamer = if (viaAccessibility) {
+            AccessibilityStreamer(
+                touch!!, continuous,
+                send = { seq, jpeg -> channel.seal(Inner.frame(seq, jpeg)) { relay.send(id, Msg.pack(Msg.DATA, it)) } },
+                onSecure = { hidden -> main.post { if (session?.peer?.id == id) sendJson(JSONObject().put("k", "secure").put("on", hidden)) } },
+            )
+        } else {
+            ScreenStreamer(
+                this, media!!, continuous,
+                send = { seq, jpeg -> channel.seal(Inner.frame(seq, jpeg)) { relay.send(id, Msg.pack(Msg.DATA, it)) } },
+                onStopped = { main.post { endSession(byClient = true) } },
+            )
+        }
+        val agent = if (!peer.viaClaude) null else AgentControl(this, streamer) { request, image, result ->
+            image?.let { channel.seal(Inner.frame(request, it)) { data -> relay.send(id, Msg.pack(Msg.DATA, data)) } }
+            channel.seal(Inner.json(result)) { data -> relay.send(id, Msg.pack(Msg.DATA, data)) }
+        }
         relay.send(id, accept)
-        session = Session(asked.peer, channel, streamer)
-        ClientState.activeTech.value = asked.peer.name
+        session = Session(peer, channel, streamer, agent, usesProjection = !viaAccessibility)
+        ClientState.activeTech.value = peer.name
         App.store.touchPeer(id)
-        TouchService.instance?.showBadge(asked.peer.name)
-        sendState()
+        TouchService.instance?.showBadge(peer.name)
+        if (agent == null) sendState()
         streamer.start()
         main.postDelayed(watchdog, WATCHDOG)
     }
+
+    /** Lze snímat obrazovku bez systémového dialogu (accessibility, Android 11+)? */
+    private fun canUnattended() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && TouchService.instance != null
 
     /** Hlídá, jestli je technik pořád na drátě, a drží spojení čerstvé. */
     private val watchdog = object : Runnable {
         override fun run() {
             val active = session ?: return
-            if (SystemClock.elapsedRealtime() - active.lastHeard > TECH_LOST) return endSession(byClient = false)
+            // Claude se mezi kroky odmlčí, než technik v chatu odpoví.
+            val limit = if (active.agent == null) TECH_LOST else CLAUDE_IDLE
+            if (SystemClock.elapsedRealtime() - active.lastHeard > limit) return endSession(byClient = false)
             relay.ping()
-            sendState()
+            if (active.agent == null) sendState()
             main.postDelayed(this, WATCHDOG)
         }
     }
@@ -281,9 +331,10 @@ class HelpService : Service(), RelayClient.Listener {
         sendJson(JSONObject().put("k", "end"))
         session = null
         main.removeCallbacks(watchdog)
+        ended.agent?.stop()
         ended.streamer.stop()
         TouchService.instance?.hideBadge()
-        App.store.addVisit(Visit(ended.peer.name, ended.startedAt, System.currentTimeMillis()))
+        App.store.addVisit(Visit(ended.peer.name, ended.startedAt, System.currentTimeMillis(), ended.sensitive.joinToString(", ")))
         ClientState.activeTech.value = null
         ClientState.stored.value = Unit
         goForeground(sharing = false)
@@ -300,12 +351,17 @@ class HelpService : Service(), RelayClient.Listener {
 
     private val notifications by lazy { getSystemService<NotificationManager>()!! }
 
-    private fun goForeground(sharing: Boolean, techName: String? = ClientState.activeTech.value) {
+    private fun goForeground(
+        sharing: Boolean,
+        techName: String? = ClientState.activeTech.value,
+        mediaProjection: Boolean = session?.usesProjection == true,
+    ) {
         if (destroyed) return
         val type = when {
             Build.VERSION.SDK_INT < 29 -> 0
-            Build.VERSION.SDK_INT < 34 -> if (sharing) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0
-            sharing -> ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+            Build.VERSION.SDK_INT < 34 -> if (sharing && mediaProjection) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0
+            sharing && mediaProjection -> ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+            sharing -> ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
             else -> ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
         }
         try {
@@ -373,6 +429,7 @@ class HelpService : Service(), RelayClient.Listener {
         private const val QUIET_TIME = 30_000L
         private const val WATCHDOG = 10_000L
         private const val TECH_LOST = 45_000L
+        private const val CLAUDE_IDLE = 10 * 60_000L
         private const val PING_INTERVAL = 5 * 60_000L
 
         private var running: HelpService? = null
@@ -391,7 +448,20 @@ class HelpService : Service(), RelayClient.Listener {
         }
 
         /** Odpověď klienta na [ClientState.question]; projection je jeho souhlas se sdílením obrazovky. */
-        fun answer(yes: Boolean, projection: Intent? = null) = running?.answer(yes, projection)
+        fun answer(yes: Boolean, standing: Boolean = false, projection: Intent? = null) =
+            running?.answer(yes, standing, projection)
+
+        /** Dokud klient otázku vidí na obrazovce, oznámení by ji jen překrývalo. */
+        fun questionVisible(visible: Boolean) {
+            val service = running ?: return
+            val question = ClientState.question.value
+            if (visible) service.notifications.cancel(NOTIFICATION_QUESTION) else if (question != null) service.remind(question)
+        }
+
+        /** Zapíše do historie spojení, že se otevřela banka nebo něco podobného. */
+        fun sensitiveOpened(name: String) {
+            running?.session?.sensitive?.add(name)
+        }
 
         fun endSession() = running?.endSession(byClient = true)
 

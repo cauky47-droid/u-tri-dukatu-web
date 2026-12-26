@@ -8,6 +8,7 @@
 <TextView style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content"  android:id="@+id/points" android:layout_marginTop="20dp" />
 <Space android:layout_width="0dp" android:layout_height="24dp" android:layout_weight="1" />
 <com.google.android.material.button.MaterialButton android:id="@+id/yes"  android:layout_width="match_parent" android:layout_height="wrap_content"  tools:text="Povolit" />
+<com.google.android.material.button.MaterialButton android:id="@+id/once" style="@style/Button.Outline" android:layout_width="match_parent" android:layout_height="wrap_content"  android:layout_marginTop="8dp" android:visibility="gone" tools:text="Jen teď" />
 <com.google.android.material.button.MaterialButton android:id="@+id/no" style="@style/Button.Outline" android:layout_width="match_parent" android:layout_height="wrap_content"  android:layout_marginTop="8dp" tools:text="Odmítnout" />
     </LinearLayout>
 </ScrollView>

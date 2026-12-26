@@ -1,63 +1,14 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { after, before, test } from 'node:test';
-import { unstable_dev } from 'wrangler';
+import { Phone as AnyPhone, startServer } from './helpers/phone.mjs';
 
-const TECH_KEY = 'test-key';
-let worker, url;
+let server;
+before(async () => { server = await startServer(); });
+after(() => server.stop());
 
-before(async () => {
-  worker = await unstable_dev('src/worker.js', {
-    config: 'wrangler.jsonc', vars: { TECH_KEY }, logLevel: 'error',
-    experimental: { disableExperimentalWarning: true },
-  });
-  url = `ws://${worker.address}:${worker.port}/ws`;
-});
-after(() => worker.stop());
-
-class Phone {
-  keys = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
-  inbox = [];
-  waiting = [];
-
-  constructor(role, techKey = TECH_KEY) {
-    this.role = role;
-    this.techKey = techKey;
-  }
-
-  async connect() {
-    this.ws = new WebSocket(url);
-    this.ws.binaryType = 'arraybuffer';
-    this.closed = new Promise((r) => (this.ws.onclose = (e) => r(e.code)));
-    this.ws.onmessage = ({ data }) => {
-      const m = typeof data === 'string' ? (data === 'pong' ? data : JSON.parse(data)) : new Uint8Array(data);
-      this.waiting.length ? this.waiting.shift()(m) : this.inbox.push(m);
-    };
-    const { nonce } = await this.next();
-    const pub = this.keys.publicKey.export({ type: 'spki', format: 'der' });
-    const sig = crypto.sign('sha256', Buffer.from(`servis-na-dalku/relay/${this.role}/${nonce}`), this.keys.privateKey);
-    this.ws.send(JSON.stringify({
-      t: 'auth', role: this.role, pub: pub.toString('base64'), sig: this.badSig ?? sig.toString('base64'),
-      techProof: crypto.createHmac('sha256', this.techKey).update(nonce).digest('base64'),
-    }));
-    const ready = await this.next();
-    this.id = ready.id;
-    return ready;
-  }
-
-  next() {
-    if (this.inbox.length) return Promise.resolve(this.inbox.shift());
-    return Promise.race([
-      new Promise((r) => this.waiting.push(r)),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000).unref()),
-    ]);
-  }
-
-  sendTo(id, text) {
-    const data = Buffer.concat([Buffer.alloc(4), Buffer.from(text)]);
-    data.writeUInt32BE(id);
-    this.ws.send(data);
-  }
+class Phone extends AnyPhone {
+  constructor(...args) { super(server.host, ...args); }
 }
 
 const parse = (m) => ({ from: Buffer.from(m).readUInt32BE(0), text: Buffer.from(m.slice(4)).toString() });
@@ -94,7 +45,7 @@ test('technik se špatným klíčem a telefon se špatným podpisem neprojdou', 
   assert.deepEqual(await wrongKey.connect(), { t: 'error', code: 'tech-key' });
   assert.equal(await wrongKey.closed, 4003);
   const forged = new Phone('client');
-  forged.badSig = new Phone('client').keys && crypto.sign('sha256', Buffer.from('x'), forged.keys.privateKey).toString('base64');
+  forged.badSig = crypto.sign('sha256', Buffer.from('x'), forged.keys.privateKey).toString('base64');
   assert.deepEqual(await forged.connect(), { t: 'error', code: 'auth' });
 });
 

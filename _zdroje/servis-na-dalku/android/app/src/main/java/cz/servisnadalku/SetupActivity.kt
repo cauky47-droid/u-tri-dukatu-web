@@ -6,6 +6,8 @@ import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import cz.servisnadalku.client.ClientActivity
 import cz.servisnadalku.client.HelpService
@@ -147,6 +149,7 @@ class SetupActivity : AppCompatActivity() {
     private fun show(page: View) {
         for (each in listOf(ui.pageRole, ui.pageServer, ui.pageConsent)) each.isVisible = each === page
         back.isEnabled = page !== ui.pageRole
+        WindowCompat.getInsetsController(window, ui.root).hide(WindowInsetsCompat.Type.ime())
         ui.root.scrollTo(0, 0)
     }
 

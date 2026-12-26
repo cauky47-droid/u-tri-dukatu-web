@@ -24,9 +24,11 @@ import kotlin.math.min
 class ScreenStreamer(
     context: Context,
     private val projection: MediaProjection,
+    /** false: nic neposílat samo, jen odpovídat na [snapshot]. */
+    private val continuous: Boolean,
     private val send: (seq: Int, jpeg: ByteArray) -> Unit,
     private val onStopped: () -> Unit,
-) {
+) : Streamer {
     private val thread = HandlerThread("screen").apply { start() }
     private val handler = Handler(thread.looper)
     private val displays = context.getSystemService<DisplayManager>()!!
@@ -61,7 +63,7 @@ class ScreenStreamer(
         }
     }
 
-    fun start() {
+    override fun start() {
         handler.post {
             projection.registerCallback(projectionCallback, handler)
             displays.registerDisplayListener(displayListener, handler)
@@ -69,7 +71,7 @@ class ScreenStreamer(
         }
     }
 
-    fun onAck(acknowledged: Int) {
+    override fun onAck(acknowledged: Int) {
         handler.post {
             sentAt[acknowledged]?.let { roundTrip = roundTrip * 0.8f + (SystemClock.elapsedRealtime() - it) * 0.2f }
             sentAt.keys.removeAll { it <= acknowledged }
@@ -77,7 +79,24 @@ class ScreenStreamer(
         }
     }
 
-    fun stop() {
+    override fun snapshot(done: (ByteArray?) -> Unit) = snapshot(5, done)
+
+    /** Aktuální obrazovka jako JPEG, nebo null, když ji systém zatím nedodal. */
+    private fun snapshot(retries: Int, done: (ByteArray?) -> Unit) {
+        handler.post {
+            held?.use(::copy)
+            held = null
+            val frame = bitmap
+            if (frame == null && retries > 0 && !stopped) {
+                handler.postDelayed({ snapshot(retries - 1, done) }, 300)
+                return@post
+            }
+            val jpeg = frame?.let { ByteArrayOutputStream().also { out -> it.compress(Bitmap.CompressFormat.JPEG, 70, out) } }
+            done(jpeg?.toByteArray())
+        }
+    }
+
+    override fun stop() {
         handler.post {
             stopped = true
             handler.removeCallbacksAndMessages(null)
@@ -132,7 +151,7 @@ class ScreenStreamer(
     }
 
     private fun trySend() {
-        if (stopped) return
+        if (stopped || !continuous) return
         val image = held ?: return
         val now = SystemClock.elapsedRealtime()
         // Potvrzení se mohla ztratit při přepnutí sítě, po chvíli to zkusit znovu.

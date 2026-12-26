@@ -3,7 +3,14 @@
   "name": "servis-na-dalku",
   "main": "src/worker.js",
   "compatibility_date": "2026-06-01",
-  "assets": { "directory": "./public", "run_worker_first": ["/ws"] },
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  // Dynamické cesty musí nejdřív do workeru, zbytek (index.html, styl, ikona) servírují assety.
+  "assets": {
+    "directory": "./public",
+    "run_worker_first": ["/ws", "/mcp", "/authorize", "/oauth/*", "/.well-known/*"]
+  },
   "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
+  // Přihlášení konektoru; úložiště založí Wrangler sám při prvním nasazení.
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }]
 }

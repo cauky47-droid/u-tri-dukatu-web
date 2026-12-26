@@ -54,12 +54,12 @@ fun String.unb64(): ByteArray = requireNotNull(decodeBase64()) { "base64" }.toBy
  * Párování. Technik pošle nejdřív jen otisk (commit), klíč a nonce odhalí až po odpovědi klienta.
  * Kdo sedí uprostřed, má tak na trefení šestimístného kódu jediný pokus z milionu.
  */
-class PairingTech(private val identity: Identity, private val name: String) {
+class PairingTech(private val identity: Identity, private val name: String, private val via: String = "") {
     private val nonce = Crypto.randomBytes(32)
     private var transcript: ByteArray? = null
     private var clientKey: ByteArray? = null
 
-    fun commit() = Msg.pack(Msg.PAIR_COMMIT, commitment(identity.publicKey, nonce, name))
+    fun commit() = Msg.pack(Msg.PAIR_COMMIT, commitment(identity.publicKey, nonce, name, via))
 
     /** Vrací kód k porovnání a zprávu pro klienta. */
     fun onReply(message: ByteArray, clientId: Int): Pair<String, ByteArray> {
@@ -67,11 +67,11 @@ class PairingTech(private val identity: Identity, private val name: String) {
         val json = Msg.json(message)
         val key = json.getString("pub").unb64()
         require(Crypto.deviceId(key) == clientId)
-        val t = pairTranscript(identity.publicKey, key, nonce, json.getString("nonce").unb64(), name)
+        val t = pairTranscript(identity.publicKey, key, nonce, json.getString("nonce").unb64(), name, via)
         clientKey = key
         transcript = t
         val reveal = JSONObject()
-            .put("pub", identity.publicKey.b64()).put("nonce", nonce.b64()).put("name", name)
+            .put("pub", identity.publicKey.b64()).put("nonce", nonce.b64()).put("name", name).put("via", via)
         return Crypto.shortCode(t) to Msg.pack(Msg.PAIR_REVEAL, reveal)
     }
 
@@ -88,6 +88,9 @@ class PairingClient(private val identity: Identity, private val commitment: Byte
     private var transcript: ByteArray? = null
     lateinit var techKey: ByteArray private set
     lateinit var techName: String private set
+    /** Telefon nebude ovládat člověk, ale Claude podle jeho pokynů. */
+    var viaClaude = false
+        private set
     val code get() = transcript?.let(Crypto::shortCode)
 
     fun reply() = Msg.pack(
@@ -101,11 +104,13 @@ class PairingClient(private val identity: Identity, private val commitment: Byte
         val key = json.getString("pub").unb64()
         val theirNonce = json.getString("nonce").unb64()
         val name = json.getString("name")
+        val via = json.optString("via")
         require(Crypto.deviceId(key) == techId)
-        require(commitment(key, theirNonce, name).contentEquals(commitment))
+        require(commitment(key, theirNonce, name, via).contentEquals(commitment))
         techKey = key
         techName = name.take(60)
-        transcript = pairTranscript(key, identity.publicKey, theirNonce, nonce, name)
+        viaClaude = via == VIA_CLAUDE
+        transcript = pairTranscript(key, identity.publicKey, theirNonce, nonce, name, via)
     }
 
     fun accept() = Msg.pack(
@@ -114,11 +119,15 @@ class PairingClient(private val identity: Identity, private val commitment: Byte
     )
 }
 
-private fun commitment(techKey: ByteArray, nonce: ByteArray, name: String) =
-    Crypto.hash("pair-commit", techKey, nonce, name.toByteArray())
+/** Hodnota „via“ při párování s konektorem (agent.js na serveru). */
+const val VIA_CLAUDE = "claude"
 
-private fun pairTranscript(tech: ByteArray, client: ByteArray, nonceT: ByteArray, nonceC: ByteArray, name: String) =
-    Crypto.hash("pair", tech, client, nonceT, nonceC, name.toByteArray())
+private fun commitment(techKey: ByteArray, nonce: ByteArray, name: String, via: String) =
+    Crypto.hash("pair-commit", techKey, nonce, name.toByteArray(), via.toByteArray())
+
+private fun pairTranscript(
+    tech: ByteArray, client: ByteArray, nonceT: ByteArray, nonceC: ByteArray, name: String, via: String,
+) = Crypto.hash("pair", tech, client, nonceT, nonceC, name.toByteArray(), via.toByteArray())
 
 /** Žádost technika o jedno připojení. Každé má vlastní jednorázové klíče podepsané identitou. */
 class SessionRequest(private val identity: Identity, private val clientKey: ByteArray) {

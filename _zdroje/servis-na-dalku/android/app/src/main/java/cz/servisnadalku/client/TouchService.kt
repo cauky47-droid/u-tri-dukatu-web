@@ -1,37 +1,39 @@
 package cz.servisnadalku.client
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityService.ScreenshotResult
+import android.accessibilityservice.AccessibilityService.TakeScreenshotCallback
 import android.accessibilityservice.GestureDescription
-import android.annotation.SuppressLint
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Path
-import android.graphics.PixelFormat
+import android.graphics.RectF
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.util.DisplayMetrics
-import android.view.Gravity
-import android.view.LayoutInflater
-import android.view.MotionEvent
-import android.view.View
+import android.view.Display
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
-import cz.servisnadalku.R
-import cz.servisnadalku.databinding.BadgeBinding
+import androidx.annotation.RequiresApi
+import java.util.concurrent.Executor
 import org.json.JSONArray
+import org.json.JSONObject
 
 /**
- * Přehrává dotyky technika. Pokyny dostává jen od HelpService během odsouhlasené relace;
- * události z telefonu neodebírá a obsah aplikací nečte.
+ * Přehrává dotyky technika. Pokyny dostává jen od HelpService během odsouhlasené relace.
+ * Události z telefonu neodebírá; text z obrazovky čte jen AgentControl při připojení přes Claude.
  */
 class TouchService : AccessibilityService() {
-    private val windows by lazy { getSystemService(WINDOW_SERVICE) as WindowManager }
-    private var badge: View? = null
+    private val windowManager by lazy { getSystemService(WINDOW_SERVICE) as WindowManager }
+    private val overlay by lazy { SessionOverlay(this, ::sensitiveApp) }
 
     override fun onServiceConnected() {
         instance = this
         ClientState.activeTech.value?.let(::showBadge)
+        // Systém tuhle službu po restartu spouští sám a dřív, než rozešle BOOT_COMPLETED.
+        runCatching { HelpService.startIfEnabled(this) }
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
@@ -45,16 +47,17 @@ class TouchService : AccessibilityService() {
 
     /** Tahy: [{t: začátek ms, d: délka ms, p: [x, y, x, y, …]}], souřadnice 0–1 z celé obrazovky. */
     fun play(strokes: JSONArray) {
-        val metrics = DisplayMetrics()
-        @Suppress("DEPRECATION") windows.defaultDisplay.getRealMetrics(metrics)
+        val (width, height) = screenSize()
         val gesture = GestureDescription.Builder()
+        val area = RectF()
         for (i in 0 until minOf(strokes.length(), GestureDescription.getMaxStrokeCount())) {
             val stroke = strokes.getJSONObject(i)
             val points = stroke.getJSONArray("p")
             val path = Path()
             for (at in 0 until points.length() - 1 step 2) {
-                val x = points.getDouble(at).coerceIn(0.0, 1.0).toFloat() * (metrics.widthPixels - 1)
-                val y = points.getDouble(at + 1).coerceIn(0.0, 1.0).toFloat() * (metrics.heightPixels - 1)
+                val x = points.getDouble(at).coerceIn(0.0, 1.0).toFloat() * (width - 1)
+                val y = points.getDouble(at + 1).coerceIn(0.0, 1.0).toFloat() * (height - 1)
+                if (i == 0 && at == 0) area.set(x, y, x + 1, y + 1) else area.union(x, y)
                 if (at == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
             if (points.length() == 2) path.rLineTo(0f, 0f) // klepnutí
@@ -62,7 +65,53 @@ class TouchService : AccessibilityService() {
             val duration = stroke.getLong("d").coerceIn(1, 20_000)
             gesture.addStroke(GestureDescription.StrokeDescription(path, start, duration))
         }
-        dispatchGesture(gesture.build(), null, null)
+        overlay.letThrough(area) { done ->
+            val callback = object : GestureResultCallback() {
+                override fun onCompleted(description: GestureDescription?) = done()
+                override fun onCancelled(description: GestureDescription?) = done()
+            }
+            if (!dispatchGesture(gesture.build(), callback, null)) done()
+        }
+    }
+
+    fun screenSize(): Pair<Int, Int> {
+        val metrics = DisplayMetrics()
+        @Suppress("DEPRECATION") windowManager.defaultDisplay.getRealMetrics(metrics)
+        return metrics.widthPixels to metrics.heightPixels
+    }
+
+    /** Souřadnice 0–1. */
+    fun tapAt(x: Double, y: Double, long: Boolean) = play(
+        JSONArray().put(JSONObject().put("t", 0).put("d", if (long) 800 else 60).put("p", JSONArray(listOf(x, y)))),
+    )
+
+    /**
+     * Jeden snímek obrazovky přes accessibility, bez MediaProjection a bez systémového dialogu.
+     * [error] 0 = v pořádku; nenulové = systém snímek nedal (chráněné okno banky s FLAG_SECURE,
+     * příliš častý požadavek a podobně). Callback přijde na vlákno z [executor].
+     */
+    @RequiresApi(Build.VERSION_CODES.R)
+    fun capture(executor: Executor, done: (bitmap: Bitmap?, error: Int) -> Unit) {
+        runCatching {
+            takeScreenshot(Display.DEFAULT_DISPLAY, executor, object : TakeScreenshotCallback {
+                override fun onSuccess(result: ScreenshotResult) {
+                    val software = runCatching {
+                        val hardware = Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
+                        hardware?.copy(Bitmap.Config.ARGB_8888, false).also { hardware?.recycle() }
+                    }.getOrNull()
+                    result.hardwareBuffer.close()
+                    done(software, if (software != null) 0 else 1)
+                }
+
+                override fun onFailure(errorCode: Int) = done(null, errorCode)
+            })
+        }.onFailure { done(null, 1) }
+    }
+
+    /** Banka, peněženka nebo správce hesel na obrazovce, i v rozděleném zobrazení. */
+    fun sensitiveApp(): String? {
+        val roots = windows.mapNotNull { it.root } + listOfNotNull(rootInActiveWindow)
+        return roots.firstNotNullOfOrNull { SensitiveApps.nameOf(this, it) }
     }
 
     fun press(key: String) {
@@ -73,7 +122,7 @@ class TouchService : AccessibilityService() {
             "shade" -> performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS)
             "power" -> performGlobalAction(GLOBAL_ACTION_POWER_DIALOG)
             "settings" -> startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            "backspace" -> edit { text, start, end ->
+            "backspace" -> focusedField()?.edit { text, start, end ->
                 if (start != end) Edit(text.removeRange(start, end), start)
                 else if (start > 0) Edit(text.removeRange(start - 1, start), start - 1)
                 else null
@@ -92,15 +141,20 @@ class TouchService : AccessibilityService() {
                 return
             }
         }
-        edit { old, start, end -> Edit(old.replaceRange(start, end, text), start + text.length) }
+        focusedField()?.let { insert(it, text) }
     }
+
+    fun insert(field: AccessibilityNodeInfo, text: String) =
+        field.edit { old, start, end -> Edit(old.replaceRange(start, end, text), start + text.length) }
+
+    fun setText(field: AccessibilityNodeInfo, text: String) = field.edit { _, _, _ -> Edit(text, text.length) }
 
     private class Edit(val text: String, val cursor: Int)
 
-    private fun focusedField(): AccessibilityNodeInfo? = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+    fun focusedField(): AccessibilityNodeInfo? = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
 
-    private fun edit(change: (text: String, start: Int, end: Int) -> Edit?) {
-        val field = focusedField() ?: return
+    private fun AccessibilityNodeInfo.edit(change: (text: String, start: Int, end: Int) -> Edit?) {
+        val field = this
         // Heslo systém nevydá (jen tečky), proto se do něj píše vždy celé znovu.
         val empty = field.isPassword || field.text == null || (Build.VERSION.SDK_INT >= 26 && field.isShowingHintText)
         val old = if (empty) "" else field.text.toString()
@@ -120,39 +174,9 @@ class TouchService : AccessibilityService() {
         )
     }
 
-    /** Štítek přes všechny aplikace: kdo se dívá a tlačítko na okamžité ukončení. Jde přetáhnout. */
-    @SuppressLint("ClickableViewAccessibility")
-    fun showBadge(techName: String) {
-        hideBadge()
-        val view = BadgeBinding.inflate(LayoutInflater.from(this))
-        view.badgeName.text = getString(R.string.badge, techName)
-        view.badgeEnd.setOnClickListener { HelpService.endSession() }
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
-            PixelFormat.TRANSLUCENT,
-        ).apply { gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL }
-        var grabbedAt = 0f
-        var startY = 0
-        view.badgeName.setOnTouchListener { _, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { grabbedAt = event.rawY; startY = params.y }
-                MotionEvent.ACTION_MOVE -> {
-                    params.y = (startY + event.rawY - grabbedAt).toInt().coerceAtLeast(0)
-                    windows.updateViewLayout(view.root, params)
-                }
-            }
-            true
-        }
-        windows.addView(view.root, params)
-        badge = view.root
-    }
+    fun showBadge(techName: String) = overlay.show(techName)
 
-    fun hideBadge() {
-        badge?.let { runCatching { windows.removeView(it) } }
-        badge = null
-    }
+    fun hideBadge() = overlay.hide()
 
     companion object {
         /** Běžící služba, nebo null, když ji klient v nastavení nezapnul. */

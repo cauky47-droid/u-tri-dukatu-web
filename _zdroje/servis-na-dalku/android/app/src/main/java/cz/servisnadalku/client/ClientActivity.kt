@@ -172,7 +172,8 @@ class ClientActivity : AppCompatActivity() {
         for (peer in peers) {
             val row = RowLineBinding.inflate(layoutInflater, ui.techs, true)
             row.title.text = peer.name
-            row.detail.text = getString(R.string.paired_at, formatTime(peer.pairedAt))
+            row.detail.text = if (peer.standing) getString(R.string.paired_standing, formatTime(peer.pairedAt))
+                else getString(R.string.paired_at, formatTime(peer.pairedAt))
             row.action.setText(R.string.remove)
             row.action.contentDescription = getString(R.string.remove_who, peer.name)
             row.action.setOnClickListener {
@@ -200,6 +201,7 @@ class ClientActivity : AppCompatActivity() {
                 R.string.visit, formatTime(visit.from),
                 if (minutes == 0) getString(R.string.under_minute) else getString(R.string.minutes, minutes),
             )
+            if (visit.sensitive.isNotEmpty()) row.detail.append("\n" + getString(R.string.visit_sensitive, visit.sensitive))
             row.action.isVisible = false
         }
     }
