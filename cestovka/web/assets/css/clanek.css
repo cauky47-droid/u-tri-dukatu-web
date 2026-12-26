@@ -1,0 +1,27 @@
+.text{padding-top:8px}.text>:is(h2,p,ul,.dotazy){max-width:46em}.text>h2{margin-top:44px;font-size:1.75rem}.text>p,.text>ul,.text>dl{margin-top:14px}.text>.fakta-radky{max-width:50em;margin-top:18px}
+.text>table{max-width:50em}
+.odrazky li,.clanek-text ul:not([class]) li{position:relative;padding:5px 0 5px 24px}.odrazky li::before,.clanek-text ul:not([class]) li::before{content:"";position:absolute;left:0;top:1.05em;width:10px;height:2px;background:var(--bordo)}
+.dotazy{margin-top:12px;border-top:1px solid var(--cara)}.dotazy details{border-bottom:1px solid var(--cara)}.dotazy summary{position:relative;padding:16px 40px 16px 0;font-weight:600;cursor:pointer;list-style:none}.dotazy summary::-webkit-details-marker{display:none}
+.dotazy summary::before,.dotazy summary::after{content:"";position:absolute;right:8px;top:50%;width:16px;height:2px;background:var(--bordo)}.dotazy summary::after{transform:rotate(90deg)}.dotazy [open] summary::after{display:none}
+.dotazy p{padding:0 40px 20px 0}
+.srovnani{width:100%;margin-top:22px;border-collapse:collapse}.srovnani th,.srovnani td{padding:13px 20px 13px 0;border-bottom:1px solid var(--cara);text-align:left;vertical-align:top}.srovnani thead :is(th,td){border-bottom:1.5px solid var(--bordo)}.srovnani tbody th{font-weight:600}
+@media (min-width:641px){.doklady th{min-width:170px}.doklady td:nth-child(2){width:46%}}
+@media (max-width:640px){.srovnani thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.srovnani tr{display:block;padding:14px 0;border-bottom:1px solid var(--cara)}.srovnani :is(tbody th,td){display:block;width:auto!important;padding:2px 0;border:0}.srovnani tr td{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:12px}.srovnani td::before{content:attr(data-l);color:var(--tlum)}}
+
+.clanek{padding-top:8px}.clanek header{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px 56px;align-items:end}.clanek header p{font-size:1.1875rem;color:var(--tlum)}
+@media (max-width:800px){.clanek header{grid-template-columns:1fr}}
+.clanek-hlavni{margin-top:28px}.clanek-hlavni img{width:100%;aspect-ratio:21/9;object-fit:cover}
+@media (max-width:640px){.clanek-hlavni img{aspect-ratio:4/3}}
+.clanek figcaption{margin-top:10px;color:var(--tlum);font-size:.9375rem}
+.clanek-text{max-width:45em;margin-top:36px;margin-inline:auto}.clanek-text>*+*{margin-top:18px}.clanek-text>h2{margin-top:44px;font-size:1.75rem}.clanek-text>p:first-child{font-family:var(--titul);font-size:1.4375rem;line-height:1.42}
+.clanek-text figure{margin-block:36px}.clanek-text figure img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.vysky li{display:grid;grid-template-columns:150px minmax(0,1fr) 72px;align-items:center;gap:14px;padding:6px 0}.vysky span{line-height:1.25}.vysky i{height:16px;background:var(--bordo)}.vysky b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:480px){.vysky li{grid-template-columns:112px minmax(0,1fr) 64px;gap:10px}}
+
+.pruvodce{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px clamp(16px,3vw,40px)}
+.clanek-karta{position:relative}.clanek-karta img{width:100%;aspect-ratio:3/2;object-fit:cover}.clanek-karta h2{margin-top:16px;font-size:1.75rem}.clanek-karta h2 a{text-decoration:none}.clanek-karta h2 a::after{content:"";position:absolute;inset:0}.clanek-karta:hover h2 a{text-decoration:underline;text-decoration-thickness:1px}.clanek-karta p{margin-top:8px}.clanek-karta small{display:block;margin-top:8px;color:var(--tlum)}
+.pruvodce-odkazy{grid-column:1/-1;padding:clamp(24px,4vw,44px);background:var(--nebe)}.pruvodce-odkazy ul{margin-top:12px}.pruvodce-odkazy li{padding:8px 0}.pruvodce-odkazy a{font-weight:600;margin-right:6px}
+@media (max-width:640px){.pruvodce{grid-template-columns:minmax(0,1fr)}}
+.autori{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 28px}.autori li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;line-height:1.4}.autori img{width:96px;height:72px;object-fit:cover}.autori span,.autori small{display:block;color:var(--tlum);overflow-wrap:anywhere}
+.nenalezeno{padding-block:clamp(40px,8vw,96px)}.nenalezeno .tlacitka{margin-top:28px}
+h2+.odrazky{margin-top:14px}.obal>.srovnani+h2{margin-top:56px}

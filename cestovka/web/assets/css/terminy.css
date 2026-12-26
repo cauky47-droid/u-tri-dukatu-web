@@ -1,0 +1,9 @@
+/* zlevněné termíny */
+.terminy-seznam{margin-top:20px;border-top:1px solid var(--cara)}
+.terminy-seznam a{display:grid;grid-template-columns:112px 150px minmax(0,1fr) auto auto;align-items:center;gap:8px 28px;padding:12px 0;border-bottom:1px solid var(--cara);text-decoration:none}
+.terminy-seznam img{width:112px;height:76px;object-fit:cover}.terminy-seznam small{display:block;color:var(--tlum)}
+.t-kdy{font-weight:600}.t-kdy small{font-weight:400}
+.t-co b{display:block;font-family:var(--titul);font-weight:400;font-size:1.4375rem;line-height:1.15}.terminy-seznam a:hover b{text-decoration:underline;text-decoration-thickness:1px}
+.t-mist{padding:3px 10px;background:var(--citron);font-size:.9375rem;white-space:nowrap}
+.terminy-seznam .t-cena{min-width:120px;text-align:right}.t-cena s{display:block;color:var(--tlum);font-size:.9375rem}.t-cena strong{font-weight:600;font-size:1.125rem;white-space:nowrap}
+@media (max-width:820px){.terminy-seznam a{grid-template-columns:84px minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:16px 0}.terminy-seznam img{grid-row:1/4;width:84px;height:100%;min-height:92px}.t-co{grid-area:1/2/2/4}.t-kdy{grid-area:2/2/3/4;font-weight:400}.t-kdy small{display:inline;margin-left:8px}.t-mist{grid-area:3/2;justify-self:start;align-self:end}.terminy-seznam .t-cena{grid-area:3/3;min-width:0}}

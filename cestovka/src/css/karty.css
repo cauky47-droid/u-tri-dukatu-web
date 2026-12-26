@@ -1,0 +1,22 @@
+/* Karta cesty a mřížky karet */
+.karty{display:grid;gap:clamp(32px,4vw,52px) clamp(16px,2.4vw,32px);margin-top:28px}
+.karty.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.karty.dva{grid-template-columns:repeat(2,minmax(0,1fr))}
+.karta{position:relative;display:flex;flex-direction:column;min-width:0}
+.karta-foto{position:relative;overflow:hidden;aspect-ratio:4/3;background:var(--nebe)}
+.karta-foto img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.6,.2,1)}
+.karta:hover .karta-foto img{transform:scale(1.035)}
+.stitek{position:absolute;left:0;bottom:0;padding:5px 12px;background:var(--citron);font-size:.875rem;font-weight:600}
+.karta-text{display:flex;flex-direction:column;flex:1;padding-top:14px}
+.zeme{color:var(--tlum);font-size:.9375rem}
+.karta h2,.karta h3{margin-top:2px;font-size:clamp(1.375rem,1.2rem + .6vw,1.625rem);line-height:1.15}
+.karta h2 a,.karta h3 a{text-decoration:none}.karta h2 a::after,.karta h3 a::after{content:"";position:absolute;inset:0;z-index:1}
+.karta:hover h2 a,.karta:hover h3 a{text-decoration:underline;text-decoration-thickness:1px}
+.karta a:focus-visible{outline:0}.karta:has(a:focus-visible){outline:3px solid var(--bordo);outline-offset:4px}
+.karta-claim{margin-top:6px;line-height:1.45;color:var(--tlum)}
+.karta-sez{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:14px;font-size:.9375rem;line-height:1.35}
+.karta-cena{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;margin-top:auto;padding-top:14px}
+.karta-cena span{font-size:.9375rem;color:var(--tlum)}.karta-cena strong{font-size:1.125rem;font-weight:600;white-space:nowrap}.karta-cena strong span{font:inherit;color:inherit}
+.srdce{position:absolute;right:10px;top:10px;z-index:2;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;background:#fff;color:var(--ink)}
+.srdce:hover{color:var(--bordo)}.srdce[aria-pressed=true]{color:var(--bordo)}.srdce[aria-pressed=true] path{fill:currentColor}
+@media (max-width:1000px){.karty.tri{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.karty.tri,.karty.dva{grid-template-columns:minmax(0,1fr)}}

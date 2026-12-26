@@ -1,0 +1,48 @@
+.uvod{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(560px,calc(100vh - 107px),780px);padding-block:clamp(36px,6vh,72px) 28px;background:#d99a4e}
+.uvod-foto{position:absolute;inset:0;overflow:hidden}
+.uvod-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+.uvod>.obal{position:relative}
+.uvod h1{max-width:12em;font-size:clamp(2.5rem,1.5rem + 4.2vw,5rem);line-height:.98}
+.uvod-text p{max-width:29em;margin-top:20px;font-size:clamp(1.0625rem,1rem + .4vw,1.25rem);line-height:1.5}
+.hledac{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;align-items:end;gap:14px;padding:20px;background:#fff}
+.hledac .tl{min-width:210px}
+@media (max-width:900px){.uvod{min-height:0;padding:28px 0 0;background:none}.uvod-foto{bottom:auto;height:560px}.uvod-text{min-height:480px}.uvod>.obal:last-child{padding-inline:16px}.hledac{grid-template-columns:1fr 1fr;padding:18px;background:var(--nebe)}.hledac .pole:first-child,.hledac .tl{grid-column:1/-1}}
+
+.druhy{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.6vw,22px);margin-top:28px}
+.druhy a{display:block;text-decoration:none}.druhy img{width:100%;aspect-ratio:3/4;object-fit:cover;transition:opacity .2s}
+.druhy a:hover img{opacity:.86}.druhy b{display:block;margin-top:12px;font-family:var(--titul);font-weight:400;font-size:1.3125rem;line-height:1.15}.druhy a:hover b{text-decoration:underline;text-decoration-thickness:1px}.druhy span{color:var(--tlum);font-size:.9375rem}
+@media (max-width:1000px){.druhy{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:28px}.druhy img{aspect-ratio:1}}
+@media (max-width:480px){.druhy{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.mesice{display:flex;gap:0;margin-top:20px;border-bottom:1px solid var(--cara);overflow-x:auto;scrollbar-width:none}
+.mesice button{flex:1 0 auto;min-height:48px;padding:0 12px;border:0;background:none;color:var(--tlum);box-shadow:inset 0 0 0 var(--bordo)}
+.mesice button:hover{color:var(--ink)}.mesice button[aria-pressed=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 -3px 0 var(--bordo)}
+.mesice button:focus-visible{outline-offset:-3px}
+.za-kartami{margin-top:36px}
+
+/* cesty podle zeměpisné šířky */
+.pas-nebe{margin-top:var(--sekce);padding-block:clamp(48px,7vw,88px);background:var(--nebe)}
+.sirky-hlava{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px 56px;align-items:end}
+.sirky{display:grid;grid-template-columns:150px 92px minmax(0,1fr) minmax(0,440px);margin-top:36px}
+.osa{position:relative;border-right:1.5px solid var(--bordo)}
+.osa .tropy{position:absolute;inset-inline:0 0;background:var(--citron)}
+.osa span{position:absolute;right:0;left:0;padding:3px 0 0 12px;border-top:1.5px solid var(--bordo);font-size:.8125rem;line-height:1.3;color:var(--bordo-tm)}.osa span b{display:block;font-weight:600}
+.vodici{width:100%;height:100%;display:block}.vodici path{fill:none;stroke:var(--bordo);stroke-opacity:.38;stroke-width:1;vector-effect:non-scaling-stroke}.vodici path.zde{stroke-opacity:1;stroke-width:2.5}
+.sirky-seznam li{height:46px}
+.sirky-seznam a{display:flex;align-items:baseline;gap:14px;height:100%;padding:0 20px 0 12px;font-family:var(--titul);font-size:1.75rem;line-height:46px;letter-spacing:-.015em;color:var(--bordo);text-decoration:none;white-space:nowrap}
+.sirky-seznam small{font-family:var(--text);font-size:.875rem;letter-spacing:0;color:var(--ink)}
+.sirky-seznam a.zde span,.sirky-seznam a:hover span{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.14em}
+.sirky-foto{position:relative}.sirky-foto figure{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--nebe);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.sirky-foto figure.zde{opacity:1;visibility:visible;transition:opacity .25s}
+.sirky-foto img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:var(--x,50%) 50%}
+.sirky-foto figcaption{display:grid;padding-top:14px;line-height:1.5}.sirky-foto figcaption b{font-family:var(--titul);font-weight:400;font-size:1.5rem;line-height:1.2}
+@media (max-width:1100px){.sirky{grid-template-columns:140px 72px minmax(0,1fr)}.sirky-foto{display:none}}
+@media (max-width:620px){.sirky-hlava{grid-template-columns:1fr}.sirky{grid-template-columns:78px 34px minmax(0,1fr)}.osa span{padding-left:0;font-size:0}.osa span b{padding-left:4px;font-size:.75rem;font-weight:500;line-height:1.2}.sirky-seznam li{height:44px}.sirky-seznam a{padding:0 0 0 8px;gap:8px;justify-content:space-between;font-size:1.25rem;line-height:44px}.sirky-seznam a span{overflow:hidden;text-overflow:ellipsis}.sirky-seznam small{font-size:.8125rem}}
+
+.dvojice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px);align-items:center}
+.dvojice-foto img{width:100%;aspect-ratio:4/5;max-height:640px;object-fit:cover;object-position:62% 50%}
+.dvojice h2+p{margin-top:16px}.dvojice .fakta-radky{margin:24px 0 16px}
+@media (max-width:900px){.dvojice{grid-template-columns:1fr}.dvojice-foto img{aspect-ratio:3/2}}
+.clanky{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(16px,2.4vw,32px);margin-top:28px}
+.clanek-karta{position:relative}.clanek-karta img{width:100%;aspect-ratio:3/2;object-fit:cover}.clanek-karta h3{margin-top:14px}.clanek-karta h3 a{text-decoration:none}.clanek-karta h3 a::after{content:"";position:absolute;inset:0}.clanek-karta:hover h3 a{text-decoration:underline;text-decoration-thickness:1px}.clanek-karta p{margin-top:6px;color:var(--tlum)}
+@media (max-width:760px){.clanky{grid-template-columns:1fr}}

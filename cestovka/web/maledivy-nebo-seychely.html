@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maledivy, nebo Seychely? | Obratník</title>
+<meta name="description" content="Obojí leží v Indickém oceánu, ale dovolená je na každém úplně jiná.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Maledivy, nebo Seychely? | Obratník">
+<meta property="og:description" content="Obojí leží v Indickém oceánu, ale dovolená je na každém úplně jiná.">
+<meta property="og:locale" content="cs_CZ">
+<link rel="icon" href="assets/img/znak.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/bona-nova-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/zaklad.css">
+<link rel="stylesheet" href="assets/css/karty.css">
+<link rel="stylesheet" href="assets/css/clanek.css">
+</head>
+<body>
+<a class="skok" href="#obsah">Přejít na obsah</a>
+<div class="ukazka-lista" role="region" aria-label="Upozornění">Ukázkový web. Místa a trasy jsou skutečné, firma, ceny a termíny smyšlené.</div>
+<header class="hlavicka" id="hlavicka"><div class="obal">
+<a class="logo" href="index.html" aria-label="Obratník, úvodní stránka"><svg class="znak" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#5a1828"/><path fill="#f4e04d" d="M2.34 13H37.66A19 19 0 0 1 37.66 27H2.34A19 19 0 0 1 2.34 13Z"/><path fill="#5a1828" d="M1 19.3h38v1.4H1z"/></svg><span>Obratník</span></a>
+<nav class="nav" id="nav" aria-label="Hlavní"><div class="nav-hlava"><span>Nabídka</span><button type="button" class="ikona-tl" data-nav-zavri aria-label="Zavřít nabídku"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13"/></svg></button></div>
+<a href="cesty.html">Cesty</a>
+<a href="kdy-kam.html">Kdy kam</a>
+<a href="posledni-mista.html">Poslední místa</a>
+<a href="na-miru.html">Na míru</a>
+<a href="pruvodce.html" class="zde">Průvodce</a>
+<a href="kontakt.html">Kontakt</a>
+<div class="nav-kat"><a href="ostrovy.html">Ostrovy</a><a href="safari-a-divocina.html">Safari a divočina</a><a href="mesta-a-kultura.html">Města a kultura</a><a href="hory-a-led.html">Hory a led</a><a href="plavby.html">Plavby</a><a href="blizko.html">Do tří hodin letu</a></div></nav>
+<div class="nastroje">
+<button type="button" class="ikona-tl" id="hledat-otevri" aria-label="Hledat cestu"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+<a class="ikona-tl jen-siroke" href="ucet.html" aria-label="Moje cesty"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.7"/><path d="M4.5 20.5c.6-4.3 3.5-6.3 7.5-6.3s6.9 2 7.5 6.3"/></svg></a>
+<a class="ikona-tl" href="oblibene.html"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20.3 4.9 13.2a4.8 4.8 0 0 1 6.8-6.8l.3.3.3-.3a4.8 4.8 0 0 1 6.8 6.8Z"/></svg><span class="skryte">Oblíbené</span><b class="pocet" data-pocet="oblibene" hidden></b></a>
+<a class="ikona-tl" href="vyber.html"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16v12H4zM9 8V4.5h6V8M8 8v12M16 8v12"/></svg><span class="skryte">Vybrané cesty</span><b class="pocet" data-pocet="vyber" hidden></b></a>
+<button type="button" class="ikona-tl jen-uzke" id="nav-otevri" aria-expanded="false" aria-controls="nav" aria-label="Otevřít nabídku"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 7h17M3.5 12h17M3.5 17h17"/></svg></button>
+</div></div></header>
+<main id="obsah" tabindex="-1">
+<div class="obal"><nav class="drobky" aria-label="Drobečková navigace"><ol><li><a href="index.html">Úvod</a></li><li><a href="pruvodce.html">Průvodce</a></li><li><span aria-current="page">Maledivy, nebo Seychely?</span></li></ol></nav></div><article class="obal clanek"><header><h1>Maledivy, nebo Seychely?</h1><p>Obojí leží v Indickém oceánu, ale dovolená je na každém úplně jiná.</p></header><figure class="clanek-hlavni"><img src="assets/img/seychely-tri-ostrovy-1-720.webp" srcset="assets/img/seychely-tri-ostrovy-1-720.webp 720w, assets/img/seychely-tri-ostrovy-1-1600.webp 1600w" sizes="(min-width:1100px) 1060px, 100vw" width="1600" height="987" alt="Žulové balvany na pláži Anse Source d'Argent, La Digue" fetchpriority="high"><figcaption>Žulové balvany na pláži Anse Source d'Argent, La Digue</figcaption></figure><div class="clanek-text"><p>Nejčastější otázka, kterou u ostrovů dostáváme. Krátká odpověď: na Maledivy, když chcete moře a klid, na Seychely, když chcete i chodit a každý den vidět něco jiného.</p>
+<h2>Jeden ostrov, nebo tři</h2>
+<p>Maledivy jsou korálové ostrůvky. Na každém bývá jediný hotel a obejdete ho za dvacet minut. Přesun mezi ostrovy znamená loď nebo hydroplán, takže se většinou zůstává na jednom místě. Seychely jsou žulové, mají kopce přes devět set metrů, prales a vesnice. Mezi Mahé, Praslinem a La Digue jezdí lodě a všechny tři se dají pohodlně spojit.</p>
+<table class="srovnani"><thead><tr><td></td><th scope="col">Maledivy</th><th scope="col">Seychely</th></tr></thead><tbody><tr><th scope="row">Nejlepší měsíce</th><td data-l="Maledivy">prosinec až duben</td><td data-l="Seychely">březen až květen, říjen a listopad</td></tr><tr><th scope="row">Šnorchlování</th><td data-l="Maledivy">přímo od pokoje</td><td data-l="Seychely">dobré, ale často z lodi</td></tr><tr><th scope="row">Co dělat mimo moře</th><td data-l="Maledivy">skoro nic, a to je účel</td><td data-l="Seychely">pěší cesty, kola, prales Vallée de Mai</td></tr><tr><th scope="row">Pláže</th><td data-l="Maledivy">jemný korálový písek</td><td data-l="Seychely">písek mezi žulovými balvany</td></tr><tr><th scope="row">S malými dětmi</th><td data-l="Maledivy">mělká laguna u domu</td><td data-l="Seychely">pozor na proudy na některých plážích</td></tr></tbody></table>
+<h2>Kdy fouká a kdy prší</h2>
+<p>Na Maledivách je od prosince do dubna sucho a klidné moře. Od května do října prší víc, zato v atolu Baa připlouvají manty. Na Seychelách vane od května do září jihovýchodní vítr. Je příjemně, ale na jihovýchodní pláže vyplavuje řasy a moře je tu zvlněné. Nejklidnější je voda v dubnu, květnu, říjnu a listopadu, kdy se větry střídají.</p>
+<figure><img src="assets/img/maledivy-atol-baa-2-720.webp" srcset="assets/img/maledivy-atol-baa-2-720.webp 720w, assets/img/maledivy-atol-baa-2-1600.webp 1600w" sizes="(min-width:800px) 720px, 100vw" width="1600" height="866" alt="Ostrov s vilami z hydroplánu" loading="lazy" decoding="async"><figcaption>Ostrov s vilami z hydroplánu</figcaption></figure>
+<h2>Kolik to stojí</h2>
+<p>Maledivy vyjdou o něco dráž, hlavně kvůli hydroplánu a tomu, že se na ostrově nedá jíst jinde než v hotelu. Proto v ceně počítáme rovnou plnou penzi. Na Seychelách stačí polopenze a na La Digue se dá dobře najíst i u okénka.</p></div></article>
+<section class="obal sekce" aria-labelledby="n-k"><h2 id="n-k">Cesty z článku</h2><div class="karty tri"><article class="karta" data-slug="maledivy-atol-baa">
+<div class="karta-foto"><img src="assets/img/maledivy-atol-baa-1-720.webp" srcset="assets/img/maledivy-atol-baa-1-720.webp 720w, assets/img/maledivy-atol-baa-1-1600.webp 1600w" sizes="(min-width:1100px) 400px, (min-width:640px) 50vw, 100vw" width="1600" height="1068" alt="" loading="lazy" decoding="async"><span class="stitek" data-stitek>Termín se slevou</span></div>
+<div class="karta-text"><p class="zeme">Maledivy</p><h3><a href="maledivy-atol-baa.html">Maledivy, atol Baa</a></h3>
+<p class="karta-claim">Jeden ostrov, vila nad vodou a manty za rohem</p>
+<div class="karta-sez"><span class="pas" role="img" aria-label="Nejlepší období: prosinec až duben"><i class="s2" title="leden: nejlepší"></i><i class="s2" title="únor: nejlepší"></i><i class="s2" title="březen: nejlepší"></i><i class="s2" title="duben: nejlepší"></i><i class="s1" title="květen: jde to"></i><i class="s1" title="červen: jde to"></i><i class="s1" title="červenec: jde to"></i><i class="s1" title="srpen: jde to"></i><i class="s1" title="září: jde to"></i><i class="s1" title="říjen: jde to"></i><i class="s1" title="listopad: jde to"></i><i class="s2" title="prosinec: nejlepší"></i></span><span>prosinec až duben</span></div>
+<p class="karta-cena"><span>9 nocí s letenkou</span><strong>od <span data-od>174 900 Kč</span></strong></p></div>
+<button class="srdce" type="button" data-oblibit="maledivy-atol-baa" aria-pressed="false" aria-label="Uložit Maledivy, atol Baa do oblíbených"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20.3 4.9 13.2a4.8 4.8 0 0 1 6.8-6.8l.3.3.3-.3a4.8 4.8 0 0 1 6.8 6.8Z"/></svg></button></article><article class="karta" data-slug="seychely-tri-ostrovy">
+<div class="karta-foto"><img src="assets/img/seychely-tri-ostrovy-1-720.webp" srcset="assets/img/seychely-tri-ostrovy-1-720.webp 720w, assets/img/seychely-tri-ostrovy-1-1600.webp 1600w" sizes="(min-width:1100px) 400px, (min-width:640px) 50vw, 100vw" width="1600" height="987" alt="" loading="lazy" decoding="async"></div>
+<div class="karta-text"><p class="zeme">Seychely</p><h3><a href="seychely-tri-ostrovy.html">Seychely na třech ostrovech</a></h3>
+<p class="karta-claim">Mahé, Praslin a La Digue, na poslední jen na kole</p>
+<div class="karta-sez"><span class="pas" role="img" aria-label="Nejlepší období: březen až květen, říjen a listopad"><i class="s1" title="leden: jde to"></i><i class="s1" title="únor: jde to"></i><i class="s2" title="březen: nejlepší"></i><i class="s2" title="duben: nejlepší"></i><i class="s2" title="květen: nejlepší"></i><i class="s1" title="červen: jde to"></i><i class="s1" title="červenec: jde to"></i><i class="s1" title="srpen: jde to"></i><i class="s1" title="září: jde to"></i><i class="s2" title="říjen: nejlepší"></i><i class="s2" title="listopad: nejlepší"></i><i class="s1" title="prosinec: jde to"></i></span><span>březen až květen, říjen a listopad</span></div>
+<p class="karta-cena"><span>11 nocí s letenkou</span><strong>od <span data-od>174 900 Kč</span></strong></p></div>
+<button class="srdce" type="button" data-oblibit="seychely-tri-ostrovy" aria-pressed="false" aria-label="Uložit Seychely na třech ostrovech do oblíbených"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20.3 4.9 13.2a4.8 4.8 0 0 1 6.8-6.8l.3.3.3-.3a4.8 4.8 0 0 1 6.8 6.8Z"/></svg></button></article></div></section>
+</main>
+<footer class="paticka"><div class="obal">
+<div class="pat-firma"><a class="logo" href="index.html" aria-label="Obratník, úvodní stránka"><svg class="znak" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#5a1828"/><path fill="#f4e04d" d="M2.34 13H37.66A19 19 0 0 1 37.66 27H2.34A19 19 0 0 1 2.34 13Z"/><path fill="#5a1828" d="M1 19.3h38v1.4H1z"/></svg><span>Obratník</span></a>
+<p>+420 555 023 260<br>cesty@obratnik.example<br>po–pá 9–18</p></div>
+<nav aria-label="Cesty"><h2>Cesty</h2><ul><li><a href="ostrovy.html">Ostrovy</a></li><li><a href="safari-a-divocina.html">Safari a divočina</a></li><li><a href="mesta-a-kultura.html">Města a kultura</a></li><li><a href="hory-a-led.html">Hory a led</a></li><li><a href="plavby.html">Plavby</a></li><li><a href="blizko.html">Do tří hodin letu</a></li><li><a href="posledni-mista.html">Poslední místa</a></li></ul></nav>
+<nav aria-label="Než pojedete"><h2>Než pojedete</h2><ul><li><a href="kdy-kam.html">Kdy kam jet</a></li><li><a href="doklady-a-viza.html">Doklady a víza</a></li><li><a href="pojisteni.html">Pojištění</a></li><li><a href="pruvodce.html">Průvodce</a></li></ul></nav>
+<nav aria-label="Rezervace"><h2>Rezervace</h2><ul><li><a href="platba-a-storno.html">Platba a storno</a></li><li><a href="caste-dotazy.html">Časté dotazy</a></li><li><a href="na-miru.html">Cesta na míru</a></li><li><a href="ucet.html">Moje cesty</a></li></ul></nav>
+<nav aria-label="Obratník"><h2>Obratník</h2><ul><li><a href="o-nas.html">O nás</a></li><li><a href="kontakt.html">Kontakt</a></li><li><a href="podminky.html">Smluvní podmínky</a></li><li><a href="osobni-udaje.html">Osobní údaje</a></li><li><a href="zdroje-fotografii.html">Autoři fotografií</a></li></ul></nav>
+<p class="pat-konec">Tohle je ukázka webu, ne skutečná cestovní kancelář. Nic si tu nejde koupit a formuláře nic neodesílají. Fotografie jsou z Wikimedia Commons, <a href="zdroje-fotografii.html">jejich autoři</a>.</p>
+</div></footer>
+<dialog class="hledani" id="hledani" aria-label="Hledání"><form id="hledani-form" role="search"><label for="hledani-pole">Kam to bude?</label><div class="hledani-radek"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="hledani-pole" type="text" inputmode="search" placeholder="Země, místo nebo zvíře" autocomplete="off" enterkeyhint="search"><button type="button" class="ikona-tl" data-zavri aria-label="Zavřít hledání"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13"/></svg></button></div></form><div id="hledani-vysledky" aria-live="polite"></div></dialog>
+<div class="hlaska" id="hlaska" role="status" aria-live="polite"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

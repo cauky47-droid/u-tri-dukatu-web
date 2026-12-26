@@ -1,0 +1,21 @@
+.posuvna{position:relative;overflow-x:auto;scrollbar-width:thin}
+.matice{width:100%;border-collapse:separate;border-spacing:0}
+.matice th{padding:0;font-weight:400;text-align:left}.matice thead th{position:relative;border-bottom:1.5px solid var(--bordo);vertical-align:bottom}
+.matice thead button{width:100%;min-width:44px;min-height:46px;padding:0;border:0;background:none;font-size:.9375rem;color:var(--tlum)}.matice thead button:hover{background:var(--nebe)}.matice thead button[aria-pressed=true]{background:var(--bordo);color:#fff}
+.matice tbody th{position:sticky;left:0;z-index:1;width:280px;min-width:280px;padding:9px 16px 9px 0;border-bottom:1px solid var(--cara);background:#fff;line-height:1.25}
+.matice tbody th a{font-family:var(--titul);font-size:1.1875rem;text-decoration:none}.matice tbody th a:hover{text-decoration:underline;text-decoration-thickness:1px}.matice tbody th small{display:block;color:var(--tlum)}
+.matice td{padding:0 1px;border-bottom:1px solid var(--cara)}.matice td i{display:block;height:34px}.matice td.zde i{height:46px}
+.matice tr.slabe th,.matice tr.slabe td{opacity:.42}
+.matice .m-cena{padding:0 0 0 16px;text-align:right;white-space:nowrap}.matice thead .m-cena{color:var(--tlum);font-size:.9375rem;padding-bottom:12px}
+@media (min-width:900px){.posuvna{overflow:visible}.matice thead th{position:sticky;top:72px;z-index:2;background:#fff}}
+/* na mobilu název nad pruhem dvanácti měsíců, záhlaví zůstává na očích */
+@media (max-width:760px){
+  .posuvna{overflow:visible}.matice,.matice tbody{display:block}.matice .m-cena,.matice thead th:first-child{display:none}
+  .matice tr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}.matice thead{display:block;position:sticky;top:64px;z-index:2;background:#fff}
+  .matice thead button{min-width:0;min-height:44px;font-size:.8125rem}
+  .matice tbody tr{padding:12px 0 14px;border-bottom:1px solid var(--cara)}.matice tbody th{position:static;grid-column:1/-1;width:auto;min-width:0;padding:0 0 8px;border:0;display:block}
+  .matice tbody td{padding:0 1px;border:0}.matice td i{height:24px}.matice td.zde i{height:32px}
+}
+.kdy-pozn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(28px,5vw,72px);margin-top:56px}.kdy-pozn h2{font-size:1.625rem}.kdy-pozn p{margin-top:10px}
+@media (max-width:760px){.kdy-pozn{grid-template-columns:1fr}}
+.terminy-seznam+div+.drobne{margin-top:20px}

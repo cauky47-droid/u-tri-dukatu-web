@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cesta na míru | Obratník</title>
+<meta name="description" content="Popište, kam a kdy byste chtěli, a poskládáme trasu podle vás.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Cesta na míru | Obratník">
+<meta property="og:description" content="Popište, kam a kdy byste chtěli, a poskládáme trasu podle vás.">
+<meta property="og:locale" content="cs_CZ">
+<link rel="icon" href="assets/img/znak.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/bona-nova-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/zaklad.css">
+<link rel="stylesheet" href="assets/css/formular.css">
+</head>
+<body>
+<a class="skok" href="#obsah">Přejít na obsah</a>
+<div class="ukazka-lista" role="region" aria-label="Upozornění">Ukázkový web. Místa a trasy jsou skutečné, firma, ceny a termíny smyšlené.</div>
+<header class="hlavicka" id="hlavicka"><div class="obal">
+<a class="logo" href="index.html" aria-label="Obratník, úvodní stránka"><svg class="znak" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#5a1828"/><path fill="#f4e04d" d="M2.34 13H37.66A19 19 0 0 1 37.66 27H2.34A19 19 0 0 1 2.34 13Z"/><path fill="#5a1828" d="M1 19.3h38v1.4H1z"/></svg><span>Obratník</span></a>
+<nav class="nav" id="nav" aria-label="Hlavní"><div class="nav-hlava"><span>Nabídka</span><button type="button" class="ikona-tl" data-nav-zavri aria-label="Zavřít nabídku"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13"/></svg></button></div>
+<a href="cesty.html">Cesty</a>
+<a href="kdy-kam.html">Kdy kam</a>
+<a href="posledni-mista.html">Poslední místa</a>
+<a href="na-miru.html" aria-current="page">Na míru</a>
+<a href="pruvodce.html">Průvodce</a>
+<a href="kontakt.html">Kontakt</a>
+<div class="nav-kat"><a href="ostrovy.html">Ostrovy</a><a href="safari-a-divocina.html">Safari a divočina</a><a href="mesta-a-kultura.html">Města a kultura</a><a href="hory-a-led.html">Hory a led</a><a href="plavby.html">Plavby</a><a href="blizko.html">Do tří hodin letu</a></div></nav>
+<div class="nastroje">
+<button type="button" class="ikona-tl" id="hledat-otevri" aria-label="Hledat cestu"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+<a class="ikona-tl jen-siroke" href="ucet.html" aria-label="Moje cesty"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.7"/><path d="M4.5 20.5c.6-4.3 3.5-6.3 7.5-6.3s6.9 2 7.5 6.3"/></svg></a>
+<a class="ikona-tl" href="oblibene.html"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20.3 4.9 13.2a4.8 4.8 0 0 1 6.8-6.8l.3.3.3-.3a4.8 4.8 0 0 1 6.8 6.8Z"/></svg><span class="skryte">Oblíbené</span><b class="pocet" data-pocet="oblibene" hidden></b></a>
+<a class="ikona-tl" href="vyber.html"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16v12H4zM9 8V4.5h6V8M8 8v12M16 8v12"/></svg><span class="skryte">Vybrané cesty</span><b class="pocet" data-pocet="vyber" hidden></b></a>
+<button type="button" class="ikona-tl jen-uzke" id="nav-otevri" aria-expanded="false" aria-controls="nav" aria-label="Otevřít nabídku"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 7h17M3.5 12h17M3.5 17h17"/></svg></button>
+</div></div></header>
+<main id="obsah" tabindex="-1">
+<div class="obal"><nav class="drobky" aria-label="Drobečková navigace"><ol><li><a href="index.html">Úvod</a></li><li><span aria-current="page">Na míru</span></li></ol></nav></div><div class="obal formular-str"><div><h1>Cesta na míru</h1><p class="podnadpis">Vyplňte, co víte. Stačí měsíc a přibližný rozpočet, zbytek probereme po telefonu.</p>
+<form id="na-miru" class="formular" novalidate>
+<fieldset><legend>Kam vás to táhne</legend><div class="volby-rada"><label><input type="checkbox" id="nm-o0" name="oblast" value="Afrika"><span>Afrika</span></label><label><input type="checkbox" id="nm-o1" name="oblast" value="Antarktida"><span>Antarktida</span></label><label><input type="checkbox" id="nm-o2" name="oblast" value="Asie"><span>Asie</span></label><label><input type="checkbox" id="nm-o3" name="oblast" value="Evropa"><span>Evropa</span></label><label><input type="checkbox" id="nm-o4" name="oblast" value="Jižní Amerika"><span>Jižní Amerika</span></label><label><input type="checkbox" id="nm-o5" name="oblast" value="Oceánie"><span>Oceánie</span></label><label><input type="checkbox" id="nm-o6" name="oblast" value="Ještě nevím"><span>Ještě nevím</span></label></div></fieldset>
+<div class="mrizka"><div class="pole"><label for="nm-cesta">Podobná cesta z nabídky <small>nepovinné</small></label><select id="nm-cesta" name="cesta"><option value="">Žádná</option><option value="maledivy-atol-baa">Maledivy, atol Baa</option><option value="japonsko-kjoto-naosima">Japonsko s rjókanem a Naošimou</option><option value="tanzanie-serengeti-zanzibar">Serengeti, Ngorongoro a Zanzibar</option><option value="patagonie-torres-del-paine">Patagonie, od ledovce k Torres del Paine</option><option value="kyklady-plachetnice">Kyklady na vlastní plachetnici</option><option value="polynesie-tahiti-bora-bora">Tahiti, Moorea a Bora Bora</option><option value="maroko-marrakes-sahara">Maroko, z Marrákeše do Sahary</option><option value="botswana-okavango">Botswana, delta Okavanga</option><option value="lofoty-reine">Lofoty, domek na kůlech v Reine</option><option value="amalfi-capri">Amalfi, Ravello a Capri</option><option value="antarktida-expedicni-plavba">Antarktida na expediční lodi</option><option value="indie-radzasthan">Paláce Rádžasthánu a Tádž Mahal</option><option value="seychely-tri-ostrovy">Seychely na třech ostrovech</option><option value="egypt-dahabija-po-nilu">Po Nilu na dahabíji</option><option value="island-zimni">Zimní Island, ledové jeskyně a jih</option><option value="peru-machu-picchu-titicaca">Peru, Machu Picchu a Titicaca</option><option value="rwanda-gorily">Rwanda za horskými gorilami</option><option value="toskansko-val-d-orcia">Toskánsko, dům ve Val d'Orcia</option></select></div>
+<div class="pole"><label for="nm-mesic">Kdy</label><select id="nm-mesic" name="mesic" required><option value="">Vyberte měsíc</option><option>Je mi to jedno</option><option>Leden</option><option>Únor</option><option>Březen</option><option>Duben</option><option>Květen</option><option>Červen</option><option>Červenec</option><option>Srpen</option><option>Září</option><option>Říjen</option><option>Listopad</option><option>Prosinec</option></select><p class="chyba" id="nm-mesic-ch" hidden></p></div>
+<div class="pole"><label for="nm-osob">Kolik vás pojede</label><input id="nm-osob" name="osob" type="number" inputmode="numeric" min="1" max="30" value="2" required><p class="chyba" id="nm-osob-ch" hidden></p></div>
+<div class="pole"><label for="nm-rozpocet">Rozpočet na osobu</label><select id="nm-rozpocet" name="rozpocet"><option>Ještě nevím</option><option>Do 100 000 Kč</option><option>100 000 až 200 000 Kč</option><option>200 000 až 350 000 Kč</option><option>Víc než 350 000 Kč</option></select></div></div>
+<div class="pole"><label for="nm-popis">Co má na té cestě být</label><textarea id="nm-popis" name="popis" rows="5" maxlength="1500" required aria-describedby="nm-popis-n"></textarea><small class="napoveda" id="nm-popis-n">Třeba: dva týdny, první polovina zvířata, druhá moře, žádné skupiny. <span data-znaku></span></small><p class="chyba" id="nm-popis-ch" hidden></p></div>
+<div class="mrizka"><div class="pole"><label for="nm-jmeno">Jméno a příjmení</label><input id="nm-jmeno" name="nm-jmeno" type="text" autocomplete="name" required><p class="chyba" id="nm-jmeno-ch" hidden></p></div><div class="pole"><label for="nm-email">E-mail</label><input id="nm-email" name="nm-email" type="email" autocomplete="email" required data-vzor="email"><p class="chyba" id="nm-email-ch" hidden></p></div><div class="pole"><label for="nm-telefon">Telefon <small>nepovinné</small></label><input id="nm-telefon" name="nm-telefon" type="tel" autocomplete="tel" data-vzor="telefon"><p class="chyba" id="nm-telefon-ch" hidden></p></div></div>
+<button class="tl" type="submit">Poslat poptávku</button><p class="drobne">Ukázkový formulář, nic neodesílá.</p></form>
+<div class="form-hotovo" hidden tabindex="-1"><h2>Takhle by formulář skončil</h2><p>Do dvou pracovních dnů by přišel první návrh trasy s cenou. Tohle je ale ukázka, takže se nic neodeslalo a nikdo se vám neozve.</p><p class="tlacitka"><button type="button" class="tl tl-obrys" data-znovu>Vyplnit znovu</button><a class="tl" href="cesty.html">Prohlédnout cesty</a></p></div></div>
+<aside><figure><img src="assets/img/rwanda-gorily-4-720.webp" srcset="assets/img/rwanda-gorily-4-720.webp 720w, assets/img/rwanda-gorily-4-1600.webp 1600w" sizes="(min-width:900px) 420px, 100vw" width="1600" height="1067" alt="Ostrovy na jezeře Kivu" loading="lazy" decoding="async"><figcaption>Ostrovy na jezeře Kivu ve Rwandě</figcaption></figure><h2>Jak to probíhá</h2><ol class="postup"><li><b>Zavoláme si</b>Asi půl hodiny, ať víme, co máte a nemáte rádi.</li><li><b>Dostanete návrh</b>Trasa po dnech, hotely, lety a cena. První dvě úpravy jsou zdarma.</li><li><b>Držíme místa</b>Letenky a pokoje blokujeme 48 hodin, pak podepíšete smlouvu.</li></ol></aside></div>
+</main>
+<footer class="paticka"><div class="obal">
+<div class="pat-firma"><a class="logo" href="index.html" aria-label="Obratník, úvodní stránka"><svg class="znak" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#5a1828"/><path fill="#f4e04d" d="M2.34 13H37.66A19 19 0 0 1 37.66 27H2.34A19 19 0 0 1 2.34 13Z"/><path fill="#5a1828" d="M1 19.3h38v1.4H1z"/></svg><span>Obratník</span></a>
+<p>+420 555 023 260<br>cesty@obratnik.example<br>po–pá 9–18</p></div>
+<nav aria-label="Cesty"><h2>Cesty</h2><ul><li><a href="ostrovy.html">Ostrovy</a></li><li><a href="safari-a-divocina.html">Safari a divočina</a></li><li><a href="mesta-a-kultura.html">Města a kultura</a></li><li><a href="hory-a-led.html">Hory a led</a></li><li><a href="plavby.html">Plavby</a></li><li><a href="blizko.html">Do tří hodin letu</a></li><li><a href="posledni-mista.html">Poslední místa</a></li></ul></nav>
+<nav aria-label="Než pojedete"><h2>Než pojedete</h2><ul><li><a href="kdy-kam.html">Kdy kam jet</a></li><li><a href="doklady-a-viza.html">Doklady a víza</a></li><li><a href="pojisteni.html">Pojištění</a></li><li><a href="pruvodce.html">Průvodce</a></li></ul></nav>
+<nav aria-label="Rezervace"><h2>Rezervace</h2><ul><li><a href="platba-a-storno.html">Platba a storno</a></li><li><a href="caste-dotazy.html">Časté dotazy</a></li><li><a href="na-miru.html">Cesta na míru</a></li><li><a href="ucet.html">Moje cesty</a></li></ul></nav>
+<nav aria-label="Obratník"><h2>Obratník</h2><ul><li><a href="o-nas.html">O nás</a></li><li><a href="kontakt.html">Kontakt</a></li><li><a href="podminky.html">Smluvní podmínky</a></li><li><a href="osobni-udaje.html">Osobní údaje</a></li><li><a href="zdroje-fotografii.html">Autoři fotografií</a></li></ul></nav>
+<p class="pat-konec">Tohle je ukázka webu, ne skutečná cestovní kancelář. Nic si tu nejde koupit a formuláře nic neodesílají. Fotografie jsou z Wikimedia Commons, <a href="zdroje-fotografii.html">jejich autoři</a>.</p>
+</div></footer>
+<dialog class="hledani" id="hledani" aria-label="Hledání"><form id="hledani-form" role="search"><label for="hledani-pole">Kam to bude?</label><div class="hledani-radek"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="hledani-pole" type="text" inputmode="search" placeholder="Země, místo nebo zvíře" autocomplete="off" enterkeyhint="search"><button type="button" class="ikona-tl" data-zavri aria-label="Zavřít hledání"><svg class="ik" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13"/></svg></button></div></form><div id="hledani-vysledky" aria-live="polite"></div></dialog>
+<div class="hlaska" id="hlaska" role="status" aria-live="polite"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/formular.js"></script>
+</body>
+</html>
