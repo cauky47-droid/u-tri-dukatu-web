@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:minHeight="64dp" android:orientation="horizontal" android:paddingStart="16dp" android:paddingTop="10dp" android:paddingEnd="12dp" android:paddingBottom="10dp">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="12dp" android:layout_weight="1" android:orientation="vertical">
+        <TextView style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content"  android:id="@+id/title" android:fontFamily="@font/barlow_semibold" tools:text="Ovládání dotykem" />
+        <TextView style="@style/Body.Soft" android:layout_width="match_parent" android:layout_height="wrap_content"  android:id="@+id/why" android:layout_marginTop="2dp" tools:text="Proč" />
+    </LinearLayout>
+    <ImageView android:id="@+id/done" android:layout_width="28dp" android:layout_height="28dp" android:layout_marginEnd="4dp" android:src="@drawable/ic_check" app:tint="@color/ok" android:contentDescription="@string/step_done" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/action" style="@style/Button.Small" android:layout_width="wrap_content" android:layout_height="wrap_content"  tools:text="Povolit" />
+</LinearLayout>

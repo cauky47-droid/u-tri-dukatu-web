@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Servis" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorSecondaryContainer">@color/line</item>
+        <item name="colorOnSecondaryContainer">@color/text</item>
+        <item name="colorSurface">@color/card</item>
+        <item name="colorSurfaceContainer">@color/card</item>
+        <item name="colorSurfaceContainerLow">@color/card</item>
+        <item name="colorSurfaceContainerHigh">@color/card</item>
+        <item name="colorSurfaceContainerHighest">@color/line</item>
+        <item name="colorOnSurface">@color/text</item>
+        <item name="colorOnSurfaceVariant">@color/text_soft</item>
+        <item name="colorOutline">@color/text_soft</item>
+        <item name="colorError">@color/stop_text</item>
+        <item name="android:colorBackground">@color/page</item>
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/text_soft</item>
+        <item name="fontFamily">@font/barlow_medium</item>
+        <item name="android:fontFamily">@font/barlow_medium</item>
+        <item name="shapeAppearanceCornerSmall">@style/Shape</item>
+        <item name="shapeAppearanceCornerMedium">@style/Shape</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/Shape</item>
+        <item name="materialButtonStyle">@style/Button.Main</item>
+        <item name="borderlessButtonStyle">@style/Button.Quiet</item>
+    </style>
+
+    <style name="Theme.Servis.Viewer">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="27" xmlns:tools="http://schemas.android.com/tools">shortEdges</item>
+    </style>
+
+    <style name="Shape" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">6dp</item>
+    </style>
+
+    <!-- Hlavní akce: žlutá s tmavým písmem, na každé obrazovce nejvýš jedna. -->
+    <style name="Button.Main" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/button_main</item>
+        <item name="android:textColor">@color/button_main_text</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">@font/barlow_semibold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="shapeAppearance">@style/Shape</item>
+    </style>
+    <style name="Button.Outline" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textColor">@color/text</item>
+        <item name="strokeColor">@color/text_soft</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/barlow_semibold</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="shapeAppearance">@style/Shape</item>
+    </style>
+    <style name="Button.Small" parent="Button.Outline">
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+    </style>
+    <style name="Button.Quiet" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/barlow_semibold</item>
+        <item name="shapeAppearance">@style/Shape</item>
+    </style>
+
+    <style name="Title">
+        <item name="android:textSize">26sp</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:fontFamily">@font/barlow_semibold</item>
+        <item name="android:accessibilityHeading" tools:targetApi="28" xmlns:tools="http://schemas.android.com/tools">true</item>
+    </style>
+    <style name="Section" parent="Title">
+        <item name="android:textSize">18sp</item>
+        <item name="android:layout_marginTop">28dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+    </style>
+    <style name="Body">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:lineSpacingExtra">3sp</item>
+    </style>
+    <style name="Body.Soft">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/text_soft</item>
+    </style>
+    <style name="Number">
+        <item name="android:fontFamily">@font/barlow_semi_condensed</item>
+        <item name="android:textSize">46sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="Field" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="android:layout_marginTop">14dp</item>
+        <item name="errorEnabled">true</item>
+    </style>
+    <style name="Rail">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">68dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/on_dark</item>
+        <item name="android:drawablePadding">3dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:maxLines">1</item>
+        <item name="drawableTint">@color/on_dark</item>
+    </style>
+</resources>

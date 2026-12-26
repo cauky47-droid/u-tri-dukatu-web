@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+    <TextView style="@style/Body.Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/type_help"  />
+    <com.google.android.material.textfield.TextInputLayout android:id="@+id/input_field" style="@style/Field" app:errorEnabled="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/type_hint" >
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/input" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textMultiLine|textNoSuggestions" android:maxLines="4" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageButton android:id="@+id/backspace" android:layout_width="56dp" android:layout_height="56dp" android:background="?attr/selectableItemBackground" android:contentDescription="@string/key_backspace" android:src="@drawable/ic_backspace" app:tint="@color/text" />
+        <ImageButton android:id="@+id/enter" android:layout_width="56dp" android:layout_height="56dp" android:layout_marginEnd="12dp" android:background="?attr/selectableItemBackground" android:contentDescription="@string/key_enter" android:src="@drawable/ic_enter" app:tint="@color/text" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/send"  android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/type_send" android:layout_weight="1" />
+    </LinearLayout>
+</LinearLayout>

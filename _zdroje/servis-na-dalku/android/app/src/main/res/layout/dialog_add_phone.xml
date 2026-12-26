@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+        <TextView style="@style/Title" android:layout_width="match_parent" android:layout_height="wrap_content"  android:id="@+id/title" android:textSize="22sp" tools:text="@string/add_phone" />
+        <TextView style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content"  android:id="@+id/text" android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite" tools:text="@string/add_text" />
+        <TextView style="@style/Number" android:layout_width="match_parent" android:layout_height="wrap_content"  android:id="@+id/code" android:layout_marginTop="16dp" android:background="@drawable/tag" android:gravity="center" android:paddingTop="14dp" android:paddingBottom="14dp" android:textColor="@color/signal" tools:text="482 910" />
+        <LinearLayout android:id="@+id/form" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" >
+<com.google.android.material.textfield.TextInputLayout android:id="@+id/id_field" style="@style/Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/id_hint" >
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/id_input" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="phone" android:maxLength="14" android:imeOptions="actionNext" />
+    </com.google.android.material.textfield.TextInputLayout><com.google.android.material.textfield.TextInputLayout android:id="@+id/label_field" style="@style/Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/label_hint" app:helperText="@string/label_help">
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/label_input" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPersonName|textCapWords" android:maxLength="60" android:imeOptions="actionDone" />
+    </com.google.android.material.textfield.TextInputLayout>
+</LinearLayout>
+        <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/progress" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:indeterminate="true" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/go"  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/pair" android:layout_marginTop="12dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/close" style="@style/Button.Quiet" android:layout_width="match_parent" android:layout_height="wrap_content"  android:layout_marginTop="4dp" tools:text="Zrušit" />
+    </LinearLayout>
+</ScrollView>

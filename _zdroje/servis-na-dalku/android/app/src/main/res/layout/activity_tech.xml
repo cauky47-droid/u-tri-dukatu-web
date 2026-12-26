@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/ink" android:orientation="vertical" android:padding="20dp">
+        <TextView style="@style/Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/tech_title" android:textColor="@color/on_dark" />
+        <TextView style="@style/Body.Soft" android:layout_width="match_parent" android:layout_height="wrap_content"  android:id="@+id/status" android:textColor="@color/on_dark_soft" android:layout_marginTop="2dp" android:accessibilityLiveRegion="polite" tools:text="Připojeno k serveru" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/fix_key" style="@style/Button.Outline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/fix_key" android:layout_marginTop="10dp" android:textColor="@color/on_dark" app:strokeColor="@color/on_dark_soft" android:visibility="gone" />
+    </LinearLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+            <TextView style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/tech_empty" android:id="@+id/empty" android:padding="4dp" android:visibility="gone" />
+            <LinearLayout android:id="@+id/phones" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/card" android:divider="@drawable/divider" android:orientation="vertical" android:showDividers="middle" />
+        </LinearLayout>
+    </ScrollView>
+    <com.google.android.material.button.MaterialButton android:id="@+id/add"  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/add_phone" android:layout_margin="16dp" />
+</LinearLayout>

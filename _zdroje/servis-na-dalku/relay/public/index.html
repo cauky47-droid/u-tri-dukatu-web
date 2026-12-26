@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servis na dálku</title>
+<meta name="description" content="Nainstalujte si aplikaci, ať vám technik pomůže s telefonem na dálku.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17212b">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <img src="icon.svg" width="56" height="56" alt="">
+  <h1>Pomůžeme vám s&nbsp;telefonem na dálku</h1>
+  <p>Nainstalujte si aplikaci na telefon, se kterým potřebujete poradit. Technik uvidí jeho obrazovku, až mu to sami povolíte.</p>
+</header>
+
+<main>
+  <p class="notice" id="not-android" hidden>Tuhle stránku otevřete na telefonu s&nbsp;Androidem, kterému chcete pomoct.</p>
+
+  <ol>
+    <li>
+      <h2>Stáhněte aplikaci</h2>
+      <p>Prohlížeč se zeptá, jestli smí instalovat aplikace. Povolte to jen pro tuto instalaci.</p>
+      <a class="button" id="download" href="servis-na-dalku.apk" download>Stáhnout aplikaci</a>
+      <p class="notice" id="missing" hidden>Aplikace tu zatím není nahraná. Napište prosím technikovi.</p>
+    </li>
+    <li>
+      <h2>Zapněte ji</h2>
+      <p>Až bude nainstalovaná, vraťte se sem a klepněte na tlačítko. Aplikace se sama nastaví.</p>
+      <a class="button second" id="open" href="#">Otevřít a nastavit</a>
+    </li>
+    <li>
+      <h2>Zavolejte technikovi</h2>
+      <p>Nadiktujte mu devítimístné číslo z aplikace. Oba uvidíte stejný šestimístný kód, ten potvrďte.</p>
+    </li>
+  </ol>
+
+  <section>
+    <h2>Co byste měli vědět</h2>
+    <ul>
+      <li>Každé připojení potvrzujete vy. Nikdo se nepřipojí potají, ani po restartu telefonu.</li>
+      <li>Dokud se technik dívá, vidíte červený štítek nebo oznámení s&nbsp;tlačítkem Ukončit.</li>
+      <li>Během spojení neotvírejte bankovnictví a hesla zadávejte sami.</li>
+      <li>Když vám někdo zavolá sám od sebe a tuhle aplikaci po vás chce, zavěste.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+  // Adresa serveru je tahle stránka, takže ji klient nemusí nikam opisovat.
+  document.getElementById('open').href = 'servisnadalku://nastavit?server=' + encodeURIComponent(location.host);
+  document.getElementById('not-android').hidden = /Android/i.test(navigator.userAgent);
+  fetch('servis-na-dalku.apk', { method: 'HEAD' }).then((r) => {
+    if (r.ok) return;
+    document.getElementById('missing').hidden = false;
+    document.getElementById('download').hidden = true;
+  }).catch(() => {});
+</script>
+</body>
+</html>

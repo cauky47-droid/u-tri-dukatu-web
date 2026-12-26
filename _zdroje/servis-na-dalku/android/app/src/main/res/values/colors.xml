@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#17212B</color>
+    <color name="signal">#FFC61A</color>
+    <color name="stop">#C4301C</color>
+    <color name="stop_text">#B3261E</color>
+    <color name="on_dark">#EEF2F4</color>
+    <color name="on_dark_soft">#A9B7C1</color>
+
+    <color name="page">#EDF0F2</color>
+    <color name="card">#FFFFFF</color>
+    <color name="line">#D3DADF</color>
+    <color name="text">#17212B</color>
+    <color name="text_soft">#4E5D69</color>
+    <color name="ok">#1C7A4A</color>
+    <color name="tag">#17212B</color>
+    <color name="accent">#17212B</color>
+    <color name="on_accent">#FFFFFF</color>
+</resources>

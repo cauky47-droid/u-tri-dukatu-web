@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#000" android:keepScreenOn="true" android:orientation="horizontal">
+    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+        <cz.servisnadalku.tech.RemoteScreenView android:id="@+id/screen" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/remote_screen" />
+        <TextView android:id="@+id/view_only" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:background="@color/signal" android:padding="12dp" android:text="@string/view_only" android:textColor="@color/ink" android:textSize="14sp" android:visibility="gone" />
+        <LinearLayout android:id="@+id/overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#E6101820" android:clickable="true" android:focusable="true" android:gravity="center_vertical" android:orientation="vertical" android:padding="24dp">
+            <TextView style="@style/Title" android:layout_width="match_parent" android:layout_height="wrap_content"  android:id="@+id/state_title" android:textColor="@color/on_dark" android:accessibilityLiveRegion="polite" tools:text="Čekám na potvrzení" />
+            <TextView style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content"  android:id="@+id/state_text" android:textColor="@color/on_dark_soft" android:layout_marginTop="8dp" />
+            <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/progress" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:indeterminate="true" app:indicatorColor="@color/signal" app:trackColor="#33FFFFFF" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/again"  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ask_again" android:layout_marginTop="20dp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/leave" style="@style/Button.Outline" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/back_to_list" android:layout_marginTop="12dp" android:textColor="@color/on_dark" app:strokeColor="@color/on_dark_soft" />
+        </LinearLayout>
+    </FrameLayout>
+    <ScrollView android:layout_width="68dp" android:layout_height="match_parent" android:background="@color/ink" android:fillViewport="true" android:scrollbars="none">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="vertical">
+            <TextView android:id="@+id/end" style="@style/Rail" android:text="@string/rail_end" app:drawableTopCompat="@drawable/ic_end" app:drawableTint="@color/on_dark" android:background="@color/stop" />
+            <TextView android:id="@+id/key_back" style="@style/Rail" android:text="@string/rail_back" app:drawableTopCompat="@drawable/ic_back" app:drawableTint="@color/on_dark"  />
+            <TextView android:id="@+id/key_home" style="@style/Rail" android:text="@string/rail_home" app:drawableTopCompat="@drawable/ic_home" app:drawableTint="@color/on_dark"  />
+            <TextView android:id="@+id/key_recents" style="@style/Rail" android:text="@string/rail_recents" app:drawableTopCompat="@drawable/ic_recents" app:drawableTint="@color/on_dark"  />
+            <TextView android:id="@+id/key_text" style="@style/Rail" android:text="@string/rail_text" app:drawableTopCompat="@drawable/ic_text" app:drawableTint="@color/on_dark"  />
+            <TextView android:id="@+id/key_shade" style="@style/Rail" android:text="@string/rail_shade" app:drawableTopCompat="@drawable/ic_shade" app:drawableTint="@color/on_dark"  />
+            <TextView android:id="@+id/key_settings" style="@style/Rail" android:text="@string/rail_settings" app:drawableTopCompat="@drawable/ic_settings" app:drawableTint="@color/on_dark"  />
+            <TextView android:id="@+id/key_power" style="@style/Rail" android:text="@string/rail_power" app:drawableTopCompat="@drawable/ic_power" app:drawableTint="@color/on_dark"  />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

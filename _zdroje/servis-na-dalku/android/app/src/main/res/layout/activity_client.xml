@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:fillViewport="true" >
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+    <LinearLayout android:id="@+id/tag" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/tag" android:orientation="vertical" android:padding="20dp">
+<TextView style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content"  android:id="@+id/status" android:textColor="@color/on_dark" android:fontFamily="@font/barlow_semibold" android:accessibilityLiveRegion="polite" tools:text="Telefon je připravený" />
+<TextView style="@style/Number" android:layout_width="match_parent"   android:id="@+id/number" android:layout_marginTop="14dp" android:textColor="@color/signal" app:autoSizeTextType="uniform" app:autoSizeMaxTextSize="46sp" android:layout_height="52dp" tools:text="482 910 337" />
+<TextView style="@style/Body.Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/number_help" android:textColor="@color/on_dark" android:layout_marginTop="6dp" />
+<com.google.android.material.button.MaterialButton android:id="@+id/share" style="@style/Button.Outline" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/share" android:layout_marginTop="12dp" android:textColor="@color/on_dark" app:strokeColor="@color/on_dark_soft" />
+<com.google.android.material.button.MaterialButton android:id="@+id/end"  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/end_session" android:layout_marginTop="12dp" android:textColor="@color/ink" app:backgroundTint="@color/on_dark" android:visibility="gone" />
+</LinearLayout>
+<com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/enabled" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:minHeight="56dp" android:text="@string/enabled" android:textSize="17sp" android:fontFamily="@font/barlow_semibold" android:textColor="@color/text" />
+<TextView style="@style/Body.Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/enabled_help"  />
+<TextView style="@style/Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/steps_title"  />
+<LinearLayout android:id="@+id/steps" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/card" android:divider="@drawable/divider" android:orientation="vertical" android:showDividers="middle" />
+<TextView style="@style/Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/techs_title"  />
+<TextView style="@style/Body.Soft" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/techs_empty" android:id="@+id/techs_empty" />
+<LinearLayout android:id="@+id/techs" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/card" android:divider="@drawable/divider" android:orientation="vertical" android:showDividers="middle" />
+<TextView style="@style/Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/visits_title" android:id="@+id/visits_title" />
+<LinearLayout android:id="@+id/visits" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/card" android:divider="@drawable/divider" android:orientation="vertical" android:showDividers="middle" />
+    </LinearLayout>
+</ScrollView>
