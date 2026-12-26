@@ -1,4 +1,7 @@
 // Jediné místo pro značku, příplatky, zálohy a platby. Firma je smyšlená.
+// Složka webu na hostingu, používá ji .htaccess. Na vlastní subdoméně stačí '/'.
+export const koren = '/cestovka/';
+
 export const znacka = {
   nazev: 'Obratník',
   podtitul: 'Cestovní kancelář pro dlouhé dovolené',

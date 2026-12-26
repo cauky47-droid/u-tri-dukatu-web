@@ -11,6 +11,10 @@ python3 -m http.server -d web 8000          # a otevřít http://localhost:8000
 
 Složku `web/` jde nahrát na jakýkoli statický hosting. Web má `noindex` a `robots.txt` zakazuje vyhledávače.
 
+## Nasazení
+
+Push do větve `claude/great-newton-80v7uj` spustí `.github/workflows/deploy-cestovka.yml`. Ten nahraje `web/` do složky `cestovka/` na hostingu (http://ads-site.byethost7.com/cestovka/) a pak celý web projde v prohlížeči. Před nahráním je nutné spustit `node build.mjs` a commitnout i `web/`. Při přesunu na vlastní subdoménu změňte `koren` v `src/config.mjs` a cílovou složku ve workflow.
+
 ## Kde co změnit
 
 | Co | Soubor |

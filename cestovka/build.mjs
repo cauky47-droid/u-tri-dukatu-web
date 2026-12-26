@@ -28,7 +28,7 @@ for (const [f, html] of soubory) {
   for (const m of html.matchAll(/undefined|>NaN|\[object/g)) { console.error(`PODEZŘELÉ ${f}: ${html.slice(Math.max(0, m.index - 60), m.index + 30)}`); chyby++; }
 }
 writeFileSync(new URL('robots.txt', out), 'User-agent: *\nDisallow: /\n');
-writeFileSync(new URL('.htaccess', out), 'ErrorDocument 404 /nenalezeno.html\nAddType image/webp .webp\nAddType font/woff2 .woff2\n<IfModule mod_headers.c>\nHeader set X-Robots-Tag "noindex, nofollow"\n</IfModule>\n');
+writeFileSync(new URL('.htaccess', out), `Options -Indexes\nDirectoryIndex index.html\nErrorDocument 404 ${cfg.koren}nenalezeno.html\n` + 'AddType image/webp .webp\nAddType font/woff2 .woff2\n<IfModule mod_headers.c>\nHeader set X-Robots-Tag "noindex, nofollow"\n</IfModule>\n');
 
 // kontrola interních odkazů, souborů a kotev
 const mam = new Set([...soubory.keys(), ...['css', 'js', 'img', 'fonts'].flatMap(d => readdirSync(new URL(`assets/${d}/`, out)).map(x => `assets/${d}/${x}`))]);

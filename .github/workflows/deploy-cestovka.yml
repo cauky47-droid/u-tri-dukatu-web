@@ -1,0 +1,89 @@
+name: Deploy Obratník (/cestovka/)
+
+# Nahrává jen složku cestovka/web/ do podsložky cestovka/ na hostingu. Ostatní weby se nemění.
+on:
+  push:
+    branches: [claude/great-newton-80v7uj]
+    paths: ['cestovka/web/**', '.github/workflows/deploy-cestovka.yml', '.github/check/cestovka.js']
+
+# stejná skupina jako hlavní web: hosting nesnese víc FTP spojení najednou
+concurrency:
+  group: deploy-hosting
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nahrání na FTP a kontrola obsahu
+        env:
+          H: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+          D: ${{ secrets.FTP_DIR }}
+        run: |
+          sudo apt-get install -y -qq lftp > /dev/null
+          T="${D%/}/cestovka"; W=$RUNNER_TEMP
+          ftp() { lftp -u "$U,$P" "$H" -e "set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set ftp:passive-mode on; set ftp:prefer-epsv no; set ftp:ignore-pasv-address yes; $1; bye"; }
+          jmena() { tr -d '\r' | sed 's#/$##; s#.*/##'; }
+          # Spojení musí fungovat a cílová složka smí být jen prázdná, nebo naše (má značku .cestovka)
+          ftp "cls -1 ${D%/}/" > $W/koren.txt || { echo "Nejde se připojit k hostingu"; exit 1; }
+          if jmena < $W/koren.txt | grep -qx cestovka; then
+            ftp "cls -1a $T/" > $W/cil.txt || { echo "Nejde vypsat složku cestovka/"; exit 1; }
+            if jmena < $W/cil.txt | grep -qvxE '\.{0,2}' && ! jmena < $W/cil.txt | grep -qx '\.cestovka'; then
+              echo "Ve složce cestovka/ už je něco cizího, nenahrávám:"; cat $W/cil.txt; exit 1
+            fi
+          fi
+          echo "Subdomény s tímto názvem na hostingu:"; ftp "cls -1 /" 2>/dev/null | jmena | grep -i '^cestovka\.' || echo "žádná"
+          cd cestovka/web
+          find . -type f | sed 's#^\./##' | sort > $W/vse.txt
+          cat > $W/sedi.py <<'PY'
+          # Vypíše soubory, které na hostingu chybí nebo nesedí. Hosting obrázky překomprimuje,
+          # u WebP proto kontroluje celistvost (hlavička a délka), u ostatních přesný obsah.
+          import os, sys
+          def ok(f, z):
+              if not os.path.isfile(z): return False
+              a, b = open(f, 'rb').read(), open(z, 'rb').read()
+              if a == b: return True
+              return f.endswith('.webp') and b[:4] == b'RIFF' and b[8:12] == b'WEBP' and int.from_bytes(b[4:8], 'little') + 8 in (len(b), len(b) + 1)
+          for f in open(sys.argv[1]).read().split('\n'):
+              if f and not ok(f, os.path.join(sys.argv[2], f)): print(f)
+          PY
+          porovnej() { rm -rf $W/zpet; mkdir $W/zpet; ftp "mirror -P 3 $T $W/zpet" > /dev/null || true; python3 $W/sedi.py $W/vse.txt $W/zpet; }
+          echo "$GITHUB_SHA" > $W/znacka.txt
+          { echo "mkdir -f -p $T"; echo "put $W/znacka.txt -o $T/.cestovka"; for d in $(xargs -n1 dirname < $W/vse.txt | grep -v '^\.$' | sort -u); do echo "mkdir -f -p $T/$d"; done; } > $W/slozky.lftp
+          ftp "set cmd:fail-exit no; source $W/slozky.lftp" || true
+          # nahrává se jen to, co se liší, web tak zůstává dostupný
+          porovnej > $W/nahrat.txt
+          echo "Nahrát: $(wc -l < $W/nahrat.txt) z $(wc -l < $W/vse.txt)"
+          for kolo in 1 2 3 4; do
+            [ -s $W/nahrat.txt ] || break
+            rm -f $W/davka_*; split -l 60 $W/nahrat.txt $W/davka_
+            for b in $W/davka_*; do
+              c="set cmd:fail-exit no"; for f in $(cat "$b"); do c="$c; rm -f $T/$f"; done
+              ftp "$c; mput -d -P 3 -O $T $(tr '\n' ' ' < "$b")" || true
+            done
+            porovnej > $W/nahrat.txt
+            echo "Kolo $kolo: nesedí $(wc -l < $W/nahrat.txt)"; head -20 $W/nahrat.txt
+          done
+          [ -s $W/nahrat.txt ] && exit 1
+          echo "Hotovo, všechny soubory souhlasí"
+
+  kontrola:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node .github/check/cestovka.js
+        env:
+          SITE: http://ads-site.byethost7.com/cestovka/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: cestovka, path: 'cestovka-*.png' }
