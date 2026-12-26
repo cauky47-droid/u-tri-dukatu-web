@@ -27,6 +27,17 @@ if ($f === 'sitemap.xml') {
     }
     echo '</urlset>'; exit;
 }
+if ($f === 'feed/heureka.xml' || $f === 'feed/zbozi.xml') {
+    header('Content-Type: application/xml; charset=utf-8');
+    if ($ostry && (!$n['ostry'] || !$n['adresa'])) { http_response_code(404); exit; }
+    $soubor = __DIR__ . ($ostry ? '/ostre' : '') . "/$f";
+    if (!is_file($soubor)) { http_response_code(404); exit; }
+    $xml = (string) file_get_contents($soubor);
+    if ($ostry) $xml = str_replace("\u{27e6}adresa\u{27e7}", htmlspecialchars($n['adresa'], ENT_XML1), $xml);
+    $xml = preg_replace_callback('~<!--z:([^>]+)-->(.*?)<!--/z-->~s', function ($m) use ($ven) { return in_array($m[1], $ven, true) ? '' : $m[2]; }, $xml) ?? $xml;
+    echo $xml;
+    exit;
+}
 if ($f === 'katalog.js') {
     header('Content-Type: text/javascript; charset=utf-8');
     $k = array_values(array_filter(katalog($ostry), function ($p) use ($ven) { return !in_array($p['slug'], $ven, true); }));

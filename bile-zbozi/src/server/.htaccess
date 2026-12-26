@@ -7,6 +7,7 @@ RewriteRule ^ostre(/|$) - [F]
 # stránky a katalog jdou přes bránu, která doplní údaje ze správy a vynechá skryté zboží
 RewriteRule ^$ brana.php?f=index.html [L]
 RewriteRule ^([a-z0-9-]+\.html|robots\.txt|sitemap\.xml)$ brana.php?f=$1 [L]
+RewriteRule ^feed/(heureka|zbozi)\.xml$ brana.php?f=feed/$1.xml [L]
 RewriteRule ^assets/js/katalog\.js$ brana.php?f=katalog.js [L]
 RewriteRule ^sprava/?$ brana.php?f=sprava [L]
 </IfModule>

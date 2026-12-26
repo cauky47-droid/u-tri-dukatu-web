@@ -13,6 +13,13 @@ Ukázkový e-shop s bílým zbožím a malými spotřebiči (pračky, chlazení,
 
 Ceny jsou orientační podle výsledků hledání z 26. 12. 2026, položky s `"overeno": false` jsou odhad. Právní texty jsou vzor, před skutečným použitím je musí projít právník.
 
+## Feedy pro srovnávače
+
+- XML feedy se generují při buildu z katalogu (`src/data/feed.mjs`): `feed/heureka.xml` pro Heureku, `feed/zbozi.xml` pro Zboží.cz. Jedna položka `SHOPITEM` na variantu, varianty spojuje `ITEMGROUP_ID`.
+- Do správy srovnávače se zadává adresa `https://<doména>/feed/heureka.xml`, resp. `.../feed/zbozi.xml`.
+- V ostrém provozu bránu doplní doménu a z feedu vynechá skryté zboží; dokud běží ukázka, feed má ukázkovou doménu a výprodejové ceny.
+- Párování: `MANUFACTURER` + `PRODUCTNO` (modelové označení z názvu). EAN se neuvádí, dokud nejsou ověřené kódy.
+
 ## Správa
 
 - Adresa `sprava.php`. Při prvním otevření se zadá zakládací kód a vlastní heslo. V repozitáři je jen otisk kódu.

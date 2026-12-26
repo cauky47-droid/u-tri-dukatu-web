@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { layout, logo } from './src/lib/html.mjs';
 import { produkty } from './src/data/katalog.mjs';
+import { heureka, zbozi } from './src/data/feed.mjs';
 import * as cfg from './src/config.mjs';
 const out = new URL('./web/', import.meta.url), src = new URL('./src/', import.meta.url);
 const OSTRE = !cfg.ukazka;   // druhý průchod: stejné stránky bez zmínek o ukázce do web/ostre/, vydává je brana.php
@@ -37,6 +38,12 @@ const bezVyprodeje = html => {
 };
 if (OSTRE) for (const s of soubory.values()) s.html = bezVyprodeje(s.html);
 for (const [f, { html }] of soubory) writeFileSync(new URL((OSTRE ? 'ostre/' : '') + f, out), html);
+// XML feedy pro Heureku a Zboží.cz. Doménu v ostrém doplní brána, demo má ukázkovou. Výprodej jen v ukázce.
+const feedDir = new URL((OSTRE ? 'ostre/' : '') + 'feed/', out);
+mkdirSync(feedDir, { recursive: true });
+const feedBase = OSTRE ? '⟦adresa⟧' : 'https://www.elektrodum.example/';
+writeFileSync(new URL('heureka.xml', feedDir), heureka(produkty, feedBase, !OSTRE));
+writeFileSync(new URL('zbozi.xml', feedDir), zbozi(produkty, feedBase, !OSTRE));
 if (OSTRE) {
   // v ostrém obchodě nesmí zbýt zmínka o ukázce ani smyšlené údaje
   const nesmi = /ukázk|ukázkov|smyšlen|vymyšlen|\bdemo|\bdemu\b|\.example|ostr(ý|ém|ého) (obchod|provoz)|skutečn(ý|ém|ého) obchod|neexistuj|UKAZKA|undefined|>NaN\b|\b0{8}\b/gi;
