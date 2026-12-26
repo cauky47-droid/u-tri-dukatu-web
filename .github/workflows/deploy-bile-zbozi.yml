@@ -1,0 +1,79 @@
+name: Deploy Elektrodům (/bile-zbozi/)
+
+# Nahrává jen složku bile-zbozi/web/ do podsložky bile-zbozi/ na hostingu. Ostatní weby se nemění.
+on:
+  push:
+    branches: [claude/ecstatic-sagan-fvquuh]
+    paths: ['bile-zbozi/web/**', '.github/workflows/deploy-bile-zbozi.yml']
+
+# stejná skupina jako hlavní web: hosting nesnese víc FTP spojení najednou
+concurrency:
+  group: deploy-hosting
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Nahrání na FTP a kontrola obsahu
+        env:
+          H: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+          D: ${{ secrets.FTP_DIR }}
+        run: |
+          sudo apt-get install -y -qq lftp > /dev/null
+          T="${D%/}/bile-zbozi"
+          ftp() { lftp -u "$U,$P" "$H" -e "set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set ftp:passive-mode on; set ftp:prefer-epsv no; set ftp:ignore-pasv-address yes; $1; bye"; }
+          # Spojení musí fungovat a cílová složka smí být jen prázdná, nebo naše (má značku .bile-zbozi)
+          ftp "cls -1 ${D%/}/" > koren.txt || { echo "Nejde se připojit k hostingu"; exit 1; }
+          prev=""
+          if tr -d '\r' < koren.txt | sed 's#/$##; s#.*/##' | grep -qx bile-zbozi; then
+            ftp "cls -1a $T/" | tr -d '\r' | sed 's#/$##; s#.*/##' | grep -vxE '\.{0,2}' > cil.txt || true
+            if [ -s cil.txt ]; then
+              grep -qx '\.bile-zbozi' cil.txt || { echo "Ve složce bile-zbozi/ už je něco cizího, nenahrávám:"; cat cil.txt; exit 1; }
+              prev=$(ftp "cat $T/.bile-zbozi" 2>/dev/null | tr -dc '0-9a-f' | head -c 40 || true)
+            fi
+          fi
+          cd bile-zbozi/web
+          find . -type f | sed 's#^\./##' | sort > ../../vse.txt
+          cat > ../../sedi.py <<'PY'
+          # Vypíše soubory, které na hostingu chybí nebo nesedí. Hosting obrázky překomprimuje,
+          # u WebP proto kontroluje celistvost (hlavička a délka), u ostatních přesný obsah.
+          import os, sys
+          def ok(f, z):
+              if not os.path.isfile(z): return False
+              a, b = open(f, 'rb').read(), open(z, 'rb').read()
+              if a == b: return True
+              return f.endswith('.webp') and b[:4] == b'RIFF' and b[8:12] == b'WEBP' and int.from_bytes(b[4:8], 'little') + 8 in (len(b), len(b) + 1)
+          for f in open(sys.argv[1]).read().split('\n'):
+              if f and not ok(f, os.path.join(sys.argv[2], f)): print(f)
+          PY
+          porovnej() { rm -rf ../../zpet; mkdir ../../zpet; ftp "mirror -P 3 -x '^data/.*\.php$' $T ../../zpet" > /dev/null || true; python3 ../../sedi.py ../../vse.txt ../../zpet; }
+          echo 0 > ../../znacka.txt
+          ftp "mkdir -f -p $T; rm -f $T/.bile-zbozi; put ../../znacka.txt -o $T/.bile-zbozi"
+          for d in $(xargs -n1 dirname < ../../vse.txt | grep -v '^\.$' | sort -u); do echo "mkdir -f -p $T/$d"; done > ../../slozky.lftp
+          ftp "set cmd:fail-exit no; source ../../slozky.lftp" || true
+          # nahrává se jen to, co se liší, web tak zůstává dostupný
+          { porovnej; [ ${#prev} = 40 ] && git cat-file -e "$prev^{commit}" 2>/dev/null && git diff --relative --name-only --diff-filter=ACMRT "$prev" HEAD -- . || true; } | sort -u > ../../nahrat.txt
+          echo "Nahrát: $(wc -l < ../../nahrat.txt) z $(wc -l < ../../vse.txt)"
+          for kolo in 1 2 3 4; do
+            [ -s ../../nahrat.txt ] || break
+            rm -f ../../davka_*; split -l 60 ../../nahrat.txt ../../davka_
+            for b in ../../davka_*; do
+              c="set cmd:fail-exit no"; for f in $(cat "$b"); do c="$c; rm -f $T/$f"; done
+              ftp "$c; mput -d -P 3 -O $T $(tr '\n' ' ' < "$b")" || true
+            done
+            porovnej > ../../nahrat.txt
+            echo "Kolo $kolo: nesedí $(wc -l < ../../nahrat.txt)"; head -20 ../../nahrat.txt
+          done
+          [ -s ../../nahrat.txt ] && exit 1
+          echo "$GITHUB_SHA" > ../../znacka.txt
+          ftp "rm -f $T/.bile-zbozi; put ../../znacka.txt -o $T/.bile-zbozi"
+          echo "Hotovo, všechny soubory souhlasí"

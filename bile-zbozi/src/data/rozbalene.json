@@ -1,0 +1,130 @@
+[
+ {
+  "slug": "rozbaleno-pracka-bosch-serie-6-wgg244z5cs-iron-assist-bila",
+  "nazev": "Pračka Bosch Serie 6 WGG244Z5CS Iron Assist",
+  "znacka": "Bosch",
+  "kat": "rozbalene",
+  "typ": "Pračka",
+  "l1": "Stav",
+  "l2": "Barva",
+  "claim": "Náplň 9 kg, třída A, ždímání 1400 ot./min.",
+  "_zaklad": "pracka-bosch-serie-6-wgg244z5cs-iron-assist-bila",
+  "energie": "A",
+  "hluk": 71,
+  "rozmery": "84,5 × 59,8 × 58,8 cm",
+  "naplni": "9",
+  "objem": null,
+  "sad": null,
+  "sirka": null,
+  "vyska": null,
+  "otacky": 1400,
+  "vykon": null,
+  "v": [
+   {
+    "o1": "Rozbaleno",
+    "o2": "Bílá",
+    "hex": "#f1f0ec",
+    "img": "pracka-bosch-serie-6-wgg244z5cs-iron-assist-bila",
+    "cena": 13180,
+    "sklad": 1
+   }
+  ],
+  "foto": "pracka-bosch-serie-6-wgg244z5cs-iron-assist-bila"
+ },
+ {
+  "slug": "rozbaleno-chladnicka-s-mraznickou-samsung-rb38c600cs9-ef-stribrna",
+  "nazev": "Chladnička s mrazničkou Samsung RB38C600CS9/EF",
+  "znacka": "Samsung",
+  "kat": "rozbalene",
+  "typ": "Chladnička s mrazničkou",
+  "l1": "Stav",
+  "l2": "Barva",
+  "claim": "Celkový objem 390 l, třída C, výška 203 cm.",
+  "_zaklad": "chladnicka-s-mraznickou-samsung-rb38c600cs9-ef-stribrna",
+  "energie": "C",
+  "hluk": 35,
+  "rozmery": "203 × 59,5 × 65,8 cm",
+  "naplni": null,
+  "objem": 390,
+  "sad": null,
+  "sirka": null,
+  "vyska": "203",
+  "otacky": null,
+  "vykon": null,
+  "v": [
+   {
+    "o1": "Předváděcí kus",
+    "o2": "Nerez",
+    "hex": "#c4c8cd",
+    "img": "chladnicka-s-mraznickou-samsung-rb38c600cs9-ef-stribrna",
+    "cena": 11680,
+    "sklad": 1
+   }
+  ],
+  "foto": "chladnicka-s-mraznickou-samsung-rb38c600cs9-ef-stribrna"
+ },
+ {
+  "slug": "rozbaleno-mycka-nadobi-bosch-serie-4-smv4evx09e-efficientdry",
+  "nazev": "Myčka nádobí Bosch Serie 4 SMV4EVX09E EfficientDry",
+  "znacka": "Bosch",
+  "kat": "rozbalene",
+  "typ": "Vestavná myčka",
+  "l1": "Stav",
+  "l2": "Barva",
+  "claim": "14 sad nádobí, třída B, 44 dB.",
+  "_zaklad": "mycka-nadobi-bosch-serie-4-smv4evx09e-efficientdry",
+  "energie": "B",
+  "hluk": 44,
+  "rozmery": "81,5 × 59,8 × 55 cm",
+  "naplni": null,
+  "objem": null,
+  "sad": "14",
+  "sirka": 60,
+  "vyska": null,
+  "otacky": null,
+  "vykon": null,
+  "v": [
+   {
+    "o1": "Rozbaleno",
+    "o2": "Bílá",
+    "hex": "#f1f0ec",
+    "img": "mycka-nadobi-bosch-serie-4-smv4evx09e-efficientdry",
+    "cena": 14740,
+    "sklad": 1
+   }
+  ],
+  "foto": "mycka-nadobi-bosch-serie-4-smv4evx09e-efficientdry"
+ },
+ {
+  "slug": "rozbaleno-kombinovany-sporak-gorenje-g600-meks5141xm-nerez",
+  "nazev": "Kombinovaný sporák Gorenje G600 MEKS5141XM",
+  "znacka": "Gorenje",
+  "kat": "rozbalene",
+  "typ": "Sporák",
+  "l1": "Stav",
+  "l2": "Barva",
+  "claim": "Trouba 70 l, třída A, horkovzdušné pečení.",
+  "_zaklad": "kombinovany-sporak-gorenje-g600-meks5141xm-nerez",
+  "energie": "A",
+  "hluk": null,
+  "rozmery": "85 × 50 × 59,4 cm",
+  "naplni": null,
+  "objem": 70,
+  "sad": null,
+  "sirka": null,
+  "vyska": null,
+  "otacky": null,
+  "vykon": null,
+  "v": [
+   {
+    "o1": "Předváděcí kus",
+    "o2": "Nerez",
+    "hex": "#c4c8cd",
+    "img": "kombinovany-sporak-gorenje-g600-meks5141xm-nerez",
+    "cena": 8390,
+    "sklad": 1
+   }
+  ],
+  "foto": "kombinovany-sporak-gorenje-g600-meks5141xm-nerez"
+ }
+]

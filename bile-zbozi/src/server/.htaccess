@@ -1,0 +1,12 @@
+Options -Indexes
+DirectoryIndex index.html
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# ostrá podoba stránek a jejich zdroje se vydávají jen přes bránu
+RewriteRule ^ostre(/|$) - [F]
+# stránky a katalog jdou přes bránu, která doplní údaje ze správy a vynechá skryté zboží
+RewriteRule ^$ brana.php?f=index.html [L]
+RewriteRule ^([a-z0-9-]+\.html|robots\.txt|sitemap\.xml)$ brana.php?f=$1 [L]
+RewriteRule ^assets/js/katalog\.js$ brana.php?f=katalog.js [L]
+RewriteRule ^sprava/?$ brana.php?f=sprava [L]
+</IfModule>

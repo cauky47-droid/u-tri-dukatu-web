@@ -1,0 +1,16 @@
+/* Doprava, montáž a odvoz */
+.od-hero{overflow:hidden}
+.od-hero-in{display:flex;align-items:center;justify-content:space-between;gap:32px;padding-block:clamp(36px,5vw,64px)}
+.od-hero-in>div{max-width:620px}.od-hero h1{margin:0 0 .35em}.od-hero p{margin:0;font-size:clamp(17px,1.5vw,20px);color:var(--tlum);max-width:52ch}
+.od-hero-ik{flex:none;display:grid;place-items:center;width:clamp(96px,12vw,150px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--slupka)}.od-hero-ik .ik{width:52%;height:52%;stroke-width:1.4}
+.od-sluzby{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px)}
+.od-sluzba{display:flex;gap:16px;padding:clamp(20px,2vw,28px);background:var(--duzina);border-radius:var(--r2)}
+.od-ik{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:#fff;color:var(--slupka)}.od-ik .ik{width:28px;height:28px;stroke-width:1.5}
+.od-sluzba h3{margin:0 0 6px;font-size:20px}.od-sluzba p{margin:0;color:var(--tlum);font-size:15px;line-height:1.5}
+.par .od-tab,.od-priprava table,.od-sluzby+* table{width:100%}
+.od-priprava{margin-top:var(--mezera)}.od-priprava .proza{max-width:72ch}
+.od-konec{padding-block:var(--mezera)}.od-konec h2{font-size:26px}
+.od-odkazy{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(24px,5vw,64px)}
+.od-odkazy li{border-top:1px solid var(--linka)}.od-odkazy a{display:flex;align-items:center;gap:8px;min-height:56px;font:600 18px/1.2 var(--nadpis);text-decoration:none}.od-odkazy a:hover{text-decoration:underline}.od-odkazy .ik{width:20px;height:20px;color:var(--slupka-sv)}
+.str-odvoz .tab{margin-block:8px}.str-odvoz table th small{display:block;font:400 14px/1.4 var(--text);color:var(--tlum);margin-top:2px}.str-odvoz table td{font-weight:600;white-space:nowrap}.str-odvoz table td small{display:block;font-weight:400;color:var(--tlum)}
+@media(max-width:860px){.od-hero-in{flex-direction:column;align-items:flex-start}.od-hero-ik{display:none}.od-sluzby{grid-template-columns:1fr}.od-odkazy{grid-template-columns:1fr}}
