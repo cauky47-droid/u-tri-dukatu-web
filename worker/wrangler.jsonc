@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ruka-most",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  // Adresa konektoru obsahuje klíč, proto se požadavky nelogují.
+  "observability": { "enabled": false },
+  "vars": { "PAIRING": "1" },
+  "durable_objects": { "bindings": [{ "name": "BRIDGE", "class_name": "Bridge" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Bridge"] }]
+}
