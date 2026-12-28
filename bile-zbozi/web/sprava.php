@@ -3,7 +3,7 @@
 define('SPRAVA', 1);
 require __DIR__ . '/spolecne.php';
 require __DIR__ . '/sprava-casti.php';
-const KOD = 'b7bbb4e138a6c69b32e3d51802fdce2c8de538a051c6c72086a2d2c0b743db97';
+const KOD = 'c3ffb91e3e36a5d893420abcf3550b3492cc143f90a21502f07811a780d0bfa5';
 const POKUSU = 6; const POKUSU_VSECH = 200; const ZAMEK = 900;   // z jedné adresy, dohromady, sekund
 relace();
 header('Cache-Control: no-store'); header('X-Frame-Options: DENY'); header('X-Robots-Tag: noindex'); header('Referrer-Policy: same-origin');
