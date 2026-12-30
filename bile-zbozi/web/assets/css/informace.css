@@ -54,3 +54,4 @@
 .inf-form{break-inside:avoid}
 .tisk-form .inf-hlava,.tisk-form .inf-plna,.tisk-form .inf-text>section:not(:has(.inf-form)),.tisk-form .inf-text>section:has(.inf-form)>:not(.inf-form){display:none!important}
 .tisk-form .inf-form{border:0;padding:0}.tisk-form .proza{max-width:none}.tisk-form .inf-form .linka{height:46px}.tisk-form .inf-form .vyssi{height:110px}}
+.inf-hodiny .inf-zavreno{margin:0 0 10px;max-width:40ch;font-size:16px;color:#f0dade}

@@ -19,6 +19,18 @@ export const sZbozim = (slug, html) => `<!--z:${slug}-->${html}<!--/z-->`;
 export const sKategorii = (kat, html) => `<!--k:${kat}-->${html}<!--/k-->`;
 /** Odvoz starého spotřebiče běží pořád; ponecháno kvůli starším textům: vrací druhou (běžící) variantu. */
 export const sVykup = (_stoji, bezi) => bezi;
+/** Kus stránky, který server nechá, jen když je zapnutá aspoň jedna z doprav nebo plateb (id oddělená čárkou). */
+export const m = (id, html) => `<!--m:${id}-->${html}<!--/m-->`;
+/** Částka ze správy: id dopravy nebo platby, limit (od kolika je doprava zdarma), podlimit, dobirkado, nejmin (nejlevnější doručení). */
+export const mc = (id, n, nula = 'zdarma') => `<data data-m="${id}|${nula}">${n ? kc(n) : nula}</data>`;
+/** Příplatek ve větě. Ukáže se, jen když ho správa nastaví nad nulu; platby přes bránu žádný nemají. */
+export const priplatek = (p, veta) => (p.ostre ? m(`priplatek@${p.id}`, veta(mc(p.id, p.cena))) : '');
+/** Výčet, ze kterého server vynechá vypnuté způsoby a znovu ho spojí. polozky = [[id, html]] */
+export const mVycet = (polozky, spojka = ' a ') => `<!--s:${spojka}-->${polozky.map(([id, h], i) => `${i ? (i === polozky.length - 1 ? spojka : ', ') : ''}<!--i:${id}-->${h}<!--/i-->`).join('')}<!--/s-->`;
+/** Popis dopravy nebo platby. Co čeká na otevření prodejny, má do té doby vlastní text. */
+export const popisZpusobu = x => (x.stoji ? sVykup(tx(x.stoji), tx(x.popis)) : tx(x.popis) + (!ukazka && x.veze ? '. Doručuje ⟦veze:' + x.id + '⟧.' : ''));
+/** Platba na prodejně jde až po jejím otevření, v ostrém obchodě to výčty plateb musí říct. */
+export const odKdy = x => (!ukazka && x.stoji ? sVykup(` (od ${vykup.odSlovy})`, '') : '');
 /** Cena, kterou CSS přepíná podle html[data-akce]. od=true přidá „od“, min=true drží nejnižší cenu výrobku, nebo variant v kde (id oddělená čárkou). */
 export function cena(v, { od = false, velka = false, min = false, kde = min ? v.id.split('~')[0] : v.id } = {}) {
   const p = m => (min ? `<small data-od="${kde}|${m}">${od ? 'od ' : ''}</small>` : od ? '<small>od</small> ' : '');
@@ -123,9 +135,9 @@ ${ukazka ? `<a class="ib ib-ucet" href="ucet.html" aria-label="Můj účet">${ik
 ${s.crumbs ? drobky(s.crumbs) : ''}${s.html}
 </main>
 <footer class="pata"><div class="obal pata-in">
-<div class="pata-zn"><p class="logo logo-pata">${logo}<span>${esc(znacka.nazev)}</span></p><p>${esc(znacka.podtitul)}. Doprava zdarma od ${kc(dopravaZdarmaOd)}, vrácení do ${vraceniDnu} dnů.</p><p><a href="tel:${znacka.telefon.replace(/\s/g, '')}">${esc(znacka.telefon)}</a><br><a href="mailto:${znacka.email}">${esc(znacka.email)}</a><br>${esc(znacka.hodiny)}</p></div>
+<div class="pata-zn"><p class="logo logo-pata">${logo}<span>${esc(znacka.nazev)}</span></p><p>${esc(znacka.podtitul)}. Doprava zdarma od ${mc('limit', dopravaZdarmaOd)}, vrácení do ${vraceniDnu} dnů.</p><p><a href="tel:${znacka.telefon.replace(/\s/g, '')}">${esc(znacka.telefon)}</a><br><a href="mailto:${znacka.email}">${esc(znacka.email)}</a><br>${esc(znacka.hodiny)}</p></div>
 ${pata.map(([h, l]) => `<nav aria-label="${esc(h)}"><h2>${esc(h)}</h2><ul>${l.map(([u, t]) => `<li${jenAkce(u)}><a href="${u}">${t}</a></li>`).join('')}</ul></nav>`).join('\n')}
-</div><div class="obal pata-dole"><ul class="pata-platby" aria-label="Způsoby platby">${platba.map(p => `<li>${ikona(p.ikona)}${esc(p.kratce)}</li>`).join('')}</ul><p>${esc(znacka.firma)}, ${esc(znacka.ulice)}, ${esc(znacka.psc)} ${esc(znacka.mesto)}, IČO ${esc(znacka.ico)}${ukazka ? '. Firma, adresa i kontakty jsou smyšlené, ceny orientační' : '⟦, dic⟧. ⟦zapis⟧'}.</p><p>Názvy značek a modelů patří jejich výrobcům. ${esc(znacka.nazev)} je nezávislý prodejce a s výrobci spotřebičů není nijak spojen.</p></div></footer>
+</div><div class="obal pata-dole"><ul class="pata-platby" aria-label="Způsoby platby">${platba.map(p => m(p.id, `<li>${ikona(p.ikona)}${esc(p.kratce)}</li>`)).join('')}</ul><p>${esc(znacka.firma)}, ${esc(znacka.ulice)}, ${esc(znacka.psc)} ${esc(znacka.mesto)}, IČO ${esc(znacka.ico)}${ukazka ? '. Firma, adresa i telefon jsou smyšlené, ceny orientační' : '⟦, dic⟧. ⟦zapis⟧'}.</p><p>Názvy značek a modelů patří jejich výrobcům. ${esc(znacka.nazev)} je nezávislý prodejce a s výrobci spotřebičů není nijak spojen.</p></div></footer>
 <div class="hlaska" id="hlaska"></div><p class="vh" id="hlaska-hlas" role="status"></p>
 <script src="assets/js/katalog.js"></script>
 <script src="assets/js/app.js"></script>

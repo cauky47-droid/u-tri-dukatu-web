@@ -1,5 +1,5 @@
 // Detail spotřebiče: bílé rozvržení, volba varianty, množství, zvětšení fotky, parametry, spodní lišta.
-import { esc, kc, pc, sZbozim, obr, cena, karta, ikona, tx, splatka } from '../lib/html.mjs';
+import { esc, kc, pc, sZbozim, m, mc, popisZpusobu, obr, cena, karta, ikona, tx, splatka } from '../lib/html.mjs';
 import { montaz } from '../config.mjs';
 
 const N = '\u00a0';
@@ -18,8 +18,8 @@ const stav = v => String(v.o1).split(' · ')[0];
 // ---------- kousky stránky ----------
 const dvojiCena = (v, n = 1) => { const [c, a] = [v.cena, v.akce].map(x => splatka(x, n)), d = n > 1 ? ':' + n : ''; return `<span class="v-akci">${pc(v.id, 'akce' + d, a)}</span><span class="bez-akce">${pc(v.id, 'cena' + d, c)}</span>`; };
 function dopravaRadky(v, cfg) {
-  const kolik = (d, castka) => (!d.cena || castka >= cfg.dopravaZdarmaOd ? 'zdarma' : kc(d.cena));
-  return cfg.doprava.map(d => { const a = kolik(d, v.akce), b = kolik(d, v.cena); return `<li><span>${tx(d.nazev)}<small>${tx(d.popis)}</small></span><b data-doprava="${d.id}">${a === b ? a : `<span class="v-akci">${a}</span><span class="bez-akce">${b}</span>`}</b></li>`; }).join('');
+  const kolik = (d, co) => `<data data-m="${d.id}@${v.id}@${co}|zdarma">${!d.cena || v[co] >= cfg.dopravaZdarmaOd ? 'zdarma' : kc(d.cena)}</data>`;
+  return cfg.doprava.map(d => m(d.id, `<li><span>${tx(d.nazev)}<small>${popisZpusobu(d)}</small></span><b data-doprava="${d.id}"><span class="v-akci">${kolik(d, 'akce')}</span><span class="bez-akce">${kolik(d, 'cena')}</span></b></li>`)).join('');
 }
 function volby(p, v0) {
   const o1 = [...new Set(p.varianty.map(v => v.o1))], o2 = [...new Set(p.varianty.map(v => v.o2))];
@@ -37,7 +37,7 @@ const naSplatky = (p, v0, cfg) => {
   const s = cfg.platba.find(x => x.id === 'splatky');
   if (!s || p.varianty.some(v => v.akce < s.od)) return '';
   const n = Math.max(...s.pocty);
-  return `<p class="n-splatky" data-splatky="${n}">nebo ${n}${N}×${N}<b>${dvojiCena(v0, n)}</b> bez${N}navýšení, RPSN${N}0${N}%</p>`;
+  return m('splatky', `<p class="n-splatky" data-splatky="${n}">nebo ${n}${N}×${N}<b>${dvojiCena(v0, n)}</b> bez${N}navýšení, RPSN${N}0${N}%</p>`);
 };
 const enBadge = p => p.energie ? `<span class="n-en en-${String(p.energie)[0]}" title="Energetická třída">${esc(p.energie)}</span>` : '';
 function nakup(p, v0, cfg) {
@@ -52,9 +52,9 @@ ${naSplatky(p, v0, cfg)}<p class="n-30 v-akci" data-n30>Sleva se počítá z${N}
 </form>`;
 }
 function doruceni(p, v0, cfg) {
-  const m = montaz[p.kat] || 0;
+  const zaMontaz = montaz[p.kat] || 0;
   return `<div class="n-info"><h2>Doručení, odvoz a${N}vrácení</h2><ul class="n-doprava">${dopravaRadky(v0, cfg)}</ul>
-<div><p>Od ${kc(cfg.dopravaZdarmaOd)} vozíme zdarma. Starý spotřebič <a href="odvoz.html">odvezeme zdarma</a> při dovozu nového.${m ? ` Montáž a zapojení za ${kc(m)}.` : ''} Na rozmyšlenou máte <a href="vraceni.html">${cfg.vraceniDnu}${N}dnů</a>, záruku a${N}opravy popisuje <a href="reklamace.html">reklamační stránka</a>.</p></div></div>`;
+<div><p>Od ${mc('limit', cfg.dopravaZdarmaOd)} vozíme zdarma. Starý spotřebič <a href="odvoz.html">odvezeme zdarma</a> při dovozu nového.${zaMontaz ? ` Montáž a zapojení za ${kc(zaMontaz)}.` : ''} Na rozmyšlenou máte <a href="vraceni.html">${cfg.vraceniDnu}${N}dnů</a>, záruku a${N}opravy popisuje <a href="reklamace.html">reklamační stránka</a>.</p></div></div>`;
 }
 const foto = (p, v0) => `<button type="button" class="f-zvetsit" data-zvetsit aria-haspopup="dialog" aria-label="Zvětšit fotku"><img data-foto src="${obr(v0.img, 800)}" width="800" height="800" alt="${esc(p.nazev)}" fetchpriority="high"><span class="f-lupa">${ikona('lupa')}Zvětšit</span></button>`;
 
@@ -104,7 +104,7 @@ export default ({ produkty, cfg }) => produkty.map(p => {
 ${stavySekce(p)}${texty(p)}
 ${parametry(q)}${souvisi(p, produkty)}
 <div class="lista" id="lista"><p><span data-lista-text>${tx(v0.o1)}</span><strong data-lista-cena>${dvojiCena(v0)}</strong></p><button type="button" class="tl" data-koupit${v0.sklad ? '' : ' disabled'}><span data-koupit-text>Do košíku</span></button></div>
-<dialog class="lupa" id="lupa" aria-label="Zvětšená fotka"><div class="lupa-hl"><p data-lupa-text></p><button type="button" data-lupa-zoom aria-pressed="false">${ikona('plus')}<span>Přiblížit</span></button><button type="button" data-lupa-zavrit aria-label="Zavřít">${ikona('krizek')}</button></div><div class="lupa-pl" tabindex="0" role="group" aria-label="Fotka"><img data-lupa-foto alt="" width="800" height="800"></div></dialog>
+<dialog class="lupa" id="lupa" aria-label="Zvětšená fotka"><div class="lupa-hl"><p data-lupa-text></p><button type="button" data-lupa-zoom aria-pressed="false">${ikona('plus')}${ikona('minus')}<span>Přiblížit</span></button><button type="button" data-lupa-zavrit aria-label="Zavřít">${ikona('krizek')}</button></div><div class="lupa-pl" tabindex="0" role="group" aria-label="Fotka"><img data-lupa-foto alt="" width="800" height="800"></div></dialog>
 <script type="application/json" id="produkt-data">${JSON.stringify({ slug: p.slug, v0: v0.id, tel: false, plochy: p.varianty.map(() => '#fff'), stavy: jeRozbalene(p) ? Object.fromEntries(Object.entries(STAV).map(([k, x]) => [k, x.veta])) : undefined })}</script>`;
   return {
     file: p.url, html, nav: k.url, css: ['produkt'], js: ['produkt'], body: 's-listou detail-pris',

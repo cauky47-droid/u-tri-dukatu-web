@@ -10,12 +10,13 @@
 
   /* Jediný výpočet ceny v obchodě. doprava a platba jsou položky z configu, nebo null. */
   function spocitej(doprava, platba) {
-    var r = O.kosik.radky(), s = { radky: r, ks: 0, bezne: 0, zbozi: 0, prislusenstvi: 0 };
-    r.forEach(function (x) { s.ks += x.ks; s.bezne += x.v.cena * x.ks; s.zbozi += x.celkem; if (x.p.kat === 'prislusenstvi') s.prislusenstvi += x.celkem; });
+    var r = O.kosik.radky(), s = { radky: r, ks: 0, bezne: 0, zbozi: 0 };
+    r.forEach(function (x) { s.ks += x.ks; s.bezne += x.v.cena * x.ks; s.zbozi += x.celkem; });
     s.vyprodej = s.bezne - s.zbozi;
-    s.kod = maKod(); s.kodSleva = s.kod ? Math.round(s.prislusenstvi * KOD_PCT / 100) : 0;
+    s.kod = maKod(); s.kodSleva = s.kod ? Math.round(s.zbozi * KOD_PCT / 100) : 0;
     s.poSleve = s.zbozi - s.kodSleva;
-    s.zdarma = s.poSleve >= O.obchod.dopravaZdarmaOd; s.chybi = Math.max(0, O.obchod.dopravaZdarmaOd - s.poSleve);
+    s.nadLimit = s.poSleve >= O.obchod.dopravaZdarmaOd; s.chybi = Math.max(0, O.obchod.dopravaZdarmaOd - s.poSleve);
+    s.zdarma = s.nadLimit || O.obchod.doprava.every(function (x) { return !x.cena; });
     s.doprava = doprava ? (s.zdarma ? 0 : doprava.cena) : 0; s.platba = platba ? platba.cena : 0;
     s.celkem = s.poSleve + s.doprava + s.platba;
     return s;
@@ -27,14 +28,14 @@
   function rozpis(s, doprava, platba) {
     /* zboží rovnou po slevě, aby šlo sečíst se sloupcem položek */
     return dl('Zboží, ' + kusu(s.ks), kc(s.zbozi)) +
-      (s.kodSleva ? dl('Kód ' + KOD + ' na příslušenství', minus(s.kodSleva)) : '') +
+      (s.kodSleva ? dl('Kód ' + KOD, minus(s.kodSleva)) : '') +
       (doprava ? dl(esc(doprava.nazev), s.doprava ? kc(s.doprava) : 'zdarma') : '') +
       (platba && s.platba ? dl(esc(platba.nazev), kc(s.platba)) : '');
   }
   /* HTML: čísla a pevné texty, nic z uložených dat */
   function pozn(s) { return (s.vyprodej ? '<strong>Ve výprodeji ušetříte ' + kc(s.vyprodej) + '.</strong> ' : '') + poznText(s); }
   function poznText(s) {
-    return (O.obchod.dph === false ? 'Cena je konečná.' : 'Včetně DPH.') + (s.radky.some(function (r) { return r.p.kat === 'zanovni'; }) ? ' U zánovního telefonu můžete vadu vytknout do 12' + NB + 'měsíců od převzetí.' : '');
+    return (O.obchod.dph === false ? 'Cena je konečná.' : 'Včetně DPH.') + (s.radky.some(function (r) { return r.p.kat === 'rozbalene'; }) ? ' U rozbaleného spotřebiče můžete vadu vytknout do 12' + NB + 'měsíců od převzetí.' : '');
   }
   function nazev(p) { return p.nazev.replace(/(\d) (?=ks|mAh|\d)/g, '$1' + NB); }
   function varianta(p, v) { return [v.o1 === 'Standard' ? '' : (p.l1 === 'Pro model' ? 'pro ' : '') + v.o1, v.o2 ? String(v.o2).toLowerCase() : ''].filter(Boolean).join(', '); }
@@ -49,7 +50,6 @@
 
   /* ---------- kosik.html ---------- */
   var prazdny = $('#kos-prazdny'), ul = $('#kos-radky'), vraceni = $('#kos-vraceni'), hlas = $('#kos-hlas'), h1 = $('h1', box), h1Doma = h1.parentNode;
-  var SEDI = {}, PODLE = {}; try { var x0 = JSON.parse($('#kosik-sedi').textContent); SEDI = x0.sedi; PODLE = x0.podle; } catch (e) {}
   var poradi = [], pryc = {}, plno = {};
   var ik = {
     minus: '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
@@ -86,7 +86,7 @@
     var html = poradi.map(function (id) { return mam[id] ? radek(mam[id]) : pruh(id); }).join('');
     var je = s.radky.length > 0;
     box.hidden = !je; prazdny.hidden = je;
-    if (je) { h1.textContent = 'Košík'; h1Doma.insertBefore(h1, h1Doma.firstChild); ul.innerHTML = html; vraceni.innerHTML = ''; panel(s); hodi(s); }
+    if (je) { h1.textContent = 'Košík'; h1Doma.insertBefore(h1, h1Doma.firstChild); ul.innerHTML = html; vraceni.innerHTML = ''; panel(s); }
     else { var nu = $('#kos-neuklada'); nu.hidden = !O.neuklada(); nu.textContent = nu.hidden ? '' : O.NEUKLADA; h1.textContent = 'Košík je prázdný'; $('[data-misto-h1]', prazdny).appendChild(h1); ul.innerHTML = ''; vraceni.innerHTML = html; }
     vratFocus(f);
   }
@@ -96,7 +96,7 @@
     $('#kos-rozpis').innerHTML = rozpis(s); $('#kos-celkem').textContent = kc(s.celkem); $('#kos-pozn').innerHTML = pozn(s);
     if (!kf) return;
     kf.classList.toggle('je', s.kod);
-    if (s.kod) kodStav((s.kodSleva ? 'Kód ' + KOD + ' platí, ušetří vám ' + kc(s.kodSleva) + '.' : 'Kód ' + KOD + ' máte vložený, platí ale jen na příslušenství. To v košíku zatím není.'), 'ok');
+    if (s.kod) kodStav('Kód ' + KOD + ' platí, ušetří vám ' + kc(s.kodSleva) + '.', 'ok');
     else if ($('#kod-stav').dataset.druh === 'ok') kodStav('', '');
   }
 
@@ -150,55 +150,6 @@
     if (!/^\d+$/.test(t)) { i.value = r.ks; hlas.textContent = 'Počet musí být celé číslo. Nechali jsme ' + kusu(r.ks) + '.'; return; }
     i.dataset.hotovo = '1'; /* překreslení vyvolá na starém poli další blur a change */
     if (Number(t) === 0) odeber(id); else nastav(id, Number(t));
-  }
-
-  /* ---------- co se k tomu hodí ---------- */
-  var TYPY = [['kryt', /kryt/], ['sklo', /sklo|panzerglass/], ['nabijecka', /magsafe-nabijecka|powerstation/], ['adapter', /adapter/], ['baterie', /baterie|powerbanka/], ['kabel', /kabel/], ['penezenka', /penezenka/], ['airtag', /airtag/]];
-  function typ(p) { var t = TYPY.find(function (x) { return x[1].test(p.slug); }); return t ? t[0] : ''; }
-  /* varianta podle názvu modelu, u skel navíc podle seznamu výrobce (sklo pro 17 Pro sedí i na 18 Pro) */
-  function jdeNa(p, v, model) { var t = O.katalog.find(function (x) { return x.nazev === model; }); return v.o1 === model || !!t && ((PODLE[p.slug] || {})[v.o1] || []).indexOf(t.slug) > -1; }
-  var hodiKlic = null;
-  function hodi(s) {
-    var modely = [], slugy = [], mam = {};
-    s.radky.forEach(function (r) {
-      if (r.p.kat === 'prislusenstvi') return;
-      var m = r.p.nazev.replace(/^Zánovní /, ''), g = r.p.slug.replace(/^zanovni-/, '');
-      if (modely.indexOf(m) < 0) modely.push(m); if (slugy.indexOf(g) < 0) slugy.push(g);
-    });
-    s.radky.forEach(function (r) {
-      if (r.p.kat !== 'prislusenstvi') return;
-      var naModel = r.p.l1 === 'Pro model', kTelefonu = naModel ? modely.filter(function (m) { return jdeNa(r.p, r.v, m); }) : [''];
-      kTelefonu.forEach(function (m) { mam[typ(r.p) + '|' + m] = 1; });
-      if (naModel && !kTelefonu.length) { modely.push(r.v.o1); mam[typ(r.p) + '|' + r.v.o1] = 1; }
-    });
-    var klic = modely.join('|');
-    if (klic !== hodiKlic) { hodiKlic = klic; navrhni(modely, slugy, mam); }
-    var vK = {}; s.radky.forEach(function (r) { vK[r.id] = r.ks; });
-    document.querySelectorAll('#kos-hodi-ul li').forEach(function (li) { var n = vK[li.dataset.v], b = $('.hodi-tl', li); b.querySelector('span').textContent = n ? 'V košíku ' + n + NB + 'ks' : 'Do košíku'; b.classList.toggle('je', !!n); b.disabled = n >= O.varianty[li.dataset.v].v.sklad; });
-    document.querySelectorAll('#kos-hodi-ul .hodi-cena').forEach(function (c) { var v = O.varianty[c.closest('li').dataset.v].v; c.innerHTML = '<strong>' + kc(O.cenaV(v)) + '</strong>' + (O.cenaV(v) < v.cena ? ' <s><span class="vh">běžná cena </span>' + kc(v.cena) + '</s>' : ''); });
-  }
-  function navrhni(modely, slugy, mam) {
-    var P = O.katalog.filter(function (p) { return p.kat === 'prislusenstvi'; }), ven = [];
-    function najdi(t, model) {
-      if (mam[t + '|' + model] || (!model && Object.keys(mam).some(function (k) { return k.indexOf(t + '|') === 0; })) || ven.some(function (x) { return x.t === t && (!model || x.m === model); })) return;
-      P.some(function (p) {
-        if (typ(p) !== t || (p.l1 === 'Pro model') !== !!model) return false;
-        if (!model && SEDI[p.slug] && !slugy.every(function (g) { return SEDI[p.slug].indexOf(g) > -1; })) return false;
-        var v = p.varianty.find(function (x) { return x.sklad > 0 && (!model || jdeNa(p, x, model)); }); if (!v) return false;
-        if (ven.some(function (x) { return x.v === v; })) return true;
-        ven.push({ t: t, m: model, p: p, v: v }); return true;
-      });
-    }
-    modely.slice(0, 2).forEach(function (m) { najdi('kryt', m); najdi('sklo', m); if (modely.length === 1) najdi('baterie', m); });
-    (modely.length ? ['nabijecka', 'adapter', 'baterie', 'kabel', 'penezenka', 'airtag'] : ['airtag', 'adapter', 'kabel', 'baterie', 'nabijecka', 'penezenka']).forEach(function (t) { najdi(t, ''); });
-    ven = ven.slice(0, 4);
-    $('#kos-hodi').hidden = !ven.length;
-    $('#kos-hodi-h').textContent = modely.length === 1 ? 'Hodí se k ' + modely[0].replace('iPhone', 'iPhonu') : modely.length ? 'Hodí se k vašim telefonům' : 'Ještě by se mohlo hodit';
-    $('#kos-hodi-ul').innerHTML = ven.map(function (x) {
-      var u = x.p.url + '#' + encodeURIComponent(x.v.id);
-      return '<li data-v="' + esc(x.v.id) + '"><a class="hodi-foto" href="' + u + '" tabindex="-1" aria-hidden="true"><img src="assets/img/' + x.v.img + '-400.webp" width="96" height="96" alt="" loading="lazy"></a><div><h3><a href="' + u + '">' + esc(nazev(x.p)) + '</a></h3><p>' + esc(varianta(x.p, x.v)) + (x.m && x.v.o1 !== x.m ? '. Podle výrobce sedí i na ' + esc(x.m) + '.' : '') + '</p><p class="hodi-cena"></p></div>' +
-        '<button type="button" class="tl tl-obrys hodi-tl" data-do-kosiku="' + esc(x.v.id) + '"><span>Do košíku</span><span class="vh">, ' + esc(jmeno(x.p, x.v)) + '</span></button></li>';
-    }).join('');
   }
 
   naZmenu(vykresli); vykresli(); O.obnov();

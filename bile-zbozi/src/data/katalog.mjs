@@ -10,6 +10,8 @@ async function nacti(f) { return existsSync(new URL(f, import.meta.url)) ? (awai
 export const slevaPct = p => akce.produkty[p.slug] ?? akce.kategorie[p.kat] ?? 0;
 /** Akční cena spotřebičů: dražší dolů na …90, levné na …9. */
 export const akcni = (c, pct) => { const x = c * (1 - pct / 100); return c > 3000 ? Math.floor((x + 10) / 100) * 100 - 10 : Math.floor((x + 1) / 10) * 10 - 1; };
+/** Jak se tomu říká doma. Hledání tyhle názvy zná, i když v názvu výrobku nejsou. */
+const DOMA = { 'Chladnička s mrazničkou': 'lednice lednička ledničky', 'Mraznička': 'mrazák mrazáky šuplíkový', 'Mikrovlnná trouba': 'mikrovlnka mikrovlnky', 'Sporák': 'plynový elektrický šporák', 'Vestavná trouba': 'pečicí trouba', 'Sušička': 'na prádlo', 'Pračka': 'na praní', 'Myčka': 'na nádobí', 'Vestavná myčka': 'na nádobí vestavba' };
 export const produkty = zaklad.map(p => {
   const sleva = slevaPct(p);
   const varianty = p.v.map((v, i) => {
@@ -22,6 +24,7 @@ export const produkty = zaklad.map(p => {
     energie: p.energie, hluk: p.hluk, rozmery: p.rozmery, naplni: p.naplni, objem: p.objem,
     sad: p.sad, sirka: p.sirka, vyska: p.vyska, otacky: p.otacky, vykon: p.vykon, zaklad: p._zaklad,
     ...(texty[p.slug] || {}),
+    hledat: [texty[p.slug]?.hledat, DOMA[String(p.typ).replace(/\u00a0/g, ' ')]].filter(Boolean).join(' '),
   };
 });
 export const podle = slug => produkty.find(p => p.slug === slug);

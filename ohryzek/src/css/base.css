@@ -74,3 +74,5 @@ details{border-bottom:1px solid var(--linka)}summary{display:flex;align-items:ce
 @media(max-width:340px){.hlavicka .logo span{display:none}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{.demo-lista,.hlavicka,.pata,.hlaska{display:none}}
+
+.hledani input::-webkit-search-cancel-button{display:none}

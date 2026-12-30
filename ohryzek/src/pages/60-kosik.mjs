@@ -34,8 +34,10 @@ const objednavka = ({ doprava, platba }) => `${bezSkriptu}
 ${pole('jmeno', 'Jméno a příjmení', 'autocomplete="name" maxlength="80" required', 'cela')}
 ${pole('email', 'E-mail', 'type="email" autocomplete="email" maxlength="120" required')}
 ${pole('telefon', 'Telefon', 'type="tel" autocomplete="tel" maxlength="30" required')}</div></fieldset>
+<fieldset id="om-misto-p" hidden><legend>Kam to pošleme</legend>
+${pole('misto', 'Výdejní místo, ⟦veze:box⟧', 'maxlength="160" autocomplete="off" placeholder="název a adresa místa"', 'cela')}
+<p class="om-mapa">Místo si najděte <a href="⟦mapa:box⟧" target="_blank" rel="noopener">na mapě dopravce<span class="vh"> (nová záložka)</span></a> a opište sem jeho název s adresou.</p></fieldset>
 <fieldset><legend id="om-adresa-h">Adresa</legend><div class="om-dva">
-<div class="cela" id="om-misto-p" hidden>${pole('misto', 'Výdejní box nebo pobočka', 'maxlength="160" placeholder="název nebo adresa místa"')}</div>
 ${pole('ulice', 'Ulice a číslo domu', 'autocomplete="street-address" maxlength="120" required', 'cela')}
 ${pole('mesto', 'Město', 'autocomplete="address-level2" maxlength="80" required')}
 ${pole('psc', 'PSČ', 'inputmode="numeric" autocomplete="postal-code" maxlength="10" required')}</div>

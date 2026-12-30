@@ -1,5 +1,5 @@
 // Doprava, montáž a odvoz starého spotřebiče. Informační stránka, čísla bere z configu.
-import { esc, kc, ikona } from '../lib/html.mjs';
+import { esc, kc, ikona, m, mc } from '../lib/html.mjs';
 import { nb } from './40-poradna.mjs';
 import { doprava, montaz, dopravaZdarmaOd, vraceniDnu, kategorie } from '../config.mjs';
 
@@ -16,13 +16,13 @@ ${sluzba('sporak', 'Montáž a zapojení', `Pračku, myčku i${N}troubu připoj�
 ${sluzba('odvoz', 'Odvoz starého', `Starý spotřebič naložíme a${N}odvezeme k${N}ekologické likvidaci. Zdarma a${N}rovnou při dovozu nového, jen ho před námi odpojte a${N}vyprázdněte.`)}
 </div></section>
 
-<section class="obal sekce"><div class="sekce-hl"><h2>Co co stojí</h2><p>Od ${kc(dopravaZdarmaOd)} vozíme zdarma, většina velkých spotřebičů tím projde. Montáž je příplatková služba, kterou přidáte v${N}košíku.</p></div>
+<section class="obal sekce"><div class="sekce-hl"><h2>Co co stojí</h2><p>Od ${mc('limit', dopravaZdarmaOd)} vozíme zdarma, většina velkých spotřebičů tím projde. O${N}montáž si napište do${N}poznámky v${N}objednávce, cenu vám potvrdíme předem.</p></div>
 <div class="tab"><table><thead><tr><th scope="col">Služba</th><th scope="col">Cena</th></tr></thead><tbody>
-${doprava.map(d => `<tr><th scope="row">${esc(d.nazev)}<small>${esc(d.popis)}</small></th><td>${d.cena ? `${kc(d.cena)}<small>zdarma od ${kc(dopravaZdarmaOd)}</small>` : 'zdarma'}</td></tr>`).join('')}
+${doprava.map(d => m(d.id, `<tr><th scope="row">${esc(d.nazev)}<small>${esc(d.popis)}</small></th><td>${mc(d.id, d.cena)}${d.cena ? `<small>zdarma od ${mc('limit', dopravaZdarmaOd)}</small>` : ''}</td></tr>`)).join('')}
 ${mont.map(([n, c]) => `<tr><th scope="row">Montáž a zapojení<small>${esc(n)}</small></th><td>${kc(c)}</td></tr>`).join('')}
 <tr><th scope="row">Odvoz a ekolikvidace starého<small>při dovozu nového</small></th><td>zdarma</td></tr>
 </tbody></table></div>
-<p class="poznamka">${cfg.ukazka ? 'Ceny jsou orientační, ukázkový obchod nic nedoručí ani nemontuje.' : 'Konečnou cenu uvidíte v košíku podle vybrané dopravy a služeb.'}</p></section>
+<p class="poznamka">${cfg.ukazka ? 'Ceny jsou orientační, ukázkový obchod nic nedoručí ani nemontuje.' : 'Cenu dopravy uvidíte v košíku, cenu montáže potvrdíme dřív, než přijedeme.'}</p></section>
 
 <section class="plocha-sv od-priprava"><div class="obal"><h2>Než dorazíme</h2><div class="proza">
 <ul>

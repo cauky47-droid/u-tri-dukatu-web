@@ -47,9 +47,9 @@ ${tab('Porovnání nových iPhonů', ['Telefon', 'Displej', 'Zadní fotoaparáty
 <h2>iPhone 17 Pro a 17 Pro Max: kvůli teleobjektivu</h2>
 <p>Teleobjektiv je hlavní důvod, proč si k ${z('iphone-17-pro', 'iPhonu 17 Pro')} připlatit. Přiblíží čtyřikrát a s výřezem ze snímače osmkrát, bez rozmazané kaše. Druhý důvod je USB-C s rychlostí 10 Gb/s, které ocení ten, kdo z telefonu tahá dlouhá videa do počítače. ${z('iphone-17-pro-max', 'Pro Max')} přidá větší displej a výdrž, ale 231 g večer nad obličejem v posteli poznáte.</p>
 <h2>iPhone 18 Pro: pro ty, kdo fotí i natáčejí</h2>
-<p>Novinka z letošního září má u hlavního fotoaparátu skutečnou clonu, která se otevírá a zavírá od f/1,48 do f/4,0. V praxi to znamená, že si u portrétu nebo u talíře na stole určíte, co bude ostré. K tomu nový čip A20 Pro a delší výdrž. ${z('iphone-18-pro')} přitom nedělá ze 17 Pro starý telefon. Pokud jste u posledních dvou odstavců přikyvovali jen ze zdvořilosti, kupte sedmnáctku a za rozdíl třeba objektiv k foťáku.</p>
+<p>Novinka ze září 2026 má u hlavního fotoaparátu skutečnou clonu, která se otevírá a zavírá od f/1,48 do f/4,0. V praxi to znamená, že si u portrétu nebo u talíře na stole určíte, co bude ostré. K tomu nový čip A20 Pro a delší výdrž. ${z('iphone-18-pro')} přitom nedělá ze 17 Pro starý telefon. Pokud jste u posledních dvou odstavců přikyvovali jen ze zdvořilosti, kupte sedmnáctku a za rozdíl třeba objektiv k foťáku.</p>
 <h2>Čekání na obyčejnou osmnáctku</h2>
-<p>Apple letos ukázal osmnáctku jen jako Pro a Pro Max, k tomu skládací Duo, které neprodáváme. O základním iPhonu 18 se píše v souvislosti s jarem 2027, Apple termín nepotvrdil. Když váš telefon funguje, počkat můžete. Když má baterii na vypínání v půlce odpoledne, nečekejte.</p>
+<p>Apple v roce 2026 ukázal osmnáctku jen jako Pro a Pro Max, k tomu skládací Duo, které neprodáváme. O základním iPhonu 18 se píše v souvislosti s jarem 2027, Apple termín nepotvrdil. Když váš telefon funguje, počkat můžete. Když má baterii na vypínání v půlce odpoledne, nečekejte.</p>
 <p>Dva až čtyři modely si můžete dát vedle sebe v ${a('porovnani.html', 'porovnání')}. Lehce použité kusy najdete mezi ${a('zanovni.html', 'zánovními')}.</p>`,
     zboziH: 'Telefony z článku', zbozi: ['iphone-17', 'iphone-16', 'iphone-air', 'iphone-18-pro'],
   }, {
@@ -57,7 +57,7 @@ ${tab('Porovnání nových iPhonů', ['Telefon', 'Displej', 'Zadní fotoaparáty
     desc: 'Jak si spočítat, jestli stačí 128 nebo 256 GB, kolik místa zabere hodina videa a kdy je levnější iCloud.',
     odpoved: 'Podívejte se, kolik máte plno teď, a připočtěte polovinu. Komu vyjde do 200 GB, tomu stačí 256 GB. Větší kapacita dává smysl hlavně lidem, co natáčejí ve 4K.',
     telo: `
-<p>Úložiště v iPhonu nejde dodatečně zvětšit. Není v něm slot na kartu a servis vám ho nepřidá. Zároveň je to nejdražší paměť, jakou si letos koupíte. ${sZbozim('iphone-17+iphone-17-pro', `U ${z('iphone-17', 'iPhonu 17')} stojí krok z 256 na 512 GB zrovna ${rozdil('iphone-17', '512 GB', '256 GB')}, u ${z('iphone-17-pro', '17 Pro')} ${rozdil('iphone-17-pro', '512 GB', '256 GB')}.`)} Vyplatí se tedy pět minut počítat.</p>
+<p>Úložiště v iPhonu nejde dodatečně zvětšit. Není v něm slot na kartu a servis vám ho nepřidá. Zároveň je to nejdražší paměť, jakou si koupíte. ${sZbozim('iphone-17+iphone-17-pro', `U ${z('iphone-17', 'iPhonu 17')} stojí krok z 256 na 512 GB zrovna ${rozdil('iphone-17', '512 GB', '256 GB')}, u ${z('iphone-17-pro', '17 Pro')} ${rozdil('iphone-17-pro', '512 GB', '256 GB')}.`)} Vyplatí se tedy pět minut počítat.</p>
 <h2>Výpočet na pět minut</h2>
 <ol>
 <li>Na současném iPhonu otevřete ${cesta('Nastavení', 'Obecné', 'Úložiště: iPhone')}. Nahoře uvidíte, kolik GB je obsazeno a co zabírá nejvíc. Na Androidu je to v nastavení pod položkou Úložiště.</li>

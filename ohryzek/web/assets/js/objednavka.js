@@ -34,6 +34,8 @@
       r.disabled = !!(t || o.stoji); em.hidden = !t; em.textContent = t; r.closest('label').querySelector('[data-cena]').textContent = o.cena ? '+\u00a0' + kc(o.cena) : '';
     });
     var p = podle(O.obchod.platba, vybrane('platba')), s = K.spocitej(d, p), nutne = !!(p && p.firma), fi = $('#om-naFirmu');
+    /* kdo už firmu vyplnil, ten o ni přepnutím platby nepřijde */
+    if (nutne) chtelFirmu = true;
     fi.checked = nutne || chtelFirmu; fi.disabled = nutne; $('#om-naFirmu-p').textContent = nutne ? 'Platba na fakturu je jen pro firmy, proto to nejde vypnout.' : 'Doklad vystavíme na IČO.';
     $('#om-firma-p').hidden = !fi.checked; $('#om-misto-p').hidden = !(d && d.id === 'box');
     $('#om-adresa-h').textContent = d && d.id === 'kuryr' ? 'Kam to pošleme' : d ? 'Adresa na doklad' : 'Adresa';

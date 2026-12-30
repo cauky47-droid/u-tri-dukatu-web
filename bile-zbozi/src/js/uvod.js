@@ -1,29 +1,7 @@
-/* Úvod: příslušenství podle modelu. Výprodej: filtr a řazení, stav v #hash. */
+/* Výprodej: filtr a řazení, stav v #hash. */
 (function () {
   'use strict';
-  var O = window.BileZbozi, ramec = document.getElementById('prisl-stav');
   function zbozi(n) { return n === 1 ? 'položka' : n > 1 && n < 5 ? 'položky' : 'položek'; }
-
-  if (ramec && document.querySelector('.prisl input[name=model]')) {
-    var sekce = ramec.closest('.prisl'), volby = [].slice.call(sekce.querySelectorAll('input[name=model]')), foto = document.getElementById('prisl-foto');
-    var ukaz = function (i) {
-      var n = 0, kryt = false;
-      sekce.querySelectorAll('[data-skupina]').forEach(function (s) {
-        var k = 0;
-        s.querySelectorAll('li').forEach(function (li) { li.hidden = li.dataset.sedi.split(' ').indexOf(i.value) < 0; if (!li.hidden) k++; li.classList.toggle('navic', k > 2); });
-        s.hidden = !k; n += k; if (s.dataset.skupina === 'kryty' && k) kryt = true;
-      });
-      foto.src = 'assets/img/' + i.dataset.foto + '-800.webp';
-      ramec.innerHTML = '<strong>' + O.esc(i.dataset.nazev) + '</strong>: ' + n + ' ' + zbozi(n);
-      var v = document.getElementById('prisl-vse'); v.href = 'prislusenstvi.html#sedi=' + i.value; v.textContent = (n < 5 ? 'Všechny ' + n + '\u00a0věci' : 'Všech ' + n + '\u00a0věcí') + ' pro ' + i.dataset.nazev.replace(/ (?=\d|Air)/, '\u00a0');
-      document.getElementById('prisl-bez').hidden = kryt;
-    };
-    volby.forEach(function (i) { i.addEventListener('change', function () { O.pis('model', i.value); ukaz(i); }); });
-    /* naposledy zvolený model, jinak telefon, který už je v košíku */
-    var vKosiku = O.kosik.radky().filter(function (r) { return r.p.kat === 'iphony'; }).pop();
-    var chci = O.cti('model', null) || (vKosiku && vKosiku.p.slug), start = volby.find(function (i) { return i.value === chci; }) || volby.find(function (i) { return i.checked; }) || volby[0];
-    if (start) { start.checked = true; ukaz(start); } else sekce.hidden = true;
-  }
 
   var ovl = document.getElementById('vyp-ovl');
   if (ovl) {

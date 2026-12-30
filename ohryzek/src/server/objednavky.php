@@ -39,6 +39,8 @@ function iban(string $ucet): string {
     return trim(chunk_split('CZ' . str_pad((string) (98 - $z), 2, '0', STR_PAD_LEFT) . $b, 4, ' '));
 }
 /* ---------- objednávka ---------- */
+/** Jedna objednávka nesmí vykoupit celý sklad, větší odběr se domlouvá po telefonu. */
+const NEJVIC_KUSU = 10;
 /** @return array{0:array,1:array<string,string>} objednávka s cenami spočítanými na serveru a chyby podle polí */
 function sestavObjednavku(array $d): array {
     $t = function (string $k, int $max) use ($d): string { return radekTextu($d[$k] ?? '', $max); };
@@ -54,14 +56,15 @@ function sestavObjednavku(array $d): array {
         $zbozi += $v['cena'] * $ks;
     }
     if (!$pol) $ch['polozky'] = $ch['polozky'] ?? 'Košík je prázdný.';
+    elseif (array_sum(array_column($pol, 'ks')) > NEJVIC_KUSU) $ch['polozky'] = 'Přes web jde objednat nejvýš ' . NEJVIC_KUSU . ' kusů najednou. Větší objednávku s námi prosím domluvte po telefonu.';
     $dop = podleId($ob['doprava'], $d['doprava'] ?? ''); if (!$dop) $ch['doprava'] = 'Vyberte dopravu.'; elseif (isset($dop['stoji'])) $ch['doprava'] = $dop['stoji'] . '. Vyberte prosím jinou dopravu.';
     $cenaDop = $dop && $zbozi < $ob['dopravaZdarmaOd'] ? $dop['cena'] : 0; $mezi = $zbozi + $cenaDop;
     $pla = podleId($ob['platba'], $d['platba'] ?? '');
     if (!$pla) $ch['platba'] = 'Vyberte platbu.';
     elseif ($dop && isset($pla['jen']) && !in_array($dop['id'], $pla['jen'], true) || isset($pla['do']) && $mezi > $pla['do'] || isset($pla['od']) && $mezi < $pla['od']) $ch['platba'] = 'Takhle se tahle objednávka zaplatit nedá. Vyberte jinou platbu.';
-    $odkaz = function (string $s): bool { return (bool) preg_match('~://|www\.~i', $s); };
+    $odkaz = function (string $s): bool { return (bool) preg_match('~://|www\.|[\w-]{2,}\.(?:cz|sk|com|net|org|eu|info|online|shop|top|xyz|ru|io|me|site|store|link|click|app)(?![\w.])~iu', $s); };
     $z = ['jmeno' => $t('jmeno', 80), 'email' => $t('email', 120), 'telefon' => $t('telefon', 30), 'ulice' => $t('ulice', 120), 'mesto' => $t('mesto', 80), 'psc' => preg_replace('/\D/', '', $t('psc', 10)), 'misto' => '', 'firma' => '', 'ico' => '', 'dic' => '', 'poznamka' => vicRadku($d['poznamka'] ?? '', 500)];
-    if (mb_strlen($z['jmeno']) < 3 || preg_match('~[:/@<>]|www\.~i', $z['jmeno'])) $ch['jmeno'] = 'Napište jméno a příjmení.';
+    if (mb_strlen($z['jmeno']) < 3 || preg_match('~[:/@<>]~', $z['jmeno']) || $odkaz($z['jmeno'])) $ch['jmeno'] = 'Napište jméno a příjmení.';
     if (!filter_var($z['email'], FILTER_VALIDATE_EMAIL)) $ch['email'] = 'Zkontrolujte e-mail, pošleme na něj potvrzení.';
     if (!preg_match('/^\+?\d{9,15}$/D', str_replace(' ', '', $z['telefon']))) $ch['telefon'] = 'Napište telefon, třeba 601 234 567.';
     if ($z['ulice'] === '' || !preg_match('/\d/', $z['ulice']) || $odkaz($z['ulice'])) $ch['ulice'] = 'Napište ulici s číslem domu.';
@@ -71,11 +74,11 @@ function sestavObjednavku(array $d): array {
     if (!empty($d['naFirmu']) || !empty($pla['firma'])) {
         $z['firma'] = $t('firma', 120); $z['ico'] = preg_replace('/\D/', '', $t('ico', 12)); $z['dic'] = strtoupper(preg_replace('/[^0-9A-Za-z]/', '', $t('dic', 14)));
         if ($z['firma'] === '' || $odkaz($z['firma'])) $ch['firma'] = 'Napište název firmy.';
-        if (!platneIco($z['ico'])) $ch['ico'] = 'Zkontrolujte IČO, má osm číslic.';
+        if (!platneIco($z['ico'])) $ch['ico'] = strlen($z['ico']) === 8 ? 'Tohle IČO neexistuje. Zkontrolujte, jestli v něm není překlep.' : 'IČO má osm číslic.';
         if ($z['dic'] !== '' && !preg_match('/^CZ\d{8,10}$/D', $z['dic'])) $ch['dic'] = 'DIČ má tvar CZ a 8 až 10 číslic.';
     }
     $o = ['cislo' => '', 'cas' => time(), 'stav' => 'nova', 'zaplaceno' => false, 'polozky' => array_values($pol), 'zbozi' => $zbozi,
-        'doprava' => $dop ? ['id' => $dop['id'], 'nazev' => $dop['nazev'], 'cena' => $cenaDop] : null, 'platba' => $pla ? ['id' => $pla['id'], 'nazev' => $pla['nazev'], 'cena' => $pla['cena']] : null,
+        'doprava' => $dop ? ['id' => $dop['id'], 'nazev' => $dop['nazev'] . (isset($dop['dopravce']) ? " ({$dop['dopravce']})" : ''), 'cena' => $cenaDop] : null, 'platba' => $pla ? ['id' => $pla['id'], 'nazev' => $pla['nazev'], 'cena' => $pla['cena']] : null,
         'celkem' => $mezi + ($pla['cena'] ?? 0), 'dph' => firma()['dic'] !== '', 'zakaznik' => $z, 'deje' => []];
     return [$o, $ch];
 }

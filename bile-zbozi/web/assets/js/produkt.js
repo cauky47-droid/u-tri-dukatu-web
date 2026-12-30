@@ -137,7 +137,8 @@
   /* adresa: #256-gb-cerna, bere i id varianty (#iphone-17~3) */
   function zAdresy() {
     var h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
-    return h && V.find(function (v) { return v.id === h || klic(v) === h; });
+    var q = new URLSearchParams(location.search).get('v');   // odkaz ze srovnávače: ?v=3
+    return h ? V.find(function (v) { return v.id === h || klic(v) === h; }) : q && V.find(function (v) { return v.id.split('~')[1] === q; });
   }
   window.addEventListener('hashchange', function () { var v = zAdresy(); if (v && v !== akt) vyber(v); });
   vyber(zAdresy() || akt);

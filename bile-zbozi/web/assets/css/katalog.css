@@ -123,7 +123,7 @@
 .kat-lista{display:grid;grid-template-columns:auto 1fr;gap:10px}.kat-pocet{grid-column:1/-1}.kat-otevrit{grid-row:2}.kat-razeni{margin:0}.kat-razeni span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.kat-razeni .vyber{width:100%}
 }
 @media(max-width:600px){
-.kat-hlava-in{min-height:0}.kat-hlava-text{width:100%}.kat-hlava-text h1{max-width:60%}.kat-hlava-text>p{width:66%;font-size:16px}.kat-hlava-foto{right:-110px;top:26px;width:230px}
+.kat-hlava-in{min-height:0}.kat-hlava-text{width:100%}.kat-hlava-text h1{max-width:60%}.kat-hlava-text>p{width:62%;font-size:16px}.kat-hlava-foto{right:-110px;top:26px;width:230px}
 .kat-hlava:not(.hlava-prisl) .kat-hlava-foto{right:-122px}.hlava-prisl .kat-hlava-foto{right:-150px;top:-30px;width:270px}.mam-telefon{width:66%}
 .hl-form input{min-height:52px;padding-inline:14px;font-size:17px}.hl-form .tl{padding-inline:16px}
 .hl-regaly{grid-template-columns:1fr 1fr}.hl-regaly li:first-child{grid-column:1/-1}.hl-regaly a{height:180px}

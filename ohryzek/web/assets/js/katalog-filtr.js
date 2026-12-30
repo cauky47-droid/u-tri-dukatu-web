@@ -169,8 +169,12 @@
       volne = m > 0; return K.filter(function (p) { return m && b[p.slug] === m; });
     }
     function mysleli(t) { var m = O.preklep(t); return m ? '<p class="hl-mysleli">Nemysleli jste <a href="#' + encodeURIComponent(m) + '">' + esc(m) + '</a>?</p>' : ''; }
+    /* kryt nebo sklo na telefon, na který ho nemáme: napíše to rovnou, místo aby nabídlo kryt na jiný */
+    function nesedi(t, r) {
+      var m = O.hledana(t).match(/\b(1[1-9]|x[sr]?|se)( ?e| ?plus)?( pro max| pro)?\b/), druh = /kryt|obal|pouzdr|skl[oa]|foli/.exec(O.hledana(t)); if (!m || !druh || !volne) return '';
+      var model = 'iphone ' + m[0].trim(); return r.some(function (p) { return p.kat === 'prislusenstvi' && O.hledana(p.nazev + ' ' + p.varianty.map(function (v) { return v.o1; }).join(' ')).indexOf(m[0].trim()) > -1; }) ? '' : (/skl|foli/.test(druh[0]) ? 'Sklo' : 'Kryt') + ' na iPhone\u00a0' + model.slice(7).replace(/pro/, 'Pro').replace(/max/, 'Max').replace(/plus/, 'Plus') + ' nemáme. Tyhle jsou na jiné modely, zkontrolujte si je před koupí.';
+    }
     /* „17 Pro oranžová“ ukáže na kartě oranžovou variantu */
-    function variantyK(p, t) { var s = slova(t), b = p.varianty.map(function (v) { var x = O.bezDia(v.o1 + ' ' + v.o2); return s.filter(function (w) { return x.indexOf(w) > -1; }).length; }), m = Math.max.apply(0, b); return p.varianty.filter(function (v, i) { return b[i] === m; }); }
     function odkazy(a) { return '<ul class="hl-navrhy">' + a.map(function (n) { return '<li><a href="#' + encodeURIComponent(n) + '">' + esc(n) + '</a></li>'; }).join('') + '</ul>'; }
     function regaly() { return '<ul class="hl-regaly">' + KAT.map(function (k) { var p = K.filter(function (x) { return x.kat === k[0]; }); return p.length ? '<li><a href="' + k[0] + '.html"><img src="' + obr(k[0] === 'prislusenstvi' ? p[p.length > 4 ? 4 : 0].foto : p[0].foto) + '" width="400" height="400" alt=""><strong>' + k[1] + '</strong><span>' + pocet(p.length, k[0] === 'prislusenstvi' ? 'produkt' : 'telefon') + '</span></a></li>' : ''; }).join('') + '</ul>'; }
     function vykresli() {
@@ -185,7 +189,7 @@
       var vid = druh ? r.filter(function (p) { return p.kat === druh; }) : r;
       poc.textContent = !t ? '' : r.length ? (volne ? 'Přesně „' + t + '“ nemáme. Nejblíž: ' + pocet(vid.length, 'vysledek') : '„' + t + '“: ' + pocet(vid.length, 'vysledek')) : i.length ? 'Ve zboží nic, ale máme k\u00a0tomu stránku.' : '„' + t + '“ nemáme.';
       var h = i.length ? '<ul class="hl-info">' + i.map(function (x) { return '<li><a class="odkaz" href="' + x[0] + '">' + x[1] + '</a></li>'; }).join('') + '</ul>' : '';
-      if (vid.length) h += (volne ? mysleli(t) : '') + '<ul class="mrizka">' + vid.map(function (p) { return '<li>' + karta(p, 'h2', variantyK(p, t)) + '</li>'; }).join('') + '</ul>';
+      if (vid.length) h += (volne ? mysleli(t) : '') + (nesedi(t, vid) ? '<p class="hl-mysleli">' + nesedi(t, vid) + '</p>' : '') + '<ul class="mrizka">' + vid.map(function (p) { return '<li>' + karta(p, 'h2', O.variantyK(p, t)) + '</li>'; }).join('') + '</ul>';
       else if (t) { h += '<div class="hl-nic">' + mysleli(t) + (i.length ? '' : '<h2>Zkuste to jinak</h2><p>Stačí model nebo druh věci, třeba:</p>' + odkazy(navrhy)) + '</div>' + (i.length ? '' : regaly()); }
       else h += '<div class="hl-nic"><h2>Pište, jak vás napadne</h2><p>„Kryt 17 Pro“ nebo „kabel 2\u00a0m“ úplně stačí. Háčky a\u00a0čárky klidně vynechte.</p>' + odkazy(navrhy) + '</div>' + regaly();
       box.innerHTML = h; O.obnov();

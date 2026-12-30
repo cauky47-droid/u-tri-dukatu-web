@@ -5,12 +5,12 @@ const JEN_S_NABIDKOU = ['index.html', 'iphony.html', 'zanovni.html', 'prislusens
 const MIMO_VYHLEDAVACE = ['kosik.html', 'pokladna.html', 'hledani.html', 'oblibene.html', 'ucet.html', 'vyprodej.html', 'nabidka.html', 'neprodavame.html', 'nenalezeno.html'];
 
 $f = is_string($_GET['f'] ?? null) ? $_GET['f'] : '';
-if ($f === 'sprava') { header('Location: ' . preg_replace('~[^/]*$~', '', (string) $_SERVER['SCRIPT_NAME']) . 'sprava.php', true, 302); exit; }
+if ($f === 'sprava') { header('Location: sprava.php', true, 302); exit; }
 $n = nastaveni(); [$spravce, $nahled] = stavSpravce(); $ostry = $n['ostry'] || $nahled;
 $vse = array_column(katalogPuvodni(), 'slug');
 $skryte = $n['nabidka'] ? array_values(array_intersect($vse, $n['skryte'])) : $vse;
 $ven = $spravce ? ($nahled ? array_values(array_intersect($vse, $n['skryte'])) : []) : $skryte;   // náhled ukazuje web tak, jak ho po spuštění uvidí zákazník
-header('Cache-Control: no-cache, private');
+header('Cache-Control: ' . ($spravce ? 'no-store' : 'no-cache, private'));
 
 if ($f === 'robots.txt') {
     header('Content-Type: text/plain; charset=utf-8');
@@ -32,17 +32,17 @@ if ($f === 'feed/heureka.xml' || $f === 'feed/zbozi.xml') {
     require __DIR__ . '/feed.php'; header('Content-Type: application/xml; charset=utf-8'); header('X-Robots-Tag: noindex');
     echo feed(katalog(true), $skryte, $n['adresa'], $f === 'feed/heureka.xml'); exit;
 }
-if ($f === 'katalog.js') {
-    header('Content-Type: text/javascript; charset=utf-8');
+/** Nabídka a nastavení obchodu pro prohlížeč, podle toho, kdo se dívá. */
+$katalogJs = function () use ($ostry, $ven): string {
     $k = array_values(array_filter(katalog($ostry), function ($p) use ($ven) { return !in_array($p['slug'], $ven, true); }));
     $obchod = 'window.OBCHOD=' . json_encode(obchod($ostry), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ";\n";
     if ($ostry && !firma()['dic']) $obchod .= "window.OBCHOD.dph=false;\n";
     if (!$ostry && !array_filter($k, 'zlevneno')) $obchod .= "window.OBCHOD.bezAkce=true;\n";   // nic zlevněného: výprodej se neukáže
-    echo 'window.KATALOG=' . json_encode($k, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ";\n" . $obchod;
-    exit;
-}
+    return 'window.KATALOG=' . json_encode($k, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ";\n" . $obchod;
+};
+if ($f === 'katalog.js') { header('Content-Type: text/javascript; charset=utf-8'); echo $katalogJs(); exit; }
 header('Content-Type: text/html; charset=utf-8');
-if (!preg_match('/^[a-z0-9-]+\.html$/D', $f) || !is_file(__DIR__ . "/$f")) {
+if (!preg_match('/^[a-z0-9-]+\.html$/D', $f) || !is_file(UKAZKA . "/$f")) {
     http_response_code(404);
     $f = 'nenalezeno.html';
 } elseif (in_array(substr($f, 0, -5), $ven, true)) {
@@ -50,7 +50,7 @@ if (!preg_match('/^[a-z0-9-]+\.html$/D', $f) || !is_file(__DIR__ . "/$f")) {
 } elseif (!$n['nabidka'] && !$spravce && in_array($f, JEN_S_NABIDKOU, true)) {
     $f = 'nabidka.html';
 }
-$html = (string) file_get_contents(__DIR__ . ($ostry ? '/ostre' : '') . "/$f");
+$html = (string) file_get_contents(($ostry ? __DIR__ . '/ostre' : UKAZKA) . "/$f");
 $html = popisStranky(doplnZbozi(doplnObchod($html, $ostry), katalog($ostry), $ven), substr($f, 0, -5), upravy());
 if ($ostry) {
     $html = doplnOstre($html);
@@ -60,7 +60,8 @@ if ($ostry) {
 $tridy = array_filter([$spravce ? 'spravce' : '', $spravce && !$nahled && !$n['nabidka'] ? 'spravce-skryto' : '', !$spravce && !$n['nabidka'] ? 'bez-nabidky' : '']);
 if ($tridy) $html = str_replace('<html lang="cs"', '<html lang="cs" class="' . implode(' ', $tridy) . '"', $html);
 if ($nahled && !$n['ostry']) $html = preg_replace('/<body[^>]*>/', '$0<div class="nahled-lista" role="note">Náhled ostrého provozu, vidíte ho jen vy. <a href="sprava.php?s=provoz">Zpět do správy</a></div>', $html, 1);
-echo $html;
+// adresa se mění s obsahem, aby mezipaměť hostingu nedržela staré ceny a sklad
+echo str_replace('assets/js/katalog.js"', 'assets/js/katalog.js?v=' . substr(md5($katalogJs()), 0, 10) . '"', $html);
 
 /** Ceny, slevy a popisy podle správy. Značky <data> a <!--p:…--> z cesty zmizí. */
 function doplnZbozi(string $html, array $katalog, array $ven): string {

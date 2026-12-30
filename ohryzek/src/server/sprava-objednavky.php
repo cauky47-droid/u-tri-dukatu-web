@@ -65,6 +65,7 @@ function ctiZpusoby(): array {
     foreach ($vse as $x) { if (vstup("zap-{$x['id']}") !== '1') $z['vyp'][] = $x['id']; if (empty($x['brana'])) $z['cena'][$x['id']] = $cislo("cena-{$x['id']}", 0, 5000); }
     if (nastaveni()['ostry']) $z['vyp'] = array_values(array_unique(array_merge($z['vyp'], array_intersect(zpusoby()['vyp'], array_column(array_filter($vse, function ($x) { return !empty($x['brana']); }), 'id')))));
     $z['zdarmaOd'] = $cislo('zdarmaOd', 1, 1000000); $z['dobirkaDo'] = $cislo('dobirkaDo', 1, 1000000); $z['splatnost'] = $cislo('splatnostF', 5, 90);
+    $z['dopravce'] = []; foreach (DOPRAVCI as $id => $v) $z['dopravce'][$id] = isset($v[vstup("dopravce-$id")]) ? vstup("dopravce-$id") : (string) key($v);
     $d = trim(vstup('otevreni')); if ($d === '' || preg_match('/^(\d{4})-(\d\d)-(\d\d)$/D', $d, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) $z['otevreni'] = $d; else $ch['otevreni'] = 'Vyberte datum, nebo pole nechte prázdné.';
     $zap = function (array $a) use ($z): array { return array_filter($a, function ($x) use ($z) { return !in_array($x['id'], $z['vyp'], true); }); }; $dop = $zap($ob['doprava']); $pla = $zap($ob['platba']);
     if (!$dop) $ch['doprava'] = 'Nechte zapnutou aspoň jednu dopravu.';
@@ -78,7 +79,8 @@ function castZpusoby(string $csrf): void {
     $radek = function (array $x, string $pozn = '') use ($z, $odeslano): string {
         $id = $x['id']; $zap = $odeslano ? bylo("zap-$id", '') === '1' : !in_array($id, $z['vyp'], true); $brana = !empty($x['brana']);
         return '<li><label class="sp-zap"><input type="checkbox" name="zap-' . e($id) . '" value="1"' . ($zap ? ' checked' : '') . '><span><strong>' . e($x['nazev']) . '</strong>' . ($pozn !== '' ? '<small>' . e($pozn) . '</small>' : '') . '</span></label>'
-            . ($brana ? '' : '<div class="sp-kc"><label for="cena-' . e($id) . '">' . (isset($x['skup']) ? 'Cena' : 'Příplatek') . '<span class="vh"> za ' . e($x['nazev']) . '</span></label><span><input id="cena-' . e($id) . '" name="cena-' . e($id) . '" inputmode="numeric" maxlength="7" value="' . e(bylo("cena-$id", (string) ($z['cena'][$id] ?? $x['cena']))) . '"' . oznac("cena-$id") . '> Kč</span>' . chyba("cena-$id") . '</div>') . '</li>';
+            . ($brana ? '' : '<div class="sp-kc"><label for="cena-' . e($id) . '">' . (isset($x['skup']) ? 'Cena' : 'Příplatek') . '<span class="vh"> za ' . e($x['nazev']) . '</span></label><span><input id="cena-' . e($id) . '" name="cena-' . e($id) . '" inputmode="numeric" maxlength="7" value="' . e(bylo("cena-$id", (string) ($z['cena'][$id] ?? $x['cena']))) . '"' . oznac("cena-$id") . '> Kč</span>' . chyba("cena-$id") . '</div>')
+            . (isset($x['skup'], DOPRAVCI[$id]) ? '<div class="sp-kdo"><label for="dopravce-' . e($id) . '">Doručuje</label><select id="dopravce-' . e($id) . '" name="dopravce-' . e($id) . '">' . implode('', array_map(function ($k, $v) use ($id, $z) { return '<option value="' . e($k) . '"' . (bylo("dopravce-$id", $z['dopravce'][$id] ?? (string) key(DOPRAVCI[$id])) === (string) $k ? ' selected' : '') . '>' . e($v[0]) . '</option>'; }, array_keys(DOPRAVCI[$id]), DOPRAVCI[$id])) . '</select></div>' : '') . '</li>';
     };
     $platby = obchodPuvodni($ostry)['platba']; $pozn = ['prevod' => 'Číslo účtu je v části E-maily a účet.', 'faktura' => 'Jen pro firmy s IČO.', 'dobirka' => 'Jen k boxu a kurýrovi.', 'namiste' => 'Jen k vyzvednutí na prodejně.']; ?>
 <h1 class="sp-velky">Doprava a platba</h1>

@@ -136,7 +136,7 @@ const texty = {
     zdroje: [...apple('148590'), 'https://support.apple.com/en-in/148590', ...z18, 'https://www.gsmarena.com/apple_iphone_18_pro-review-3003.php', 'https://www.notebookcheck.net/Apple-iPhone-18-Pro-review-Compact-powerhouse-with-an-unresolved-weakness.1420103.0.html', 'https://www.macobserver.com/tips/round-ups/iphone-18-pro-whats-in-the-box/', 'https://www.macrumors.com/2026/09/18/iphone-17-pro-vs-iphone-18-pro-case-compatibility/'],
   },
   'iphone-17-pro-max': {
-    perex: 'Loňský největší iPhone. Displej 6,9 palce a trojici 48Mpx fotoaparátů má i letošní nástupce, ten je ale o 18 gramů těžší. Video přehrává podle Applu až 37 hodin.',
+    perex: 'Největší iPhone z roku 2025. Displej 6,9 palce a trojici 48Mpx fotoaparátů má i nástupce z roku 2026, ten je ale o 18 gramů těžší. Video přehrává podle Applu až 37 hodin.',
     odstavce: [
       { h: 'Výdrž a nabíjení', t: 'Apple udává 37 hodin videa z paměti a 33 hodin streamovaného. Delší čas má v nabídce jen 18 Pro Max. S adaptérem od 40 W se za 20 minut dostanete z nuly na polovinu, bezdrátově bere přes MagSafe až 25 W.' },
       { h: 'Teleobjektiv na školní besídku', t: 'Čtyřnásobné přiblížení odpovídá 100mm objektivu a snímá na 48 Mpx, takže i výřez 8× má pořád 12 Mpx. Dítě ve třetí řadě na pódiu poznáte podle obličeje, ne podle kostýmu. Video točí ve 4K až při 120 snímcích za sekundu, z čehož se dá udělat pětkrát zpomalený záběr.' },

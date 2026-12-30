@@ -38,7 +38,7 @@
 .celkem strong{font:700 clamp(30px,3vw,38px)/1.15 var(--nadpis);white-space:nowrap;font-variant-numeric:tabular-nums}
 .celkem-pozn{margin:4px 0 18px;font-size:14px;color:#ecd5da}.celkem-pozn strong{display:block;font-weight:600;font-size:16px;color:var(--limetka)}
 .kos-dal{width:100%;min-height:56px;font-size:17px}
-.kos-jistoty{list-style:none;margin:26px 0 0;padding:0;font-size:15px}.kos-jistoty li{display:flex;align-items:center;min-height:44px;border-top:1px solid #ffffff2e}.kos-jistoty a{display:inline-flex;align-items:center;min-height:44px}
+.kos-jistoty{list-style:none;margin:26px 0 0;padding:0;font-size:15px}.kos-jistoty li{display:flex;align-items:center;min-height:44px;padding:9px 0;border-top:1px solid #ffffff2e}.kos-jistoty a{display:inline-flex;align-items:center;min-height:44px}
 .kos-neuklada{font-weight:600}
 
 /* co se k tomu hodí */

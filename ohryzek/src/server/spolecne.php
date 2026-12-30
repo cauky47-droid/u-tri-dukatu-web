@@ -3,6 +3,9 @@
 declare(strict_types=1);
 date_default_timezone_set('Europe/Prague'); ini_set('display_errors', '0'); ini_set('log_errors', '1');
 define('DATA', getenv('OHRYZEK_DATA') ?: __DIR__ . '/data');
+// Hosting, který hotové .html vydává mimo bránu (VEDOS), má stránky ukázky v zamčené složce ukazka/, viz balicek.mjs. Jinde leží v kořeni.
+define('UKAZKA', is_dir(__DIR__ . '/ukazka') ? __DIR__ . '/ukazka' : __DIR__);
+define('KATALOG_JS', is_file(UKAZKA . '/katalog.js') ? UKAZKA . '/katalog.js' : __DIR__ . '/assets/js/katalog.js');
 const ZAVORA = "<?php exit; ?>\n";
 const UCHOVAT_DNU = 90;
 
@@ -47,7 +50,7 @@ function stavSpravce(): array {
 /** @return array<int,array> produkty tak, jak jsou sestavené, bez úprav ze správy */
 function katalogPuvodni(): array {
     static $k = null;
-    if ($k === null) { $r = strtok((string) file_get_contents(__DIR__ . '/assets/js/katalog.js'), "\n"); $k = json_decode(substr($r, strlen('window.KATALOG='), -1), true) ?: []; }
+    if ($k === null) { $r = strtok((string) file_get_contents(KATALOG_JS), "\n"); $k = json_decode(substr($r, strlen('window.KATALOG='), -1), true) ?: []; }
     return $k;
 }
 /** Úpravy ze správy: {slug: {claim, texty: {klíč: text|[nadpis, text]}, v: {id varianty: [cena, výprodejová cena, sklad]}}}. Hodnota null znamená beze změny. */
@@ -79,8 +82,16 @@ function nejlevnejsi(array $p, string $co = 'cena'): array { $n = null; foreach 
 function zlevneno(array $p): bool { foreach ($p['varianty'] as $v) if ($v['akce'] < $v['cena']) return true; return false; }
 
 /* ---------- firma ---------- */
+/** Dopravci na výběr ve správě: [jméno, kódy pro Heureku, kód pro Zboží.cz, mapa výdejních míst]. První je výchozí. */
+const DOPRAVCI = [
+    'box' => ['zasilkovna' => ['Zásilkovna', ['ZASILKOVNA', 'Z_BOX'], 'ZASILKOVNA', 'https://www.zasilkovna.cz/pobocky'], 'balikovna' => ['Balíkovna', ['BALIKOVNA_DEPOTAPI', 'BALIKOVNA_BOX'], 'CESKA_POSTA_BALIKOVNA', 'https://www.balikovna.cz/'],
+        'ppl' => ['PPL', ['PPL_PARCELSHOP', 'PPL_PARCELBOX'], 'PPL_PARCELSHOP', 'https://www.ppl.cz/mapa-vydejnich-mist'], 'dpd' => ['DPD Pickup', ['DPD_PICKUP', 'DPD_BOX'], 'DPD_PICKUP', 'https://pickup.dpd.cz/']],
+    'kuryr' => ['ppl' => ['PPL', ['PPL'], 'PPL', ''], 'dpd' => ['DPD', ['DPD'], 'DPD', ''], 'gls' => ['GLS', ['GLS'], 'GLS', ''], 'posta' => ['Česká pošta', ['CESKA_POSTA'], 'CESKA_POSTA', ''], 'zasilkovna' => ['Zásilkovna', ['ZASILKOVNA_NA_ADRESU'], 'ZASILKOVNA_NA_ADRESU', '']],
+];
+/** Kdo danou dopravu veze podle správy. */
+function dopravce(string $id): ?array { $v = DOPRAVCI[$id] ?? null; return $v ? $v[zpusoby()['dopravce'][$id] ?? ''] ?? reset($v) : null; }
 const DNY = ['po', 'út', 'st', 'čt', 'pá', 'so', 'ne'];
-function firma(): array { return cti('firma', ['firma' => '', 'ico' => '', 'dic' => '', 'ulice' => '', 'mesto' => '', 'psc' => '', 'zapis' => '', 'email' => '', 'telefon' => '', 'prodejna' => '', 'hod' => ['', '', '', '', '', '', '']]); }
+function firma(): array { return cti('firma', ['firma' => '', 'ico' => '', 'dic' => '', 'ulice' => '', 'mesto' => '', 'psc' => '', 'zapis' => '', 'email' => 'obchod@ohryzkarna.cz', 'telefon' => '', 'prodejna' => '', 'hod' => ['', '', '', '', '', '', '']]); }
 /** Sousední dny se stejnou otevírací dobou spojí: po–pá 9–18, so 9–13 */
 function hodiny(array $hod): string {
     $o = [];
@@ -95,7 +106,7 @@ function hodiny(array $hod): string {
 function doplnFirmu(string $html, array $f): string {
     $h = function (string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
     $chybi = ['firma' => 'název firmy', 'ico' => 'IČO', 'ulice' => 'ulice', 'mesto' => 'město', 'psc' => 'PSČ', 'zapis' => 'zápis v rejstříku', 'email' => 'e-mail', 'telefon' => 'telefon', 'hodiny' => 'otevírací doba'];
-    $t = $f; unset($t['hod']); $t['hodiny'] = hodiny($f['hod']); $sidlo = trim($f['ulice'] . ', ' . $f['psc'] . ' ' . $f['mesto'], ' ,');
+    $t = $f; unset($t['hod']); $t['hodiny'] = hodiny($f['hod']); $t['psc'] = str_replace(' ', "\u{a0}", $f['psc']); $sidlo = trim($f['ulice'] . ', ' . $t['psc'] . ' ' . $f['mesto'], ' ,');
     $t['prodejna'] = $f['prodejna'] ?: ($sidlo ?: '[doplňte: sídlo]');
     foreach ($chybi as $k => $n) if ($t[$k] === '') $t[$k] = "[doplňte: $n]";
     $html = str_replace(['tel:⟦telefon⟧', '⟦, dic⟧', '⟦dic nebo ne⟧'], ['tel:' . $h(preg_replace('/[^+\d]/', '', $f['telefon'])), $f['dic'] ? ', DIČ ' . $h($f['dic']) : '', $f['dic'] ? $h($f['dic']) : 'nejsme plátci DPH'], $html);
@@ -107,17 +118,18 @@ function doplnFirmu(string $html, array $f): string {
 /** Ostrá podoba stránky se vším, co se doplňuje ze správy a podle data. */
 function doplnOstre(string $html): string {
     $n = nastaveni(); $d = (int) cti('posta', ['splatnost' => 7])['splatnost'];
+    $html = preg_replace_callback('/⟦(veze|mapa):(\w+)⟧/u', function ($m) { $x = dopravce($m[2]); return htmlspecialchars($x ? $x[$m[1] === 'veze' ? 0 : 3] : '', ENT_QUOTES, 'UTF-8'); }, $html) ?? $html;
     return str_replace(['⟦platiod⟧', '⟦splatnost⟧'], [datumSlovy($n['ostry'] && $n['od'] ? $n['od'] : date('Y-m-d')), $d === 1 ? "1\u{a0}dne" : "$d\u{a0}dnů"], doplnFirmu(doplnObchod($html, true), firma()));
 }
 
 /* ---------- doprava, platby a prodejna ---------- */
 /** Doprava, platby a limity tak, jak jsou sestavené. */
 function obchodPuvodni(bool $ostry): array {
-    $s = (string) file_get_contents(__DIR__ . ($ostry ? '/ostre/obchod.js' : '/assets/js/katalog.js')); $z = 'window.OBCHOD=';
+    $s = (string) file_get_contents($ostry ? __DIR__ . '/ostre/obchod.js' : KATALOG_JS); $z = 'window.OBCHOD=';
     return json_decode(rtrim(substr($s, (int) strrpos($s, $z) + strlen($z)), ";\n"), true) ?: ['doprava' => [], 'platba' => [], 'dopravaZdarmaOd' => 0, 'otevreni' => ''];
 }
 /** Nastavení ze správy. vyp = vypnuté způsoby, cena = {id: koruny}, otevreni = kdy skončí rekonstrukce prodejny, prázdné = prodejna je otevřená. */
-function zpusoby(): array { $o = obchodPuvodni(true); return cti('zpusoby', ['vyp' => [], 'cena' => [], 'zdarmaOd' => $o['dopravaZdarmaOd'], 'dobirkaDo' => 50000, 'splatnost' => 14, 'otevreni' => $o['otevreni']]); }
+function zpusoby(): array { $o = obchodPuvodni(true); return cti('zpusoby', ['vyp' => [], 'cena' => [], 'zdarmaOd' => $o['dopravaZdarmaOd'], 'dobirkaDo' => 50000, 'splatnost' => 14, 'otevreni' => $o['otevreni'], 'dopravce' => []]); }
 function prodejnaStoji(): bool { return date('Y-m-d') < zpusoby()['otevreni']; }
 /** Totéž s úpravami ze správy. Počítá s tím pokladna v prohlížeči i server. */
 function obchod(bool $ostry = true): array {
@@ -126,6 +138,7 @@ function obchod(bool $ostry = true): array {
         $o[$co] = array_values(array_filter($o[$co], function ($x) use ($z) { return !in_array($x['id'], $z['vyp'], true) && (!isset($x['jen']) || array_diff($x['jen'], $z['vyp'])); }));
         foreach ($o[$co] as &$x) {
             $x['cena'] = $z['cena'][$x['id']] ?? $x['cena'];
+            if ($ostry && $co === 'doprava' && ($d = dopravce($x['id']))) $x['dopravce'] = $d[0];
             if ($x['id'] === 'dobirka') $x['do'] = $z['dobirkaDo'];
             if ($x['id'] === 'faktura') $x['splatnost'] = $z['splatnost'];
             if (isset($x['potom'])) $x['potom'] = lhutaFaktury($x['potom']);

@@ -21,7 +21,8 @@
   function uloz(zmena) { var v = O.cti('pokladna', null) || {}, n = { doprava: v.doprava || null, platba: v.platba || null, splatky: v.splatky || null, firma: v.firma === true }; for (var k in zmena) n[k] = zmena[k]; O.pis('pokladna', n); }
   function vyber() {
     var v = O.cti('pokladna', null) || {}, d = najdi(DOP, v.doprava), p = najdi(PLA, v.platba);
-    if (p && proc(p, d, kPlatbe(d))) p = null;
+    if (d && d.stoji) d = null;
+    if (p && (p.stoji || proc(p, d, kPlatbe(d)))) p = null;
     var po = p && p.pocty; return { d: d, p: p, n: po ? (po.indexOf(v.splatky) > -1 ? v.splatky : Math.max.apply(0, po)) : 0, firma: v.firma === true || !!(p && p.firma) };
   }
   function zHashe() { var h = location.hash.slice(1); return KROKY.indexOf(h) > -1 || h === 'konec' ? h : null; }
@@ -54,11 +55,11 @@
       var jde = n <= i || (v.d && v.p); if (jde) a.removeAttribute('aria-disabled'); else a.setAttribute('aria-disabled', 'true');
     });
     /* doprava a platba */
-    $$('#f-doprava input').forEach(function (r) { var o = najdi(DOP, r.value); r.checked = !!v.d && v.d.id === o.id; r.closest('label').querySelector('[data-cena]').textContent = o.cena && !s.zdarma ? kc(o.cena) : 'zdarma'; });
+    $$('#f-doprava input').forEach(function (r) { var o = najdi(DOP, r.value); r.checked = !!v.d && v.d.id === o.id; r.closest('label').querySelector('[data-cena]').textContent = o.cena && !s.zdarma ? kc(o.cena) : 'zdarma'; r.disabled = !!o.stoji; });
     var castka = kPlatbe(v.d);
     $$('#f-platba input[name=platba]').forEach(function (r) {
-      var o = najdi(PLA, r.value), t = proc(o, v.d, castka), em = $('[data-proc]', r.closest('label'));
-      r.checked = !!v.p && v.p.id === o.id; r.disabled = !!t; em.hidden = !t; em.textContent = t;
+      var o = najdi(PLA, r.value), t = o.stoji ? '' : proc(o, v.d, castka), em = $('[data-proc]', r.closest('label'));
+      r.checked = !!v.p && v.p.id === o.id; r.disabled = !!(t || o.stoji); em.hidden = !t; em.textContent = t; $('[data-cena]', r.closest('label')).textContent = o.cena ? '+\u00a0' + kc(o.cena) : '';
     });
     var spl = $('#spl');
     if (spl) {
@@ -66,7 +67,7 @@
       $$('input', spl).forEach(function (r) { var n = Number(r.value); r.checked = n === v.n; $('[data-spl="' + n + '"]', spl).textContent = kc(K.splatky(s.celkem, n).mesic) + ' měsíčně'; });
       if (v.n) { var x = K.splatky(s.celkem, v.n), tx = (x.posledni === x.mesic ? '' : 'Poslední splátka je ' + kc(x.posledni) + '. ') + 'Celkem zaplatíte ' + kc(s.celkem) + ', RPSN 0\u00a0%. Podmínky jsou ukázkové, skutečné určuje splátková společnost a ta také žádost schvaluje.'; if ($('#spl-text').textContent !== tx) $('#spl-text').textContent = tx; }
     }
-    $('#pok-zdarma').textContent = s.zdarma ? 'Nákup přesáhl ' + kc(O.obchod.dopravaZdarmaOd) + ', za dopravu nic neplatíte.' : 'Od ' + kc(O.obchod.dopravaZdarmaOd) + ' za zboží je doprava zdarma. Vám chybí ' + kc(s.chybi) + '.';
+    $('#pok-zdarma').textContent = s.nadLimit ? 'Nákup přesáhl ' + kc(O.obchod.dopravaZdarmaOd) + ', za dopravu nic neplatíte.' : s.zdarma ? 'Za dopravu nic neplatíte.' : 'Od ' + kc(O.obchod.dopravaZdarmaOd) + ' za zboží je doprava zdarma. Vám chybí ' + kc(s.chybi) + '.';
     /* nákup na firmu; platba na fakturu ho vyžaduje */
     var naFirmu = $('#na-firmu'), nucene = !!(v.p && v.p.firma);
     naFirmu.checked = v.firma; naFirmu.disabled = nucene; $('#na-firmu-p').textContent = nucene ? 'Platba na fakturu je jen pro firmy, proto to nejde vypnout.' : 'Doklad vystavíme na IČO.';
@@ -75,14 +76,14 @@
     $$('[data-ucet]').forEach(function (e) { e.hidden = !jeU; }); $$('[data-bez-uctu]').forEach(function (e) { e.hidden = jeU; });
     /* kam to jde */
     if (v.d) {
-      var z = D.zakaznik, p = D.prodejna, kam = { box: ['Výdejní místo', ['Ukázkový box', z.ulice, z.psc + ' ' + z.mesto]], prodejna: ['Vyzvednutí', [p.nazev, p.ulice, p.psc + ' ' + p.mesto, p.hodiny]] }[v.d.id] || ['Doručovací adresa', [z.jmeno, z.ulice, z.psc + ' ' + z.mesto]];
+      var z = D.zakaznik, p = D.prodejna, kam = { prodejna: ['Vyzvednutí', [p.nazev, p.ulice, p.psc + ' ' + p.mesto, p.hodiny]] }[v.d.id] || ['Doručovací adresa', [z.jmeno, z.ulice, z.psc + ' ' + z.mesto]];
       $('#pok-kam-h').textContent = kam[0]; $('#pok-kam').innerHTML = kam[1].map(function (x) { return esc(x).replace(/(\d{3}) (\d\d)/, '$1\u00a0$2'); }).join('<br>');
     }
     /* rekapitulace */
     if (krok === 'souhrn') {
       $('#rek').innerHTML = s.radky.map(function (r) {
         var sl = r.v.cena > r.cena;
-        return '<li><span class="rad-foto"><img src="assets/img/' + r.v.img + '-400.webp" width="72" height="72" alt=""></span><div><h3>' + esc(K.nazev(r.p)) + '</h3><p>' + esc(K.varianta(r.p, r.v)) + '</p><p>' + r.ks + '\u00a0ks po ' + kc(r.cena) + '</p>' + (r.p.kat === 'zanovni' ? '<p class="rek-pouzite">Použité zboží. Vadu můžete vytknout do 12\u00a0měsíců od převzetí.</p>' : '') + '</div><p class="rad-cena' + (sl ? ' je-sleva' : '') + '"><strong>' + kc(r.celkem) + '</strong>' + (sl ? '<s><span class="vh">běžná cena </span>' + kc(r.v.cena * r.ks) + '</s>' : '') + '</p></li>';
+        return '<li><span class="rad-foto"><img src="assets/img/' + r.v.img + '-400.webp" width="72" height="72" alt=""></span><div><h3>' + esc(K.nazev(r.p)) + '</h3><p>' + esc(K.varianta(r.p, r.v)) + '</p><p>' + r.ks + '\u00a0ks po ' + kc(r.cena) + '</p>' + (r.p.kat === 'rozbalene' ? '<p class="rek-pouzite">Rozbalené zboží. Vadu můžete vytknout do 12\u00a0měsíců od převzetí.</p>' : '') + '</div><p class="rad-cena' + (sl ? ' je-sleva' : '') + '"><strong>' + kc(r.celkem) + '</strong>' + (sl ? '<s><span class="vh">běžná cena </span>' + kc(r.v.cena * r.ks) + '</s>' : '') + '</p></li>';
       }).join('');
       $('#rek-doprava').innerHTML = esc(v.d.nazev) + '<br>' + (s.doprava ? kc(s.doprava) : 'zdarma');
       $('#rek-platba').innerHTML = esc(v.p.nazev) + '<br>' + (v.n ? popisSplatek(s.celkem, v.n) : s.platba ? kc(s.platba) : 'bez příplatku');
@@ -134,15 +135,14 @@
 
   /* ---------- závěr ---------- */
   var podle = {
-    doprava: { box: 'Do dvou pracovních dnů by balík doručil do výdejního místa.', kuryr: 'Příští pracovní den by k vám poslal kurýra.', prodejna: 'Do dvou hodin by zboží připravil na prodejně v Brně.' }
+    doprava: { dovoz: 'Do tří pracovních dnů by spotřebič dovezl, den předem by přišla SMS s hodinovým oknem.', vynos: 'Do tří pracovních dnů by spotřebič dovezl a vynesl na místo.', prodejna: 'Do dvou pracovních dnů by zboží připravil na prodejně v Brně.' }
   };
   function vykresliKonec() {
     var r = O.kosik.radky(); if (!r.length) return; /* po vyprázdnění zůstává, co tu bylo */
     var u = O.cti('ucet', null), jeU = !!(u && u.prihlasen === true); $('#konec-ucet').hidden = jeU;
     var v = vyber(), t = ['Poslal by vám e-mail se shrnutím objednávky.', v.p && v.p.potom, podle.doprava[v.d && v.d.id], jeU ? 'Stav zásilky byste sledovali v\u00a0účtu.' : ''].filter(Boolean);
     $('#konec-dal').innerHTML = t.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
-    var tel = r.find(function (x) { return x.p.kat !== 'prislusenstvi'; }) || r[0], f = $('#konec-foto');
-    f.src = 'assets/img/' + tel.v.img + '-800.webp'; f.classList.toggle('je-prisl', tel.p.kat === 'prislusenstvi');
+    var f = $('#konec-foto'); f.src = 'assets/img/' + r[0].v.img + '-800.webp'; f.classList.add('je-prisl');
     $('#konec-vyprazdnit').hidden = false; $('#konec-stav').textContent = '';
   }
   $('#konec-vyprazdnit').addEventListener('click', function () {

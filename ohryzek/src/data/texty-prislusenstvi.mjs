@@ -113,7 +113,7 @@ const texty = {
   },
 
   'apple-magsafe-nabijecka': {
-    perex: 'Kulatá bezdrátová nabíječka, která se na záda iPhonu přitáhne magnetem. S adaptérem 30 W a víc nabíjí řady 16, 17 a 18 Pro rychlostí až 25 W. Adaptér v krabici není, je potřeba vlastní.',
+    perex: 'Kulatá bezdrátová nabíječka, která se na záda iPhonu přitáhne magnetem. S adaptérem 30 W a víc nabíjí řady 17 a 18 Pro rychlostí až 25 W, iPhone 16 o něco pomaleji. Adaptér v krabici není, je potřeba vlastní.',
     odstavce: [
       { h: 'Výkon záleží na adaptéru', t: 'Pro nejvyšší rychlost potřebuje USB-C adaptér s výkonem aspoň 30 W. S naším 20W adaptérem nabíjet bude, jen pomaleji. Do starého hranatého adaptéru s USB-A ji nezapojíte vůbec, na konci kabelu je USB-C.' },
       { h: 'Kolik který iPhone zvládne', t: 'iPhone 17, 17 Pro, 18 Pro a jejich verze Max jdou až na 25 W, iPhone 16 na 22,5 W a iPhone Air na 20 W. iPhone 12 až 15 bere nejvýš 15 W. Jsou to špičkové hodnoty, telefon si výkon sám ubírá, když se zahřeje nebo se blíží plnému nabití.' },
@@ -230,7 +230,7 @@ const texty = {
   'apple-airtag-2': {
     perex: 'Druhá generace AirTagu. Přesné hledání dosáhne až o polovinu dál než dřív a reproduktor je o 50 % hlasitější, takže klíče najdete i v zimní bundě za botníkem. Funguje jen s iPhonem nebo iPadem.',
     odstavce: [
-      { h: 'Doma i na druhém konci města', t: 'Nablízko vás iPhone navede šipkou a vzdáleností. Když je AirTag daleko, hlásí jeho polohu anonymně zařízení Applu, která projdou kolem. V centru Brna to bude aktuální, na chalupě bez sousedů si počkáte, až někdo s iPhonem půjde na houby.' },
+      { h: 'Doma i na druhém konci města', t: 'Nablízko vás iPhone navede šipkou a vzdáleností. Když je AirTag daleko, hlásí jeho polohu anonymně zařízení Applu, která projdou kolem. V centru města to bude aktuální, na chalupě bez sousedů si počkáte, až někdo s iPhonem půjde na houby.' },
       { h: 'Co k němu potřebujete', t: 'iPhone s iOS 26 nebo novějším a účet Apple. Delší dosah přesného hledání mají iPhone 15 a novější kromě modelů 16e a 17e. S telefonem s Androidem AirTag nespárujete.' },
       { h: 'Na lidi ani na zloděje není', t: 'Je na věci, které patří vám. Když cizí AirTag cestuje s někým jiným, telefon ho upozorní, a to i na Androidu. Zloděje tím pádem varuje taky. Baterii CR2032 vyměníte sami asi po roce, některé knoflíkové články s hořkou vrstvou ale nemusí fungovat.' },
     ],

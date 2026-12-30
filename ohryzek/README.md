@@ -15,15 +15,18 @@ Ceny jsou orientační podle výsledků hledání z 25. 12. 2026, položky s `"o
 
 ## Hosting ohryzkarna.cz
 
-- Běží na VEDOS (`https://ohryzkarna.cz`), v kořeni je obsah `web/`. Nahrává se přes MCP hostingu, ne přes GitHub Actions.
-- Složka `data/` na hostingu drží heslo, nastavení a objednávky. Při nahrávání se nesmí mazat ani přepisovat.
+- Běží na VEDOS. V kořeni webu je Ohryzek (`ohryzkarna.cz`), ve složce `elektrodum/` Elektrodům (`elektrodum.ohryzkarna.cz`).
+- VEDOS vydává existující soubory mimo `.htaccess`. Nahrává se proto balíček, ne přímo `web/`: `node build.mjs && node balicek.mjs <prázdná složka>`.
+- Balíček přesune stránky a katalog do zamčené složky `ukazka/`, takže je vydá jen `brana.php`. CSS a JS dostanou `?v=otisk`, protože je CDN drží až 30 dní.
+- Složka `data/` na hostingu drží heslo, nastavení a objednávky. Při nahrávání se nesmí mazat ani přepisovat. Soubory `.vedos-*` patří hostingu.
 - `www` přesměruje `.htaccess` na adresu bez `www`.
+- E-mail pro zákazníky: `obchod@ohryzkarna.cz`, předvyplní ho `firma()` v `src/server/spolecne.php`.
 
 ## Feedy pro srovnávače
 
 - `feed/heureka.xml` a `feed/zbozi.xml` skládá `src/server/feed.php` živě: ceny, sklad i skryté zboží podle správy.
 - Vydávají se jen v ostrém provozu, v ukázce vrací 404. Zánovní telefony a vyprodané varianty v nich nejsou.
-- Kategorie odpovídají stromu Heureky. Kódy dopravců se doplní do `FEED_DOPRAVCI`, až bude jasné, kdo balíky vozí. EAN v datech zatím chybí.
+- Kategorie odpovídají stromu Heureky. Kódy dopravců se berou z volby dopravce ve správě (Doprava a platba). EAN v datech zatím chybí.
 
 ## Správa
 

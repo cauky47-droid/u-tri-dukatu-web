@@ -1,15 +1,15 @@
-/* Katalog: filtry, hledání, oblíbené a porovnání. Stav filtrů a dotaz žijí v #hash. */
+/* Katalog: filtry, hledání a oblíbené. Stav filtrů a dotaz žijí v #hash. */
 (function () {
   'use strict';
   var O = window.BileZbozi, K = O.katalog, esc = O.esc, kc = O.kc, $ = function (i) { return document.getElementById(i); };
   var IK = {
     srdce: '<path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 6.6-6.7l.8.8.8-.8a4.7 4.7 0 0 1 6.6 6.7L12 20.3Z"/>',
-    krizek: '<path d="m5 5 14 14M19 5 5 19"/>', fajfka: '<path d="m4 12.5 5 5L20 6.5"/>', vahy: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5L5 7Zm14 0-2.5 6h5L19 7Z"/>'
+    krizek: '<path d="m5 5 14 14M19 5 5 19"/>', fajfka: '<path d="m4 12.5 5 5L20 6.5"/>'
   };
   function ikona(n) { return '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">' + IK[n] + '</svg>'; }
   function podle(s) { return K.find(function (p) { return p.slug === s; }); }
   function obr(i, v) { return 'assets/img/' + i + '-' + (v || 400) + '.webp'; }
-  var JED = { telefon: ['telefon', 'telefony', 'telefonů'], produkt: ['produkt', 'produkty', 'produktů'], vysledek: ['výsledek', 'výsledky', 'výsledků'], vec: ['věc', 'věci', 'věcí'] };
+  var JED = { produkt: ['produkt', 'produkty', 'produktů'], vysledek: ['výsledek', 'výsledky', 'výsledků'], vec: ['věc', 'věci', 'věcí'] };
   function pocet(n, j) { return n + '\u00a0' + JED[j][n === 1 ? 0 : n > 1 && n < 5 ? 1 : 2]; }
   function min(vs, co) { return vs.reduce(function (a, b) { return (co ? b[co] < a[co] : O.cenaV(b) < O.cenaV(a)) ? b : a; }); }
   function prvky(s, k) { return [].slice.call((k || document).querySelectorAll(s)); }
@@ -45,7 +45,6 @@
   if ($('katalog')) seznam();
   if ($('hl-form')) hledani();
   if ($('ob-obsah')) oblibene();
-  if ($('po-obsah')) porovnani();
 
   /* ================= seznam s filtrem ================= */
   function seznam() {
@@ -158,21 +157,19 @@
   /* ================= hledání ================= */
   function hledani() {
     var q = $('hl-q'), box = $('hl-obsah'), poc = $('hl-pocet'), druhy = $('hl-druhy'), druh = '', cas;
-    var KAT = [['iphony', 'iPhony'], ['zanovni', 'Zánovní'], ['prislusenstvi', 'Příslušenství']];
-    var NAVRHY = ['iPhone 17 Pro', 'iPhone Air', 'kryt 17 Pro', 'nabíječka', 'AirTag', 'powerbanka', 'sklo'];
+    var KAT = [['pracky', 'Pračky a sušičky'], ['chlazeni', 'Chlazení'], ['mycky', 'Myčky'], ['vareni', 'Vaření a pečení'], ['male', 'Mikrovlnky'], ['rozbalene', 'Rozbalené']];
+    var NAVRHY = ['pračka Bosch', 'sušička', 'lednice', 'myčka', 'sporák', 'mikrovlnka'];
     var slova = O.slova, podleKoncovek = O.podleKoncovek, volne = false;
     function najdi(t) {
       volne = false; var r = O.najdi(t), c = O.bezVaty(t);
       if (r.length || c.length < 2) return r;
-      /* nic nesedí celé: vezmi zboží, které trefí nejvíc slov; vzácnější slovo váží víc než „iphone“ */
+      /* nic nesedí celé: vezmi zboží, které trefí nejvíc slov; vzácnější slovo váží víc než „pračka“ */
       var b = {}, m = 0; c.forEach(function (w) { if (w.length > 2) podleKoncovek([w]).forEach(function (p, i, a) { b[p.slug] = (b[p.slug] || 0) + 1 / a.length; m = Math.max(m, b[p.slug]); }); });
       volne = m > 0; return K.filter(function (p) { return m && b[p.slug] === m; });
     }
     function mysleli(t) { var m = O.preklep(t); return m ? '<p class="hl-mysleli">Nemysleli jste <a href="#' + encodeURIComponent(m) + '">' + esc(m) + '</a>?</p>' : ''; }
-    /* „17 Pro oranžová“ ukáže na kartě oranžovou variantu */
-    function variantyK(p, t) { var s = slova(t), b = p.varianty.map(function (v) { var x = O.bezDia(v.o1 + ' ' + v.o2); return s.filter(function (w) { return x.indexOf(w) > -1; }).length; }), m = Math.max.apply(0, b); return p.varianty.filter(function (v, i) { return b[i] === m; }); }
     function odkazy(a) { return '<ul class="hl-navrhy">' + a.map(function (n) { return '<li><a href="#' + encodeURIComponent(n) + '">' + esc(n) + '</a></li>'; }).join('') + '</ul>'; }
-    function regaly() { return '<ul class="hl-regaly">' + KAT.map(function (k) { var p = K.filter(function (x) { return x.kat === k[0]; }); return p.length ? '<li><a href="' + k[0] + '.html"><img src="' + obr(k[0] === 'prislusenstvi' ? p[p.length > 4 ? 4 : 0].foto : p[0].foto) + '" width="400" height="400" alt=""><strong>' + k[1] + '</strong><span>' + pocet(p.length, k[0] === 'prislusenstvi' ? 'produkt' : 'telefon') + '</span></a></li>' : ''; }).join('') + '</ul>'; }
+    function regaly() { return '<ul class="hl-regaly">' + KAT.map(function (k) { var p = K.filter(function (x) { return x.kat === k[0]; }); return p.length ? '<li><a href="' + k[0] + '.html"><img src="' + obr(p[0].foto) + '" width="400" height="400" alt=""><strong>' + k[1] + '</strong><span>' + pocet(p.length, 'produkt') + '</span></a></li>' : ''; }).join('') + '</ul>'; }
     function vykresli() {
       var t = q.value.trim(), r = t ? najdi(t) : [], i = t ? O.stranky(t) : [], navrhy = NAVRHY.filter(function (n) { return O.hledej(n).length; });
       document.title = (t ? t + ' – hledání' : 'Hledání') + ' | Elektrodům';
@@ -185,9 +182,9 @@
       var vid = druh ? r.filter(function (p) { return p.kat === druh; }) : r;
       poc.textContent = !t ? '' : r.length ? (volne ? 'Přesně „' + t + '“ nemáme. Nejblíž: ' + pocet(vid.length, 'vysledek') : '„' + t + '“: ' + pocet(vid.length, 'vysledek')) : i.length ? 'Ve zboží nic, ale máme k\u00a0tomu stránku.' : '„' + t + '“ nemáme.';
       var h = i.length ? '<ul class="hl-info">' + i.map(function (x) { return '<li><a class="odkaz" href="' + x[0] + '">' + x[1] + '</a></li>'; }).join('') + '</ul>' : '';
-      if (vid.length) h += (volne ? mysleli(t) : '') + '<ul class="mrizka">' + vid.map(function (p) { return '<li>' + karta(p, 'h2', variantyK(p, t)) + '</li>'; }).join('') + '</ul>';
-      else if (t) { h += '<div class="hl-nic">' + mysleli(t) + (i.length ? '' : '<h2>Zkuste to jinak</h2><p>Stačí model nebo druh věci, třeba:</p>' + odkazy(navrhy)) + '</div>' + (i.length ? '' : regaly()); }
-      else h += '<div class="hl-nic"><h2>Pište, jak vás napadne</h2><p>„Kryt 17 Pro“ nebo „kabel 2\u00a0m“ úplně stačí. Háčky a\u00a0čárky klidně vynechte.</p>' + odkazy(navrhy) + '</div>' + regaly();
+      if (vid.length) h += (volne ? mysleli(t) : '') + '<ul class="mrizka">' + vid.map(function (p) { return '<li>' + karta(p, 'h2', O.variantyK(p, t)) + '</li>'; }).join('') + '</ul>';
+      else if (t) { h += '<div class="hl-nic">' + mysleli(t) + (i.length ? '' : '<h2>Zkuste to jinak</h2><p>Stačí značka nebo druh spotřebiče, třeba:</p>' + odkazy(navrhy)) + '</div>' + (i.length ? '' : regaly()); }
+      else h += '<div class="hl-nic"><h2>Pište, jak vás napadne</h2><p>„Pračka LG“ nebo „vestavná trouba“ úplně stačí. Háčky a\u00a0čárky klidně vynechte.</p>' + odkazy(navrhy) + '</div>' + regaly();
       box.innerHTML = h; O.obnov();
     }
     function zHashe() { var h = dekoduj(hash()).trim().slice(0, 80); if (h === 'obsah') h = ''; if (q.value.trim() !== h) q.value = h; druh = ''; vykresli(); }
@@ -201,71 +198,17 @@
 
   /* ================= oblíbené ================= */
   function oblibene() {
-    var box = $('ob-obsah'), por = $('ob-porovnat'), uvod = $('ob-uvod');
-    function telefony(a) { return a.filter(function (p) { return p.kat !== 'prislusenstvi'; }); }
+    var box = $('ob-obsah'), uvod = $('ob-uvod');
     function vykresli() {
       var a = O.oblibene.vse().map(podle), akt = document.activeElement, i = akt && akt.closest ? prvky('.ob-mrizka>li', box).indexOf(akt.closest('.ob-mrizka>li')) : -1;
-      por.hidden = telefony(a).length < 2; por.textContent = telefony(a).length > 4 ? 'Porovnat první čtyři telefony' : 'Porovnat telefony';
       uvod.textContent = a.length ? pocet(a.length, 'vec') + ' na později. Seznam si pamatuje jen tenhle prohlížeč.' : '';
       box.innerHTML = a.length ? '<ul class="mrizka ob-mrizka">' + a.map(function (p) {
         var v = p.varianty.length === 1 && p.varianty[0];
         return '<li>' + karta(p) + (v ? '<button type="button" class="tl ob-akce" data-do-kosiku="' + esc(v.id) + '">Do košíku<span class="vh">: ' + esc(p.nazev) + '</span></button>' : '<a class="tl tl-obrys ob-akce" href="' + p.url + '">Vybrat variantu<span class="vh">: ' + esc(p.nazev) + '</span></a>') + '</li>';
-      }).join('') + '</ul>' : '<div class="ob-nic plocha-sv"><div><h2>Zatím tu nic neleží</h2><p>Klepněte na srdíčko u\u00a0telefonu nebo krytu a\u00a0najdete ho tady. Bez přihlašování, bez e-mailu.</p><p class="ob-nic-tl"><a class="tl" href="iphony.html">Prohlédnout iPhony</a><a class="tl tl-obrys" href="prislusenstvi.html">Příslušenství</a></p></div>' + ikona('srdce') + '</div>';
+      }).join('') + '</ul>' : '<div class="ob-nic plocha-sv"><div><h2>Zatím tu nic neleží</h2><p>Klepněte na srdíčko u\u00a0spotřebiče a\u00a0najdete ho tady. Bez přihlašování, bez e-mailu.</p><p class="ob-nic-tl"><a class="tl" href="pracky.html">Pračky a sušičky</a><a class="tl tl-obrys" href="chlazeni.html">Chlazení</a></p></div>' + ikona('srdce') + '</div>';
       O.obnov();
       if (i > -1) { var d = prvky('.karta-srdce', box); (d[Math.min(i, d.length - 1)] || $('ob-h')).focus({ preventScroll: true }); }
     }
-    por.addEventListener('click', function () { O.pis('srovnani', telefony(O.oblibene.vse().map(podle)).slice(0, 4).map(function (p) { return p.slug; })); location.href = 'porovnani.html'; });
     document.addEventListener('bilezbozi:oblibene', vykresli); vykresli();
-  }
-
-  /* ================= porovnání ================= */
-  function porovnani() {
-    var box = $('po-obsah'), form = $('po-pridat'), sel = $('po-vyber'), volby = $('po-volby'), uvod = $('po-uvod'), rozd = $('po-rozdily'), stej = $('po-stejne');
-    var PARY = [['iphone-17', 'iphone-17-pro'], ['iphone-air', 'iphone-17'], ['iphone-17-pro-max', 'iphone-18-pro-max']];
-    var RADKY = [['displej', 'Displej'], ['cip', 'Čip'], ['fotoaparat', 'Fotoaparát'], ['vydrz', 'Výdrž'], ['hmotnost', 'Hmotnost'], ['rozmery', 'Rozměry'], ['konektor', 'Konektor'], ['odolnost', 'Odolnost']];
-    function barvy(p) { var h = {}; p.varianty.forEach(function (v) { h[v.o2] = v.hex; }); return '<ul class="po-barvy">' + Object.keys(h).map(function (b) { return '<li><i style="--b:' + h[b] + '"></i>' + esc(b) + '</li>'; }).join('') + '</ul>'; }
-    /* zánovní mají v o1 stav i úložiště: „Běžné stopy · 256 GB“ */
-    function bezOpak(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }).join(', '); }
-    function uloziste(p) { return bezOpak(p.varianty.map(function (v) { var m = v.o1.match(/(\d+)\s*([GT]B)/); return m ? m[1] + '\u00a0' + m[2] : v.o1; })); }
-    function stavy(p) { return p.kat === 'iphony' ? 'Nový' : bezOpak(p.varianty.map(function (v) { return v.o1.replace(/\d+\s*[GT]B/, '').replace(/^[\s·,–-]+|[\s·,–-]+$/g, ''); })) || 'Zánovní'; }
-    function radky(a) {
-      var r = [
-        { t: 'Cena', k: a.map(function (p) { return O.cenaV(min(p.varianty)); }), h: a.map(function (p) { return cena(p.varianty) + '<a class="tl po-detail" href="' + p.url + '">Vybrat<span class="vh"> ' + esc(p.nazev) + '</span></a>'; }), vzdy: true },
-        { t: 'Stav', k: a.map(stavy) },
-        { t: 'Úložiště', k: a.map(uloziste) },
-        { t: 'Barvy', k: a.map(function (p) { return bezOpak(p.varianty.map(function (v) { return v.o2; })); }), h: a.map(barvy) }
-      ];
-      if (a.every(function (p) { return p.kat === 'iphony'; })) r.splice(1, 1);
-      r.forEach(function (x) { x.h = x.h || x.k.map(esc); });
-      RADKY.forEach(function (x) { var k = a.map(function (p) { return (p.srovnani || {})[x[0]] || ''; }); if (k.some(Boolean)) r.push({ t: x[1], k: k, h: k.map(function (y) { return y ? esc(y).replace(/(\d) (?=(Mpx|Hz|mm|g|m|h|hodin|minut)\b)/g, '$1\u00a0') : '<span class="po-neni">neuvádíme</span>'; }) }); });
-      r.forEach(function (x) { x.jine = x.k.some(function (y) { return String(y).trim() !== String(x.k[0]).trim(); }); });
-      return r;
-    }
-    function vykresli() {
-      var a = O.srovnani.vse().map(podle), n = a.length, posun = box.querySelector('.po-tab') ? box.querySelector('.po-tab').scrollLeft : 0;
-      form.hidden = n >= 4; volby.hidden = !n;
-      [].forEach.call(sel.options, function (o) { o.hidden = o.disabled = !!o.value && a.some(function (p) { return p.slug === o.value; }); }); sel.value = '';
-      rozd.disabled = stej.disabled = n < 2; rozd.closest('label').hidden = stej.closest('label').hidden = n < 2;
-      uvod.textContent = !n ? 'Vedle sebe se vejdou až čtyři.' : n === 1 ? 'Máte tu jeden. Přidejte k\u00a0němu aspoň druhý, ať je co srovnávat.' : n === 4 ? 'Čtyři telefony, víc se jich vedle sebe nevejde.' : pocet(n, 'telefon') + ' vedle sebe, ' + (n === 3 ? 'jeden se ještě vejde.' : 'dva se ještě vejdou.');
-      if (!n) {
-        if (!PARY.some(function (d) { return d.every(podle); })) { box.innerHTML = '<div class="po-nic plocha-sv"><h2>Vyberte si telefony</h2><p>Model přidáte nahoře v\u00a0seznamu.</p></div>'; return; }
-        box.innerHTML = '<div class="po-nic plocha-sv"><h2>Začněte třeba touhle dvojicí</h2><p>Nebo si nahoře vyberte vlastní.</p><ul>' + PARY.filter(function (d) { return d.every(podle); }).map(function (d) { var x = d.map(podle); return '<li><button type="button" data-par="' + d.join() + '"><span class="po-par">' + x.map(function (p) { return '<img src="' + obr(p.foto) + '" width="400" height="485" alt="">'; }).join('') + '</span><strong>' + esc(x[0].nazev) + '<br>a\u00a0' + esc(x[1].nazev) + '</strong></button></li>'; }).join('') + '</ul></div>'; return;
-      }
-      var r = radky(a), skryt = n > 1 && stej.checked, vid = r.filter(function (x) { return !skryt || x.jine || x.vzdy; });
-      box.innerHTML = '<div class="po-tab" tabindex="0" role="region" aria-label="Tabulka porovnání, posouvá se do stran"><table class="po-t' + (n > 1 && rozd.checked ? ' po-zvyraznit' : '') + '" style="--n:' + n + '"><caption class="vh">Porovnání: ' + esc(a.map(function (p) { return p.nazev; }).join(', ')) + '</caption><thead><tr><td class="po-roh"></td>' +
-        a.map(function (p) { return '<th scope="col"><div class="po-foto"><img src="' + obr(p.foto) + '" width="400" height="485" alt=""></div><a href="' + p.url + '">' + esc(p.nazev) + '</a>' + '<button type="button" class="po-pryc" data-pryc="' + p.slug + '" aria-label="Odebrat ' + esc(p.nazev) + ' z porovnání">' + ikona('krizek') + '</button></th>'; }).join('') + '</tr></thead><tbody>' +
-        vid.map(function (x) { return '<tr' + (x.jine ? ' class="po-jine"' : '') + '><th scope="row">' + esc(x.t) + (x.jine && n > 1 ? '<span class="vh"> (liší se)</span>' : '') + '</th>' + x.h.map(function (h) { return '<td>' + h + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' +
-        (skryt && vid.length < r.length ? '<p class="poznamka">Skryto, protože to mají stejné: ' + r.filter(function (x) { return vid.indexOf(x) < 0; }).map(function (x) { return esc(x.t.toLowerCase()); }).join(', ') + '.</p>' : '');
-      box.querySelector('.po-tab').scrollLeft = posun;
-    }
-    box.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-pryc]'), d = e.target.closest('[data-par]');
-      if (b) { var i = prvky('[data-pryc]', box).indexOf(b); O.srovnani.prepni(b.dataset.pryc); var z = prvky('[data-pryc]', box); (z[Math.min(i, z.length - 1)] || $('po-h')).focus({ preventScroll: true }); }
-      if (d) { O.pis('srovnani', d.dataset.par.split(',')); $('po-h').focus({ preventScroll: true }); }
-    });
-    form.addEventListener('submit', function (e) { e.preventDefault(); if (!sel.value) { sel.focus(); return; } O.srovnani.prepni(sel.value); var t = box.querySelector('.po-tab'); if (t) t.scrollLeft = t.scrollWidth; if (form.hidden) $('po-h').focus({ preventScroll: true }); else sel.focus(); });
-    $('po-vymazat').addEventListener('click', function () { O.pis('srovnani', []); $('po-h').focus({ preventScroll: true }); });
-    rozd.addEventListener('change', vykresli); stej.addEventListener('change', vykresli);
-    document.addEventListener('bilezbozi:srovnani', vykresli); document.addEventListener('bilezbozi:akce', vykresli); vykresli();
   }
 })();

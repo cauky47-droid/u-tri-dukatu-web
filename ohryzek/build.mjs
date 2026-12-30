@@ -22,6 +22,7 @@ if (OSTRE) {
 }
 else writeFileSync(new URL('assets/js/katalog.js', out), `window.KATALOG=${JSON.stringify(lite)};\n${obchod}`);
 const soubory = new Map(); let chyby = 0;
+for (const f of OSTRE ? [] : readdirSync(new URL('js/', src))) if (spawnSync(process.execPath, ['--check', fileURLToPath(new URL(`js/${f}`, src))], { stdio: ['ignore', 'ignore', 'inherit'] }).status) { console.error(`SYNTAXE ${f}`); chyby++; }
 for (const f of readdirSync(new URL('pages/', src)).filter(f => f.endsWith('.mjs')).sort()) {
   const stranky = await (await import(new URL('pages/' + f, src))).default({ produkty, cfg });
   for (const s of stranky) { if (soubory.has(s.file)) { console.error(`DUPLICITA ${s.file}: ${f} a ${soubory.get(s.file).z}`); chyby++; } soubory.set(s.file, { z: f, html: layout(s) }); }

@@ -12,7 +12,7 @@ if ($ua === '' || preg_match('/bot|crawl|spider|preview|curl|wget|python/i', $ua
 $d = json_decode((string) file_get_contents('php://input', false, null, 0, 600), true);
 if (!is_array($d)) exit;
 $str = is_string($d['s'] ?? null) ? $d['s'] : ''; $ud = is_string($d['u'] ?? null) ? $d['u'] : ''; $odkud = is_string($d['o'] ?? null) ? strtolower($d['o']) : '';
-if (!in_array($ud, UDALOSTI, true) || !preg_match('/^[a-z0-9-]+\.html$/D', $str) || !is_file(__DIR__ . "/$str")) exit;
+if (!in_array($ud, UDALOSTI, true) || !preg_match('/^[a-z0-9-]+\.html$/D', $str) || !is_file(UKAZKA . "/$str")) exit;
 if (!preg_match('/^[a-z0-9.-]{3,80}$/D', $odkud)) $odkud = '';
 
 $dnes = date('Y-m-d'); $sul = cti('sul', ['den' => '', 'klic' => '']);
@@ -25,7 +25,7 @@ $zar = preg_match('/iPad|Tablet/i', $ua) ? 'tablet' : (preg_match('/Mobi|iPhone|
 $s = DATA . "/navstevy-$dnes.php"; $h = @fopen($s, 'c+');
 if (!$h || !flock($h, LOCK_EX)) exit;
 $st = fstat($h);
-if ($st['size'] < 4000000) {
+if ($st['size'] < 1500000) {
     fseek($h, 0, SEEK_END);
     fwrite($h, ($st['size'] ? '' : ZAVORA) . implode("\t", [date('H:i'), $kdo, $str, $ud, $odkud, $zar]) . "\n");
 }

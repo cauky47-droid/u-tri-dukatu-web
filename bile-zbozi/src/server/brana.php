@@ -5,12 +5,12 @@ const JEN_S_NABIDKOU = ['index.html', 'pracky.html', 'chlazeni.html', 'mycky.htm
 const MIMO_VYHLEDAVACE = ['kosik.html', 'pokladna.html', 'hledani.html', 'oblibene.html', 'ucet.html', 'vyprodej.html', 'nabidka.html', 'neprodavame.html', 'nenalezeno.html'];
 
 $f = is_string($_GET['f'] ?? null) ? $_GET['f'] : '';
-if ($f === 'sprava') { header('Location: ' . preg_replace('~[^/]*$~', '', (string) $_SERVER['SCRIPT_NAME']) . 'sprava.php', true, 302); exit; }
+if ($f === 'sprava') { header('Location: sprava.php', true, 302); exit; }
 $n = nastaveni(); [$spravce, $nahled] = stavSpravce(); $ostry = $n['ostry'] || $nahled;
 $vse = array_column(katalogPuvodni(), 'slug');
 $skryte = $n['nabidka'] ? array_values(array_intersect($vse, $n['skryte'])) : $vse;
 $ven = $spravce ? ($nahled ? array_values(array_intersect($vse, $n['skryte'])) : []) : $skryte;   // náhled ukazuje web tak, jak ho po spuštění uvidí zákazník
-header('Cache-Control: no-cache, private');
+header('Cache-Control: ' . ($spravce ? 'no-store' : 'no-cache, private'));
 
 if ($f === 'robots.txt') {
     header('Content-Type: text/plain; charset=utf-8');
@@ -28,30 +28,21 @@ if ($f === 'sitemap.xml') {
     echo '</urlset>'; exit;
 }
 if ($f === 'feed/heureka.xml' || $f === 'feed/zbozi.xml') {
-    header('Content-Type: application/xml; charset=utf-8');
-    if ($ostry && (!$n['ostry'] || !$n['adresa'])) { http_response_code(404); exit; }
-    $soubor = __DIR__ . ($ostry ? '/ostre' : '') . "/$f";
-    if (!is_file($soubor)) { http_response_code(404); exit; }
-    $xml = (string) file_get_contents($soubor);
-    if ($ostry) $xml = str_replace("\u{27e6}adresa\u{27e7}", htmlspecialchars($n['adresa'], ENT_XML1), $xml);
-    $xml = preg_replace_callback('~<!--z:([^>]+)-->(.*?)<!--/z-->~s', function ($m) use ($ven) { return in_array($m[1], $ven, true) ? '' : $m[2]; }, $xml) ?? $xml;
-    $ceny = []; foreach (katalog($ostry) as $p) foreach ($p['varianty'] as $v) $ceny[$v['id']] = $ostry ? $v['cena'] : min($v['cena'], $v['akce']);
-    $xml = preg_replace_callback('~<!--c:([^>]+)-->(\d+)<!--/c-->~', function ($m) use ($ceny) { return (string) ($ceny[$m[1]] ?? $m[2]); }, $xml) ?? $xml;
-    echo $xml;
-    exit;
+    if (!$n['ostry'] || !$n['nabidka'] || !$n['adresa']) { http_response_code(404); exit; }   // ukázka se srovnávačům nenabízí
+    require __DIR__ . '/feed.php'; header('Content-Type: application/xml; charset=utf-8'); header('X-Robots-Tag: noindex');
+    echo feed(katalog(true), $skryte, $n['adresa'], $f === 'feed/heureka.xml'); exit;
 }
-if ($f === 'katalog.js') {
-    header('Content-Type: text/javascript; charset=utf-8');
+/** Nabídka a nastavení obchodu pro prohlížeč, podle toho, kdo se dívá. */
+$katalogJs = function () use ($ostry, $ven): string {
     $k = array_values(array_filter(katalog($ostry), function ($p) use ($ven) { return !in_array($p['slug'], $ven, true); }));
-    $js = (string) file_get_contents(__DIR__ . '/assets/js/katalog.js');
-    $obchod = $ostry ? (string) file_get_contents(__DIR__ . '/ostre/obchod.js') : substr($js, strpos($js, "\n") + 1);
+    $obchod = 'window.OBCHOD=' . json_encode(obchod($ostry), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ";\n";
     if ($ostry && !firma()['dic']) $obchod .= "window.OBCHOD.dph=false;\n";
     if (!$ostry && !array_filter($k, 'zlevneno')) $obchod .= "window.OBCHOD.bezAkce=true;\n";   // nic zlevněného: výprodej se neukáže
-    echo 'window.KATALOG=' . json_encode($k, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ";\n" . $obchod;
-    exit;
-}
+    return 'window.KATALOG=' . json_encode($k, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . ";\n" . $obchod;
+};
+if ($f === 'katalog.js') { header('Content-Type: text/javascript; charset=utf-8'); echo $katalogJs(); exit; }
 header('Content-Type: text/html; charset=utf-8');
-if (!preg_match('/^[a-z0-9-]+\.html$/D', $f) || !is_file(__DIR__ . "/$f")) {
+if (!preg_match('/^[a-z0-9-]+\.html$/D', $f) || !is_file(UKAZKA . "/$f")) {
     http_response_code(404);
     $f = 'nenalezeno.html';
 } elseif (in_array(substr($f, 0, -5), $ven, true)) {
@@ -59,17 +50,18 @@ if (!preg_match('/^[a-z0-9-]+\.html$/D', $f) || !is_file(__DIR__ . "/$f")) {
 } elseif (!$n['nabidka'] && !$spravce && in_array($f, JEN_S_NABIDKOU, true)) {
     $f = 'nabidka.html';
 }
-$html = (string) file_get_contents(__DIR__ . ($ostry ? '/ostre' : '') . "/$f");
-$html = popisStranky(doplnZbozi($html, katalog($ostry), $ven), substr($f, 0, -5), upravy());
+$html = (string) file_get_contents(($ostry ? __DIR__ . '/ostre' : UKAZKA) . "/$f");
+$html = popisStranky(doplnZbozi(doplnObchod($html, $ostry), katalog($ostry), $ven), substr($f, 0, -5), upravy());
 if ($ostry) {
-    $html = str_replace('⟦platiod⟧', datumSlovy($n['ostry'] && $n['od'] ? $n['od'] : date('Y-m-d')), doplnFirmu($html, firma()));
+    $html = doplnOstre($html);
     if (in_array($f, MIMO_VYHLEDAVACE, true)) $html = str_replace('content="index, follow"', 'content="noindex, follow"', $html);
     elseif ($n['ostry'] && $n['adresa']) $html = str_replace('</head>', '<link rel="canonical" href="' . htmlspecialchars($n['adresa'] . ($f === 'index.html' ? '' : $f), ENT_QUOTES) . "\">\n</head>", $html);
 }
 $tridy = array_filter([$spravce ? 'spravce' : '', $spravce && !$nahled && !$n['nabidka'] ? 'spravce-skryto' : '', !$spravce && !$n['nabidka'] ? 'bez-nabidky' : '']);
 if ($tridy) $html = str_replace('<html lang="cs"', '<html lang="cs" class="' . implode(' ', $tridy) . '"', $html);
 if ($nahled && !$n['ostry']) $html = preg_replace('/<body[^>]*>/', '$0<div class="nahled-lista" role="note">Náhled ostrého provozu, vidíte ho jen vy. <a href="sprava.php?s=provoz">Zpět do správy</a></div>', $html, 1);
-echo $html;
+// adresa se mění s obsahem, aby mezipaměť hostingu nedržela staré ceny a sklad
+echo str_replace('assets/js/katalog.js"', 'assets/js/katalog.js?v=' . substr(md5($katalogJs()), 0, 10) . '"', $html);
 
 /** Ceny, slevy a popisy podle správy. Značky <data> a <!--p:…--> z cesty zmizí. */
 function doplnZbozi(string $html, array $katalog, array $ven): string {
@@ -95,7 +87,6 @@ function doplnZbozi(string $html, array $katalog, array $ven): string {
     }
     // skryté zboží: kusy stránky, karty, odkazy a ceny v textu
     $html = preg_replace_callback('~<!--z:([^>]+)-->(.*?)<!--/z-->~s', function ($m) use ($ven) { return array_intersect(explode('+', $m[1]), $ven) ? '' : $m[2]; }, $html) ?? $html;
-    $html = preg_replace_callback('~<!--v:(do|od):([\d-]+)-->(.*?)<!--/v-->~s', function ($m) { return (date('Y-m-d') < $m[2]) === ($m[1] === 'do') ? $m[3] : ''; }, $html) ?? $html;   // výkup stojí, nebo běží
     $html = preg_replace_callback('~<!--k:(\w+)-->(.*?)<!--/k-->~s', function ($m) use ($kat) { return empty($kat[$m[1]]) ? '' : $m[2]; }, $html) ?? $html;
     $html = preg_match('~id="kat-mrizka"~', $html) && !preg_match('~<li data-slug=~', $html)
         ? (preg_replace('~<div class="obal kat" id="katalog".*?<template id="kat-prazdno">(.*?)</template>~s', '$1', $html) ?? $html) : (preg_replace('~<template id="kat-prazdno">.*?</template>~s', '', $html) ?? $html);
@@ -157,7 +148,6 @@ function doplnZbozi(string $html, array $katalog, array $ven): string {
 }
 /** @return array<int,int> o kolik korun jsou varianty ve výprodeji levnější */
 function uspory(array $p): array { return array_map(function ($v) { return $v['cena'] - $v['akce']; }, $p['varianty']); }
-function datumSlovy(string $d): string { $t = (int) strtotime($d); return date('j', $t) . ".\u{a0}" . ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'][(int) date('n', $t) - 1] . ' ' . date('Y', $t); }
 /** Přepsaný krátký popis patří i do popisu pro vyhledávače a náhledy odkazů. */
 function popisStranky(string $html, string $slug, array $upravy): string {
     if (!isset($upravy[$slug]['claim'])) return $html;

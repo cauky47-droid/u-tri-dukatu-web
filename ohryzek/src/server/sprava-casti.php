@@ -145,8 +145,9 @@ function rejstrik(string $url): array {
         $c = curl_init($url); curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 6, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_HTTPHEADER => ['Accept: application/json, application/rdap+json']]);
         $s = curl_exec($c); $kod = (int) curl_getinfo($c, CURLINFO_RESPONSE_CODE);
     } elseif (ini_get('allow_url_fopen')) {
-        $s = @file_get_contents($url, false, stream_context_create(['http' => ['timeout' => 6, 'ignore_errors' => true]]));
-        if (preg_match('~ (\d{3})~', $http_response_header[0] ?? '', $m)) $kod = (int) $m[1];
+        if ($h = @fopen($url, 'r', false, stream_context_create(['http' => ['timeout' => 6, 'ignore_errors' => true]]))) {
+            $s = stream_get_contents($h); foreach ((array) (stream_get_meta_data($h)['wrapper_data'] ?? []) as $x) if (preg_match('~^HTTP/\S+ (\d{3})~', (string) $x, $m)) $kod = (int) $m[1]; fclose($h);
+        }
     }
     $d = is_string($s) ? json_decode($s, true) : null;
     if ($kod === 404) return [404, []];
@@ -182,7 +183,12 @@ function holyNazev(string $s): string { return preg_replace('/[^\p{L}\p{N}]+/u',
 /* ---------- ostrý provoz ---------- */
 function domena(): string { return getenv('OHRYZEK_DOMENA') ?: strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? ''))); }
 function jeHttps(): bool { return getenv('OHRYZEK_DOMENA') || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https'; }
-function adresaWebu(): string { return 'https://' . domena() . preg_replace('~[^/]*$~', '', (string) ($_SERVER['SCRIPT_NAME'] ?? '/')); }
+function adresaWebu(): string {   // podle adresy v prohlížeči, hosting může mít web ve vlastní podsložce
+    $c = preg_match('~^/(?:[\w.-]+/)*(?=sprava(?:\.php)?(?:\?|$))~', (string) ($_SERVER['REQUEST_URI'] ?? ''), $m) ? $m[0] : '/';
+    return 'https://' . domena() . $c;
+}
+/** Dočasná adresa hostingu pro náhled, web na ní zůstat nemá. */
+function docasna(): bool { return strpos(domena(), '.preview.') !== false; }
 /** @return array<int,array{0:string,1:string,2:string}> [ok|brani|pozor, co, vysvětlení] */
 function overeni(): array {
     $f = firma(); $n = nastaveni(); $o = []; $d = domena();
@@ -196,7 +202,8 @@ function overeni(): array {
     if ($prevod) $o[] = $p['ucet'] !== '' ? ['ok', 'Účet pro převod', $p['ucet'] . ", IBAN " . iban($p['ucet'])] : ['brani', 'Účet pro převod', 'Zákazník by nevěděl, kam poslat peníze. Číslo účtu doplníte v části E-maily a účet.'];
     if (!array_filter(obchod()['doprava'], function ($x) { return !isset($x['stoji']); })) $o[] = ['brani', 'Doprava', 'Zapnuté je jen vyzvednutí na prodejně a ta se rekonstruuje. V části Doprava a platba zapněte i doručení.'];
     $o[] = $p['zkouska'] !== '' ? ['ok', 'E-maily zákazníkům', 'Zkušební e-mail server odeslal ' . $p['zkouska'] . '.'] : ['pozor', 'E-maily zákazníkům', 'Pošlete si v části E-maily a účet zkušební e-mail. Některé hostingy, hlavně ty zdarma, e-maily neposílají.'];
-    $o[] = ['ok', 'Adresa webu', "$d. Když web později přesunete na jinou doménu, stačí se tam přihlásit do správy a adresa pro vyhledávače se přepíše sama."];
+    $o[] = docasna() ? ['brani', 'Adresa webu', "$d je jen dočasný náhled hostingu. Otevřete správu na skutečné doméně."] : ['ok', 'Adresa webu', "$d. Když web později přesunete na jinou doménu, správa vám na ní nabídne přepsání adresy pro vyhledávače."];
+    if ($veze = array_filter(array_map(function ($x) { return isset($x['dopravce']) ? $x['nazev'] . ': ' . $x['dopravce'] : ''; }, obchod()['doprava']))) $o[] = ['pozor', 'Dopravci', implode(', ', $veze) . '. Stejné dopravce uvidí zákazník v pokladně i srovnávače. Pokud máte smlouvu s někým jiným, změňte to v části Doprava a platba.'];
     $o[] = jeHttps() ? ['ok', 'Zabezpečené spojení', 'Web běží přes https.'] : ['brani', 'Zabezpečené spojení', 'Otevřete správu přes https. Certifikát zapnete u poskytovatele hostingu.'];
     if (preg_match('/([a-z0-9-]+\.cz)$/', $d, $m)) {
         $r = rejstrik('https://rdap.nic.cz/domain/' . $m[1])[1]; $drz = '';

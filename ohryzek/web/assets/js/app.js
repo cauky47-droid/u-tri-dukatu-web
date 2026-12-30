@@ -89,10 +89,20 @@
   document.querySelector('.preskocit').addEventListener('click', function (e) { var m = document.getElementById('obsah'); e.preventDefault(); m.tabIndex = -1; m.focus({ preventScroll: true }); m.scrollIntoView(); });
 
   /* hledání */
-  function hledej(q) { var s = bezDia(q).split(/\s+/).filter(Boolean); if (!s.length) return []; return K.map(function (p) { var n = bezDia(p.nazev + ' ' + p.znacka), t = n + ' ' + bezDia(p.claim + ' ' + (p.hledat || '') + ' ' + p.varianty.map(function (v) { return v.o1 + ' ' + v.o2; }).join(' ')); return { p: p, b: s.every(function (w) { return t.indexOf(w) > -1; }) ? s.reduce(function (a, w) { return a + (n.indexOf(w) > -1 ? 3 : 1); }, 0) + (p.kat === 'iphony' ? 1 : 0) + (bezDia(p.nazev).replace(/\s+/g, ' ') === s.join(' ') ? 10 : 0) : 0 }; }).filter(function (x) { return x.b; }).sort(function (a, b) { return b.b - a.b; }).map(function (x) { return x.p; }); }
+  /* „1 tb“ a „1TB“ je totéž, stejně jako „modrý“ a „modrá“ */
+  function hledana(t) { return bezDia(t).replace(/(\d)\s+(?=(?:gb|tb|w|mah)(?![a-z]))/g, '$1'); }
+  var kmeny;
+  function barva(w) {
+    if (!kmeny) { kmeny = {}; K.forEach(function (p) { p.varianty.forEach(function (v) { bezDia(v.o2).split(/[^a-z]+/).forEach(function (x) { if (x.length > 3) kmeny[x.replace(/[aeiy]$/, '')] = 1; }); }); }); }
+    var k = w.replace(/(eho|emu|ych|ymi|ou|ym|[aeiy])$/, ''); return kmeny[k] ? k : '';
+  }
+  /* sedí slovo na text? barva jen od začátku slova, aby „bílý“ nenašlo mobil */
+  function jeV(t, w) { var b = barva(w); return b ? (' ' + t).indexOf(' ' + b) > -1 : t.indexOf(w) > -1; }
+  function variantyK(p, t) { var s = slova(t), b = p.varianty.map(function (v) { var x = hledana(v.o1 + ' ' + v.o2); return s.filter(function (w) { return jeV(x, w); }).length; }), m = Math.max.apply(0, b); return p.varianty.filter(function (v, i) { return b[i] === m; }); }
+  function hledej(q) { var s = hledana(q).split(/\s+/).filter(Boolean); if (!s.length) return []; return K.map(function (p) { var n = hledana(p.nazev + ' ' + p.znacka), t = n + ' ' + hledana(p.claim + ' ' + (p.hledat || '') + ' ' + p.varianty.map(function (v) { return v.o1 + ' ' + v.o2; }).join(' ')); return { p: p, b: s.every(function (w) { return jeV(t, w); }) ? s.reduce(function (a, w) { return a + (n.indexOf(w) > -1 ? 3 : 1); }, 0) + (p.kat === 'iphony' ? 1 : 0) + (bezDia(p.nazev).replace(/\s+/g, ' ') === s.join(' ') ? 10 : 0) : 0 }; }).filter(function (x) { return x.b; }).sort(function (a, b) { return b.b - a.b; }).map(function (x) { return x.p; }); }
   /* když přesný dotaz nic nenajde, zkusí ho bez vaty a bez koncovek: kryty → kryt, nabíječku → nabíječ */
   var VATA = ['na', 'pro', 'k', 'ke', 's', 'se', 'z', 'do', 'a', 'od', 'v', 've', 'i'];
-  function slova(t) { return bezDia(t).split(/[^a-z0-9]+/).filter(Boolean); }
+  function slova(t) { return hledana(t).split(/[^a-z0-9]+/).filter(Boolean); }
   function bezVaty(t) { return slova(t).filter(function (w) { return VATA.indexOf(w) < 0; }); }
   function podleKoncovek(s) { var r = hledej(s.join(' ')), n = 0; while (!r.length && n++ < 2) r = hledej(s.map(function (w) { return w.length > 3 + n ? w.slice(0, -n) : w; }).join(' ')); return r; }
   function najdi(t) { var r = hledej(t), c; if (!r.length) r = podleKoncovek(slova(t)); if (!r.length && (c = bezVaty(t)).length) r = podleKoncovek(c); return r; }
@@ -123,8 +133,8 @@
     hv.innerHTML = (t ? '' : '<p class="hledani-n">Nové iPhony</p>') +
       (s.length ? '<p class="hledani-str">' + s.map(function (x) { return '<a class="odkaz" href="' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</p>' : '') +
       (r.length ? '<ul>' + r.slice(0, 7).map(function (p) {
-        var m = p.varianty.reduce(function (a, b) { return cenaV(b) < cenaV(a) ? b : a; }), od = p.varianty.some(function (v) { return cenaV(v) !== cenaV(m); });
-        return '<li><a href="' + p.url + '"><img src="assets/img/' + p.foto + '-400.webp" width="56" height="56" alt=""><span>' + esc(p.nazev) + '</span><strong>' + (od ? 'od ' : '') + kc(cenaV(m)) + '</strong></a></li>';
+        var vs = t ? variantyK(p, t) : p.varianty, m = vs.reduce(function (a, b) { return cenaV(b) < cenaV(a) ? b : a; }), od = vs.some(function (v) { return cenaV(v) !== cenaV(m); }), cast = vs.length < p.varianty.length;
+        return '<li><a href="' + p.url + (cast ? '#' + m.id : '') + '"><img src="assets/img/' + (cast ? m.img || p.foto : p.foto) + '-400.webp" width="56" height="56" alt=""><span>' + esc(p.nazev) + '</span><strong>' + (od ? 'od ' : '') + kc(cenaV(m)) + '</strong></a></li>';
       }).join('') + '</ul>' + (t && r.length > 7 ? '<a class="odkaz" href="' + cely + '">Všech ' + r.length + ' výsledků</a>' : '') :
       s.length ? '' : '<p class="hledani-n">Na „' + esc(t) + '“ jsme tu nic nenašli. ' + (m ? 'Nemysleli jste <button type="button" class="hledani-navrh" data-navrh="' + esc(m) + '">' + esc(m) + '</button>?' : 'Zkuste třeba „kryt 17\u00a0Pro“ nebo „nabíječka“.') + '</p><a class="odkaz" href="' + cely + '">Prohledat celý obchod</a>');
     var n = r.length + s.length; clearTimeout(hsT);
@@ -138,7 +148,7 @@
   dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('.hledani-v a')) dlg.close(); });
 
   window.addEventListener('storage', function (e) { if (e.key && e.key.indexOf('ohryzek.') === 0) { obnovPocty(); document.dispatchEvent(new CustomEvent(e.key.replace('.', ':'))); } });
-  window.Ohryzek = { katalog: K, obchod: O, varianty: varianty, kosik: kosik, oblibene: oblibene, srovnani: srovnani, kc: kc, esc: esc, bezDia: bezDia, hledej: hledej, najdi: najdi, podleKoncovek: podleKoncovek, bezVaty: bezVaty, slova: slova, preklep: preklep, stranky: stranky, hlaska: hlaska, NEUKLADA: NEUKLADA, neuklada: function () { return neuklada; }, akceBezi: akceBezi, cenaV: cenaV, cti: cti, pis: pis, obnov: obnovPocty };
+  window.Ohryzek = { katalog: K, obchod: O, varianty: varianty, kosik: kosik, oblibene: oblibene, srovnani: srovnani, kc: kc, esc: esc, bezDia: bezDia, hledana: hledana, variantyK: variantyK, hledej: hledej, najdi: najdi, podleKoncovek: podleKoncovek, bezVaty: bezVaty, slova: slova, preklep: preklep, stranky: stranky, hlaska: hlaska, NEUKLADA: NEUKLADA, neuklada: function () { return neuklada; }, akceBezi: akceBezi, cenaV: cenaV, cti: cti, pis: pis, obnov: obnovPocty };
   /* výkup se od ceny neodečítá, starší odhad z košíku proto zahodit */
   try { localStorage.removeItem('ohryzek.vykup'); } catch (e) {}
   /* po spuštění naostro nemá smysl držet, co si prohlížeč pamatuje z ukázky */

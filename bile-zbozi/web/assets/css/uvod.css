@@ -65,3 +65,4 @@
 .kat-dl>img{display:none}.kat-dl{min-height:88px}
 .vyp-konec ul{grid-template-columns:1fr}.vyp-ovl label{width:100%}.vyp-ovl select{flex:1}
 #vyp-skupiny{grid-template-columns:1fr}.vyp-sk .vyp-velka{grid-column:auto}}
+.prvni-velke{display:block}.prvni-velke::first-letter{text-transform:uppercase}

@@ -1,5 +1,5 @@
 // Katalog spotřebičů: kategorie, hledání a oblíbené. Karty i filtry se píší už při sestavení.
-import { sZbozim, esc, obr, karta, ikona } from '../lib/html.mjs';
+import { sZbozim, m, mc, esc, obr, karta, ikona } from '../lib/html.mjs';
 
 const klic = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const nb = s => String(s).replace(/(?<=^|[\s(>])([kKsSvVzZoOuUaAiI]) /g, '$1\u00a0').replace(/(\d) (?=\d{3}\b|Kč|kg|l|cm|dB|W|sad)/g, '$1\u00a0');
@@ -87,10 +87,9 @@ const hlavaKat = ({ trida, h1, text, foto }) => `<div class="kat-hlava ${trida}"
 export default ({ produkty, cfg }) => {
   const v = k => produkty.filter(p => p.kat === k);
   const css = ['katalog'], js = ['katalog-filtr'];
-  const zdarma = cfg.dopravaZdarmaOd.toLocaleString('cs-CZ').replace(/\s/g, '\u00a0') + '\u00a0Kč';
   const fotka = (arr) => (arr[0] ? arr[0].foto : '');
   const dlazEn = `<div class="dl-text"><h2>${nb('Energetická třída se počítá znovu')}</h2><p>${nb('Stupnice je A až G. Áčko dnes ušetří nejvíc, do béčka a céčka spadla i úsporná technika. Vysvětlujeme v poradně.')}</p><a class="tl tl-lim" href="clanek-energeticke-tridy.html">Jak číst štítek</a></div>`;
-  const dlazOdvoz = `<div class="dl-text"><h2>${nb(`Dovoz zdarma od ${zdarma}`)}</h2><p>${nb('Starý spotřebič odvezeme zdarma a ekologicky zlikvidujeme. Montáž a zapojení dořešíme na místě.')}</p><a class="tl tl-lim" href="odvoz.html">Doprava, montáž a odvoz</a></div>`;
+  const dlazOdvoz = `<div class="dl-text"><h2>Dovoz zdarma od ${mc('limit', cfg.dopravaZdarmaOd)}</h2><p>${nb('Starý spotřebič odvezeme zdarma a ekologicky zlikvidujeme. Montáž a zapojení dořešíme na místě.')}</p><a class="tl tl-lim" href="odvoz.html">Doprava, montáž a odvoz</a></div>`;
 
   const kategorie = Object.keys(cfg.kategorie).filter(k => k !== 'rozbalene').map(k => {
     const polozky = v(k), meta = cfg.kategorie[k];

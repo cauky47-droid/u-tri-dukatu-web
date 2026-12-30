@@ -1,6 +1,6 @@
 // Úvodní stránka a výprodej spotřebičů.
 import { readdirSync } from 'node:fs';
-import { esc, kc, pc, sZbozim, sKategorii, obr, cena, karta, ikona, tx } from '../lib/html.mjs';
+import { esc, kc, pc, sZbozim, sKategorii, m, mc, mVycet, priplatek, popisZpusobu, odKdy, sVykup, obr, cena, karta, ikona, tx } from '../lib/html.mjs';
 
 const nb = '\u00a0';
 const nej = p => p.varianty.reduce((a, b) => (b.cena < a.cena ? b : a));
@@ -36,10 +36,10 @@ export default async ({ produkty, cfg }) => {
   const hero = `<section class="hero plocha" aria-labelledby="hlavni"><div class="obal hero-in">
 <div class="hero-text"><p class="hero-nad"><span class="v-akci">${esc(akce.nazev)} · ${esc(akce.termin.replace(/ /g, nb))}</span><span class="bez-akce">Velké i${nb}malé spotřebiče</span></p>
 <h1 id="hlavni"><span class="v-akci">Spotřebiče teď<br>o${nb}desítky procent levněji</span><span class="bez-akce">Spotřebiče, co doma<br>vydrží roky</span></h1>
-<p class="hero-pod"><span class="v-akci">Pračky, lednice, myčky, sporáky i${nb}mikrovlnky za výprodejové ceny. Dovezeme, zapojíme a${nb}starý odvezeme.</span><span class="bez-akce">Od pračky po mikrovlnku. Dovoz zdarma od ${kc(dopravaZdarmaOd)}, montáž na místě a${nb}odvoz starého kusu.</span></p>
+<p class="hero-pod"><span class="v-akci">Pračky, lednice, myčky, sporáky i${nb}mikrovlnky za výprodejové ceny. Dovezeme, zapojíme a${nb}starý odvezeme.</span><span class="bez-akce">Od pračky po mikrovlnku. Dovoz zdarma od ${mc('limit', dopravaZdarmaOd)}, montáž na místě a${nb}odvoz starého kusu.</span></p>
 <p class="hero-tl"><a class="tl tl-lim v-akci" href="vyprodej.html">Co je ve výprodeji</a><a class="tl tl-lim bez-akce" href="pracky.html">Vybrat pračku</a><a class="tl tl-obrys" href="odvoz.html">Doprava a${nb}odvoz</a></p>
 <ul class="hero-body"><li>${ikona('odvoz')}Dovoz do${nb}3${nb}dnů</li><li>${ikona('stit')}Vrácení do${nb}${vraceniDnu}${nb}dnů</li><li>${ikona('blesk')}Montáž a${nb}odvoz starého</li></ul></div>
-<div class="hero-foto">${sZbozim(hrdina.slug, `<a href="${hrdina.url}"><img src="${obr(hrdina.foto, 800)}" width="800" height="800" alt="${esc(hrdina.nazev)}" fetchpriority="high"><span class="cenovka"><span class="cenovka-n">${esc(hrdina.znacka)} ${esc(hrdina.typ)}</span><span class="v-akci"><b>${pc(hrdina.slug, 'akce', nej(hrdina).akce)}</b><small>běžně ${pc(hrdina.slug, 'puvodni', nej(hrdina).cena)}</small></span><span class="bez-akce"><b>${pc(hrdina.slug, 'cena', nej(hrdina).cena)}</b><small>${esc(hrdina.energie || 'skladem')}</small></span></span></a>`)}</div>
+<div class="hero-foto">${sZbozim(hrdina.slug, `<a href="${hrdina.url}"><img src="${obr(hrdina.foto, 800)}" width="800" height="800" alt="${esc(hrdina.nazev)}" fetchpriority="high"><span class="cenovka"><span class="cenovka-n">${esc(hrdina.typ)} ${esc(hrdina.znacka)}</span><span class="v-akci"><b>${pc(hrdina.slug, 'akce', nej(hrdina).akce)}</b><small>běžně ${pc(hrdina.slug, 'puvodni', nej(hrdina).cena)}</small></span><span class="bez-akce"><b>${pc(hrdina.slug, 'cena', nej(hrdina).cena)}</b><small>${hrdina.energie ? `energetická třída ${esc(hrdina.energie)}` : 'skladem'}</small></span></span></a>`)}</div>
 </div></section>`;
 
   /* 2. dlaždice kategorií */
@@ -64,9 +64,9 @@ export default async ({ produkty, cfg }) => {
 
   /* 6. praktické */
   const prakt = `<section class="sekce obal prakt" aria-labelledby="prakt-h"><h2 id="prakt-h">Doprava, platba, vrácení</h2>
-<div class="prakt-in"><div class="tab"><table><caption class="vh">Způsoby dopravy a jejich cena</caption><thead><tr><th scope="col">Jak to dostanete</th><th scope="col">Cena</th></tr></thead><tbody>${doprava.map(d => `<tr><th scope="row">${esc(d.nazev)}<span>${tx(d.popis)}</span></th><td>${d.cena ? kc(d.cena) : 'zdarma'}</td></tr>`).join('')}</tbody></table>
-<p class="prakt-zdarma">Od ${kc(dopravaZdarmaOd)} neplatíte dopravu žádnou. <a href="doprava-a-platba.html">Podrobnosti k${nb}dopravě a${nb}platbě</a></p></div>
-<dl><div><dt>Čím zaplatíte</dt><dd>${tx(velke(platba.map(p => p.veta + (p.cena ? ` (${kc(p.cena)})` : '')).join(', ')))}.</dd></div>
+<div class="prakt-in"><div class="tab"><table><caption class="vh">Způsoby dopravy a jejich cena</caption><thead><tr><th scope="col">Jak to dostanete</th><th scope="col">Cena</th></tr></thead><tbody>${doprava.map(d => m(d.id, `<tr><th scope="row">${esc(d.nazev)}<span>${popisZpusobu(d)}</span></th><td>${mc(d.id, d.cena)}</td></tr>`)).join('')}</tbody></table>
+<p class="prakt-zdarma">Od ${mc('limit', dopravaZdarmaOd)} neplatíte dopravu žádnou. <a href="doprava-a-platba.html">Podrobnosti k${nb}dopravě a${nb}platbě</a></p></div>
+<dl><div><dt>Čím zaplatíte</dt><dd><span class="prvni-velke">${mVycet(platba.map(p => [p.id, tx(p.veta) + priplatek(p, c => ` (${c})`) + odKdy(p)]), ', ')}.</span></dd></div>
 <div><dt>Když si to rozmyslíte</dt><dd>Na vrácení máte ${vraceniDnu}${nb}dní. <a href="vraceni.html">Jak vrátit zboží</a></dd></div>
 <div><dt>Když se to rozbije</dt><dd>Na nové zboží máte dva roky, na rozbalené 12${nb}měsíců. Reklamaci vyřídíme do 30${nb}dnů. <a href="reklamace.html">Jak reklamovat</a></dd></div>
 <div><dt>Prodejna</dt><dd>${cfg.ukazka ? `${esc(znacka.mesto)}, ${esc(znacka.ulice)}` : esc(znacka.prodejna)}. Otevřeno ${esc(znacka.hodiny).replace(/–/g, '–\u2060').replace(/ (?=\d)/g, nb)}. <a href="kontakt.html">Kontakt</a></dd></div></dl></div></section>`;
@@ -102,7 +102,7 @@ ${katy.map(k => { const a = vKat(k); if (!a.length) return ''; return sKategorii
 ${sKategorii('rozbalene', `<li><a href="rozbalene.html">Rozbalené a${nb}předváděcí</a><p>Funkční kusy se slevou, se zárukou jako nové.</p></li>`)}</ul></div>`;
 
   return [
-    { file: 'index.html', title: `${znacka.nazev} | spotřebiče pro domácnost`, desc: `Pračky, lednice, myčky, sporáky a mikrovlnky. Doprava zdarma od ${kc(dopravaZdarmaOd)}, montáž na místě, odvoz starého a vrácení do ${vraceniDnu} dnů.${cfg.ukazka ? ' Ukázkový obchod.' : ''}`,
+    { file: 'index.html', title: `${znacka.nazev} | spotřebiče pro domácnost`, desc: `Pračky, lednice, myčky, sporáky a mikrovlnky. Montáž na místě, odvoz starého a vrácení do ${vraceniDnu} dnů.${cfg.ukazka ? ' Ukázkový obchod.' : ''}`,
       html: hero + dlazdy + vybirame + rozbalene + servis + prakt + poradna, css: ['uvod'], js: ['uvod'], body: 'uvod' },
     { file: 'vyprodej.html', title: `Výprodej spotřebičů | ${znacka.nazev}`, desc: 'Zlevněné pračky, lednice, myčky, sporáky a mikrovlnky na jednom místě. Podle kategorie, slevy nebo ceny.',
       html: vyprodej, css: ['uvod'], js: ['uvod'], nav: 'vyprodej.html', body: 'vyprodej' },

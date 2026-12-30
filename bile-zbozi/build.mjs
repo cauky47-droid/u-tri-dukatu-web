@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { layout, logo } from './src/lib/html.mjs';
 import { produkty } from './src/data/katalog.mjs';
-import { heureka, zbozi } from './src/data/feed.mjs';
+import { parametry } from './src/data/feed.mjs';
 import * as cfg from './src/config.mjs';
 const out = new URL('./web/', import.meta.url), src = new URL('./src/', import.meta.url);
 const OSTRE = !cfg.ukazka;   // druhý průchod: stejné stránky bez zmínek o ukázce do web/ostre/, vydává je brana.php
@@ -15,14 +15,17 @@ for (const d of ['css', 'js', 'img', 'fonts']) cpSync(new URL(d + '/', src), new
 writeFileSync(new URL('assets/img/znacka.svg', out), logo.replace('<svg class="logo-zn"', '<svg xmlns="http://www.w3.org/2000/svg"').replaceAll('class="l-telo"', 'fill="#15466b"').replaceAll('class="l-stopka"', 'fill="none" stroke="#15466b" stroke-width="2.600"').replaceAll('class="l-jadro"', 'fill="#46b35a"'));
 }
 const lite = produkty.map(({ slug, nazev, znacka, kat, l1, l2, claim, foto, sleva, url, varianty, hledat, srovnani }) => ({ slug, nazev, znacka, kat, l1, l2, claim, foto, sleva, url, varianty, hledat, srovnani }));
-const obchod = `window.OBCHOD=${JSON.stringify({ ...(OSTRE ? { ostry: true } : { kod: cfg.slevovyKod }), akce: OSTRE ? undefined : cfg.akce, doprava: cfg.doprava, platba: cfg.platba.map(({ zapnuto, ostre, ikona, kratce, veta, popis, skupina, ...p }) => p), dopravaZdarmaOd: cfg.dopravaZdarmaOd })};\n`;
+const obchod = `window.OBCHOD=${JSON.stringify({ ...(OSTRE ? { ostry: true } : { kod: cfg.slevovyKod }), akce: OSTRE ? undefined : cfg.akce, doprava: cfg.doprava, platba: cfg.platba.map(({ zapnuto, ostre, ikona, kratce, veta, popis, skupina, potom, ...p }) => (OSTRE ? p : { ...p, potom, brana: !ostre })), dopravaZdarmaOd: cfg.dopravaZdarmaOd, otevreni: cfg.vykup.od })};\n`;
 if (OSTRE) {
   writeFileSync(new URL('ostre/obchod.js', out), obchod);
   // původní texty pro formulář ve správě
   writeFileSync(new URL('ostre/popisy.json', out), JSON.stringify(Object.fromEntries(produkty.map(p => [p.slug, { perex: p.perex || '', proKoho: p.proKoho || '', odstavce: (p.odstavce || []).map(o => (p.kat === 'zanovni' && /prodáváme\s+dva\s+stupně/i.test(o.t) ? null : [o.h || '', o.t || ''])) }]))));
+  // typ a technické údaje pro XML feed, viz feed.php
+  writeFileSync(new URL('ostre/feed.json', out), JSON.stringify(Object.fromEntries(produkty.map(p => [p.slug, { typ: p.typ, par: parametry(p) }]))));
 }
 else writeFileSync(new URL('assets/js/katalog.js', out), `window.KATALOG=${JSON.stringify(lite)};\n${obchod}`);
 const soubory = new Map(); let chyby = 0;
+for (const f of OSTRE ? [] : readdirSync(new URL('js/', src))) if (spawnSync(process.execPath, ['--check', fileURLToPath(new URL(`js/${f}`, src))], { stdio: ['ignore', 'ignore', 'inherit'] }).status) { console.error(`SYNTAXE ${f}`); chyby++; }
 for (const f of readdirSync(new URL('pages/', src)).filter(f => f.endsWith('.mjs')).sort()) {
   const stranky = await (await import(new URL('pages/' + f, src))).default({ produkty, cfg });
   for (const s of stranky) { if (soubory.has(s.file)) { console.error(`DUPLICITA ${s.file}: ${f} a ${soubory.get(s.file).z}`); chyby++; } soubory.set(s.file, { z: f, html: layout(s) }); }
@@ -38,12 +41,6 @@ const bezVyprodeje = html => {
 };
 if (OSTRE) for (const s of soubory.values()) s.html = bezVyprodeje(s.html);
 for (const [f, { html }] of soubory) writeFileSync(new URL((OSTRE ? 'ostre/' : '') + f, out), html);
-// XML feedy pro Heureku a Zboží.cz. Doménu v ostrém doplní brána, demo má ukázkovou. Výprodej jen v ukázce.
-const feedDir = new URL((OSTRE ? 'ostre/' : '') + 'feed/', out);
-mkdirSync(feedDir, { recursive: true });
-const feedBase = OSTRE ? '⟦adresa⟧' : 'https://www.elektrodum.example/';
-writeFileSync(new URL('heureka.xml', feedDir), heureka(produkty, feedBase, !OSTRE));
-writeFileSync(new URL('zbozi.xml', feedDir), zbozi(produkty, feedBase, !OSTRE));
 if (OSTRE) {
   // v ostrém obchodě nesmí zbýt zmínka o ukázce ani smyšlené údaje
   const nesmi = /ukázk|ukázkov|smyšlen|vymyšlen|\bdemo|\bdemu\b|\.example|ostr(ý|ém|ého) (obchod|provoz)|skutečn(ý|ém|ého) obchod|neexistuj|UKAZKA|undefined|>NaN\b|\b0{8}\b/gi;
