@@ -1,0 +1,1112 @@
+[
+ {
+  "slug": "iphone-18-pro-max",
+  "nazev": "iPhone 18 Pro Max",
+  "znacka": "Apple",
+  "kat": "iphony",
+  "l1": "Úložiště",
+  "l2": "Barva",
+  "claim": "Novinka s variabilní clonou a čipem A20 Pro.",
+  "v": [
+   {
+    "o1": "256 GB",
+    "o2": "Černá",
+    "hex": "#232326",
+    "img": "iphone-18-pro-max-cerna",
+    "cena": 37990
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Stříbrná",
+    "hex": "#e2e3e6",
+    "img": "iphone-18-pro-max-stribrna",
+    "cena": 37990
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Burgundsky červená",
+    "hex": "#6e2a30",
+    "img": "iphone-18-pro-max-burgundska",
+    "cena": 37990
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Ledovcově modrá",
+    "hex": "#b9cde3",
+    "img": "iphone-18-pro-max-modra",
+    "cena": 37990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Černá",
+    "hex": "#232326",
+    "img": "iphone-18-pro-max-cerna",
+    "cena": 43990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Stříbrná",
+    "hex": "#e2e3e6",
+    "img": "iphone-18-pro-max-stribrna",
+    "cena": 43990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Burgundsky červená",
+    "hex": "#6e2a30",
+    "img": "iphone-18-pro-max-burgundska",
+    "cena": 43990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Ledovcově modrá",
+    "hex": "#b9cde3",
+    "img": "iphone-18-pro-max-modra",
+    "cena": 43990
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Černá",
+    "hex": "#232326",
+    "img": "iphone-18-pro-max-cerna",
+    "cena": 55990
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Stříbrná",
+    "hex": "#e2e3e6",
+    "img": "iphone-18-pro-max-stribrna",
+    "cena": 55990
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Burgundsky červená",
+    "hex": "#6e2a30",
+    "img": "iphone-18-pro-max-burgundska",
+    "cena": 55990
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Ledovcově modrá",
+    "hex": "#b9cde3",
+    "img": "iphone-18-pro-max-modra",
+    "cena": 55990
+   },
+   {
+    "o1": "2 TB",
+    "o2": "Černá",
+    "hex": "#232326",
+    "img": "iphone-18-pro-max-cerna",
+    "cena": 73990
+   },
+   {
+    "o1": "2 TB",
+    "o2": "Stříbrná",
+    "hex": "#e2e3e6",
+    "img": "iphone-18-pro-max-stribrna",
+    "cena": 73990
+   },
+   {
+    "o1": "2 TB",
+    "o2": "Burgundsky červená",
+    "hex": "#6e2a30",
+    "img": "iphone-18-pro-max-burgundska",
+    "cena": 73990
+   },
+   {
+    "o1": "2 TB",
+    "o2": "Ledovcově modrá",
+    "hex": "#b9cde3",
+    "img": "iphone-18-pro-max-modra",
+    "cena": 73990
+   }
+  ],
+  "foto": "iphone-18-pro-max-modra"
+ },
+ {
+  "slug": "iphone-18-pro",
+  "nazev": "iPhone 18 Pro",
+  "znacka": "Apple",
+  "kat": "iphony",
+  "l1": "Úložiště",
+  "l2": "Barva",
+  "claim": "Variabilní clona a A20 Pro do jedné ruky.",
+  "v": [
+   {
+    "o1": "256 GB",
+    "o2": "Černá",
+    "hex": "#232326",
+    "img": "iphone-18-pro-cerna",
+    "cena": 34990
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Stříbrná",
+    "hex": "#e2e3e6",
+    "img": "iphone-18-pro-stribrna",
+    "cena": 34990
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Burgundsky červená",
+    "hex": "#6e2a30",
+    "img": "iphone-18-pro-burgundska",
+    "cena": 34990
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Ledovcově modrá",
+    "hex": "#b9cde3",
+    "img": "iphone-18-pro-modra",
+    "cena": 34990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Černá",
+    "hex": "#232326",
+    "img": "iphone-18-pro-cerna",
+    "cena": 40990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Stříbrná",
+    "hex": "#e2e3e6",
+    "img": "iphone-18-pro-stribrna",
+    "cena": 40990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Burgundsky červená",
+    "hex": "#6e2a30",
+    "img": "iphone-18-pro-burgundska",
+    "cena": 40990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Ledovcově modrá",
+    "hex": "#b9cde3",
+    "img": "iphone-18-pro-modra",
+    "cena": 40990
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Černá",
+    "hex": "#232326",
+    "img": "iphone-18-pro-cerna",
+    "cena": 52990
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Stříbrná",
+    "hex": "#e2e3e6",
+    "img": "iphone-18-pro-stribrna",
+    "cena": 52990
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Burgundsky červená",
+    "hex": "#6e2a30",
+    "img": "iphone-18-pro-burgundska",
+    "cena": 52990
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Ledovcově modrá",
+    "hex": "#b9cde3",
+    "img": "iphone-18-pro-modra",
+    "cena": 52990
+   },
+   {
+    "o1": "2 TB",
+    "o2": "Černá",
+    "hex": "#232326",
+    "img": "iphone-18-pro-cerna",
+    "cena": 70990
+   },
+   {
+    "o1": "2 TB",
+    "o2": "Stříbrná",
+    "hex": "#e2e3e6",
+    "img": "iphone-18-pro-stribrna",
+    "cena": 70990
+   },
+   {
+    "o1": "2 TB",
+    "o2": "Burgundsky červená",
+    "hex": "#6e2a30",
+    "img": "iphone-18-pro-burgundska",
+    "cena": 70990
+   },
+   {
+    "o1": "2 TB",
+    "o2": "Ledovcově modrá",
+    "hex": "#b9cde3",
+    "img": "iphone-18-pro-modra",
+    "cena": 70990
+   }
+  ],
+  "foto": "iphone-18-pro-burgundska"
+ },
+ {
+  "slug": "iphone-17-pro-max",
+  "nazev": "iPhone 17 Pro Max",
+  "znacka": "Apple",
+  "kat": "iphony",
+  "l1": "Úložiště",
+  "l2": "Barva",
+  "claim": "Displej 6,9 palce a až 37 hodin videa.",
+  "v": [
+   {
+    "o1": "256 GB",
+    "o2": "Kosmická oranžová",
+    "hex": "#c86a3b",
+    "img": "iphone-17-pro-max-oranzova",
+    "cena": 34990
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Tmavě modrá",
+    "hex": "#2f3d57",
+    "img": "iphone-17-pro-max-modra",
+    "cena": 34990
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Stříbrná",
+    "hex": "#dfe0e3",
+    "img": "iphone-17-pro-stribrna",
+    "cena": 34990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Kosmická oranžová",
+    "hex": "#c86a3b",
+    "img": "iphone-17-pro-max-oranzova",
+    "cena": 40990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Tmavě modrá",
+    "hex": "#2f3d57",
+    "img": "iphone-17-pro-max-modra",
+    "cena": 40990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Stříbrná",
+    "hex": "#dfe0e3",
+    "img": "iphone-17-pro-stribrna",
+    "cena": 40990
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Kosmická oranžová",
+    "hex": "#c86a3b",
+    "img": "iphone-17-pro-max-oranzova",
+    "cena": 46990
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Tmavě modrá",
+    "hex": "#2f3d57",
+    "img": "iphone-17-pro-max-modra",
+    "cena": 46990
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Stříbrná",
+    "hex": "#dfe0e3",
+    "img": "iphone-17-pro-stribrna",
+    "cena": 46990
+   }
+  ],
+  "foto": "iphone-17-pro-max-oranzova"
+ },
+ {
+  "slug": "iphone-17-pro",
+  "nazev": "iPhone 17 Pro",
+  "znacka": "Apple",
+  "kat": "iphony",
+  "l1": "Úložiště",
+  "l2": "Barva",
+  "claim": "Teleobjektiv 4× a displej 6,3 palce.",
+  "v": [
+   {
+    "o1": "256 GB",
+    "o2": "Kosmická oranžová",
+    "hex": "#c86a3b",
+    "img": "iphone-17-pro-oranzova",
+    "cena": 29990
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Tmavě modrá",
+    "hex": "#2f3d57",
+    "img": "iphone-17-pro-max-modra",
+    "cena": 29990
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Stříbrná",
+    "hex": "#dfe0e3",
+    "img": "iphone-17-pro-stribrna",
+    "cena": 29990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Kosmická oranžová",
+    "hex": "#c86a3b",
+    "img": "iphone-17-pro-oranzova",
+    "cena": 35990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Tmavě modrá",
+    "hex": "#2f3d57",
+    "img": "iphone-17-pro-max-modra",
+    "cena": 35990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Stříbrná",
+    "hex": "#dfe0e3",
+    "img": "iphone-17-pro-stribrna",
+    "cena": 35990
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Kosmická oranžová",
+    "hex": "#c86a3b",
+    "img": "iphone-17-pro-oranzova",
+    "cena": 41990
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Tmavě modrá",
+    "hex": "#2f3d57",
+    "img": "iphone-17-pro-max-modra",
+    "cena": 41990
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Stříbrná",
+    "hex": "#dfe0e3",
+    "img": "iphone-17-pro-stribrna",
+    "cena": 41990
+   }
+  ],
+  "foto": "iphone-17-pro-stribrna"
+ },
+ {
+  "slug": "iphone-air",
+  "nazev": "iPhone Air",
+  "znacka": "Apple",
+  "kat": "iphony",
+  "l1": "Úložiště",
+  "l2": "Barva",
+  "claim": "Tělo tlusté 5,64 mm, váha 165 g.",
+  "v": [
+   {
+    "o1": "256 GB",
+    "o2": "Vesmírně černá",
+    "hex": "#2b2b2e",
+    "img": "iphone-air-cerna",
+    "cena": 22490
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Bílá jako oblak",
+    "hex": "#efeee8",
+    "img": "iphone-air-bila",
+    "cena": 22490
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Světle zlatá",
+    "hex": "#d8c7a1",
+    "img": "iphone-air-zlata",
+    "cena": 22490
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Nebesky modrá",
+    "hex": "#b7cce0",
+    "img": "iphone-air-modra",
+    "cena": 22490
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Vesmírně černá",
+    "hex": "#2b2b2e",
+    "img": "iphone-air-cerna",
+    "cena": 28490
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Bílá jako oblak",
+    "hex": "#efeee8",
+    "img": "iphone-air-bila",
+    "cena": 28490
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Světle zlatá",
+    "hex": "#d8c7a1",
+    "img": "iphone-air-zlata",
+    "cena": 28490
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Nebesky modrá",
+    "hex": "#b7cce0",
+    "img": "iphone-air-modra",
+    "cena": 28490
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Vesmírně černá",
+    "hex": "#2b2b2e",
+    "img": "iphone-air-cerna",
+    "cena": 34490
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Bílá jako oblak",
+    "hex": "#efeee8",
+    "img": "iphone-air-bila",
+    "cena": 34490
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Světle zlatá",
+    "hex": "#d8c7a1",
+    "img": "iphone-air-zlata",
+    "cena": 34490
+   },
+   {
+    "o1": "1 TB",
+    "o2": "Nebesky modrá",
+    "hex": "#b7cce0",
+    "img": "iphone-air-modra",
+    "cena": 34490
+   }
+  ],
+  "foto": "iphone-air-zlata"
+ },
+ {
+  "slug": "iphone-17",
+  "nazev": "iPhone 17",
+  "znacka": "Apple",
+  "kat": "iphony",
+  "l1": "Úložiště",
+  "l2": "Barva",
+  "claim": "120 Hz a 256 GB už v základu.",
+  "v": [
+   {
+    "o1": "256 GB",
+    "o2": "Černá",
+    "hex": "#26262a",
+    "img": "iphone-17-cerna",
+    "cena": 25990
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Bílá",
+    "hex": "#f1f0ec",
+    "img": "iphone-17-bila",
+    "cena": 25990
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Mlžně modrá",
+    "hex": "#9fb4cc",
+    "img": "iphone-17-mlhove-modra",
+    "cena": 25990
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Šalvějová",
+    "hex": "#a9b99d",
+    "img": "iphone-17-salvejova",
+    "cena": 25990
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Levandulová",
+    "hex": "#b9aed0",
+    "img": "iphone-17-levandulova",
+    "cena": 25990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Černá",
+    "hex": "#26262a",
+    "img": "iphone-17-cerna",
+    "cena": 28990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Bílá",
+    "hex": "#f1f0ec",
+    "img": "iphone-17-bila",
+    "cena": 28990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Mlžně modrá",
+    "hex": "#9fb4cc",
+    "img": "iphone-17-mlhove-modra",
+    "cena": 28990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Šalvějová",
+    "hex": "#a9b99d",
+    "img": "iphone-17-salvejova",
+    "cena": 28990
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Levandulová",
+    "hex": "#b9aed0",
+    "img": "iphone-17-levandulova",
+    "cena": 28990
+   }
+  ],
+  "foto": "iphone-17-salvejova"
+ },
+ {
+  "slug": "iphone-16",
+  "nazev": "iPhone 16",
+  "znacka": "Apple",
+  "kat": "iphony",
+  "l1": "Úložiště",
+  "l2": "Barva",
+  "claim": "Čip A18 a nejnižší cena z nových.",
+  "v": [
+   {
+    "o1": "128 GB",
+    "o2": "Černá",
+    "hex": "#2a2a2d",
+    "img": "iphone-16-cerna",
+    "cena": 19990
+   },
+   {
+    "o1": "128 GB",
+    "o2": "Bílá",
+    "hex": "#f0efea",
+    "img": "iphone-16-bila",
+    "cena": 19990
+   },
+   {
+    "o1": "128 GB",
+    "o2": "Růžová",
+    "hex": "#e9b9c4",
+    "img": "iphone-16-ruzova",
+    "cena": 19990
+   },
+   {
+    "o1": "128 GB",
+    "o2": "Modrozelená",
+    "hex": "#9cc3c0",
+    "img": "iphone-16-modrozelena",
+    "cena": 19990
+   },
+   {
+    "o1": "128 GB",
+    "o2": "Ultramarínová",
+    "hex": "#6f86d6",
+    "img": "iphone-16-ultramarinova",
+    "cena": 19990
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Černá",
+    "hex": "#2a2a2d",
+    "img": "iphone-16-cerna",
+    "cena": 22490
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Bílá",
+    "hex": "#f0efea",
+    "img": "iphone-16-bila",
+    "cena": 22490
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Růžová",
+    "hex": "#e9b9c4",
+    "img": "iphone-16-ruzova",
+    "cena": 22490
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Modrozelená",
+    "hex": "#9cc3c0",
+    "img": "iphone-16-modrozelena",
+    "cena": 22490
+   },
+   {
+    "o1": "256 GB",
+    "o2": "Ultramarínová",
+    "hex": "#6f86d6",
+    "img": "iphone-16-ultramarinova",
+    "cena": 22490
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Černá",
+    "hex": "#2a2a2d",
+    "img": "iphone-16-cerna",
+    "cena": 28490
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Bílá",
+    "hex": "#f0efea",
+    "img": "iphone-16-bila",
+    "cena": 28490
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Růžová",
+    "hex": "#e9b9c4",
+    "img": "iphone-16-ruzova",
+    "cena": 28490
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Modrozelená",
+    "hex": "#9cc3c0",
+    "img": "iphone-16-modrozelena",
+    "cena": 28490
+   },
+   {
+    "o1": "512 GB",
+    "o2": "Ultramarínová",
+    "hex": "#6f86d6",
+    "img": "iphone-16-ultramarinova",
+    "cena": 28490
+   }
+  ],
+  "foto": "iphone-16-ultramarinova"
+ },
+ {
+  "slug": "apple-silikonovy-kryt-magsafe-17",
+  "nazev": "Silikonový kryt s MagSafe",
+  "znacka": "Apple",
+  "kat": "prislusenstvi",
+  "l1": "Pro model",
+  "l2": "Barva",
+  "claim": "Originální kryt Apple, měkký na dotek.",
+  "v": [
+   {
+    "o1": "iPhone 17",
+    "o2": "Černá",
+    "hex": "#1d1d1f",
+    "img": "apple-silikonovy-kryt-magsafe-17-7775378",
+    "cena": 1479
+   },
+   {
+    "o1": "iPhone 17",
+    "o2": "Světle mechová",
+    "hex": "#9aa585",
+    "img": "apple-silikonovy-kryt-magsafe-17-7775388",
+    "cena": 1479
+   },
+   {
+    "o1": "iPhone 17",
+    "o2": "Mlžně fialová",
+    "hex": "#a99bb8",
+    "img": "apple-silikonovy-kryt-magsafe-17-7775398",
+    "cena": 1479
+   },
+   {
+    "o1": "iPhone 17",
+    "o2": "Ocelově modrá",
+    "hex": "#5c7a99",
+    "img": "apple-silikonovy-kryt-magsafe-17-7775373",
+    "cena": 1479
+   },
+   {
+    "o1": "iPhone 17 Pro",
+    "o2": "Černá",
+    "hex": "#1d1d1f",
+    "img": "apple-silikonovy-kryt-magsafe-17-7775595",
+    "cena": 1479
+   },
+   {
+    "o1": "iPhone 17 Pro",
+    "o2": "Temně inkoustová",
+    "hex": "#2b3040",
+    "img": "apple-silikonovy-kryt-magsafe-17-7775620",
+    "cena": 1479
+   },
+   {
+    "o1": "iPhone 17 Pro",
+    "o2": "Oranžová",
+    "hex": "#e0662a",
+    "img": "apple-silikonovy-kryt-magsafe-17-7775630",
+    "cena": 1479
+   },
+   {
+    "o1": "iPhone 17 Pro",
+    "o2": "Terakotová",
+    "hex": "#b5543c",
+    "img": "apple-silikonovy-kryt-magsafe-17-7775650",
+    "cena": 1479
+   },
+   {
+    "o1": "iPhone 17 Pro Max",
+    "o2": "Černá",
+    "hex": "#1d1d1f",
+    "img": "apple-silikonovy-kryt-magsafe-17-7775526",
+    "cena": 1479
+   },
+   {
+    "o1": "iPhone 17 Pro Max",
+    "o2": "Temně inkoustová",
+    "hex": "#2b3040",
+    "img": "apple-silikonovy-kryt-magsafe-17-7775541",
+    "cena": 1479
+   },
+   {
+    "o1": "iPhone 17 Pro Max",
+    "o2": "Oranžová",
+    "hex": "#e0662a",
+    "img": "apple-silikonovy-kryt-magsafe-17-7775547",
+    "cena": 1479
+   },
+   {
+    "o1": "iPhone 17 Pro Max",
+    "o2": "Mlžně fialová",
+    "hex": "#a99bb8",
+    "img": "apple-silikonovy-kryt-magsafe-17-7775550",
+    "cena": 1479
+   }
+  ]
+ },
+ {
+  "slug": "apple-pruhledny-kryt-magsafe-17",
+  "nazev": "Průhledný kryt s MagSafe",
+  "znacka": "Apple",
+  "kat": "prislusenstvi",
+  "l1": "Pro model",
+  "l2": "Barva",
+  "claim": "Ukáže barvu telefonu, upravený proti žloutnutí.",
+  "v": [
+   {
+    "o1": "iPhone 17",
+    "o2": "Průhledná",
+    "hex": "#e4eaec",
+    "img": "apple-pruhledny-kryt-magsafe-17-7775383",
+    "cena": 1479
+   },
+   {
+    "o1": "iPhone 17 Pro",
+    "o2": "Průhledná",
+    "hex": "#e4eaec",
+    "img": "apple-pruhledny-kryt-magsafe-17-7775610",
+    "cena": 1479
+   },
+   {
+    "o1": "iPhone 17 Pro Max",
+    "o2": "Průhledná",
+    "hex": "#e4eaec",
+    "img": "apple-pruhledny-kryt-magsafe-17-7775535",
+    "cena": 1479
+   }
+  ]
+ },
+ {
+  "slug": "apple-kryt-iphone-air-magsafe",
+  "nazev": "Kryt s MagSafe pro iPhone Air",
+  "znacka": "Apple",
+  "kat": "prislusenstvi",
+  "l1": "Pro model",
+  "l2": "Barva",
+  "claim": "Tenký kryt, se kterým Air neztloustne.",
+  "v": [
+   {
+    "o1": "iPhone Air",
+    "o2": "Ledová",
+    "hex": "#cfe3ea",
+    "img": "apple-kryt-iphone-air-magsafe-7775266",
+    "cena": 1279
+   },
+   {
+    "o1": "iPhone Air",
+    "o2": "Šedavá",
+    "hex": "#8d8c88",
+    "img": "apple-kryt-iphone-air-magsafe-7775276",
+    "cena": 1279
+   }
+  ]
+ },
+ {
+  "slug": "fixed-magpure-kryt",
+  "nazev": "FIXED MagPure průhledný kryt",
+  "znacka": "FIXED",
+  "kat": "prislusenstvi",
+  "l1": "Pro model",
+  "l2": "Barva",
+  "claim": "Levnější průhledný kryt s magnety MagSafe.",
+  "v": [
+   {
+    "o1": "iPhone 17",
+    "o2": "Průhledná",
+    "hex": "#e4eaec",
+    "img": "fixed-magpure-kryt-7864972",
+    "cena": 489
+   },
+   {
+    "o1": "iPhone 17 Pro",
+    "o2": "Průhledná",
+    "hex": "#e4eaec",
+    "img": "fixed-magpure-kryt-7864986",
+    "cena": 489
+   }
+  ]
+ },
+ {
+  "slug": "apple-finewoven-penezenka-magsafe",
+  "nazev": "FineWoven peněženka s MagSafe",
+  "znacka": "Apple",
+  "kat": "prislusenstvi",
+  "l1": "Provedení",
+  "l2": "Barva",
+  "claim": "Na tři karty, přichytí se magnetem.",
+  "v": [
+   {
+    "o1": "Standard",
+    "o2": "Černá",
+    "hex": "#1d1d1f",
+    "img": "apple-finewoven-penezenka-magsafe-7775680",
+    "cena": 1679
+   },
+   {
+    "o1": "Standard",
+    "o2": "Liškově oranžová",
+    "hex": "#c8642c",
+    "img": "apple-finewoven-penezenka-magsafe-7775685",
+    "cena": 1679
+   },
+   {
+    "o1": "Standard",
+    "o2": "Námořnicky modrá",
+    "hex": "#2b3a55",
+    "img": "apple-finewoven-penezenka-magsafe-7775700",
+    "cena": 1679
+   }
+  ]
+ },
+ {
+  "slug": "apple-magsafe-nabijecka",
+  "nazev": "MagSafe nabíječka",
+  "znacka": "Apple",
+  "kat": "prislusenstvi",
+  "l1": "Délka kabelu",
+  "l2": "Barva",
+  "claim": "Bezdrátové nabíjení, které samo zacvakne.",
+  "v": [
+   {
+    "o1": "1 m",
+    "o2": "Bílá",
+    "hex": "#f2f2f0",
+    "img": "apple-magsafe-nabijecka-7787470",
+    "cena": 939
+   },
+   {
+    "o1": "2 m",
+    "o2": "Bílá",
+    "hex": "#f2f2f0",
+    "img": "apple-magsafe-nabijecka-7787479",
+    "cena": 1129
+   }
+  ]
+ },
+ {
+  "slug": "fixed-magpowerstation-3v1",
+  "nazev": "FIXED MagPowerstation Alu",
+  "znacka": "FIXED",
+  "kat": "prislusenstvi",
+  "l1": "Provedení",
+  "l2": "Barva",
+  "claim": "Nabije iPhone, hodinky i sluchátka najednou.",
+  "v": [
+   {
+    "o1": "Standard",
+    "o2": "Šedá",
+    "hex": "#7d7f83",
+    "img": "fixed-magpowerstation-3v1-6936236",
+    "cena": 989
+   }
+  ]
+ },
+ {
+  "slug": "apple-20w-usb-c-adapter",
+  "nazev": "20W USB-C napájecí adaptér",
+  "znacka": "Apple",
+  "kat": "prislusenstvi",
+  "l1": "Výkon",
+  "l2": "Barva",
+  "claim": "Rychlé nabíjení iPhonu ze zásuvky.",
+  "v": [
+   {
+    "o1": "20 W",
+    "o2": "Bílá",
+    "hex": "#f2f2f0",
+    "img": "apple-20w-usb-c-adapter-3828131",
+    "cena": 489
+   }
+  ]
+ },
+ {
+  "slug": "apple-35w-dual-usb-c-adapter",
+  "nazev": "35W adaptér se dvěma USB-C",
+  "znacka": "Apple",
+  "kat": "prislusenstvi",
+  "l1": "Výkon",
+  "l2": "Barva",
+  "claim": "Nabije dvě zařízení najednou.",
+  "v": [
+   {
+    "o1": "35 W",
+    "o2": "Bílá",
+    "hex": "#f2f2f0",
+    "img": "apple-35w-dual-usb-c-adapter-5100159",
+    "cena": 1579
+   }
+  ]
+ },
+ {
+  "slug": "apple-usb-c-kabel-opleteny",
+  "nazev": "USB-C kabel opletený",
+  "znacka": "Apple",
+  "kat": "prislusenstvi",
+  "l1": "Délka a výkon",
+  "l2": "Barva",
+  "claim": "Odolný opletený kabel USB-C na USB-C.",
+  "v": [
+   {
+    "o1": "1 m · 60 W",
+    "o2": "Bílá",
+    "hex": "#f2f2f0",
+    "img": "apple-usb-c-kabel-opleteny-6651580",
+    "cena": 579
+   },
+   {
+    "o1": "2 m · 240 W",
+    "o2": "Bílá",
+    "hex": "#f2f2f0",
+    "img": "apple-usb-c-kabel-opleteny-6651575",
+    "cena": 779
+   }
+  ]
+ },
+ {
+  "slug": "fixed-full-cover-sklo",
+  "nazev": "FIXED Full-Cover tvrzené sklo, 2 ks",
+  "znacka": "FIXED",
+  "kat": "prislusenstvi",
+  "l1": "Pro model",
+  "l2": "Barva",
+  "claim": "Sklo přes celý displej, s aplikátorem.",
+  "v": [
+   {
+    "o1": "iPhone 17",
+    "o2": "Černá",
+    "hex": "#1d1d1f",
+    "img": "fixed-full-cover-sklo-7755105",
+    "cena": 389
+   },
+   {
+    "o1": "iPhone 17 Pro",
+    "o2": "Černá",
+    "hex": "#1d1d1f",
+    "img": "fixed-full-cover-sklo-7755111",
+    "cena": 389
+   }
+  ]
+ },
+ {
+  "slug": "apple-airtag-2",
+  "nazev": "AirTag (2. generace)",
+  "znacka": "Apple",
+  "kat": "prislusenstvi",
+  "l1": "Balení",
+  "l2": "Barva",
+  "claim": "Na klíče, batoh i kufr. Hledá se v aplikaci Najít.",
+  "v": [
+   {
+    "o1": "1 ks",
+    "o2": "Bílá",
+    "hex": "#f2f2f0",
+    "img": "apple-airtag-2-8065283",
+    "cena": 779
+   },
+   {
+    "o1": "4 ks",
+    "o2": "Bílá",
+    "hex": "#f2f2f0",
+    "img": "apple-airtag-2-8065298",
+    "cena": 2679
+   }
+  ]
+ },
+ {
+  "slug": "apple-magsafe-baterie-iphone-air",
+  "nazev": "MagSafe baterie pro iPhone Air",
+  "znacka": "Apple",
+  "kat": "prislusenstvi",
+  "l1": "Pro model",
+  "l2": "Barva",
+  "claim": "Tenká přídavná baterie, která drží magnetem.",
+  "v": [
+   {
+    "o1": "iPhone Air",
+    "o2": "Bílá",
+    "hex": "#f2f2f0",
+    "img": "apple-magsafe-baterie-iphone-air-7787702",
+    "cena": 2679
+   }
+  ]
+ },
+ {
+  "slug": "panzerglass-ceramic-ii",
+  "nazev": "PanzerGlass Ceramic II",
+  "znacka": "PanzerGlass",
+  "kat": "prislusenstvi",
+  "l1": "Pro model",
+  "l2": "Barva",
+  "claim": "Keramické sklo s instalačním rámečkem.",
+  "v": [
+   {
+    "o1": "iPhone 17 Pro",
+    "o2": "Průhledné",
+    "hex": "#e4eaec",
+    "img": "panzerglass-ceramic-ii-7722482",
+    "cena": 989
+   }
+  ]
+ },
+ {
+  "slug": "3mk-safecell-magsafe-powerbanka",
+  "nazev": "3mk SafeCell 4v1 powerbanka 10 000 mAh",
+  "znacka": "3mk",
+  "kat": "prislusenstvi",
+  "l1": "Provedení",
+  "l2": "Barva",
+  "claim": "Powerbanka s MagSafe a nabíječkou na hodinky.",
+  "v": [
+   {
+    "o1": "10 000 mAh",
+    "o2": "Černo-šedá",
+    "hex": "#3a3b3f",
+    "img": "3mk-safecell-magsafe-powerbanka-8469218",
+    "cena": 1479
+   }
+  ]
+ }
+]

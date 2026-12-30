@@ -35,6 +35,8 @@ if ($f === 'feed/heureka.xml' || $f === 'feed/zbozi.xml') {
     $xml = (string) file_get_contents($soubor);
     if ($ostry) $xml = str_replace("\u{27e6}adresa\u{27e7}", htmlspecialchars($n['adresa'], ENT_XML1), $xml);
     $xml = preg_replace_callback('~<!--z:([^>]+)-->(.*?)<!--/z-->~s', function ($m) use ($ven) { return in_array($m[1], $ven, true) ? '' : $m[2]; }, $xml) ?? $xml;
+    $ceny = []; foreach (katalog($ostry) as $p) foreach ($p['varianty'] as $v) $ceny[$v['id']] = $ostry ? $v['cena'] : min($v['cena'], $v['akce']);
+    $xml = preg_replace_callback('~<!--c:([^>]+)-->(\d+)<!--/c-->~', function ($m) use ($ceny) { return (string) ($ceny[$m[1]] ?? $m[2]); }, $xml) ?? $xml;
     echo $xml;
     exit;
 }

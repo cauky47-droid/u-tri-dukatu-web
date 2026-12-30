@@ -1,0 +1,322 @@
+{
+ "iphone-18-pro-max": {
+  "256 GB": {
+   "cena": 37990,
+   "zdroj": "https://www.alza.cz/iphone-18-pro-max-256gb-ledovcove-modra-d13543475.htm (snímek ve vyhledávači)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "512 GB": {
+   "cena": 43990,
+   "zdroj": "https://www.alza.cz/iphone-18-pro-max-512gb-stribrna-d13543478.htm (snímek ve vyhledávači)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "1 TB": {
+   "cena": 55990,
+   "zdroj": "https://www.alza.cz/iphone-18-pro-max/18924320.htm (snímek ve vyhledávači)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "2 TB": {
+   "cena": 73990,
+   "zdroj": "https://www.alza.cz/iphone-18-pro-max-2tb-cerna-d13543468.htm (snímek ve vyhledávači)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "iphone-18-pro": {
+  "256 GB": {
+   "cena": 34990,
+   "zdroj": "https://www.alza.cz/iphone-18-pro-recenze (snímek ve vyhledávači; recenze uvádí platnost cen k 19. 11. 2026)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "512 GB": {
+   "cena": 40990,
+   "zdroj": "https://www.alza.cz/iphone-18-pro-512gb-cerna-d13543449.htm (snímek ve vyhledávači)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "1 TB": {
+   "cena": 52990,
+   "zdroj": "https://www.alza.cz/iphone-18-pro-recenze (snímek ve vyhledávači; recenze uvádí platnost cen k 19. 11. 2026)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "2 TB": {
+   "cena": 70990,
+   "zdroj": "https://www.alza.cz/iphone-18-pro-2tb-ledovcove-modra-d13543457.htm (snímek ve vyhledávači)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "iphone-17-pro-max": {
+  "256 GB": {
+   "cena": 34990,
+   "zdroj": "https://www.alza.cz/iphone-17-pro-max-256gb-temne-modra-d13078801.htm (snímek ve vyhledávači; běžná cena; v akci i 31 990 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "512 GB": {
+   "cena": 40990,
+   "zdroj": "https://www.alza.cz/iphone-17-pro-max-512gb-kosmicky-oranzova-d13078803.htm (snímek ve vyhledávači; běžná cena; v akci i 35 990–37 990 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "1 TB": {
+   "cena": 46990,
+   "zdroj": "https://www.alza.cz/iphone-17-pro-max-1tb-kosmicky-oranzova-d13078806.htm (snímek ve vyhledávači; běžná cena; v akci 43 990 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "iphone-17-pro": {
+  "256 GB": {
+   "cena": 29990,
+   "zdroj": "https://www.alza.cz/iphone-17-pro-256gb-stribrna-d13078788.htm (snímek ve vyhledávači; běžná cena; v akci i 25 990–28 990 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "512 GB": {
+   "cena": 35990,
+   "zdroj": "https://www.alza.cz/iphone-17-pro-512gb-stribrna-d13078792.htm (snímek ve vyhledávači; běžná cena; v akci i 31 990–33 990 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "1 TB": {
+   "cena": 41990,
+   "zdroj": "https://www.alza.cz/iphone-17-pro-1tb-temne-modra-d13078795.htm (snímek ve vyhledávači; běžná cena; v akci 39 990 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "iphone-air": {
+  "256 GB": {
+   "cena": 22490,
+   "zdroj": "https://www.alza.cz/iphone-air-256gb-oblacne-bila-d13078785.htm (snímek ve vyhledávači; prodejní cena po zlevnění; přeškrtnutá 29 990 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "512 GB": {
+   "cena": 28490,
+   "zdroj": "https://www.alza.cz/iphone-air-512gb-vesmirne-cerna-d13078774.htm (snímek ve vyhledávači; prodejní cena po zlevnění; přeškrtnutá 35 990 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "1 TB": {
+   "cena": 40490,
+   "zdroj": "https://www.alza.cz/iphone-air-1tb-vesmirne-cerna-d13078775.htm (snímek ve vyhledávači; prodejní cena po zlevnění; přeškrtnutá 41 990 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "iphone-17": {
+  "256 GB": {
+   "cena": 25989,
+   "zdroj": "https://www.alza.cz/iphone-17-256gb-cerna-d13078770.htm (snímek ve vyhledávači; v akci i 22 990 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "512 GB": {
+   "cena": 28990,
+   "zdroj": "https://www.alza.cz/iphone-17-512gb-cerna-d13078765.htm (snímek ve vyhledávači)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "iphone-16": {
+  "128 GB": {
+   "cena": 19990,
+   "zdroj": "https://www.alza.cz/iphone-16-128gb-bila-d12541614.htm (snímek ve vyhledávači)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "256 GB": {
+   "cena": 22490,
+   "zdroj": "https://www.alza.cz/iphone-16-256gb-cerna-d12541624.htm (snímek ve vyhledávači; u ceny uvedeno momentálně nedostupné)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "512 GB": {
+   "cena": 28490,
+   "zdroj": "odhad",
+   "overeno": false,
+   "datum": "2026-12-25"
+  }
+ },
+ "apple-silikonovy-kryt-magsafe-17": {
+  "iPhone 17": {
+   "cena": 1289,
+   "zdroj": "https://www.alza.cz/obaly-pouzdra-a-kryty-na-iphone-17/apple/18918322-v1627.htm (snímek ve vyhledávači; běžná cena; v akci 1 139–1 189 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "iPhone 17 Pro": {
+   "cena": 1289,
+   "zdroj": "https://www.alza.cz/obaly-pouzdra-a-kryty-na-iphone-17-pro/apple/18918325-v1627.htm (snímek ve vyhledávači; běžná cena; v akci 999–1 189 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "iPhone 17 Pro Max": {
+   "cena": 1289,
+   "zdroj": "https://www.alza.cz/obaly-pouzdra-a-kryty-na-iphone-17-pro-max/18918326.htm (snímek ve vyhledávači; běžná cena; v akci 1 090 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "apple-pruhledny-kryt-magsafe-17": {
+  "iPhone 17": {
+   "cena": 1289,
+   "zdroj": "https://www.alza.cz/obaly-pouzdra-a-kryty-na-iphone-17/18918322.htm (snímek ve vyhledávači; jiné snímky 1 089 a 1 389 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "iPhone 17 Pro": {
+   "cena": 1289,
+   "zdroj": "https://www.alza.cz/prislusenstvi/apple-silikonovy-kryt-s-magsafe-na-iphone-17-pro-cerny-13078963.htm (snímek ve vyhledávači; jiné snímky 1 079–1 489 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "iPhone 17 Pro Max": {
+   "cena": 1339,
+   "zdroj": "https://www.alza.cz/nejprodavanejsi-nejlepsi-obaly-pouzdra-a-kryty-na-iphone-17-pro-max/18918326.htm (snímek ve vyhledávači)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "apple-kryt-iphone-air-magsafe": {
+  "iPhone Air": {
+   "cena": 899,
+   "zdroj": "https://www.alza.cz/obaly-pouzdra-a-kryty-na-iphone-17-air/apple/18918324-v1627.htm (snímek ve vyhledávači; jiné snímky 449–1 089 Kč, původně 1 490 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "fixed-magpure-kryt": {
+  "iPhone 17": {
+   "cena": 499,
+   "zdroj": "https://www.alza.cz/obaly-pouzdra-a-kryty-na-iphone-17/fixed/18918322-v5961.htm (snímek ve vyhledávači)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "iPhone 17 Pro": {
+   "cena": 499,
+   "zdroj": "https://www.alza.cz/obaly-pouzdra-a-kryty-na-iphone-17-pro/fixed/18918325-v5961.htm (snímek ve vyhledávači; běžná cena; v akci 359–449 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "apple-finewoven-penezenka-magsafe": {
+  "Standard": {
+   "cena": 1789,
+   "zdroj": "https://www.alza.cz/apple-penezenka-z-tkaniny-finewoven-s-magsafe-k-iphonu-r215376.htm (snímek ve vyhledávači; jiné snímky 1 589 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "apple-magsafe-nabijecka": {
+  "1 m": {
+   "cena": 1289,
+   "zdroj": "https://www.alza.cz/apple-magsafe-nabijecka-1m-d13079155.htm (snímek ve vyhledávači; verze Qi2.2 25 W; starší verze 949 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "2 m": {
+   "cena": 1489,
+   "zdroj": "https://www.alza.cz/bezdratove-nabijecky-pro-mobilni-telefony/apple/18854866-v1627.htm (snímek ve vyhledávači; verze Qi2.2 25 W; jiný snímek 1 249 Kč, starší verze 1 139 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "fixed-magpowerstation-3v1": {
+  "Standard": {
+   "cena": 899,
+   "zdroj": "https://www.alza.cz/fixed-magpowerstation-alu-s-podporou-uchyceni-magsafe-space-gray-d7868541.htm (snímek ve vyhledávači; šedý model na fotce se na Alze jmenuje MagPowerstation ALU)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "apple-20w-usb-c-adapter": {
+  "20 W": {
+   "cena": 489,
+   "zdroj": "https://www.alza.cz/apple-20w-usb-c-napajeci-adapter-d6217985.htm (snímek ve vyhledávači; verze 2024 stojí 589 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "apple-35w-dual-usb-c-adapter": {
+  "35 W": {
+   "cena": 1690,
+   "zdroj": "https://www.alza.cz/apple-35w-dual-usb-c-power-adapter-d12297308.htm (snímek ve vyhledávači)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "apple-usb-c-kabel-opleteny": {
+  "1 m · 60 W": {
+   "cena": 489,
+   "zdroj": "https://www.alza.cz/usb-c-kabely/apple/18859304-v1627.htm (snímek ve vyhledávači)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "2 m · 240 W": {
+   "cena": 789,
+   "zdroj": "https://www.alza.cz/apple-240w-usb-c-charge-cable-2-m-d7928032.htm (snímek ve vyhledávači; jiné snímky 679–879 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "fixed-full-cover-sklo": {
+  "iPhone 17": {
+   "cena": 379,
+   "zdroj": "https://www.alza.cz/fixed-fullglue-cover-s-aplikatorem-pro-apple-iphone-17-2ks-v-baleni-cerne-d13077661.htm (snímek ve vyhledávači)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "iPhone 17 Pro": {
+   "cena": 389,
+   "zdroj": "odhad",
+   "overeno": false,
+   "datum": "2026-12-25"
+  }
+ },
+ "apple-airtag-2": {
+  "1 ks": {
+   "cena": 789,
+   "zdroj": "https://www.alza.cz/apple-airtag-2-gen-d13228597.htm (snímek ve vyhledávači; v akci 649 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  },
+  "4 ks": {
+   "cena": 2690,
+   "zdroj": "https://www.alza.cz/apple-airtag-2-generace-r226161.htm (snímek ve vyhledávači; v akci 2 149 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "apple-magsafe-baterie-iphone-air": {
+  "iPhone Air": {
+   "cena": 2689,
+   "zdroj": "https://www.alza.cz/nejnovejsi-apple-prislusenstvi/18910860.htm (snímek ve vyhledávači; jiné snímky 1 990–2 639 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "panzerglass-ceramic-ii": {
+  "iPhone 17 Pro": {
+   "cena": 1389,
+   "zdroj": "https://www.alza.cz/panzerglass-ceramic-ii-apple-iphone-17-pro-s-instalacnim-rameckem-d13053497.htm (snímek ve vyhledávači; jiný snímek v akci 899 Kč)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ },
+ "3mk-safecell-magsafe-powerbanka": {
+  "10 000 mAh": {
+   "cena": 1149,
+   "zdroj": "https://www.alza.cz/powerbanky/3mk/18854166-v29402.htm (snímek ve vyhledávači)",
+   "overeno": true,
+   "datum": "2026-12-25"
+  }
+ }
+}
