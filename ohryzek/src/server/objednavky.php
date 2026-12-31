@@ -110,7 +110,7 @@ function zmenSklad(array $polozky, int $smer): ?string {
 function dopln(string $t, array $o): string {
     $p = posta(); $f = firma(); $d = (int) $p['splatnost'];
     return strtr($t, ['{cislo}' => $o['cislo'], '{castka}' => koruny($o['celkem']), '{ucet}' => $p['ucet'] ?: '[doplňte číslo účtu]', '{iban}' => iban($p['ucet']), '{vs}' => vs($o), '{splatnost}' => $d === 1 ? "1\u{a0}dne" : "$d\u{a0}dnů", '{splatnost_faktury}' => obchod()['splatnostFaktury'] . "\u{a0}dnů", '{jmeno}' => $o['zakaznik']['jmeno'],
-        '{prodejna}' => $f['prodejna'] ?: trim("{$f['ulice']}, {$f['psc']} {$f['mesto']}", ' ,'), '{hodiny}' => hodiny($f['hod']), '{telefon}' => $f['telefon'], '{firma}' => $f['firma']]);
+        '{prodejna}' => $f['prodejna'] ?: trim("{$f['ulice']}, {$f['psc']} {$f['mesto']}", ' ,'), '{hodiny}' => hodiny($f['hod']), '{telefon}' => $f['telefon'] ?: '[doplňte telefon]', '{firma}' => $f['firma'] ?: '[doplňte firmu]']);
 }
 /** Neznámé značky v textu, třeba překlep {cisloo}. */
 function nezname(string $t): array { preg_match_all('/\{[^{}\s]{1,30}\}/u', $t, $m); return array_values(array_diff($m[0], array_keys(PROMENNE))); }
