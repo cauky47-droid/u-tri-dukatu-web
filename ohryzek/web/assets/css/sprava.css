@@ -40,3 +40,5 @@
 .sp-form input[aria-invalid=true],.sp-sklad input[aria-invalid=true]{border-color:currentColor;outline:2px solid var(--slupka);outline-offset:1px}.sp-sklad .sp-chyba{margin:6px 0 0}
 .sp-radek{align-items:start}.sp-radek>strong{padding-top:34px}
 @media(max-width:760px){.sp-radek>strong{padding-top:0}}
+.sp-dopis h3,.sp-ukaz h3{margin:28px 0 6px;font:700 20px/1.3 var(--nadpis);color:var(--jadro)}.sp-udaje{max-width:560px;margin:12px 0 18px;border-top:1px solid var(--linka)}.sp-udaje div{display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--linka)}.sp-udaje dd{margin:0;font-weight:700;color:var(--jadro);overflow-wrap:anywhere}.sp-dopis+.sp-ukaz{scroll-margin-top:16px;margin:0 0 32px}
+.sp-ukaz iframe{display:block;width:100%;max-width:680px;height:720px;border:1px solid var(--linka);background:#fff}

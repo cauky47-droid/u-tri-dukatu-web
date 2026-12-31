@@ -1,6 +1,7 @@
 <?php
 /* Objednávky: texty e-mailů a platby, výpočet ceny, uložení a odeslání. Vkládá je objednat.php a sprava.php. */
 if (!defined('OBJEDNAVKY')) { http_response_code(404); exit; }
+require __DIR__ . '/mail-vzhled.php';
 
 const STAVY = ['nova' => 'nová', 'prijata' => 'potvrzená', 'odeslana' => 'odeslaná', 'zrusena' => 'zrušená'];
 const MAILY = ['nova' => 'Hned po objednání', 'prijata' => 'Po potvrzení objednávky', 'odeslana' => 'Po předání dopravci', 'pripravena' => 'Připraveno na prodejně'];
@@ -10,19 +11,20 @@ const PROMENNE = ['{cislo}' => 'číslo objednávky', '{castka}' => 'částka ce
 function postaVychozi(): array {
     return ['ucet' => '', 'splatnost' => 7, 'zkouska' => '',
         'platba' => [
-            'prevod' => "Pošlete prosím {castka} na účet {ucet}, variabilní symbol {vs}, do {splatnost} od potvrzení objednávky.\n\nDovoz naplánujeme, jakmile peníze dorazí.",
+            'prevod' => "Zaplaťte prosím do {splatnost}. Variabilní symbol opište přesně, podle něj platbu poznáme.\n\nDovoz naplánujeme, jakmile peníze dorazí.",
+            'predem' => 'Zatím prosím nic neplaťte. Číslo účtu a variabilní symbol vám pošleme dalším e-mailem, jakmile objednávku potvrdíme.',
             'faktura' => 'Fakturu na {castka} vám pošleme e-mailem zvlášť. Splatnost je {splatnost_faktury}.',
             'dobirka' => '{castka} zaplatíte při převzetí spotřebiče, hotově nebo kartou.',
             'namiste' => '{castka} zaplatíte při vyzvednutí, hotově nebo kartou.',
         ],
         'maily' => [
-            'nova' => ['predmet' => 'Objednávka {cislo} dorazila', 'text' => "Dobrý den,\n\nvaši objednávku máme. Ověříme, že je všechno skladem, a potvrdíme vám ji dalším e-mailem."],
+            'nova' => ['predmet' => 'Objednávka {cislo} dorazila', 'text' => "Dobrý den,\n\nděkujeme za nákup. Ověříme, že je všechno skladem, a objednávku vám potvrdíme dalším e-mailem."],
             'prijata' => ['predmet' => 'Objednávku {cislo} potvrzujeme', 'text' => "Dobrý den,\n\nobjednávku jsme přijali a kupní smlouva je tím uzavřená. V příloze najdete obchodní podmínky a poučení o vrácení zboží."],
             'odeslana' => ['predmet' => 'Objednávka {cislo} je na cestě', 'text' => "Dobrý den,\n\nspotřebič je naložený k dovozu. Den předem vám přijde SMS s hodinovým oknem. Starý kus prosím odpojte a vyprázdněte."],
             'pripravena' => ['predmet' => 'Objednávka {cislo} je připravená', 'text' => "Dobrý den,\n\nzboží na vás čeká na prodejně: {prodejna}. Otevřeno máme {hodiny}."],
         ],
         'info' => "Kdyby v objednávce něco nesedělo, odpovězte na tenhle e-mail nebo zavolejte na {telefon}.",
-        'zaver' => "{firma}\n{telefon}"];
+        'zaver' => "Elektrodům\n{telefon}"];
 }
 function posta(): array { return array_replace_recursive(postaVychozi(), cti('posta', [])); }
 /** Číslo účtu jako 123-1234567890/0100, prázdné při chybě. Kontroluje váhy podle ČNB. */
@@ -106,38 +108,49 @@ function zmenSklad(array $polozky, int $smer): ?string {
 /* ---------- e-maily ---------- */
 function dopln(string $t, array $o): string {
     $p = posta(); $f = firma(); $d = (int) $p['splatnost'];
-    return strtr($t, ['{cislo}' => $o['cislo'], '{castka}' => koruny($o['celkem']), '{ucet}' => $p['ucet'] ?: '[doplňte číslo účtu]', '{iban}' => iban($p['ucet']), '{vs}' => $o['cislo'], '{splatnost}' => $d === 1 ? "1\u{a0}dne" : "$d\u{a0}dnů", '{splatnost_faktury}' => obchod()['splatnostFaktury'] . "\u{a0}dnů", '{jmeno}' => $o['zakaznik']['jmeno'],
+    return strtr($t, ['{cislo}' => $o['cislo'], '{castka}' => koruny($o['celkem']), '{ucet}' => $p['ucet'] ?: '[doplňte číslo účtu]', '{iban}' => iban($p['ucet']), '{vs}' => vs($o), '{splatnost}' => $d === 1 ? "1\u{a0}dne" : "$d\u{a0}dnů", '{splatnost_faktury}' => obchod()['splatnostFaktury'] . "\u{a0}dnů", '{jmeno}' => $o['zakaznik']['jmeno'],
         '{prodejna}' => $f['prodejna'] ?: trim("{$f['ulice']}, {$f['psc']} {$f['mesto']}", ' ,'), '{hodiny}' => hodiny($f['hod']), '{telefon}' => $f['telefon'], '{firma}' => $f['firma']]);
 }
 /** Neznámé značky v textu, třeba překlep {cisloo}. */
 function nezname(string $t): array { preg_match_all('/\{[^{}\s]{1,30}\}/u', $t, $m); return array_values(array_diff($m[0], array_keys(PROMENNE))); }
-function platebniText(array $o): string { return trim(dopln(posta()['platba'][$o['platba']['id']] ?? '', $o)); }
+/** Převod se platí až po potvrzení objednávky, do té doby zákazník místo účtu uvidí jen text „predem“. */
+function cekaNaUdaje(array $o): bool { return $o['platba']['id'] === 'prevod' && $o['stav'] === 'nova'; }
+function vs(array $o): string { return $o['dopis']['vs'] ?? $o['cislo']; }
+function platebniText(array $o): string { return trim(dopln(cekaNaUdaje($o) ? posta()['platba']['predem'] : $o['dopis']['platba'] ?? posta()['platba'][$o['platba']['id']] ?? '', $o)); }
+/** @return array<string,string> údaje k převodu, prázdné u jiné platby a před potvrzením */
+function platebniUdaje(array $o): array {
+    $u = posta()['ucet']; if ($o['platba']['id'] !== 'prevod' || cekaNaUdaje($o)) return [];
+    return ['Částka' => koruny($o['celkem']), 'Číslo účtu' => $u ?: '[doplňte číslo účtu]', 'IBAN' => iban($u) ?: '[doplňte číslo účtu]', 'Variabilní symbol' => vs($o)];
+}
 /** Doručovací údaje po řádcích. */
 function kam(array $o): array {
     $z = $o['zakaznik']; $a = [$z['jmeno'], $z['ulice'], "{$z['psc']} {$z['mesto']}"];
     return ['prodejna' => [dopln('{prodejna}', $o)]][$o['doprava']['id']] ?? $a;
 }
-/** @return array{0:string,1:string,2:string} předmět, čistý text, HTML */
+/** @return array{0:string,1:string,2:string,3:array<string,string>} předmět, čistý text, HTML, obrázky k HTML */
 function sestavMail(string $druh, array $o, bool $proFirmu = false): array {
-    $p = posta(); $m = $p['maily'][$druh]; $z = $o['zakaznik']; $uvod = dopln($m['text'], $o); $zaver = trim(dopln($p['zaver'], $o)); $info = trim(dopln($p['info'], $o));
-    $platit = in_array($druh, ['nova', 'prijata'], true) && !$o['zaplaceno'] ? platebniText($o) : '';
-    $radky = []; foreach ($o['polozky'] as $x) $radky[] = [($x['ks'] > 1 ? "{$x['ks']}\u{a0}× " : '') . $x['nazev'] . ($x['varianta'] !== '' ? ", {$x['varianta']}" : ''), koruny($x['cena'] * $x['ks'])];
-    $radky[] = [$o['doprava']['nazev'], $o['doprava']['cena'] ? koruny($o['doprava']['cena']) : 'zdarma'];
-    $radky[] = ['Platba ' . mb_strtolower(mb_substr($o['platba']['nazev'], 0, 1)) . mb_substr($o['platba']['nazev'], 1), $o['platba']['cena'] ? koruny($o['platba']['cena']) : 'bez příplatku'];
+    $p = posta(); $m = $druh === 'prijata' && isset($o['dopis']) ? $o['dopis'] : $p['maily'][$druh]; $z = $o['zakaznik']; $f = firma(); $uvod = trim(dopln($m['text'], $o)); $zaver = trim(dopln($p['zaver'], $o)); $info = trim(dopln($p['info'], $o));
+    $plati = in_array($druh, ['nova', 'prijata'], true) && !$o['zaplaceno']; $platit = $plati ? platebniText($o) : ''; $udaje = $plati ? platebniUdaje($o) : [];
+    $predmet = radekTextu($proFirmu ? "Nová objednávka {$o['cislo']}, " . koruny($o['celkem']) : dopln($m['predmet'], $o), 150);
+    $souhrn = [[$o['doprava']['nazev'], $o['doprava']['cena'] ? koruny($o['doprava']['cena']) : 'zdarma'], ['Platba ' . mb_strtolower(mb_substr($o['platba']['nazev'], 0, 1)) . mb_substr($o['platba']['nazev'], 1), $o['platba']['cena'] ? koruny($o['platba']['cena']) : 'bez příplatku']];
     $pozn = ($o['dph'] ? 'Ceny jsou včetně DPH.' : 'Nejsme plátci DPH, cena je konečná.') . (array_filter(array_column($o['polozky'], 'zanovni')) ? " U rozbaleného spotřebiče můžete vadu vytknout do 12\u{a0}měsíců od převzetí." : '');
-    $odberatel = array_filter([$z['jmeno'], $z['firma'], $z['ico'] ? "IČO {$z['ico']}" . ($z['dic'] ? ", DIČ {$z['dic']}" : '') : '', $z['ulice'], "{$z['psc']} {$z['mesto']}", $z['telefon'], $z['email']]);
-    $casti = array_filter(['Platba' => $platit, ['prodejna' => 'Vyzvednutí'][$o['doprava']['id']] ?? 'Kam to dovezeme' => $druh === 'pripravena' ? '' : implode("\n", kam($o)), 'Vaše údaje' => implode("\n", $odberatel), 'Poznámka zákazníka' => $proFirmu ? $z['poznamka'] : '']);   // zákazníkovi ne, šel by tak přes nás poslat cizí text komukoli
-    $t = "$uvod\n\nObjednávka {$o['cislo']} z " . date('j. n. Y', $o['cas']) . "\n"; foreach ($radky as [$a, $b]) $t .= "- $a: $b\n"; $t .= 'Celkem: ' . koruny($o['celkem']) . "\n$pozn\n";
-    foreach ($casti as $h => $x) $t .= "\n" . mb_strtoupper($h) . "\n$x\n"; $t .= ($info !== '' ? "\n$info\n" : '') . ($zaver !== '' ? "\n$zaver\n" : '');
-    $h = function (string $s): string { return nl2br(htmlspecialchars($s, ENT_QUOTES, 'UTF-8'), false); };
-    $odst = function (string $s) use ($h): string { $r = ''; foreach (preg_split('/\n{2,}/', $s) as $x) $r .= '<p style="margin:0 0 14px">' . preg_replace('~(\d{1,6}-)?\d{2,10}/\d{4}~', '<span style="white-space:nowrap">$0</span>', $h(trim($x))) . '</p>'; return $r; };
-    $tab = ''; foreach ($radky as [$a, $b]) $tab .= '<tr><td style="padding:9px 12px 9px 0;border-bottom:1px solid #e2d5d8">' . $h($a) . '</td><td align="right" style="padding:9px 0;border-bottom:1px solid #e2d5d8;white-space:nowrap">' . $h($b) . '</td></tr>';
-    $html = '<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:0;background:#ffffff;color:#241013;font:16px/1.55 Arial,Helvetica,sans-serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;text-align:left;table-layout:fixed;overflow-wrap:anywhere;word-break:break-word">'
-        . '<tr><td style="padding:0 0 18px;border-bottom:3px solid #5b0f22;font-size:22px;font-weight:bold;color:#5b0f22">Elektrodům</td></tr><tr><td style="padding:22px 0 0">' . $odst($uvod)
-        . '<h2 style="margin:24px 0 6px;font-size:18px">Objednávka ' . $h($o['cislo']) . '</h2><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:16px">' . $tab . '<tr><td style="padding:12px 0;font-weight:bold">Celkem</td><td align="right" style="padding:12px 0;font-weight:bold;font-size:20px;white-space:nowrap">' . $h(koruny($o['celkem'])) . '</td></tr></table><p style="margin:0 0 14px;font-size:14px;color:#6d565b">' . $h($pozn) . '</p>';
-    foreach ($casti as $n => $x) $html .= '<h2 style="margin:24px 0 6px;font-size:18px">' . $h($n) . '</h2>' . ($n === 'Platba' ? '<div style="padding:14px 16px 1px;background:#f4eef0">' . $odst($x) . '</div>' : $odst($x));
-    $html .= '<div style="margin:26px 0 0;padding:18px 0 0;border-top:1px solid #e2d5d8">' . ($info !== '' ? $odst($info) : '') . ($zaver !== '' ? $odst($zaver) : '') . '</div></td></tr></table></td></tr></table></body></html>';
-    return [radekTextu(dopln($m['predmet'], $o), 150), $t, $html];
+    $adresa = [$z['jmeno'], $z['ulice'], "{$z['psc']} {$z['mesto']}"]; $kratce = $druh !== 'pripravena' && $z['firma'] === '' && kam($o) === $adresa;   // stejná adresa se neopakuje
+    $odberatel = $kratce ? [$z['telefon'], $z['email']] : array_filter([$z['jmeno'], $z['firma'], $z['ico'] ? "IČO {$z['ico']}" . ($z['dic'] ? ", DIČ {$z['dic']}" : '') : '', $z['ulice'], "{$z['psc']} {$z['mesto']}", $z['telefon'], $z['email']]);
+    $casti = array_filter([['prodejna' => 'Vyzvednutí'][$o['doprava']['id']] ?? 'Kam to dovezeme' => $druh === 'pripravena' ? '' : implode("\n", kam($o)), $kratce ? 'Kontakt na vás' : 'Vaše údaje' => implode("\n", $odberatel), 'Poznámka zákazníka' => $proFirmu ? $z['poznamka'] : '']);   // zákazníkovi ne, šel by tak přes nás poslat cizí text komukoli
+    $kdo = implode("\n", array_filter([implode(', ', array_filter([$f['firma'], $f['ico'] ? "IČO {$f['ico']}" : '', $f['dic'] ? "DIČ {$f['dic']}" : ''])), trim("{$f['ulice']}, {$f['psc']} {$f['mesto']}", ' ,'), $f['zapis']]));
+    $zprava = ''; $odkaz = '';
+    if ($proFirmu) { $zprava = 'Přišla nová objednávka. ' . (cekaNaUdaje($o) ? 'Druhý e-mail s platebními údaji' : 'Druhý e-mail s potvrzením') . ' se sám nepošle, upravíte ho a odešlete ve správě.'; if (nastaveni()['adresa'] !== '') $odkaz = nastaveni()['adresa'] . "sprava.php?s=objednavky&p={$o['cislo']}"; }
+
+    $t = ($proFirmu ? "$zprava\n" . ($odkaz !== '' ? "$odkaz\n" : '') . "\nTohle dostal zákazník:\n\n" : '') . "$uvod\n\n";
+    if ($udaje) { $t .= "PLATEBNÍ ÚDAJE\n"; foreach ($udaje as $a => $b) $t .= "$a: $b\n"; $t .= $platit !== '' ? "\n$platit\n\n" : "\n"; } elseif ($platit !== '') $t .= "PLATBA\n$platit\n\n";
+    $t .= "Objednávka {$o['cislo']} z " . date('j. n. Y', $o['cas']) . "\n"; foreach ($o['polozky'] as $x) $t .= '- ' . ($x['ks'] > 1 ? "{$x['ks']}\u{a0}× " : '') . $x['nazev'] . ($x['varianta'] !== '' ? ", {$x['varianta']}" : '') . ': ' . koruny($x['cena'] * $x['ks']) . "\n";
+    foreach ($souhrn as [$a, $b]) $t .= "- $a: $b\n"; $t .= 'Celkem: ' . koruny($o['celkem']) . "\n$pozn\n";
+    foreach ($casti as $h => $x) $t .= "\n" . mb_strtoupper($h) . "\n$x\n"; foreach ([$info, $zaver, $kdo] as $x) if ($x !== '') $t .= "\n$x\n";
+
+    [$html, $obrazky] = vzhledMailu($druh, $o, ['predmet' => $predmet, 'uvod' => $uvod, 'udaje' => $udaje, 'platit' => $platit, 'souhrn' => $souhrn, 'pozn' => $pozn, 'casti' => $casti, 'info' => $info, 'zaver' => $zaver, 'firma' => $kdo,
+        'zahlavi' => $udaje ? "Zaplaťte {$udaje['Částka']} na účet {$udaje['Číslo účtu']}, variabilní symbol {$udaje['Variabilní symbol']}." : "Objednávka {$o['cislo']}, celkem " . koruny($o['celkem']) . '.',
+        'zprava' => $proFirmu ? '<p style="margin:0 0 26px;padding:14px 18px;background:' . MAIL_BARVY['plocha'] . ';font-size:15px">' . mailText($zprava) . ($odkaz !== '' ? '<br><a href="' . mailText($odkaz) . '" style="font-weight:bold;color:' . MAIL_BARVY['hlava'] . '">Otevřít objednávku ve správě</a>' : '') . '<br>Níž je e-mail, který dostal zákazník.</p>' : '']);
+    return [$predmet, $t, $html, $obrazky];
 }
 /** Obchodní podmínky a poučení o vrácení jako text do přílohy potvrzení. */
 function prilohy(): array {
@@ -153,9 +166,11 @@ function prilohy(): array {
 }
 function posliMail(string $komu, array $mail, string $odpovedet = '', array $prilohy = []): bool {
     $od = firma()['email']; if ($od === '' || !function_exists('mail') || !filter_var($komu, FILTER_VALIDATE_EMAIL)) return false;
-    [$predmet, $text, $html] = $mail; $a = 'a' . bin2hex(random_bytes(12)); $b = 'b' . bin2hex(random_bytes(12)); $nl = "\r\n";
+    [$predmet, $text, $html, $obrazky] = $mail; [$a, $b, $c] = array_map(function ($x) { return $x . bin2hex(random_bytes(12)); }, ['a', 'b', 'c']); $nl = "\r\n";
     $cast = function (string $typ, string $s, string $dalsi = '') use ($nl): string { return "Content-Type: $typ{$nl}Content-Transfer-Encoding: base64$nl$dalsi$nl" . chunk_split(base64_encode($s), 76, $nl); };
-    $alt = "--$a$nl" . $cast('text/plain; charset=UTF-8', str_replace("\n", $nl, $text)) . "--$a$nl" . $cast('text/html; charset=UTF-8', $html) . "--$a--$nl"; $typ = "multipart/alternative; boundary=\"$a\"";
+    // obrázky jdou s e-mailem, poštovní programy je pak neblokují jako stahované z webu
+    $h = "--$c$nl" . $cast('text/html; charset=UTF-8', $html); foreach ($obrazky as $k => $s) $h .= "--$c$nl" . $cast(substr($s, -3) === 'png' ? 'image/png' : 'image/jpeg', (string) file_get_contents($s), "Content-ID: <$k>{$nl}Content-Disposition: inline; filename=\"" . basename($s) . "\"$nl");
+    $alt = "--$a$nl" . $cast('text/plain; charset=UTF-8', str_replace("\n", $nl, $text)) . "--$a{$nl}Content-Type: multipart/related; type=\"text/html\"; boundary=\"$c\"$nl$nl$h--$c--$nl--$a--$nl"; $typ = "multipart/alternative; boundary=\"$a\"";
     if ($prilohy) {
         $alt = "--$b{$nl}Content-Type: $typ$nl$nl$alt"; $typ = "multipart/mixed; boundary=\"$b\"";
         foreach ($prilohy as $jmeno => $s) $alt .= "--$b$nl" . $cast('text/plain; charset=UTF-8', str_replace("\n", $nl, $s), "Content-Disposition: attachment; filename=\"$jmeno\"$nl");

@@ -11,7 +11,7 @@ const OSTRE = !cfg.ukazka;   // druhý průchod: stejné stránky bez zmínek o 
 if (OSTRE) mkdirSync(new URL('ostre/', out), { recursive: true });
 else {
 rmSync(out, { recursive: true, force: true }); mkdirSync(new URL('assets/', out), { recursive: true });
-for (const d of ['css', 'js', 'img', 'fonts']) cpSync(new URL(d + '/', src), new URL(`assets/${d}/`, out), { recursive: true });
+for (const d of ['css', 'js', 'img', 'fonts', 'email']) cpSync(new URL(d + '/', src), new URL(`assets/${d}/`, out), { recursive: true });
 writeFileSync(new URL('assets/img/znacka.svg', out), logo.replace('<svg class="logo-zn"', '<svg xmlns="http://www.w3.org/2000/svg"').replaceAll('class="l-telo"', 'fill="#15466b"').replaceAll('class="l-stopka"', 'fill="none" stroke="#15466b" stroke-width="2.600"').replaceAll('class="l-jadro"', 'fill="#46b35a"'));
 }
 const lite = produkty.map(({ slug, nazev, znacka, kat, l1, l2, claim, foto, sleva, url, varianty, hledat, srovnani }) => ({ slug, nazev, znacka, kat, l1, l2, claim, foto, sleva, url, varianty, hledat, srovnani }));

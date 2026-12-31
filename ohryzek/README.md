@@ -37,7 +37,8 @@ Ceny jsou orientační podle výsledků hledání z 25. 12. 2026, položky s `"o
   Za ostrého provozu projde změna názvu nebo IČO jen tehdy, když souhlasí s ARES.
 - **Ostrý provoz**: náhled webu bez zmínek o ukázce a tlačítko, které web přepne. Jde to na jakékoli doméně. Server předtím ověří úplné údaje, IČO v ARES a https. Zpátky na ukázku se vrátí stejně snadno.
 - V ostrém provozu se objednává formulářem na webu (`objednat.php`). Ceny počítá server, objednávku uloží do `data/`, ubere kusy ze skladu a pošle e-mail zákazníkovi i firmě. V ukázce se nic neodesílá ani neukládá.
-- **Objednávky**: potvrzení, odeslání, zaplaceno, zrušení (vrátí zboží na sklad), smazání. Potvrzení a odeslání pošle zákazníkovi e-mail.
+- **Objednávky**: potvrzení, odeslání, zaplaceno, zrušení (vrátí zboží na sklad), smazání. První e-mail odejde sám a účet v něm není. Druhý, s účtem a variabilním symbolem, si správce u každé objednávky upraví, prohlédne a odešle ručně, tím objednávku potvrdí.
+- Vzhled e-mailů je v `src/server/mail-vzhled.php`, logo a zmenšené fotky zboží (144 × 144 px, stejný název jako v `src/img`) v `src/email/`. Nové zboží potřebuje fotku i tam, jinak se v e-mailu ukáže bez ní.
 - **Doprava a platba**: zapnutí, ceny, doprava zdarma od, limit dobírky, splatnost faktury a datum, kdy otevře prodejna. Do toho dne stojí vyzvednutí, platba na prodejně i výkup. Texty na webu se přepíšou samy.
 - **E-maily a účet**: číslo účtu, texty o platbě a objednávce, předměty, zkušební e-mail. Posílá se funkcí `mail()`, hosting ji musí mít povolenou.
 - Karta, Apple Pay, Google Pay, splátky a zákaznické účty se naostro neukážou, dokud nejsou napojené.

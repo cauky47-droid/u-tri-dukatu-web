@@ -35,7 +35,7 @@ Ceny jsou orientační podle výsledků hledání z 26. 12. 2026, položky s `"o
 - **Firma**: prodávající, kontakty a otevírací doba, název a sídlo se doplní z ARES podle IČO. Dokud běží ukázka, vidí je jen správce v náhledu.
   Za ostrého provozu projde změna názvu nebo IČO jen tehdy, když souhlasí s ARES.
 - **Ostrý provoz**: náhled webu bez zmínek o ukázce a tlačítko, které web přepne. Jde to na jakékoli doméně. Server předtím ověří úplné údaje, IČO v ARES a https. Zpátky na ukázku se vrátí stejně snadno.
-- V ostrém provozu se objednává formulářem, objednávky jsou ve správě a chodí i e-mailem. Karta, splátky a zákaznické účty se neukážou, dokud nejsou napojené.
+- V ostrém provozu se objednává formulářem, objednávky jsou ve správě a chodí i e-mailem. První e-mail odejde sám a účet v něm není, druhý s účtem a variabilním symbolem si správce u každé objednávky upraví a odešle ručně. Vzhled e-mailů je v `src/server/mail-vzhled.php`, logo a malé fotky zboží v `src/email/`. Karta, splátky a zákaznické účty se neukážou, dokud nejsou napojené.
 - Web se sestavuje dvakrát: ukázka do `web/`, ostrá podoba do `web/ostre/` (přímo nedostupná). Rozdíly v textech řídí `ukazka` v `src/config.mjs`, sestavení skončí chybou, když v ostré podobě zbude zmínka o ukázce.
 - `src/server/brana.php` vydává stránky a skryté zboží z nich vynechá. Na lokálním disku (bez PHP) je vidět vše.
 - `src/server/pocitadlo.php` počítá návštěvy bez cookies a bez uložení IP adresy, záznamy maže po 90 dnech.

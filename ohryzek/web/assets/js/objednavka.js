@@ -54,7 +54,7 @@
   function hotova(o) {
     konec = true; try { sessionStorage.removeItem('ohryzek.rozepsana'); } catch (e) { /* nic uloženého */ } box.hidden = true; hotovo.hidden = false;
     $('#om-cislo').textContent = o.cislo; $('#om-kolik').textContent = kc(o.celkem);
-    $('#om-mail').textContent = o.poslano ? 'Shrnutí s platebními údaji jsme poslali na ' + o.email + '. Když ho za pár minut neuvidíte, podívejte se do spamu.' : 'E-mail se shrnutím se teď nepodařilo odeslat. Objednávku ale máme, číslo si prosím poznamenejte.';
+    $('#om-mail').textContent = o.poslano ? 'Shrnutí objednávky jsme poslali na ' + o.email + '. Když ho za pár minut neuvidíte, podívejte se do spamu.' : 'E-mail se shrnutím se teď nepodařilo odeslat. Objednávku ale máme, číslo si prosím poznamenejte.';
     $('#om-platit').innerHTML = o.platba.split(/\n{2,}/).map(function (x) { return '<p>' + esc(x).replace(/\n/g, '<br>').replace(/(\d{1,6}-)?\d{2,10}\/\d{4}/g, '<span class="nezalom">$&</span>') + '</p>'; }).join('');
     document.title = 'Objednávka dorazila | Ohryzek'; O.kosik.vyprazdni(); document.dispatchEvent(new CustomEvent('ohryzek:odeslano'));
     window.scrollTo(0, 0); $('#om-hotovo h1').focus({ preventScroll: true });

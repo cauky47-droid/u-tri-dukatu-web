@@ -9,7 +9,7 @@ const KOD = '$2y$12$HC6w9sMdeiSM49y9b7RUnOQi652Ax/YPlktJEL625gEogHTC0LNLC';   //
 const POKUSU = 6; const POKUSU_VSECH = 200; const ZAMEK = 900;   // z jedné adresy, dohromady, sekund
 relace();
 header('Cache-Control: no-store'); header('X-Frame-Options: DENY'); header('X-Robots-Tag: noindex'); header('Referrer-Policy: same-origin');
-header("Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+header("Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; form-action 'self'; frame-src 'self'; base-uri 'none'; frame-ancestors 'none'");
 
 function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
 function cislo($n): string { return number_format((float) $n, 0, ',', "\u{a0}"); }
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($_SESSION['csrf'], vstup('csrf'))) {
         // rozepsaný formulář přežije vypršené přihlášení, bere se ale jen z téhle správy
         $odtud = parse_url((string) ($_SERVER['HTTP_ORIGIN'] ?? ''), PHP_URL_HOST) === strtok((string) ($_SERVER['HTTP_HOST'] ?? ''), ':');
-        $k = $odtud && znamy($ucet) && in_array($co, ['zbozi', 'firma', 'posta', 'zpusoby'], true) ? odeslane() : null;
+        $k = $odtud && znamy($ucet) && in_array($co, ['zbozi', 'firma', 'posta', 'zpusoby', 'prijata'], true) ? odeslane() : null;
         if ($k && strlen(serialize($k)) < 100000) { $_SESSION['koncept'] = [kdeJsem(), $k]; zpet($prihlasen ? '' : 'Přihlášení vypršelo a změny se neuložily. Po přihlášení je najdete ve formuláři.', true); }
         zpet('Stránka byla otevřená moc dlouho, nic se neuložilo. Zkuste to znovu.', true);
     }
@@ -108,7 +108,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         else zmen('zpusoby', [], function () use ($z) { return $z; }) ? zpet('Doprava a platba jsou uložené, na webu to platí hned.') : zpet('Uložení se nepovedlo.', true);
     }
     elseif ($co === 'zkouska') zpet(...zkusMail(vstup('druh'), vstup('zpusob'), trim(vstup('komu'))));
-    elseif (in_array($co, ['prijata', 'odeslana', 'zrusena', 'zaplaceno', 'znovu', 'smazat'], true)) zpet(...zmenStav(is_string($_GET['p'] ?? null) ? $_GET['p'] : '', $co));
+    elseif ($co === 'prijata') {
+        $o = ctiObjednavku(is_string($_GET['p'] ?? null) ? $_GET['p'] : '');
+        if (!$o || !in_array($o['stav'], ['nova', 'prijata'], true) || vstup('byl') !== $o['stav']) zpet('Objednávku mezitím někdo změnil, podívejte se na její stav.', true);
+        [$dopis, $chyby] = ctiDopis($o);
+        if ($chyby || vstup('nahled') === '1') { $rozepsane = odeslane(); $_SESSION['hlaska'] = $chyby ? ['Nic se neposlalo. Opravte označená pole.', true] : ['Tohle je náhled, zákazníkovi se zatím nic neposlalo.', false]; }
+        else zpet(...zmenStav($o['cislo'], 'prijata', $dopis));
+    }
+    elseif (in_array($co, ['odeslana', 'zrusena', 'zaplaceno', 'znovu', 'smazat'], true)) zpet(...zmenStav(is_string($_GET['p'] ?? null) ? $_GET['p'] : '', $co));
     elseif ($co === 'adresa') { if (jeHttps() && !docasna()) zmenNastaveni(function ($n) { $n['adresa'] = adresaWebu(); return $n; }) ? zpet('Vyhledávače a srovnávače teď dostávají adresu ' . adresaWebu() . '.') : zpet('Uložení se nepovedlo.', true); zpet(); }
     elseif ($co === 'nahled') { $_SESSION['nahled'] = 1; header('Location: index.html', true, 303); exit; }
     elseif ($co === 'spustit') { $ch = spust(); unset($_SESSION['nahled']); $ch ? zpet($ch, true) : zpet('Web běží v ostrém provozu.'); }
@@ -117,6 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 $cast = cast(); uklidFrontu();
 // správa otevřená odjinud, než kde web běží: adresu pro vyhledávače přepíše jen správce tlačítkem
+if ($prihlasen && is_string($_GET['mail'] ?? null)) ukazMail($_GET['mail']);
 $jinde = $prihlasen && jeHttps() && !docasna() && ($n = nastaveni())['ostry'] && $n['adresa'] !== adresaWebu() ? $n['adresa'] : '';
 if ($prihlasen && !$rozepsane && ($_SESSION['koncept'][0] ?? '') === kdeJsem()) { $rozepsane = $_SESSION['koncept'][1]; unset($_SESSION['koncept']); $_SESSION['hlaska'] = ['Tyhle změny ještě nejsou uložené, přihlášení mezitím vypršelo. Zkontrolujte je a uložte.', true]; }
 unset($_SESSION['nahled']);   // návrat do správy náhled ukončí

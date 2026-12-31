@@ -42,8 +42,7 @@ if (!$ok && !$ven) odpovez(500, ['chyba' => 'Objednávku se nepodařilo uložit.
 if ($kod !== 200) odpovez($kod, $ven);
 if ($nova) {
     napis('nova', $ven);
-    $m = sestavMail('nova', $ven, true); $m[0] = "Nová objednávka {$ven['cislo']}, " . koruny($ven['celkem']); $m[1] = "Přišla nová objednávka. Potvrdíte ji ve správě obchodu. Níž je shrnutí, které dostal zákazník.\n\n$m[1]"; $m[2] = str_replace('<tr><td style="padding:22px 0 0">', '<tr><td style="padding:22px 0 0"><p style="margin:0 0 18px;padding:12px 16px;background:#f4eef0"><strong>Přišla nová objednávka.</strong> Potvrdíte ji ve správě obchodu. Níž je shrnutí, které dostal zákazník.</p>', $m[2]);
-    posliMail(firma()['email'], $m, $ven['zakaznik']['email']);
+    posliMail(firma()['email'], sestavMail('nova', $ven, true), $ven['zakaznik']['email']);
 }
 $o = ctiObjednavku($ven['cislo']); $poslano = false; foreach ($o['deje'] as $x) if (strncmp($x[1], 'E-mail odeslaný', 15) === 0) $poslano = true;
 odpovez(200, ['cislo' => $o['cislo'], 'email' => $o['zakaznik']['email'], 'poslano' => $poslano, 'celkem' => $o['celkem'], 'platba' => platebniText($o)]);
