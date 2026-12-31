@@ -27,7 +27,9 @@ function zmen(string $nazev, array $vychozi, callable $uprav): bool {
 }
 function zmenNastaveni(callable $uprav): bool { return zmen('nastaveni', nastaveni(), $uprav); }
 /** Bez uloženého nastavení je nabídka skrytá a web je ukázka. */
-function nastaveni(): array { return cti('nastaveni', ['nabidka' => false, 'skryte' => [], 'ostry' => false, 'adresa' => '', 'od' => '']); }
+function nastaveni(): array { $n = cti('nastaveni', ['nabidka' => false, 'skryte' => [], 'ostry' => false, 'adresa' => '', 'od' => '']); if (staraKopie()) $n['ostry'] = false; return $n; }
+/** Obchod se spouští jen na ohryzkarna.cz. Starší kopie na zkušebním hostingu zůstává ukázkou, i kdyby ji někdo zapnul. */
+function staraKopie(): bool { return (bool) preg_match('/(^|\.)byethost7\.com(:\d+)?$/i', $_SERVER['HTTP_HOST'] ?? ''); }
 
 function relace(): void {
     ini_set('session.gc_maxlifetime', '28800'); session_name('ohryzek_sprava');

@@ -188,7 +188,7 @@ function adresaWebu(): string {   // podle adresy v prohlížeči, hosting můž
     return 'https://' . domena() . $c;
 }
 /** Dočasná adresa hostingu pro náhled, web na ní zůstat nemá. */
-function docasna(): bool { return strpos(domena(), '.preview.') !== false; }
+function docasna(): bool { return staraKopie() || strpos(domena(), '.preview.') !== false; }
 /** @return array<int,array{0:string,1:string,2:string}> [ok|brani|pozor, co, vysvětlení] */
 function overeni(): array {
     $f = firma(); $n = nastaveni(); $o = []; $d = domena();
@@ -200,9 +200,9 @@ function overeni(): array {
     }
     $p = posta(); $prevod = podleId(obchod()['platba'], 'prevod');
     if ($prevod) $o[] = $p['ucet'] !== '' ? ['ok', 'Účet pro převod', $p['ucet'] . ", IBAN " . iban($p['ucet'])] : ['brani', 'Účet pro převod', 'Zákazník by nevěděl, kam poslat peníze. Číslo účtu doplníte v části E-maily a účet.'];
-    if (!array_filter(obchod()['doprava'], function ($x) { return !isset($x['stoji']); })) $o[] = ['brani', 'Doprava', 'Zapnuté je jen vyzvednutí na prodejně a ta se rekonstruuje. V části Doprava a platba zapněte i doručení.'];
+    if (!array_filter(obchod()['doprava'], function ($x) { return !isset($x['stoji']); })) $o[] = ['brani', 'Doprava', 'Zapnuté je jen vyzvednutí na prodejně. V části Doprava a platba zapněte i doručení.'];
     $o[] = $p['zkouska'] !== '' ? ['ok', 'E-maily zákazníkům', 'Zkušební e-mail server odeslal ' . $p['zkouska'] . '.'] : ['pozor', 'E-maily zákazníkům', 'Pošlete si v části E-maily a účet zkušební e-mail. Některé hostingy, hlavně ty zdarma, e-maily neposílají.'];
-    $o[] = docasna() ? ['brani', 'Adresa webu', "$d je jen dočasný náhled hostingu. Otevřete správu na skutečné doméně."] : ['ok', 'Adresa webu', "$d. Když web později přesunete na jinou doménu, správa vám na ní nabídne přepsání adresy pro vyhledávače."];
+    $o[] = docasna() ? ['brani', 'Adresa webu', staraKopie() ? 'Tahle kopie slouží jen jako ukázka. Obchod spustíte ve správě na elektrodum.ohryzkarna.cz.' : "$d je jen dočasný náhled hostingu. Otevřete správu na skutečné doméně."] : ['ok', 'Adresa webu', "$d. Když web později přesunete na jinou doménu, správa vám na ní nabídne přepsání adresy pro vyhledávače."];
     if ($veze = array_filter(array_map(function ($x) { return isset($x['dopravce']) ? $x['nazev'] . ': ' . $x['dopravce'] : ''; }, obchod()['doprava']))) $o[] = ['pozor', 'Dopravci', implode(', ', $veze) . '. Stejné dopravce uvidí zákazník v pokladně i srovnávače. Pokud máte smlouvu s někým jiným, změňte to v části Doprava a platba.'];
     $o[] = jeHttps() ? ['ok', 'Zabezpečené spojení', 'Web běží přes https.'] : ['brani', 'Zabezpečené spojení', 'Otevřete správu přes https. Certifikát zapnete u poskytovatele hostingu.'];
     if (preg_match('/([a-z0-9-]+\.cz)$/', $d, $m)) {
