@@ -52,7 +52,7 @@ jobs:
           L="set ftp:ssl-allow no; set net:max-retries 3; set net:timeout 30; set ftp:passive-mode on; set ftp:prefer-epsv no; set ftp:ignore-pasv-address yes"
           R=${D%/}/$SUB
           prev=$(lftp -u "$U,$P" "$H" -e "$L; cat $R/.deploy-sha; bye" 2>/dev/null | tr -dc '0-9a-f' | head -c 40 || true)
-          SKIP='(\.gitkeep$)|^(\.git|\.github/|README\.md$|install\.php$|api/config\.php$|data/|_zdroje/|images/p/)'
+          SKIP='(\.gitkeep$)|^(\.git|\.github/|README\.md$|install\.php$|api/config\.php$|data/|_zdroje/|images/p/|penezenka/)'
           base=$(grep -v '^#' .github/deploy-base.txt 2>/dev/null | head -1 | tr -dc '0-9a-f')
           if [ -n "$prev" ] && [ -n "$base" ] && [ "$prev" != "$base" ] && git merge-base --is-ancestor "$prev" "$base" 2>/dev/null; then echo "Ručně nahráno do $base"; prev=$base; fi
           [ "${{ inputs.full }}" = "true" ] && prev=""
