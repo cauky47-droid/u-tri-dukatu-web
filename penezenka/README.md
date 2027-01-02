@@ -41,3 +41,14 @@ Server ani správce se k seedu nedostanou – univerzální dešifrovací klíč
 1. Nahrát `server/` na hosting jako samostatnou složku (web root).
 2. `config.example.php` → `config.php`, vyplnit cestu k SQLite **mimo veřejnou složku**, otisk správcovského tokenu (`php -r "echo hash('sha256','TOKEN');"`) a povolené originy.
 3. Sestavit aplikaci (`npm run build`), obsah `dist/` nahrát vedle. Správcovský panel je na `admin.html`.
+
+## Android aplikace (APK)
+Obal zajišťuje Capacitor (`capacitor.config.ts`, appId `cz.truhla.penezenka`). Složka `android/` se generuje a není v gitu.
+```
+npm install
+VITE_NETWORK=signet npx vite build
+npx cap add android            # jen poprvé
+cd android && ./gradlew :app:assembleDebug
+# výsledek: android/app/build/outputs/apk/debug/app-debug.apk
+```
+Debug APK lze nainstalovat přímo do telefonu (povolit instalaci z neznámých zdrojů). Pro ostrou verzi je potřeba podepsat vlastním klíčem a (zatím) přepnout na mainnet až po auditu.
