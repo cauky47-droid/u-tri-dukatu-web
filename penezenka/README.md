@@ -25,3 +25,19 @@ npm run build     # produkční web do dist/
 - `wallet.ts` – synchronizace adres, zůstatky, historie
 - `tx.ts` – sestavení, kontrola a podpis platby (ověřuje data ze serveru, RBF)
 - `address.ts`, `amount.ts`, `network.ts` – adresy, částky, volba sítě
+
+## Cloudová záloha (volitelná) a správcovský přehled
+Samostatný PHP backend ve `server/` (běží na tvém hostingu, SQLite).
+
+**Co se ukládá:** jen **šifra seedu** (otevře ji pouze heslo majitele) a **veřejný klíč účtu (xpub)**.
+Server ani správce se k seedu nedostanou – univerzální dešifrovací klíč neexistuje.
+
+- `src/core/vault.ts` – šifrování (XChaCha20-Poly1305, scrypt). Záloha používá silnější parametry a vynucené dlouhé heslo (modul `weakBackupPassword`), protože na serveru není zpomalování pokusů.
+- `src/core/remote.ts` – klient backendu (nahrání/obnova zálohy, seznam pro správce).
+- `server/api.php` – úložiště: `put`/`get`/`remove` (majitel přes token) a `adminList` (správce – vrací jen xpub a metadata).
+- `admin.html` + `src/admin/` – **watch-only** přehled: z xpubů spočítá zůstatky testerů. Nelze z něj odeslat platbu ani zobrazit seed.
+
+### Nasazení backendu
+1. Nahrát `server/` na hosting jako samostatnou složku (web root).
+2. `config.example.php` → `config.php`, vyplnit cestu k SQLite **mimo veřejnou složku**, otisk správcovského tokenu (`php -r "echo hash('sha256','TOKEN');"`) a povolené originy.
+3. Sestavit aplikaci (`npm run build`), obsah `dist/` nahrát vedle. Správcovský panel je na `admin.html`.

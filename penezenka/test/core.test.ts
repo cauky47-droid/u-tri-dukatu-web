@@ -206,3 +206,61 @@ describe('platby', () => {
     await expect(api.broadcast('00', 'aa')).resolves.toBeUndefined();
   });
 });
+
+import { BACKUP, open as vopen, seal as vseal, weakBackupPassword } from '../src/core/vault';
+import { makeBackup, restoreBackup } from '../src/core/backup';
+import { BackupApi, newCredentials, RemoteError } from '../src/core/remote';
+
+describe('cloudová záloha', () => {
+  const PW = 'kotva ryba hrnec modra stopa';
+  it('na web jde jen xpub a šifra, nikdy seed ani heslo', async () => {
+    const { vault, xpub } = await makeBackup({ mnemonic: ABANDON, kind: 'bip39' }, PW, signet);
+    const blob = JSON.stringify({ vault, xpub });
+    expect(xpub.startsWith('tpub')).toBe(true);
+    expect(blob).not.toContain('abandon');
+    expect(blob.toLowerCase()).not.toContain('kotva');
+    expect(vault.N).toBe(BACKUP.N);
+  });
+  it('rozšifruje jen správné heslo', async () => {
+    const { vault } = await makeBackup({ mnemonic: ABANDON, kind: 'bip39' }, PW, signet);
+    expect((await vopen(vault, PW, BACKUP)).mnemonic).toBe(ABANDON);
+    await expect(vopen(vault, PW + 'x', BACKUP)).rejects.toThrow();
+  });
+  it('záloha a denní PIN se navzájem neotevřou (oddělené domény)', async () => {
+    const device = await vseal({ mnemonic: ABANDON, kind: 'bip39' }, '483920');
+    await expect(vopen(device, '483920', BACKUP)).rejects.toThrow();
+    const cloud = await vseal({ mnemonic: ABANDON, kind: 'bip39' }, PW, BACKUP);
+    await expect(vopen(cloud, PW)).rejects.toThrow();
+  });
+  it('vynutí silné heslo k záloze', () => {
+    for (const p of ['', 'kratke', 'heslo1234', '1234567890']) expect(weakBackupPassword(p), p).toBeTruthy();
+    for (const p of [PW, 'Tr0ubadur-Kun!', 'sedm osm devet deset jedna']) expect(weakBackupPassword(p), p).toBeNull();
+  });
+  it('vydá náhodné a neopakující se přihlašovací údaje', () => {
+    const a = newCredentials(), b = newCredentials();
+    expect(a.id).toMatch(/^[0-9a-f]{32}$/); expect(a.token).toMatch(/^[0-9a-f]{64}$/);
+    expect(a.id).not.toBe(b.id); expect(a.token).not.toBe(b.token);
+  });
+  it('odmítne nezabezpečenou adresu serveru', () => {
+    expect(() => new BackupApi('http://example.com')).toThrow(RemoteError);
+    expect(() => new BackupApi('https://example.com')).not.toThrow();
+  });
+  it('projde celým kolečkem nahrání → obnova přes (falešný) server', async () => {
+    const store: Record<string, { token: string; body: any }> = {};
+    const f = (async (_url: string, init?: RequestInit) => {
+      const { action, id, token, ...rest } = JSON.parse(init!.body as string);
+      const ok = (data: unknown) => new Response(JSON.stringify({ ok: true, data }));
+      if (action === 'put') { if (store[id] && store[id].token !== token) return new Response(JSON.stringify({ ok: false, error: 'x' }), { status: 403 }); store[id] = { token, body: rest }; return ok({ updatedAt: 1 }); }
+      if (action === 'get') { const r = store[id]; if (!r || r.token !== token) return new Response(JSON.stringify({ ok: false, error: 'x' }), { status: 404 }); return ok({ ...r.body, updatedAt: 1 }); }
+      return new Response(JSON.stringify({ ok: false, error: 'x' }), { status: 400 });
+    }) as unknown as typeof fetch;
+    const api = new BackupApi('https://srv', f);
+    const { id, token } = newCredentials();
+    await makeBackup({ mnemonic: ABANDON, kind: 'bip39' }, PW, signet);
+    await api.put(id, token, { xpub: 'tpubDUMMY', label: 'Tester 1', vault: (await makeBackup({ mnemonic: ABANDON, kind: 'bip39' }, PW, signet)).vault });
+    const { secret } = await restoreBackup(api, id, token, PW);
+    expect(secret.mnemonic).toBe(ABANDON);
+    await expect(restoreBackup(api, id, token, 'spatne heslo navic')).rejects.toThrow();
+    await expect(api.get(id, token + 'aa')).rejects.toThrow(); // cizí token
+  });
+});

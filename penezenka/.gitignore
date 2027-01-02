@@ -4,3 +4,7 @@ dist/
 *.keystore
 *.jks
 keystore.properties
+server/config.php
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

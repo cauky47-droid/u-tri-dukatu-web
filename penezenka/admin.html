@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Truhla · správce (watch-only)</title>
+<style>
+  :root { color-scheme: dark; --bg:#0e1116; --card:#171b22; --line:#262c36; --fg:#e8eaed; --mut:#9aa4b2; --acc:#d7a23b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 "Instrument Sans",system-ui,sans-serif; }
+  header { padding:20px 24px; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  h1 { font:600 20px/1.2 "Bricolage Grotesque",Georgia,serif; margin:0; letter-spacing:-.01em; }
+  .tag { font-size:12px; color:var(--bg); background:var(--acc); padding:2px 8px; border-radius:99px; font-weight:600; }
+  .wrap { max-width:1040px; margin:0 auto; padding:24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  label { display:block; font-size:13px; color:var(--mut); margin:0 0 4px; }
+  input { width:100%; padding:10px 12px; background:var(--bg); border:1px solid var(--line); border-radius:9px; color:var(--fg); font:inherit; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  button { font:inherit; font-weight:600; border:0; border-radius:9px; padding:10px 16px; cursor:pointer; }
+  .primary { background:var(--acc); color:var(--bg); }
+  .ghost { background:transparent; color:var(--mut); border:1px solid var(--line); }
+  .bar { display:flex; gap:10px; align-items:center; margin:18px 0 12px; flex-wrap:wrap; }
+  .bar .sp { flex:1; }
+  table { width:100%; border-collapse:collapse; }
+  th,td { text-align:left; padding:11px 10px; border-bottom:1px solid var(--line); }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--mut); }
+  .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .mono { font-family:ui-monospace,Menlo,monospace; font-size:13px; color:var(--mut); }
+  .note { font-size:13px; color:var(--mut); margin-top:14px; }
+  .kpi { display:flex; gap:24px; margin:4px 0 0; }
+  .kpi b { font:600 22px/1 "Bricolage Grotesque",serif; display:block; }
+  .kpi span { font-size:12px; color:var(--mut); }
+  #status { font-size:13px; color:var(--mut); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Truhla</h1><span class="tag">správce · watch-only</span>
+  <span class="note" style="margin:0">síť: <b id="net">…</b></span>
+</header>
+<div class="wrap">
+  <form id="login" class="card" autocomplete="off">
+    <div class="grid">
+      <div><label for="server">Adresa zálohovacího serveru</label><input id="server" placeholder="https://vasweb.cz/penezenka" inputmode="url"></div>
+      <div><label for="token">Správcovský token</label><input id="token" type="password" placeholder="••••••••"></div>
+    </div>
+    <div class="bar"><button class="primary" type="submit">Přihlásit a načíst</button>
+      <span class="sp"></span><button class="ghost" type="button" id="logout">Odhlásit</button></div>
+    <p class="note">Token ani seed se nikam neposílají nad rámec tohoto serveru a zůstávají jen v tomto okně prohlížeče. Panel vidí pouze veřejné klíče — nikdy seed.</p>
+  </form>
+
+  <section id="panel" hidden>
+    <div class="kpi card" style="margin:18px 0">
+      <div><b id="total">…</b><span>celkem na testovacích peněženkách</span></div>
+      <div><b id="count">0</b><span>peněženek</span></div>
+    </div>
+    <div class="bar"><strong>Testeři</strong><span class="sp"></span>
+      <span id="status"></span><button class="ghost" id="reload" type="button">Obnovit</button></div>
+    <div class="card" style="padding:4px 8px">
+      <table><thead><tr><th>Název</th><th class="num">Zůstatek</th><th class="num">Transakcí</th><th>xpub</th><th>Záloha</th></tr></thead>
+      <tbody id="rows"></tbody></table>
+    </div>
+    <p class="note">Zůstatky se čtou z veřejného blockchainu přes veřejný klíč účtu. Z tohoto panelu nelze odeslat platbu ani zobrazit seed.</p>
+  </section>
+</div>
+<script type="module" src="/src/admin/main.ts"></script>
+</body>
+</html>
