@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.apk
+*.keystore
+*.jks
+keystore.properties
+server/config.php
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+android/
+.cap/
