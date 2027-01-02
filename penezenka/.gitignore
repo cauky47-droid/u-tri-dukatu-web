@@ -8,3 +8,5 @@ server/config.php
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+android/
+.cap/
